@@ -8,6 +8,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <stdint.h>
+#include <stdio.h>
 #include "minIni.h"
 
 
@@ -23,6 +24,9 @@ static int g_window_w = 0;
 static int g_window_h = 0;
 static int g_back_w = 640;
 static int g_back_h = 480;
+/* Directory of the executable (SDL_GetBasePath). Used to resolve relative
+ * asset/config paths without mutating the process working directory. */
+static char g_base_path[1024] = "";
 
 // Drawing state
 static int g_drawing_mode = PDRAW_MODE_SOLID;
@@ -215,7 +219,73 @@ int platform_init(void) {
         /* Not fatal */
     }
 
+    /* Cache executable directory for relative path resolution (macOS Finder,
+     * absolute-path launches, etc.). Does not change process cwd. */
+    {
+        char *base = SDL_GetBasePath();
+        if (base) {
+            strncpy(g_base_path, base, sizeof(g_base_path) - 1);
+            g_base_path[sizeof(g_base_path) - 1] = '\0';
+            SDL_free(base);
+        }
+    }
+
     return audio_enabled;
+}
+
+static int path_is_absolute(const char *path) {
+    if (!path || !path[0]) {
+        return 0;
+    }
+#if defined(_WIN32)
+    if (path[0] == '\\' || path[0] == '/') {
+        return 1;
+    }
+    if (((path[0] >= 'A' && path[0] <= 'Z') ||
+         (path[0] >= 'a' && path[0] <= 'z')) && path[1] == ':') {
+        return 1;
+    }
+    return 0;
+#else
+    return path[0] == '/';
+#endif
+}
+
+static int file_exists_raw(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (f) {
+        fclose(f);
+        return 1;
+    }
+    return 0;
+}
+
+/* Resolve a path for asset/config I/O:
+ * 1) absolute paths unchanged
+ * 2) relative path if it already exists in cwd (local/dev)
+ * 3) otherwise prefix with executable base path (packaged/release launch)
+ */
+static const char *resolve_asset_path(const char *path, char *out, size_t out_sz) {
+    if (!path || !path[0]) {
+        if (out_sz) {
+            out[0] = '\0';
+        }
+        return out;
+    }
+    if (path_is_absolute(path)) {
+        snprintf(out, out_sz, "%s", path);
+        return out;
+    }
+    if (file_exists_raw(path)) {
+        snprintf(out, out_sz, "%s", path);
+        return out;
+    }
+    if (g_base_path[0]) {
+        snprintf(out, out_sz, "%s%s", g_base_path, path);
+        return out;
+    }
+    snprintf(out, out_sz, "%s", path);
+    return out;
 }
 
 
@@ -435,12 +505,14 @@ void platform_destroy_bitmap(PlatformBitmap *bitmap) {
 }
 
 PlatformBitmap* platform_load_bitmap(const char *filename, void *palette) {
+    char resolved[1024];
+    const char *path = resolve_asset_path(filename, resolved, sizeof(resolved));
 
-    SDL_Surface *loaded = IMG_Load(filename);
+    SDL_Surface *loaded = IMG_Load(path);
     if (!loaded) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "IMG_Load failed for '%s': %s",
-                     filename, IMG_GetError());
+                     path, IMG_GetError());
         return NULL;
     }
 
@@ -842,14 +914,16 @@ int platform_bitmap_height(PlatformBitmap *bitmap) {
 
 
 PlatformFont* platform_load_font(const char *filename, void *palette, void *param) {
+    char resolved[1024];
+    const char *path = resolve_asset_path(filename, resolved, sizeof(resolved));
 
     int size = 16;  // Default size
-    TTF_Font *font = TTF_OpenFont(filename, size);
+    TTF_Font *font = TTF_OpenFont(path, size);
 
     if (!font) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "TTF_OpenFont failed for '%s': %s",
-                     filename, TTF_GetError());
+                     path, TTF_GetError());
         return NULL;
     }
 
@@ -966,12 +1040,14 @@ int platform_install_sound(int digi, int midi, const char *cfg) {
 }
 
 PlatformSample* platform_load_sample(const char *filename) {
-    Mix_Chunk *chunk = Mix_LoadWAV(filename);
+    char resolved[1024];
+    const char *path = resolve_asset_path(filename, resolved, sizeof(resolved));
+    Mix_Chunk *chunk = Mix_LoadWAV(path);
 
     if (!chunk) {
         // Try alternate extension
-        char alt_filename[512];
-        strncpy(alt_filename, filename, sizeof(alt_filename) - 5);
+        char alt_filename[1024];
+        strncpy(alt_filename, path, sizeof(alt_filename) - 5);
         alt_filename[sizeof(alt_filename) - 5] = '\0';
 
         char *ext = strrchr(alt_filename, '.');
@@ -997,12 +1073,14 @@ PlatformSample* platform_load_sample(const char *filename) {
 }
 
 PlatformMidi* platform_load_midi(const char *filename) {
-    Mix_Music *music = Mix_LoadMUS(filename);
+    char resolved[1024];
+    const char *path = resolve_asset_path(filename, resolved, sizeof(resolved));
+    Mix_Music *music = Mix_LoadMUS(path);
 
     if (!music) {
         // Try alternate extension
-        char alt_filename[512];
-        strncpy(alt_filename, filename, sizeof(alt_filename) - 5);
+        char alt_filename[1024];
+        strncpy(alt_filename, path, sizeof(alt_filename) - 5);
         alt_filename[sizeof(alt_filename) - 5] = '\0';
 
         char *ext = strrchr(alt_filename, '.');
@@ -1086,7 +1164,9 @@ void platform_adjust_sample(PlatformSample *sample, int vol, int pan, int freq, 
 static char config_file[512] = "config.ini";
 
 void platform_set_config_file(const char *filename) {
-    strncpy(config_file, filename, sizeof(config_file) - 1);
+    char resolved[512];
+    resolve_asset_path(filename, resolved, sizeof(resolved));
+    strncpy(config_file, resolved, sizeof(config_file) - 1);
     config_file[sizeof(config_file) - 1] = '\0';
 }
 
@@ -1112,12 +1192,8 @@ void platform_set_config_string(const char *section, const char *key, const char
 
 
 int platform_file_exists(const char *filename) {
-    FILE *f = fopen(filename, "r");
-    if (f) {
-        fclose(f);
-        return 1;
-    }
-    return 0;
+    char resolved[1024];
+    return file_exists_raw(resolve_asset_path(filename, resolved, sizeof(resolved)));
 }
 
 float platform_get_config_float(const char *section, const char *key, float default_value) {

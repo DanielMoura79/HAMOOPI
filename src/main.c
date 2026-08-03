@@ -1667,11 +1667,11 @@ int initialize_character_and_stage_lists() {
 
     //P1 miniatura da foto ingame
     safe_copy_name(P[1].Name, get_config_string("CHARS", "char1", ""), sizeof(P[1].Name));
-    P1_1 = load_character_sprite(P[1].Name, "000_01.png");
+    P1_1 = is_valid_character_name(P[1].Name) ? load_character_sprite(P[1].Name, "000_01.png") : NULL;
     
     //P2 miniatura da foto ingame
     safe_copy_name(P[2].Name, get_config_string("CHARS", "char2", ""), sizeof(P[2].Name));
-    P2_1 = load_character_sprite(P[2].Name, "000_01.png");
+    P2_1 = is_valid_character_name(P[2].Name) ? load_character_sprite(P[2].Name, "000_01.png") : NULL;
     
     return 0;
 }
@@ -1694,6 +1694,10 @@ int main() {
     }
     //abastece Atlas de cenario
     for (int ind = 1; ind <= MAX_STAGES; ind++) {
+        if (STR_EMPTY(Lista_de_Cenarios_Instalados[ind])) {
+            bg_hamoopi[ind] = NULL;
+            continue;
+        }
         sprintf(bg_choice, "data/backgrounds/%s/000_00.png", Lista_de_Cenarios_Instalados[ind]);
         bg_hamoopi[ind] = load_bitmap(bg_choice, NULL);
     }
