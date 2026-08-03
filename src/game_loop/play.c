@@ -3326,13 +3326,9 @@ void GameLoop_GamePlayMode() {
         if (Atuador2 == 1) { Atuador2 = 0; }
 
         //localiza a linha especifica no TableAtlas
-        int line = 0;
-        for (int indx = 0; indx <= 500; indx++) {
-            if (P[ind].State == P[ind].TableAtlas[indx][0]
-                && P[ind].IndexAnim == P[ind].TableAtlas[indx][1]) {
-                line = P[ind].TableAtlas[indx][2];
-            }
-            if (line != 0) break;
+        int line = FindAtlasLine(ind, P[ind].State, P[ind].IndexAnim);
+        if (line < 0) {
+            continue;
         }
 
         //somente aplica os atuadores do 2 frame em diante da animacao
@@ -3432,10 +3428,10 @@ void GameLoop_GamePlayMode() {
     // DESENHA PERSONAGENS NA TELA --------------------------------------------
     ///////////////////////////////////////////////////////////////////////////
 
-    //desenha o cenario em render 2X em bufferx
-    bufferx->w = bg_test->w * 2;
-    bufferx->h = bg_test->h * 2;
-    stretch_blit(bg_test, bufferx, 0, 0, bg_test->w, bg_test->h, 0, 0, bufferx->w, bufferx->h);
+    //desenha o cenario em render 2X em bufferx (BG ja pre-escalado)
+    bufferx->w = bg_test_2x->w;
+    bufferx->h = bg_test_2x->h;
+    blit(bg_test_2x, bufferx, 0, 0, 0, 0, bg_test_2x->w, bg_test_2x->h);
 
     //---VScreen+Zoom---//
 
@@ -3562,13 +3558,9 @@ void GameLoop_GamePlayMode() {
         //[ind][0] State
         //[ind][1] Anim
         //[ind][2] TotalDeImagensUtilizadas (numero desta imagem no total de imagens do char)
-        carga = 0;
-        for (int ind = 0; ind <= 500; ind++) {
-            if (P[indx].State == P[indx].TableAtlas[ind][0]
-                && P[indx].IndexAnim == P[indx].TableAtlas[ind][1]) {
-                carga = P[indx].TableAtlas[ind][2];
-            }
-            if (carga != 0) break;
+        carga = FindAtlasLine(indx, P[indx].State, P[indx].IndexAnim);
+        if (carga < 0) {
+            carga = 0;
         }
         // copia do atlas apenas quando o frame muda
         if (carga != P[indx].SprCacheIndex) {
@@ -3697,15 +3689,10 @@ void GameLoop_GamePlayMode() {
     for (int ind = 1; ind <= 2; ind++) {
         if (P[ind].QtdeMagias > 0) {
             //primeiro, encontra na TableAtlas o indexador correspondente a imagem que vai ser carregada
-            carga = 0;
-            for (int indx = 0; indx <= 500; indx++) {
-                if (Fireball[ind].State == P[ind].TableAtlas[indx][0]
-                    && Fireball[ind].IndexAnim == P[ind].TableAtlas[indx][1]) {
-                    carga = P[ind].TableAtlas[indx][2];
-                }
-                if (carga != 0) break;
+            carga = FindAtlasLine(ind, Fireball[ind].State, Fireball[ind].IndexAnim);
+            if (carga < 0) {
+                carga = 0;
             }
-            //depois, pega a imagem SprAtlas correspondente ao indexador, e a coloca em Fireball[n].Spr
             //blit apenas quando o frame da fireball muda
             if (carga != Fireball[ind].SprCacheIndex) {
                 blit(P[ind].SprAtlas[carga], Fireball[ind].Spr, 0, 0, 0, 0, P[ind].SprAtlas[carga]->w,

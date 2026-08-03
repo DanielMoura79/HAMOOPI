@@ -65,6 +65,12 @@
 #define MAX_HITBOXES        9
 #define MAX_HURTBOXES       9
 #define HITBOX_COORDS       4  // x1, y1, x2, y2
+#define CHBOX_SLOT_COUNT    (MAX_HITBOXES + MAX_HURTBOXES) // 0-8 hit, 9-17 hurt
+
+// Ranges de state/anim do personagem (atlas lookup)
+#define CHAR_STATE_MIN      100
+#define CHAR_STATE_MAX      999
+#define CHAR_STATE_COUNT    (CHAR_STATE_MAX - CHAR_STATE_MIN + 1)
 
 // Tamanhos de sprites
 #define SPRITE_SIZE         480

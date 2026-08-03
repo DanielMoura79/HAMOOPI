@@ -495,12 +495,13 @@ void platform_blit(PlatformBitmap *src, PlatformBitmap *dest,
     if (src && src->surface && dest && dest->surface && w > 0 && h > 0) {
         SDL_Surface *dest_surf = (SDL_Surface*)dest->surface;
 
-        // When replacing a full sprite buffer, clear with the color key first.
-        // SDL color-key blit skips transparent source pixels, so without this
-        // the previous frame remains visible in those holes (ghost trail).
+        // When replacing a sprite buffer region, clear only that region with the
+        // color key first. SDL color-key blit skips transparent source pixels, so
+        // without this the previous frame remains visible in those holes.
         if (dest_x == 0 && dest_y == 0 && src_x == 0 && src_y == 0) {
             Uint32 magenta = SDL_MapRGB(dest_surf->format, 255, 0, 255);
-            SDL_FillRect(dest_surf, NULL, magenta);
+            SDL_Rect clear_rect = { 0, 0, w, h };
+            SDL_FillRect(dest_surf, &clear_rect, magenta);
             SDL_SetColorKey(dest_surf, SDL_TRUE, magenta);
         }
 

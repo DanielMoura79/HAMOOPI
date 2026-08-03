@@ -10,6 +10,7 @@
 void LOAD_PLAYERS();
 void PLAYER_STATE(int Player, int State, int AnimIndex, int QtdeFrames);
 void AddTableAtlas(int PlayerInd, int State, int AnimIndex, int TotImg);
+int FindAtlasLine(int player, int state, int anim);
 void New_Fireball(int Player);
 void New_HitBox(int Qtde_HitBoxes);
 

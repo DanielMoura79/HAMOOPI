@@ -831,6 +831,7 @@ MIDI *bgm_select_screen = NULL;
 MIDI *bgm_versus_mode = NULL;
 
 BITMAP *bg_test = NULL;
+BITMAP *bg_test_2x = NULL;
 BITMAP *bg_hamoopi[9];
 
 BITMAP *bufferx = NULL;
@@ -1108,6 +1109,7 @@ int create_render_buffers() {
     //CapcomCPS1 [384x224]
     //NeoGeo [320x224]
     CREATE_BITMAP_CHECKED(bg_test, BACKGROUND_MAX_WIDTH, BACKGROUND_MAX_HEIGHT);
+    CREATE_BITMAP_CHECKED(bg_test_2x, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
     CREATE_BITMAP_CHECKED(bufferx, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
     CREATE_BITMAP_CHECKED(LayerHUD, WindowResX, WindowResY);
     CREATE_BITMAP_CHECKED(LayerHUDa, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);

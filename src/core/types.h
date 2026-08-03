@@ -2,6 +2,7 @@
 #define HAMOOPI_TYPES_H
 
 #include "../backend/platform_compat.h"
+#include "constants.h"
 
 // Type definitions for HAMOOPI game structures
 // 
@@ -53,6 +54,10 @@ struct PlayerDEF {
     int TotalDeImagensUtilizadas;
     BITMAP *SprAtlas[501];
     int TableAtlas[501][51];
+    /* O(1) lookup: AtlasIndex[state - CHAR_STATE_MIN][anim] -> atlas row, -1 = missing */
+    short AtlasIndex[CHAR_STATE_COUNT][MAX_ANIM_FRAMES];
+    /* Hit/Hurt boxes parallel to atlas rows: [row][0..8 hit | 9..17 hurt][x1,y1,x2,y2] */
+    int ChBoxCache[501][CHBOX_SLOT_COUNT][HITBOX_COORDS];
     /*--------------------
         Valores do TableAtlas (Parcialmente implementado)
         [0][ 0] State
