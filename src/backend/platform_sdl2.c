@@ -29,6 +29,20 @@ static int g_back_h = 480;
  * asset/config paths without mutating the process working directory. */
 static char g_base_path[1024] = "";
 
+#define PLATFORM_MAX_PADS 2
+#define PLATFORM_STICK_DEADZONE 16000
+
+typedef struct PlatformPadBinds {
+    int up, down, left, right;
+    int bt1, bt2, bt3, bt4, bt5, bt6;
+    int select, start;
+} PlatformPadBinds;
+
+static PlatformPadBinds g_pad_binds[PLATFORM_MAX_PADS];
+static SDL_GameController *g_pads[PLATFORM_MAX_PADS];
+static SDL_Joystick *g_joys[PLATFORM_MAX_PADS];
+static int g_pad_binds_set = 0;
+
 // Drawing state
 static int g_drawing_mode = PDRAW_MODE_SOLID;
 static int g_trans_alpha = 255;
@@ -192,8 +206,9 @@ int platform_init(void) {
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "direct3d,opengl,opengles2,software");
     platform_host_set_sdl_hints();
 
-    /* ---------- Init VIDEO + TIMER (+ host extras, e.g. joystick) ---------- */
-    Uint32 sdl_flags = SDL_INIT_VIDEO | SDL_INIT_TIMER | platform_host_extra_sdl_init_flags();
+    /* VIDEO + TIMER + gamepads (Joy-Con / Pro / desktop pads) */
+    Uint32 sdl_flags = SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER;
+    sdl_flags |= platform_host_extra_sdl_init_flags();
     if (SDL_Init(sdl_flags) < 0) {
         fprintf(stderr, "SDL_Init(VIDEO) failed: %s\n", SDL_GetError());
         return -1;
@@ -204,6 +219,33 @@ int platform_init(void) {
 
     init_key_mapping();
     platform_host_post_sdl_init();
+
+    /* Open up to 2 pads (GameController preferred, raw joystick fallback). */
+    memset(g_pads, 0, sizeof(g_pads));
+    memset(g_joys, 0, sizeof(g_joys));
+    {
+        int pad_slot = 0;
+        int n = SDL_NumJoysticks();
+        for (int i = 0; i < n && pad_slot < PLATFORM_MAX_PADS; i++) {
+            if (SDL_IsGameController(i)) {
+                g_pads[pad_slot] = SDL_GameControllerOpen(i);
+                if (g_pads[pad_slot]) {
+                    printf("GameController P%d: %s\n", pad_slot + 1,
+                           SDL_GameControllerName(g_pads[pad_slot]));
+                    pad_slot++;
+                    continue;
+                }
+            }
+            g_joys[pad_slot] = SDL_JoystickOpen(i);
+            if (g_joys[pad_slot]) {
+                printf("Joystick P%d: %s\n", pad_slot + 1, SDL_JoystickName(g_joys[pad_slot]));
+                pad_slot++;
+            }
+        }
+        if (pad_slot == 0) {
+            printf("No gamepads detected at startup\n");
+        }
+    }
 
     /* ---------- Init AUDIO (optional) ---------- */
     int audio_enabled = 1;
@@ -439,6 +481,113 @@ void platform_install_int_ex(void (*callback)(void), int interval_us) {
     (void)interval_us;
 }
 
+void platform_set_player_binds(int player,
+                               int up, int down, int left, int right,
+                               int bt1, int bt2, int bt3, int bt4, int bt5, int bt6,
+                               int select, int start) {
+    if (player < 1 || player > PLATFORM_MAX_PADS) {
+        return;
+    }
+    PlatformPadBinds *b = &g_pad_binds[player - 1];
+    b->up = up;
+    b->down = down;
+    b->left = left;
+    b->right = right;
+    b->bt1 = bt1;
+    b->bt2 = bt2;
+    b->bt3 = bt3;
+    b->bt4 = bt4;
+    b->bt5 = bt5;
+    b->bt6 = bt6;
+    b->select = select;
+    b->start = start;
+    g_pad_binds_set = 1;
+}
+
+static void platform_key_or(int allegro_key, int pressed) {
+    if (pressed && allegro_key > 0 && allegro_key < 256) {
+        g_translated_key_state[allegro_key] = 1;
+    }
+}
+
+static void platform_apply_gamepad_to_keys(void) {
+    if (!g_pad_binds_set) {
+        return;
+    }
+
+    for (int p = 0; p < PLATFORM_MAX_PADS; p++) {
+        const PlatformPadBinds *b = &g_pad_binds[p];
+        int up = 0, down = 0, left = 0, right = 0;
+        int bt1 = 0, bt2 = 0, bt3 = 0, bt4 = 0, bt5 = 0, bt6 = 0;
+        int select = 0, start = 0;
+
+        SDL_GameController *pad = g_pads[p];
+        if (pad && SDL_GameControllerGetAttached(pad)) {
+            Sint16 axis_x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX);
+            Sint16 axis_y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY);
+
+            up = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_DPAD_UP) ||
+                 (axis_y < -PLATFORM_STICK_DEADZONE);
+            down = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_DPAD_DOWN) ||
+                   (axis_y > PLATFORM_STICK_DEADZONE);
+            left = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_DPAD_LEFT) ||
+                   (axis_x < -PLATFORM_STICK_DEADZONE);
+            right = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) ||
+                    (axis_x > PLATFORM_STICK_DEADZONE);
+
+            bt1 = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A);
+            bt2 = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B);
+            bt3 = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_X);
+            bt4 = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_Y);
+            bt5 = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
+            bt6 = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
+            select = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_BACK);
+            start = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_START);
+        } else if (g_joys[p] && SDL_JoystickGetAttached(g_joys[p])) {
+            SDL_Joystick *joy = g_joys[p];
+            Uint8 hat = SDL_JoystickGetHat(joy, 0);
+            Sint16 axis_x = SDL_JoystickGetNumAxes(joy) > 0 ? SDL_JoystickGetAxis(joy, 0) : 0;
+            Sint16 axis_y = SDL_JoystickGetNumAxes(joy) > 1 ? SDL_JoystickGetAxis(joy, 1) : 0;
+
+            up = (hat & SDL_HAT_UP) || (axis_y < -PLATFORM_STICK_DEADZONE);
+            down = (hat & SDL_HAT_DOWN) || (axis_y > PLATFORM_STICK_DEADZONE);
+            left = (hat & SDL_HAT_LEFT) || (axis_x < -PLATFORM_STICK_DEADZONE);
+            right = (hat & SDL_HAT_RIGHT) || (axis_x > PLATFORM_STICK_DEADZONE);
+
+            /* Common Switch/SDL button order for raw joysticks */
+            bt1 = SDL_JoystickGetButton(joy, 0);
+            bt2 = SDL_JoystickGetButton(joy, 1);
+            bt3 = SDL_JoystickGetButton(joy, 2);
+            bt4 = SDL_JoystickGetButton(joy, 3);
+            bt5 = SDL_JoystickGetButton(joy, 4);
+            bt6 = SDL_JoystickGetButton(joy, 5);
+            select = SDL_JoystickGetButton(joy, 6);
+            start = SDL_JoystickGetButton(joy, 7);
+        } else {
+            continue;
+        }
+
+        platform_key_or(b->up, up);
+        platform_key_or(b->down, down);
+        platform_key_or(b->left, left);
+        platform_key_or(b->right, right);
+        platform_key_or(b->bt1, bt1);
+        platform_key_or(b->bt2, bt2);
+        platform_key_or(b->bt3, bt3);
+        platform_key_or(b->bt4, bt4);
+        platform_key_or(b->bt5, bt5);
+        platform_key_or(b->bt6, bt6);
+        platform_key_or(b->select, select);
+        platform_key_or(b->start, start);
+
+        if (p == 0) {
+            platform_key_or(PKEY_ESC, select);
+            platform_key_or(PKEY_ENTER, start);
+            platform_key_or(PKEY_ENTER, bt1);
+        }
+    }
+}
+
 volatile char* platform_get_key_state(void) {
     // Update SDL events to refresh keyboard state
     SDL_PumpEvents();
@@ -459,11 +608,37 @@ volatile char* platform_get_key_state(void) {
     if (mouse_state & SDL_BUTTON(SDL_BUTTON_RIGHT)) platform_mouse_b |= 2;
     if (mouse_state & SDL_BUTTON(SDL_BUTTON_MIDDLE)) platform_mouse_b |= 4;
 
-    // Check for close button
+    // Check for close button / controller connect
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT && g_close_callback) {
             g_close_callback();
+        }
+        if (event.type == SDL_CONTROLLERDEVICEADDED) {
+            int slot = -1;
+            for (int i = 0; i < PLATFORM_MAX_PADS; i++) {
+                if (!g_pads[i]) {
+                    slot = i;
+                    break;
+                }
+            }
+            if (slot >= 0) {
+                SDL_GameController *pad = SDL_GameControllerOpen(event.cdevice.which);
+                if (pad) {
+                    g_pads[slot] = pad;
+                    printf("GameController P%d connected: %s\n", slot + 1, SDL_GameControllerName(pad));
+                }
+            }
+        }
+        if (event.type == SDL_CONTROLLERDEVICEREMOVED) {
+            for (int i = 0; i < PLATFORM_MAX_PADS; i++) {
+                if (g_pads[i] &&
+                    SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(g_pads[i])) == event.cdevice.which) {
+                    SDL_GameControllerClose(g_pads[i]);
+                    g_pads[i] = NULL;
+                    printf("GameController P%d disconnected\n", i + 1);
+                }
+            }
         }
     }
 
@@ -478,6 +653,8 @@ volatile char* platform_get_key_state(void) {
             g_translated_key_state[i] = g_sdl_key_state[scancode];
         }
     }
+
+    platform_apply_gamepad_to_keys();
 
     return g_translated_key_state;
 }

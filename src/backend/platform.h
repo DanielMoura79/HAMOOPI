@@ -161,6 +161,13 @@ void platform_install_int_ex(void (*callback)(void), int bps);
 // Get key state array
 volatile char* platform_get_key_state(void);
 
+/* Register Allegro-style key indices used by P1/P2 (from SETUP.ini).
+ * Gamepads OR into these slots each frame alongside the keyboard. */
+void platform_set_player_binds(int player,
+                               int up, int down, int left, int right,
+                               int bt1, int bt2, int bt3, int bt4, int bt5, int bt6,
+                               int select, int start);
+
 // Get screen bitmap for drawing
 PlatformBitmap* platform_get_screen(void);
 

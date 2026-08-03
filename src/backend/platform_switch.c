@@ -22,17 +22,12 @@ void platform_host_set_sdl_hints(void) {
 }
 
 uint32_t platform_host_extra_sdl_init_flags(void) {
-    return (uint32_t)(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
+    /* Joystick/gamecontroller already enabled in platform_init for all hosts. */
+    return 0;
 }
 
 void platform_host_post_sdl_init(void) {
-    /* Joy-Con / Pro Controller need an explicit open on Switch SDL. */
-    for (int i = 0; i < SDL_NumJoysticks(); i++) {
-        SDL_Joystick *joy = SDL_JoystickOpen(i);
-        if (!joy) {
-            fprintf(stderr, "SDL_JoystickOpen(%d) failed: %s\n", i, SDL_GetError());
-        }
-    }
+    /* Controllers are opened by platform_init. */
 }
 
 int platform_host_resolve_base_path(char *out, size_t out_sz) {

@@ -1093,6 +1093,13 @@ int load_configuration() {
     p2_select = get_config_int("P2_CONTROL", "P2_SELECT", 18);
     p2_start = get_config_int("P2_CONTROL", "P2_START", 20);
 
+    platform_set_player_binds(1, p1_up, p1_down, p1_left, p1_right,
+                              p1_bt1, p1_bt2, p1_bt3, p1_bt4, p1_bt5, p1_bt6,
+                              p1_select, p1_start);
+    platform_set_player_binds(2, p2_up, p2_down, p2_left, p2_right,
+                              p2_bt1, p2_bt2, p2_bt3, p2_bt4, p2_bt5, p2_bt6,
+                              p2_select, p2_start);
+
     //propriedades da paleta de cor
     P[1].DefineCorDaPaleta = 0;
     P[2].DefineCorDaPaleta = 0;
