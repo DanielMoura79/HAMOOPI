@@ -39,3 +39,16 @@ void platform_host_apply_display_defaults(int *width, int *height, int *fullscre
     (void)height;
     (void)fullscreen;
 }
+
+uint32_t platform_host_window_flags(void) {
+    return 0;
+}
+
+void platform_host_clamp_buffer_size(int *width, int *height) {
+    (void)width;
+    (void)height;
+}
+
+int platform_host_should_continue(void) {
+    return 1;
+}

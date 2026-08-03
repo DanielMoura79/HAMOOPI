@@ -1110,16 +1110,25 @@ int create_render_buffers() {
     //Snes [256x224]
     //CapcomCPS1 [384x224]
     //NeoGeo [320x224]
-    CREATE_BITMAP_CHECKED(bg_test, BACKGROUND_MAX_WIDTH, BACKGROUND_MAX_HEIGHT);
-    CREATE_BITMAP_CHECKED(bg_test_2x, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
-    CREATE_BITMAP_CHECKED(bufferx, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
+    int bg_w = BACKGROUND_MAX_WIDTH;
+    int bg_h = BACKGROUND_MAX_HEIGHT;
+    int buf_w = BUFFER_MAX_WIDTH;
+    int buf_h = BUFFER_MAX_HEIGHT;
+    platform_host_clamp_buffer_size(&bg_w, &bg_h);
+    platform_host_clamp_buffer_size(&buf_w, &buf_h);
+
+    CREATE_BITMAP_CHECKED(bg_test, bg_w, bg_h);
+    CREATE_BITMAP_CHECKED(bg_test_2x, buf_w, buf_h);
+    CREATE_BITMAP_CHECKED(bufferx, buf_w, buf_h);
     CREATE_BITMAP_CHECKED(LayerHUD, WindowResX, WindowResY);
     CREATE_BITMAP_CHECKED(LayerHUDa, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     CREATE_BITMAP_CHECKED(LayerHUDb, WindowResX, WindowResY);
 
+    /* Defer SprAtlas surfaces until LOAD_PLAYERS — preallocating 501*2*480*480
+     * ARGB buffers is ~900MB and OOMs Nintendo Switch (and wastes desktop RAM). */
     for (int ind = 0; ind < MAX_SPRITE_ATLAS; ind++) {
-        CREATE_BITMAP_CHECKED(P[1].SprAtlas[ind], SPRITE_SIZE, SPRITE_SIZE);
-        CREATE_BITMAP_CHECKED(P[2].SprAtlas[ind], SPRITE_SIZE, SPRITE_SIZE);
+        P[1].SprAtlas[ind] = NULL;
+        P[2].SprAtlas[ind] = NULL;
     }
 
     CREATE_BITMAP_CHECKED(P[1].Spr, SPRITE_SIZE, SPRITE_SIZE);
@@ -1730,7 +1739,7 @@ int main() {
     // Initialize frame timing for 60 FPS
     frame_start_time = SDL_GetTicks64();
 
-    while (sair == 0) {
+    while (sair == 0 && platform_host_should_continue()) {
         // Start of frame timing
         Uint64 frame_begin = SDL_GetTicks64();
         

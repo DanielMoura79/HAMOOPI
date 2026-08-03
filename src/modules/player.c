@@ -80,14 +80,33 @@ void LOAD_PLAYERS() {
                 if (indAnim < 10) { sprintf(txt, "data/chars/%s/%d_0%d.png", P[indPlayer].Name, indState, indAnim); }
                 if (indAnim >= 10) { sprintf(txt, "data/chars/%s/%d_%d.png", P[indPlayer].Name, indState, indAnim); }
                 if (exists(txt)) {
+                    /*COLOCA A IMAGENS NA MEMORIA*/
+                    BITMAP *Spr_Aux = load_bitmap(txt, NULL);
+                    if (!Spr_Aux) {
+                        indAnim = 29; /* stop this state strip on missing/corrupt frame */
+                        continue;
+                    }
+
+                    int atlas_i = P[indPlayer].TotalDeImagensUtilizadas + 1;
+                    if (atlas_i < 0 || atlas_i >= MAX_SPRITE_ATLAS) {
+                        destroy_bitmap(Spr_Aux);
+                        indAnim = 29;
+                        continue;
+                    }
+                    if (!P[indPlayer].SprAtlas[atlas_i]) {
+                        P[indPlayer].SprAtlas[atlas_i] = create_bitmap(SPRITE_SIZE, SPRITE_SIZE);
+                    }
+                    if (!P[indPlayer].SprAtlas[atlas_i]) {
+                        destroy_bitmap(Spr_Aux);
+                        indAnim = 29;
+                        continue;
+                    }
+
                     P[indPlayer].TotalDeFramesMov[indState]++; //contagem de numero de frames de cada State (Movimento)
                     P[indPlayer].TotalDeImagensUtilizadas++; //contagem total da quantidade de frames deste personagem
-
-                    /*COLOCA A IMAGENS NA MEMORIA*/
-                    BITMAP *Spr_Aux = create_bitmap(480, 480);
-                    Spr_Aux = load_bitmap(txt, NULL);
-                    P[indPlayer].SprAtlas[P[indPlayer].TotalDeImagensUtilizadas]->w = Spr_Aux->w;
-                    P[indPlayer].SprAtlas[P[indPlayer].TotalDeImagensUtilizadas]->h = Spr_Aux->h;
+                    clear_to_color(P[indPlayer].SprAtlas[atlas_i], makecol(255, 0, 255));
+                    P[indPlayer].SprAtlas[atlas_i]->w = Spr_Aux->w;
+                    P[indPlayer].SprAtlas[atlas_i]->h = Spr_Aux->h;
 
                     //--!	PALETA DE COR
                     BITMAP *P1_Pallete = create_bitmap(32, 10);
@@ -253,8 +272,18 @@ void LOAD_PLAYERS() {
     for (int ind = 1; ind <= 2; ind++) {
         if (P[ind].TotalDeImagensUtilizadas == -1) {
             P[ind].TotalDeImagensUtilizadas = 0;
-            BITMAP *Spr_Aux = create_bitmap(480, 480);
-            Spr_Aux = load_bitmap("data/system/char_generic2x.png", NULL);
+            BITMAP *Spr_Aux = load_bitmap("data/system/char_generic2x.png", NULL);
+            if (!Spr_Aux) {
+                continue;
+            }
+            if (!P[ind].SprAtlas[0]) {
+                P[ind].SprAtlas[0] = create_bitmap(SPRITE_SIZE, SPRITE_SIZE);
+            }
+            if (!P[ind].SprAtlas[0]) {
+                destroy_bitmap(Spr_Aux);
+                continue;
+            }
+            clear_to_color(P[ind].SprAtlas[0], makecol(255, 0, 255));
             P[ind].SprAtlas[0]->w = Spr_Aux->w;
             P[ind].SprAtlas[0]->h = Spr_Aux->h;
             blit(Spr_Aux, P[ind].SprAtlas[0], 0, 0, 0, 0, Spr_Aux->w, Spr_Aux->h);

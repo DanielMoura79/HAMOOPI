@@ -78,3 +78,22 @@ void platform_host_apply_display_defaults(int *width, int *height, int *fullscre
         *fullscreen = 1;
     }
 }
+
+uint32_t platform_host_window_flags(void) {
+    /* Native dock/handheld size; Switch SDL presents as fullscreen display. */
+    return (uint32_t)SDL_WINDOW_FULLSCREEN;
+}
+
+void platform_host_clamp_buffer_size(int *width, int *height) {
+    /* Avoid 2560x1920 scratch buffers (~40MB+); 2x 640x480 gameplay fits here. */
+    if (width && *width > 1280) {
+        *width = 1280;
+    }
+    if (height && *height > 960) {
+        *height = 960;
+    }
+}
+
+int platform_host_should_continue(void) {
+    return appletMainLoop() ? 1 : 0;
+}

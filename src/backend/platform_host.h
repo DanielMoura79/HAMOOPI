@@ -34,4 +34,13 @@ void platform_host_adjust_gfx_mode(int *mode, int *width, int *height);
 /* Override display settings after reading SETUP.ini (main). */
 void platform_host_apply_display_defaults(int *width, int *height, int *fullscreen);
 
+/* Extra SDL window flags (beyond SDL_WINDOW_SHOWN). */
+uint32_t platform_host_window_flags(void);
+
+/* Cap software buffer sizes (0 = use engine defaults). */
+void platform_host_clamp_buffer_size(int *width, int *height);
+
+/* Per-frame: return 0 to quit (e.g. applet exit on Switch). */
+int platform_host_should_continue(void);
+
 #endif /* PLATFORM_HOST_H */

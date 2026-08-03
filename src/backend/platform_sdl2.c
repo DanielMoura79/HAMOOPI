@@ -331,6 +331,7 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
     Uint32 flags = SDL_WINDOW_SHOWN;
 
     platform_host_adjust_gfx_mode(&mode, &width, &height);
+    flags |= platform_host_window_flags();
 
     if (mode == PGFX_AUTODETECT_FULLSCREEN) {
         flags |= SDL_WINDOW_FULLSCREEN;
@@ -374,9 +375,11 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
         return -1;
     }
 
-    // Create renderer with hardware acceleration
-    // Note: PRESENTVSYNC removed - let game loop control frame timing
+    // Prefer accelerated; fall back to software (important on some Switch builds).
     g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
+    if (!g_renderer) {
+        g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_SOFTWARE);
+    }
     if (!g_renderer) {
         fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
         SDL_DestroyWindow(g_window);
@@ -1030,14 +1033,21 @@ void platform_textprintf_centre_ex(PlatformBitmap *bitmap, PlatformFont *font,
 // ============================================================================
 
 int platform_install_sound(int digi, int midi, const char *cfg) {
+    (void)digi;
+    (void)midi;
+    (void)cfg;
+
     if (TTF_Init() < 0) {
         fprintf(stderr, "TTF_Init failed: %s\n", TTF_GetError());
         return -1;
     }
 
-    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-        fprintf(stderr, "Mix_OpenAudio failed: %s\n", Mix_GetError());
-        return -1;
+    /* platform_init may already have opened audio; do not fail the boot path. */
+    if (Mix_QuerySpec(NULL, NULL, NULL) == 0) {
+        if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
+            fprintf(stderr, "Mix_OpenAudio failed: %s\n", Mix_GetError());
+            /* Continue without audio rather than aborting startup. */
+        }
     }
 
     const char *driver = SDL_GetCurrentAudioDriver();
