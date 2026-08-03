@@ -211,6 +211,9 @@ void platform_draw_sprite_v_flip(PlatformBitmap *dest, PlatformBitmap *src, int 
 // Draw sprite with horizontal and vertical flip
 void platform_draw_sprite_vh_flip(PlatformBitmap *dest, PlatformBitmap *src, int x, int y);
 
+// Replace all non-transparent pixels with fill color (fast shadow silhouette)
+void platform_silhouette_nontransparent(PlatformBitmap *bitmap, PlatformColor transparent, PlatformColor fill);
+
 // Rotate sprite
 void platform_rotate_sprite(PlatformBitmap *dest, PlatformBitmap *src,
                            int x, int y, int angle);

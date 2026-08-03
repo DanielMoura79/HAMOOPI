@@ -1871,11 +1871,10 @@ int main() {
         //////////////////////////////
         if (GamePlayMode == 0) { stretch_blit(bufferx, screen, 0, 0, GAME_BASE_WIDTH, GAME_BASE_HEIGHT, 0, 0, screen->w, screen->h); }
         if (GamePlayMode == 1) {
-            masked_stretch_blit(LayerHUDa, LayerHUDb, 0, 0, LayerHUDa->w, LayerHUDa->h, 0, 0, LayerHUDb->w,
-                                LayerHUDb->h);
-            stretch_blit(LayerHUDb, screen, 0, 0, LayerHUDb->w, LayerHUDb->h, 0, 0, screen->w, screen->h);
-            //resolucao adaptativa
-            //draw_sprite(screen, LayerHUDb, 0, 0); //PS: desativado, resolucao fixa em 640x480, stretch_blit funciona melhor
+            // LayerHUDa is already composited at base res; scale once to the window.
+            // Clear screen first so color-keyed holes cannot leave the previous frame.
+            clear_to_color(screen, COLOR_BLACK);
+            stretch_blit(LayerHUDa, screen, 0, 0, LayerHUDa->w, LayerHUDa->h, 0, 0, screen->w, screen->h);
         }
         //show_mouse(screen);
 
@@ -1893,7 +1892,6 @@ int main() {
         clear(LayerHUD);
         clear_to_color(LayerHUD, COLOR_TRANSPARENT);
         clear_to_color(LayerHUDa, COLOR_TRANSPARENT);
-        clear_to_color(LayerHUDb, COLOR_TRANSPARENT);
         clear(bufferx);
     } //(while sair==0)
 

@@ -3,6 +3,10 @@
 void LOAD_PLAYERS() {
     //conta as imagens dos players, abastece o total de frames de cada movimento
     char txt[50] = "";
+    P[1].SprCacheIndex = -1;
+    P[2].SprCacheIndex = -1;
+    Fireball[1].SprCacheIndex = -1;
+    Fireball[2].SprCacheIndex = -1;
     for (int indPlayer = 1; indPlayer <= 2; indPlayer++) {
         P[indPlayer].TotalDeImagensUtilizadas = -1;
         for (int indState = 100; indState <= 999; indState++) {

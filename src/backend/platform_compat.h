@@ -164,6 +164,8 @@
 #define draw_sprite_h_flip(dest, src, x, y) platform_draw_sprite_h_flip(dest, src, x, y)
 #define draw_sprite_v_flip(dest, src, x, y) platform_draw_sprite_v_flip(dest, src, x, y)
 #define draw_sprite_vh_flip(dest, src, x, y) platform_draw_sprite_vh_flip(dest, src, x, y)
+#define silhouette_nontransparent(bmp, transparent, fill) \
+    platform_silhouette_nontransparent(bmp, transparent, fill)
 #define rotate_sprite(dest, src, x, y, angle) platform_rotate_sprite(dest, src, x, y, angle)
 #define pivot_sprite(dest, src, x, y, cx, cy, angle) \
     platform_pivot_sprite(dest, src, x, y, cx, cy, angle)

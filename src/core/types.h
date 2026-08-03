@@ -38,6 +38,7 @@ struct FireballsDEF {
     int XAlign;
     int YAlign;
     int IndexAnim;
+    int SprCacheIndex;
     int State;
     char State_s[4];
     int StartFrame;
@@ -118,6 +119,7 @@ struct PlayerDEF {
     char State_chs[99];
     int TotalStates;
     int IndexAnim;
+    int SprCacheIndex;
     int StartFrame;
     int MovStartFrame;
     int TotalFrames;

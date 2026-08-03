@@ -24,6 +24,44 @@ static void (*g_close_callback)(void) = NULL;
 static int g_drawing_mode = PDRAW_MODE_SOLID;
 static int g_trans_alpha = 255;
 
+// Reusable flip scratch buffers (avoid alloc/free every call)
+static SDL_Surface *g_hflip_surface = NULL;
+static SDL_Surface *g_vflip_surface = NULL;
+static SDL_Surface *g_vhflip_surface = NULL;
+static SDL_PixelFormat *g_argb8888_format = NULL;
+
+static SDL_PixelFormat *get_argb8888_format(void) {
+    if (!g_argb8888_format) {
+        g_argb8888_format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
+    }
+    return g_argb8888_format;
+}
+
+static SDL_Surface *ensure_scratch_surface(SDL_Surface **slot, int w, int h) {
+    if (!slot) {
+        return NULL;
+    }
+    if (*slot && ((*slot)->w < w || (*slot)->h < h)) {
+        SDL_FreeSurface(*slot);
+        *slot = NULL;
+    }
+    if (!*slot) {
+        *slot = SDL_CreateRGBSurface(0, w, h, 32,
+                                     0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+    }
+    return *slot;
+}
+
+static void copy_colorkey(SDL_Surface *src, SDL_Surface *dst) {
+    if (!src || !dst) {
+        return;
+    }
+    Uint32 key = 0;
+    if (SDL_GetColorKey(src, &key) == 0) {
+        SDL_SetColorKey(dst, SDL_TRUE, key);
+    }
+}
+
 // Helper function to update screen using renderer and texture
 static void update_screen_with_renderer(void) {
     if (g_screen && g_screen->surface && g_renderer && g_screen_texture) {
@@ -435,9 +473,10 @@ void platform_clear_to_color(PlatformBitmap *bitmap, PlatformColor color) {
 }
 
 void platform_draw_sprite(PlatformBitmap *dest, PlatformBitmap *src, int x, int y) {
-    if (dest && dest->surface && src && ((SDL_Surface*)src->surface)) {
+    if (dest && dest->surface && src && src->surface && src->w > 0 && src->h > 0) {
+        SDL_Rect src_rect = { 0, 0, src->w, src->h };
         SDL_Rect dest_rect = { x, y, src->w, src->h };
-        SDL_BlitSurface(((SDL_Surface*)src->surface), NULL, dest->surface, &dest_rect);
+        SDL_BlitSurface((SDL_Surface*)src->surface, &src_rect, (SDL_Surface*)dest->surface, &dest_rect);
     }
 }
 
@@ -453,109 +492,152 @@ void platform_stretch_blit(PlatformBitmap *src, PlatformBitmap *dest,
 
 void platform_blit(PlatformBitmap *src, PlatformBitmap *dest,
                   int src_x, int src_y, int dest_x, int dest_y, int w, int h) {
-    if (src && src->surface && dest && dest->surface) {
-        // Clear destination surface if blitting to the top-left corner (0,0)
-        // This prevents artifacts when reusing sprite buffers across frames
+    if (src && src->surface && dest && dest->surface && w > 0 && h > 0) {
+        SDL_Surface *dest_surf = (SDL_Surface*)dest->surface;
+
+        // When replacing a full sprite buffer, clear with the color key first.
+        // SDL color-key blit skips transparent source pixels, so without this
+        // the previous frame remains visible in those holes (ghost trail).
         if (dest_x == 0 && dest_y == 0 && src_x == 0 && src_y == 0) {
-            SDL_FillRect((SDL_Surface*)dest->surface, NULL,
-                         SDL_MapRGBA(((SDL_Surface*)dest->surface)->format, 0, 0, 0, 0));
+            Uint32 magenta = SDL_MapRGB(dest_surf->format, 255, 0, 255);
+            SDL_FillRect(dest_surf, NULL, magenta);
+            SDL_SetColorKey(dest_surf, SDL_TRUE, magenta);
         }
 
         SDL_Rect src_rect = { src_x, src_y, w, h };
         SDL_Rect dest_rect = { dest_x, dest_y, w, h };
-        SDL_BlitSurface((SDL_Surface*)src->surface, &src_rect, (SDL_Surface*)dest->surface, &dest_rect);
+        SDL_BlitSurface((SDL_Surface*)src->surface, &src_rect, dest_surf, &dest_rect);
     }
 }
 
 void platform_masked_blit(PlatformBitmap *src, PlatformBitmap *dest,
                          int src_x, int src_y, int dest_x, int dest_y, int w, int h) {
-    // SDL2 blit is already masked by alpha channel
+    // SDL2 blit is already masked by color key / alpha
     platform_blit(src, dest, src_x, src_y, dest_x, dest_y, w, h);
 }
 
 void platform_draw_sprite_h_flip(PlatformBitmap *dest, PlatformBitmap *src, int x, int y) {
-    if (dest && dest->surface && src && ((SDL_Surface*)src->surface)) {
-        // Create flipped surface
-        SDL_Surface *flipped = SDL_CreateRGBSurface(0, src->w, src->h, 32,
-                                                     0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
-        if (flipped) {
-            // Manual horizontal flip
-            SDL_Surface *src_surf = (SDL_Surface*)((SDL_Surface*)src->surface);
-            SDL_LockSurface(src_surf);
-            SDL_LockSurface(flipped);
+    if (!dest || !dest->surface || !src || !src->surface || src->w <= 0 || src->h <= 0) {
+        return;
+    }
 
-            for (int i = 0; i < src->h; i++) {
-                for (int j = 0; j < src->w; j++) {
-                    Uint32 *src_pixel = (Uint32*)((Uint8*)src_surf->pixels + i * src_surf->pitch + j * 4);
-                    Uint32 *dst_pixel = (Uint32*)((Uint8*)flipped->pixels + i * flipped->pitch + (src->w - 1 - j) * 4);
-                    *dst_pixel = *src_pixel;
-                }
-            }
+    SDL_Surface *src_surf = (SDL_Surface*)src->surface;
+    SDL_Surface *flipped = ensure_scratch_surface(&g_hflip_surface, src->w, src->h);
+    if (!flipped) {
+        return;
+    }
 
-            SDL_UnlockSurface(flipped);
-            SDL_UnlockSurface(src_surf);
+    SDL_LockSurface(src_surf);
+    SDL_LockSurface(flipped);
 
-            SDL_Rect dest_rect = { x, y, src->w, src->h };
-            SDL_BlitSurface(flipped, NULL, dest->surface, &dest_rect);
-            SDL_FreeSurface(flipped);
+    const int w = src->w;
+    const int h = src->h;
+    for (int i = 0; i < h; i++) {
+        Uint32 *src_row = (Uint32*)((Uint8*)src_surf->pixels + i * src_surf->pitch);
+        Uint32 *dst_row = (Uint32*)((Uint8*)flipped->pixels + i * flipped->pitch);
+        for (int j = 0; j < w; j++) {
+            dst_row[w - 1 - j] = src_row[j];
         }
     }
+
+    SDL_UnlockSurface(flipped);
+    SDL_UnlockSurface(src_surf);
+
+    copy_colorkey(src_surf, flipped);
+
+    SDL_Rect src_rect = { 0, 0, w, h };
+    SDL_Rect dest_rect = { x, y, w, h };
+    SDL_BlitSurface(flipped, &src_rect, (SDL_Surface*)dest->surface, &dest_rect);
 }
 
 void platform_draw_sprite_v_flip(PlatformBitmap *dest, PlatformBitmap *src, int x, int y) {
-    if (dest && dest->surface && src && ((SDL_Surface*)src->surface)) {
-        // Create flipped surface
-        SDL_Surface *flipped = SDL_CreateRGBSurface(0, src->w, src->h, 32,
-                                                     0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
-        if (flipped) {
-            // Manual vertical flip
-            SDL_Surface *src_surf = (SDL_Surface*)((SDL_Surface*)src->surface);
-            SDL_LockSurface(src_surf);
-            SDL_LockSurface(flipped);
-
-            for (int i = 0; i < src->h; i++) {
-                memcpy((Uint8*)flipped->pixels + (src->h - 1 - i) * flipped->pitch,
-                       (Uint8*)src_surf->pixels + i * src_surf->pitch,
-                       src->w * 4);
-            }
-
-            SDL_UnlockSurface(flipped);
-            SDL_UnlockSurface(src_surf);
-
-            SDL_Surface *dest_surf = (SDL_Surface*)dest->surface;
-            SDL_Rect dest_rect = { x, y, src->w, src->h };
-            SDL_BlitSurface(flipped, NULL, dest_surf, &dest_rect);
-            SDL_FreeSurface(flipped);
-        }
+    if (!dest || !dest->surface || !src || !src->surface || src->w <= 0 || src->h <= 0) {
+        return;
     }
+
+    SDL_Surface *src_surf = (SDL_Surface*)src->surface;
+    SDL_Surface *flipped = ensure_scratch_surface(&g_vflip_surface, src->w, src->h);
+    if (!flipped) {
+        return;
+    }
+
+    SDL_LockSurface(src_surf);
+    SDL_LockSurface(flipped);
+
+    const int w = src->w;
+    const int h = src->h;
+    const size_t row_bytes = (size_t)w * 4;
+    for (int i = 0; i < h; i++) {
+        memcpy((Uint8*)flipped->pixels + (h - 1 - i) * flipped->pitch,
+               (Uint8*)src_surf->pixels + i * src_surf->pitch,
+               row_bytes);
+    }
+
+    SDL_UnlockSurface(flipped);
+    SDL_UnlockSurface(src_surf);
+
+    copy_colorkey(src_surf, flipped);
+
+    SDL_Rect src_rect = { 0, 0, w, h };
+    SDL_Rect dest_rect = { x, y, w, h };
+    SDL_BlitSurface(flipped, &src_rect, (SDL_Surface*)dest->surface, &dest_rect);
 }
 
 void platform_draw_sprite_vh_flip(PlatformBitmap *dest, PlatformBitmap *src, int x, int y) {
-    if (dest && dest->surface && src && ((SDL_Surface*)src->surface)) {
-        // Create flipped surface
-        SDL_Surface *flipped = SDL_CreateRGBSurface(0, src->w, src->h, 32,
-                                                     0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
-        if (flipped) {
-            // Manual horizontal and vertical flip
-            SDL_LockSurface(((SDL_Surface*)src->surface));
-            SDL_LockSurface(flipped);
+    if (!dest || !dest->surface || !src || !src->surface || src->w <= 0 || src->h <= 0) {
+        return;
+    }
 
-            for (int i = 0; i < src->h; i++) {
-                for (int j = 0; j < src->w; j++) {
-                    Uint32 *src_pixel = (Uint32*)((Uint8*)((SDL_Surface*)src->surface)->pixels + i * ((SDL_Surface*)src->surface)->pitch + j * 4);
-                    Uint32 *dst_pixel = (Uint32*)((Uint8*)flipped->pixels + (src->h - 1 - i) * flipped->pitch + (src->w - 1 - j) * 4);
-                    *dst_pixel = *src_pixel;
-                }
-            }
+    SDL_Surface *src_surf = (SDL_Surface*)src->surface;
+    SDL_Surface *flipped = ensure_scratch_surface(&g_vhflip_surface, src->w, src->h);
+    if (!flipped) {
+        return;
+    }
 
-            SDL_UnlockSurface(flipped);
-            SDL_UnlockSurface(((SDL_Surface*)src->surface));
+    SDL_LockSurface(src_surf);
+    SDL_LockSurface(flipped);
 
-            SDL_Rect dest_rect = { x, y, src->w, src->h };
-            SDL_BlitSurface(flipped, NULL, dest->surface, &dest_rect);
-            SDL_FreeSurface(flipped);
+    const int w = src->w;
+    const int h = src->h;
+    for (int i = 0; i < h; i++) {
+        Uint32 *src_row = (Uint32*)((Uint8*)src_surf->pixels + i * src_surf->pitch);
+        Uint32 *dst_row = (Uint32*)((Uint8*)flipped->pixels + (h - 1 - i) * flipped->pitch);
+        for (int j = 0; j < w; j++) {
+            dst_row[w - 1 - j] = src_row[j];
         }
     }
+
+    SDL_UnlockSurface(flipped);
+    SDL_UnlockSurface(src_surf);
+
+    copy_colorkey(src_surf, flipped);
+
+    SDL_Rect src_rect = { 0, 0, w, h };
+    SDL_Rect dest_rect = { x, y, w, h };
+    SDL_BlitSurface(flipped, &src_rect, (SDL_Surface*)dest->surface, &dest_rect);
+}
+
+void platform_silhouette_nontransparent(PlatformBitmap *bitmap, PlatformColor transparent, PlatformColor fill) {
+    if (!bitmap || !bitmap->surface || bitmap->w <= 0 || bitmap->h <= 0) {
+        return;
+    }
+
+    SDL_Surface *surf = (SDL_Surface*)bitmap->surface;
+    SDL_LockSurface(surf);
+
+    const Uint32 transparent_rgb = transparent & 0x00FFFFFF;
+    const int w = bitmap->w;
+    const int h = bitmap->h;
+    for (int y = 0; y < h; y++) {
+        Uint32 *row = (Uint32*)((Uint8*)surf->pixels + y * surf->pitch);
+        for (int x = 0; x < w; x++) {
+            if ((row[x] & 0x00FFFFFF) != transparent_rgb) {
+                row[x] = fill;
+            }
+        }
+    }
+
+    SDL_UnlockSurface(surf);
 }
 
 void platform_rotate_sprite(PlatformBitmap *dest, PlatformBitmap *src,
@@ -720,7 +802,7 @@ void platform_circlefill(PlatformBitmap *bitmap, int x, int y, int radius, Platf
 }
 
 PlatformColor platform_makecol(int r, int g, int b) {
-    return SDL_MapRGB(SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888), r, g, b);
+    return SDL_MapRGB(get_argb8888_format(), r, g, b);
 }
 
 int platform_bitmap_width(PlatformBitmap *bitmap) {
