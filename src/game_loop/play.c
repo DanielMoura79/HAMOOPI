@@ -3326,13 +3326,9 @@ void GameLoop_GamePlayMode() {
         if (Atuador2 == 1) { Atuador2 = 0; }
 
         //localiza a linha especifica no TableAtlas
-        int line = 0;
-        for (int indx = 0; indx <= 500; indx++) {
-            if (P[ind].State == P[ind].TableAtlas[indx][0]
-                && P[ind].IndexAnim == P[ind].TableAtlas[indx][1]) {
-                line = P[ind].TableAtlas[indx][2];
-            }
-            if (line != 0) break;
+        int line = FindAtlasLine(ind, P[ind].State, P[ind].IndexAnim);
+        if (line < 0) {
+            continue;
         }
 
         //somente aplica os atuadores do 2 frame em diante da animacao
@@ -3432,10 +3428,10 @@ void GameLoop_GamePlayMode() {
     // DESENHA PERSONAGENS NA TELA --------------------------------------------
     ///////////////////////////////////////////////////////////////////////////
 
-    //desenha o cenario em render 2X em bufferx
-    bufferx->w = bg_test->w * 2;
-    bufferx->h = bg_test->h * 2;
-    stretch_blit(bg_test, bufferx, 0, 0, bg_test->w, bg_test->h, 0, 0, bufferx->w, bufferx->h);
+    //desenha o cenario em render 2X em bufferx (BG ja pre-escalado)
+    bufferx->w = bg_test_2x->w;
+    bufferx->h = bg_test_2x->h;
+    blit(bg_test_2x, bufferx, 0, 0, 0, 0, bg_test_2x->w, bg_test_2x->h);
 
     //---VScreen+Zoom---//
 
@@ -3562,16 +3558,16 @@ void GameLoop_GamePlayMode() {
         //[ind][0] State
         //[ind][1] Anim
         //[ind][2] TotalDeImagensUtilizadas (numero desta imagem no total de imagens do char)
-        carga = 0;
-        for (int ind = 0; ind <= 500; ind++) {
-            if (P[indx].State == P[indx].TableAtlas[ind][0]
-                && P[indx].IndexAnim == P[indx].TableAtlas[ind][1]) {
-                carga = P[indx].TableAtlas[ind][2];
-            }
-            if (carga != 0) break;
+        carga = FindAtlasLine(indx, P[indx].State, P[indx].IndexAnim);
+        if (carga < 0) {
+            carga = 0;
         }
-        //depois, pega a imagem SprAtlas correspondente ao indexador, e a coloca em P[n].Spr
-        blit(P[indx].SprAtlas[carga], P[indx].Spr, 0, 0, 0, 0, P[indx].SprAtlas[carga]->w, P[indx].SprAtlas[carga]->h);
+        // copia do atlas apenas quando o frame muda
+        if (carga != P[indx].SprCacheIndex) {
+            blit(P[indx].SprAtlas[carga], P[indx].Spr, 0, 0, 0, 0,
+                 P[indx].SprAtlas[carga]->w, P[indx].SprAtlas[carga]->h);
+            P[indx].SprCacheIndex = carga;
+        }
         P[indx].Spr->w = P[indx].SprAtlas[carga]->w;
         P[indx].Spr->h = P[indx].SprAtlas[carga]->h;
         P[indx].Altura = P[indx].Spr->h;
@@ -3583,46 +3579,32 @@ void GameLoop_GamePlayMode() {
     }
 
     if (op_desenhar_sombras == 1) {
-        int x, y;
+        const int magenta = makecol(255, 0, 255);
+        const int black = makecol(0, 0, 0);
+
         //sombra p1 preparacao
-        clear_to_color(P1_Sombra, makecol(255, 0, 255));
-        clear_to_color(P1_Sombra_Aux, makecol(255, 0, 255));
+        clear_to_color(P1_Sombra, magenta);
+        clear_to_color(P1_Sombra_Aux, magenta);
         P1_Sombra->w = P[1].Spr->w;
         P1_Sombra->h = P[1].Spr->h / 5;
-        stretch_sprite(P1_Sombra, P[1].Spr, 0, 0, P[1].Spr->w, P[1].Spr->h/5);
-        for (y = 0; y < P1_Sombra->h; y++) {
-            for (x = 0; x < P1_Sombra->w; x++) {
-                if (getpixel(P1_Sombra, x, y) != makecol(255, 000, 255))
-                    putpixel(P1_Sombra, x, y, makecol(000,000,000));
-            }
-        }
+        stretch_sprite(P1_Sombra, P[1].Spr, 0, 0, P[1].Spr->w, P[1].Spr->h / 5);
+        silhouette_nontransparent(P1_Sombra, magenta, black);
         P1_Sombra_Aux->w = P1_Sombra->w;
         P1_Sombra_Aux->h = P1_Sombra->h;
-        ///*debug temp*/clear_to_color(P1_Sombra_Aux, makecol(255, 255, 255));
-        ///*debug temp*/line( P1_Sombra_Aux, 0, 0, P1_Sombra_Aux->w, P1_Sombra_Aux->h, makecol(000,000,000) );
-        ///*debug temp*/line( P1_Sombra_Aux, 0, P1_Sombra_Aux->h, P1_Sombra_Aux->w, 0, makecol(000,000,000) );
         if (P[1].Visible == 1) {
             if (P[1].Lado == 1) { draw_sprite(P1_Sombra_Aux, P1_Sombra, 0, 0); }
             if (P[1].Lado == -1) { draw_sprite_h_flip(P1_Sombra_Aux, P1_Sombra, 0, 0); }
         }
 
         //sombra p2 preparacao
-        clear_to_color(P2_Sombra, makecol(255, 0, 255));
-        clear_to_color(P2_Sombra_Aux, makecol(255, 0, 255));
+        clear_to_color(P2_Sombra, magenta);
+        clear_to_color(P2_Sombra_Aux, magenta);
         P2_Sombra->w = P[2].Spr->w;
         P2_Sombra->h = P[2].Spr->h / 5;
-        stretch_sprite(P2_Sombra, P[2].Spr, 0, 0, P[2].Spr->w, P[2].Spr->h/5);
-        for (y = 0; y < P2_Sombra->h; y++) {
-            for (x = 0; x < P2_Sombra->w; x++) {
-                if (getpixel(P2_Sombra, x, y) != makecol(255, 000, 255))
-                    putpixel(P2_Sombra, x, y, makecol(000,000,000));
-            }
-        }
+        stretch_sprite(P2_Sombra, P[2].Spr, 0, 0, P[2].Spr->w, P[2].Spr->h / 5);
+        silhouette_nontransparent(P2_Sombra, magenta, black);
         P2_Sombra_Aux->w = P2_Sombra->w;
         P2_Sombra_Aux->h = P2_Sombra->h;
-        ///*debug temp*/clear_to_color(P2_Sombra_Aux, makecol(255, 255, 255));
-        ///*debug temp*/line( P2_Sombra_Aux, 0, 0, P2_Sombra_Aux->w, P2_Sombra_Aux->h, makecol(000,000,000) );
-        ///*debug temp*/line( P2_Sombra_Aux, 0, P2_Sombra_Aux->h, P2_Sombra_Aux->w, 0, makecol(000,000,000) );
         if (P[2].Visible == 1) {
             if (P[1].Lado == -1) { draw_sprite(P2_Sombra_Aux, P2_Sombra, 0, 0); }
             if (P[1].Lado == 1) { draw_sprite_h_flip(P2_Sombra_Aux, P2_Sombra, 0, 0); }
@@ -3707,18 +3689,16 @@ void GameLoop_GamePlayMode() {
     for (int ind = 1; ind <= 2; ind++) {
         if (P[ind].QtdeMagias > 0) {
             //primeiro, encontra na TableAtlas o indexador correspondente a imagem que vai ser carregada
-            carga = 0;
-            for (int indx = 0; indx <= 500; indx++) {
-                if (Fireball[ind].State == P[ind].TableAtlas[indx][0]
-                    && Fireball[ind].IndexAnim == P[ind].TableAtlas[indx][1]) {
-                    carga = P[ind].TableAtlas[indx][2];
-                }
-                if (carga != 0) break;
+            carga = FindAtlasLine(ind, Fireball[ind].State, Fireball[ind].IndexAnim);
+            if (carga < 0) {
+                carga = 0;
             }
-            //depois, pega a imagem SprAtlas correspondente ao indexador, e a coloca em Fireball[n].Spr
-            //precisa otimizar, pois nao é reamente necessario fazer  blit toda hora, apenas na hora de mudar o frame de animacao
-            blit(P[ind].SprAtlas[carga], Fireball[ind].Spr, 0, 0, 0, 0, P[ind].SprAtlas[carga]->w,
-                 P[ind].SprAtlas[carga]->h);
+            //blit apenas quando o frame da fireball muda
+            if (carga != Fireball[ind].SprCacheIndex) {
+                blit(P[ind].SprAtlas[carga], Fireball[ind].Spr, 0, 0, 0, 0, P[ind].SprAtlas[carga]->w,
+                     P[ind].SprAtlas[carga]->h);
+                Fireball[ind].SprCacheIndex = carga;
+            }
             Fireball[ind].Spr->w = P[ind].SprAtlas[carga]->w;
             Fireball[ind].Spr->h = P[ind].SprAtlas[carga]->h;
         }
@@ -4383,7 +4363,6 @@ void GameLoop_GamePlayMode() {
     /////////////////////////////////
 
     stretch_blit(bufferx, LayerHUDa, VScreen_x, VScreen_y, VScreen_x2, VScreen_y2, 0, 0, LayerHUDa->w, LayerHUDa->h);
-    stretch_blit(bufferx, LayerHUDb, VScreen_x, VScreen_y, VScreen_x2, VScreen_y2, 0, 0, LayerHUDb->w, LayerHUDb->h);
 
     /////////////////////////////////////////////////////////////////////////////
     // DEBUG --------------------------------------------------------------[**08]

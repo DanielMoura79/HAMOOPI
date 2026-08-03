@@ -831,6 +831,7 @@ MIDI *bgm_select_screen = NULL;
 MIDI *bgm_versus_mode = NULL;
 
 BITMAP *bg_test = NULL;
+BITMAP *bg_test_2x = NULL;
 BITMAP *bg_hamoopi[9];
 
 BITMAP *bufferx = NULL;
@@ -1045,8 +1046,8 @@ int load_configuration() {
     //define se resolucao é fullscreen
     ModoFullscreen = get_config_int("CONFIG", "FullScreen", 0);
     //ajusta a tela com as novas configuracoes
-    if (ModoFullscreen == 1) { set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, 0, 0); }
-    if (ModoFullscreen == 0) { set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, 0, 0); }
+    if (ModoFullscreen == 1) { set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
+    if (ModoFullscreen == 0) { set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
     //opcao de framedata
     op_ShowFrameData = get_config_int("CONFIG", "frame_data", 0);
 
@@ -1108,6 +1109,7 @@ int create_render_buffers() {
     //CapcomCPS1 [384x224]
     //NeoGeo [320x224]
     CREATE_BITMAP_CHECKED(bg_test, BACKGROUND_MAX_WIDTH, BACKGROUND_MAX_HEIGHT);
+    CREATE_BITMAP_CHECKED(bg_test_2x, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
     CREATE_BITMAP_CHECKED(bufferx, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
     CREATE_BITMAP_CHECKED(LayerHUD, WindowResX, WindowResY);
     CREATE_BITMAP_CHECKED(LayerHUDa, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
@@ -1748,11 +1750,11 @@ int main() {
         P[2].ticks_4slot = P[2].ticks_4slot + 1;
         if (ModoFullscreen == 0 && key[KEY_ALT] && key[KEY_ENTER]) {
             ModoFullscreen = 1;
-            set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, 640, 480, 0, 0);
+            set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
         }
         if (ModoFullscreen == 1 && key[KEY_ALT] && key[KEY_ENTER]) {
             ModoFullscreen = 0;
-            set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, 0, 0);
+            set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
         }
         set_volume(op_sfx_volume, op_sound_volume); //volume //set_volume(int digi_volume, int midi_volume);
 
@@ -1867,20 +1869,13 @@ int main() {
         }
 
         //////////////////////////////
-        //BLIT de BUFFERX em SCREEN!//
+        // Present logical frame (GPU scales to window)
         //////////////////////////////
-        if (GamePlayMode == 0) { stretch_blit(bufferx, screen, 0, 0, GAME_BASE_WIDTH, GAME_BASE_HEIGHT, 0, 0, screen->w, screen->h); }
-        if (GamePlayMode == 1) {
-            masked_stretch_blit(LayerHUDa, LayerHUDb, 0, 0, LayerHUDa->w, LayerHUDa->h, 0, 0, LayerHUDb->w,
-                                LayerHUDb->h);
-            stretch_blit(LayerHUDb, screen, 0, 0, LayerHUDb->w, LayerHUDb->h, 0, 0, screen->w, screen->h);
-            //resolucao adaptativa
-            //draw_sprite(screen, LayerHUDb, 0, 0); //PS: desativado, resolucao fixa em 640x480, stretch_blit funciona melhor
+        if (GamePlayMode == 0) {
+            present_bitmap(bufferx);
+        } else {
+            present_bitmap(LayerHUDa);
         }
-        //show_mouse(screen);
-
-        // Present the rendered frame to the screen
-        platform_present_screen();
 
         // Frame timing - maintain target FPS based on Ctrl_FPS
         Uint64 frame_end = SDL_GetTicks64();
@@ -1893,7 +1888,6 @@ int main() {
         clear(LayerHUD);
         clear_to_color(LayerHUD, COLOR_TRANSPARENT);
         clear_to_color(LayerHUDa, COLOR_TRANSPARENT);
-        clear_to_color(LayerHUDb, COLOR_TRANSPARENT);
         clear(bufferx);
     } //(while sair==0)
 

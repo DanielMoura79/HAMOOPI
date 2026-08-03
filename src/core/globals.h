@@ -272,7 +272,7 @@ extern char versao[45];
 
 // game_play
 extern int timer_rounds, RoundTime, timer_final_de_rounds, EndRoundT, RoundAtual, RoundTotal, ModoHistoria, ModoMapa, SelectCharMode, EditModeTime;
-extern BITMAP *P1_1, *P2_1, *bg_test;
+extern BITMAP *P1_1, *P2_1, *bg_test, *bg_test_2x;
 extern MIDI *bgm_select_screen;
 extern SAMPLE *back;
 extern int Ctrl_FPS, Draw_Debug, Draw_Input, Draw_Box, ativa_especial, bta, btb, btc;
@@ -337,7 +337,7 @@ extern MIDI *bgm_versus_mode, *bgm_apresentacao;
 extern int NumPersonagensEscolhidos, SelectCharTimerAnim, ModoMapaTimerAnim, Estagio_Atual, MapPosX, MapPosY, MapCenterX
         , MapCenterY;
 extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], P1_Pallete_string[40], P2_Pallete_string[40];
-extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_hamoopi[9];
+extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_test_2x, *bg_hamoopi[9];
 extern char Lista_de_Personagens_Instalados[9][50], Lista_de_Personagens_ArcadeMode[9][50], Lista_de_Cenarios_Instalados
         [9][50], Lista_de_Cenarios_ArcadeMode[9][50];
 extern int Qtde_Personagens_Instalados, Qtde_Cenarios_Instalados, SelectCharP1ID, SelectCharP2ID, SelectBGID, TelaDeVersusTimer, TelaDeVersus, ModoFullscreen, WindowResX, WindowResY, op_sfx_volume, op_sound_volume, WindowResNumber;

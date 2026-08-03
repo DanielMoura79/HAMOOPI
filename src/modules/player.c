@@ -1,10 +1,79 @@
 #include "player.h"
 
+int FindAtlasLine(int player, int state, int anim) {
+    if (player < 1 || player > 2) {
+        return -1;
+    }
+    if (state < CHAR_STATE_MIN || state > CHAR_STATE_MAX) {
+        return -1;
+    }
+    if (anim < 0 || anim >= MAX_ANIM_FRAMES) {
+        return -1;
+    }
+    return (int)P[player].AtlasIndex[state - CHAR_STATE_MIN][anim];
+}
+
+static void load_chbox_cache_for_player(int ind) {
+    char path[128];
+    char section[16];
+    char ini_key[20];
+    int sentinel = (ind == 1) ? -5555 : 5555;
+    int n = P[ind].TotalDeImagensUtilizadas;
+
+    if (n < 0) {
+        return;
+    }
+
+    snprintf(path, sizeof(path), "data/chars/%s/chbox.ini", P[ind].Name);
+    set_config_file(path);
+
+    for (int i = 0; i <= n; i++) {
+        int state = P[ind].TableAtlas[i][0];
+        int anim = P[ind].TableAtlas[i][1];
+        if (anim < 10) {
+            snprintf(section, sizeof(section), "%d_0%d", state, anim);
+        } else {
+            snprintf(section, sizeof(section), "%d_%d", state, anim);
+        }
+
+        for (int b = 0; b < MAX_HITBOXES; b++) {
+            snprintf(ini_key, sizeof(ini_key), "HitBox%02dx1", b + 1);
+            P[ind].ChBoxCache[i][b][0] = get_config_int(section, ini_key, sentinel);
+            snprintf(ini_key, sizeof(ini_key), "HitBox%02dy1", b + 1);
+            P[ind].ChBoxCache[i][b][1] = get_config_int(section, ini_key, sentinel);
+            snprintf(ini_key, sizeof(ini_key), "HitBox%02dx2", b + 1);
+            P[ind].ChBoxCache[i][b][2] = get_config_int(section, ini_key, sentinel);
+            snprintf(ini_key, sizeof(ini_key), "HitBox%02dy2", b + 1);
+            P[ind].ChBoxCache[i][b][3] = get_config_int(section, ini_key, sentinel);
+        }
+        for (int b = 0; b < MAX_HURTBOXES; b++) {
+            int slot = MAX_HITBOXES + b;
+            snprintf(ini_key, sizeof(ini_key), "HurtBox%02dx1", b + 1);
+            P[ind].ChBoxCache[i][slot][0] = get_config_int(section, ini_key, sentinel);
+            snprintf(ini_key, sizeof(ini_key), "HurtBox%02dy1", b + 1);
+            P[ind].ChBoxCache[i][slot][1] = get_config_int(section, ini_key, sentinel);
+            snprintf(ini_key, sizeof(ini_key), "HurtBox%02dx2", b + 1);
+            P[ind].ChBoxCache[i][slot][2] = get_config_int(section, ini_key, sentinel);
+            snprintf(ini_key, sizeof(ini_key), "HurtBox%02dy2", b + 1);
+            P[ind].ChBoxCache[i][slot][3] = get_config_int(section, ini_key, sentinel);
+        }
+    }
+}
+
 void LOAD_PLAYERS() {
     //conta as imagens dos players, abastece o total de frames de cada movimento
     char txt[50] = "";
+    P[1].SprCacheIndex = -1;
+    P[2].SprCacheIndex = -1;
+    Fireball[1].SprCacheIndex = -1;
+    Fireball[2].SprCacheIndex = -1;
     for (int indPlayer = 1; indPlayer <= 2; indPlayer++) {
         P[indPlayer].TotalDeImagensUtilizadas = -1;
+        for (int s = 0; s < CHAR_STATE_COUNT; s++) {
+            for (int a = 0; a < MAX_ANIM_FRAMES; a++) {
+                P[indPlayer].AtlasIndex[s][a] = -1;
+            }
+        }
         for (int indState = 100; indState <= 999; indState++) {
             P[indPlayer].TotalDeFramesMov[indState] = -1;
             for (int indAnim = 0; indAnim <= 29; indAnim++) {
@@ -139,6 +208,8 @@ void LOAD_PLAYERS() {
                     P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas][1] = indAnim;
                     P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas][2] = P[indPlayer].
                             TotalDeImagensUtilizadas;
+                    P[indPlayer].AtlasIndex[indState - CHAR_STATE_MIN][indAnim] =
+                            (short)P[indPlayer].TotalDeImagensUtilizadas;
 
                     AddTableAtlas(indPlayer, indState, indAnim, P[indPlayer].TotalDeImagensUtilizadas);
                 } else { indAnim = 29; }
@@ -160,6 +231,20 @@ void LOAD_PLAYERS() {
         P[indPlayer].TotalDeFramesMov[603] = P[indPlayer].TotalDeFramesMov[604]; //movimentos 603 e 605 ignorados
         P[indPlayer].TotalDeFramesMov[605] = P[indPlayer].TotalDeFramesMov[604]; //movimentos 603 e 605 ignorados
 
+        // Mirror atlas index for aliased states (same images as forward/neutral variants)
+        for (int a = 0; a < MAX_ANIM_FRAMES; a++) {
+            P[indPlayer].AtlasIndex[311 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[321 - CHAR_STATE_MIN][a];
+            P[indPlayer].AtlasIndex[312 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[322 - CHAR_STATE_MIN][a];
+            P[indPlayer].AtlasIndex[313 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[323 - CHAR_STATE_MIN][a];
+            P[indPlayer].AtlasIndex[314 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[324 - CHAR_STATE_MIN][a];
+            P[indPlayer].AtlasIndex[315 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[325 - CHAR_STATE_MIN][a];
+            P[indPlayer].AtlasIndex[316 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[326 - CHAR_STATE_MIN][a];
+            P[indPlayer].AtlasIndex[603 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[604 - CHAR_STATE_MIN][a];
+            P[indPlayer].AtlasIndex[605 - CHAR_STATE_MIN][a] = P[indPlayer].AtlasIndex[604 - CHAR_STATE_MIN][a];
+        }
+
+        load_chbox_cache_for_player(indPlayer);
+
         if (indPlayer == 1) { PLAYER_STATE(1, 100, 0, P[indPlayer].QtdeFrames); }
         if (indPlayer == 2) { PLAYER_STATE(2, 100, 0, P[indPlayer].QtdeFrames); }
     }
@@ -177,6 +262,8 @@ void LOAD_PLAYERS() {
             P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas][0] = 100;
             P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas][1] = 0;
             P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas][2] = P[ind].TotalDeImagensUtilizadas;
+            P[ind].AtlasIndex[0][0] = 0;
+            load_chbox_cache_for_player(ind);
         }
     }
 }
@@ -196,8 +283,8 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
     P[ind].IndexAnim = IndexAnim;
     P[ind].QtdeFrames = QtdeFrames;
 
-    Draw_CHBoxes_P1();
-    Draw_CHBoxes_P2();
+    if (ind == 1) { Draw_CHBoxes_P1(); }
+    if (ind == 2) { Draw_CHBoxes_P2(); }
 
     char P1_Caminho[99];
     if (ind == 1) {

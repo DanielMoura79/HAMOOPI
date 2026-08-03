@@ -1,349 +1,83 @@
 #include "collision.h"
 
-void Draw_CHBoxes_P1() {
-    P1_HitBox01x1 = -5555;
-    P1_HitBox01y1 = -5555;
-    P1_HitBox01x2 = -5555;
-    P1_HitBox01y2 = -5555;
-    P1_HitBox02x1 = -5555;
-    P1_HitBox02y1 = -5555;
-    P1_HitBox02x2 = -5555;
-    P1_HitBox02y2 = -5555;
-    P1_HitBox03x1 = -5555;
-    P1_HitBox03y1 = -5555;
-    P1_HitBox03x2 = -5555;
-    P1_HitBox03y2 = -5555;
-    P1_HitBox04x1 = -5555;
-    P1_HitBox04y1 = -5555;
-    P1_HitBox04x2 = -5555;
-    P1_HitBox04y2 = -5555;
-    P1_HitBox05x1 = -5555;
-    P1_HitBox05y1 = -5555;
-    P1_HitBox05x2 = -5555;
-    P1_HitBox05y2 = -5555;
-    P1_HitBox06x1 = -5555;
-    P1_HitBox06y1 = -5555;
-    P1_HitBox06x2 = -5555;
-    P1_HitBox06y2 = -5555;
-    P1_HitBox07x1 = -5555;
-    P1_HitBox07y1 = -5555;
-    P1_HitBox07x2 = -5555;
-    P1_HitBox07y2 = -5555;
-    P1_HitBox08x1 = -5555;
-    P1_HitBox08y1 = -5555;
-    P1_HitBox08x2 = -5555;
-    P1_HitBox08y2 = -5555;
-    P1_HitBox09x1 = -5555;
-    P1_HitBox09y1 = -5555;
-    P1_HitBox09x2 = -5555;
-    P1_HitBox09y2 = -5555;
-    P1_HurtBox01x1 = -5555;
-    P1_HurtBox01y1 = -5555;
-    P1_HurtBox01x2 = -5555;
-    P1_HurtBox01y2 = -5555;
-    P1_HurtBox02x1 = -5555;
-    P1_HurtBox02y1 = -5555;
-    P1_HurtBox02x2 = -5555;
-    P1_HurtBox02y2 = -5555;
-    P1_HurtBox03x1 = -5555;
-    P1_HurtBox03y1 = -5555;
-    P1_HurtBox03x2 = -5555;
-    P1_HurtBox03y2 = -5555;
-    P1_HurtBox04x1 = -5555;
-    P1_HurtBox04y1 = -5555;
-    P1_HurtBox04x2 = -5555;
-    P1_HurtBox04y2 = -5555;
-    P1_HurtBox05x1 = -5555;
-    P1_HurtBox05y1 = -5555;
-    P1_HurtBox05x2 = -5555;
-    P1_HurtBox05y2 = -5555;
-    P1_HurtBox06x1 = -5555;
-    P1_HurtBox06y1 = -5555;
-    P1_HurtBox06x2 = -5555;
-    P1_HurtBox06y2 = -5555;
-    P1_HurtBox07x1 = -5555;
-    P1_HurtBox07y1 = -5555;
-    P1_HurtBox07x2 = -5555;
-    P1_HurtBox07y2 = -5555;
-    P1_HurtBox08x1 = -5555;
-    P1_HurtBox08y1 = -5555;
-    P1_HurtBox08x2 = -5555;
-    P1_HurtBox08y2 = -5555;
-    P1_HurtBox09x1 = -5555;
-    P1_HurtBox09y1 = -5555;
-    P1_HurtBox09x2 = -5555;
-    P1_HurtBox09y2 = -5555;
-    P1_HurtBox_tot = 0;
-    P1_HitBox_tot = 0;
+static void apply_chbox_globals_from_cache(int player, int line, int sentinel,
+                                           int *hit_tot, int *hurt_tot,
+                                           int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS]) {
+    *hit_tot = 0;
+    *hurt_tot = 0;
+    for (int b = 0; b < CHBOX_SLOT_COUNT; b++) {
+        for (int c = 0; c < HITBOX_COORDS; c++) {
+            int v = (line >= 0) ? P[player].ChBoxCache[line][b][c] : sentinel;
+            *boxes[b][c] = v;
+        }
+        if (b < MAX_HITBOXES) {
+            if (*boxes[b][0] != sentinel) {
+                (*hit_tot)++;
+            }
+        } else {
+            if (*boxes[b][0] != sentinel) {
+                (*hurt_tot)++;
+            }
+        }
+    }
+}
 
-    sprintf(P[1].Caminho_CHBOX, "data/chars/%s/chbox.ini", P[1].Name);
+void Draw_CHBoxes_P1() {
     if (P[1].IndexAnim < 10) { sprintf(P[1].State_chs, "%i_0%i", P[1].State, P[1].IndexAnim); }
     if (P[1].IndexAnim >= 10) { sprintf(P[1].State_chs, "%i_%i", P[1].State, P[1].IndexAnim); }
 
-    set_config_file(P[1].Caminho_CHBOX);
-    P1_HitBox01x1 = get_config_int(P[1].State_chs, "HitBox01x1", -5555);
-    if (P1_HitBox01x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox01y1 = get_config_int(P[1].State_chs, "HitBox01y1", -5555);
-    P1_HitBox01x2 = get_config_int(P[1].State_chs, "HitBox01x2", -5555);
-    P1_HitBox01y2 = get_config_int(P[1].State_chs, "HitBox01y2", -5555);
-    P1_HitBox02x1 = get_config_int(P[1].State_chs, "HitBox02x1", -5555);
-    if (P1_HitBox02x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox02y1 = get_config_int(P[1].State_chs, "HitBox02y1", -5555);
-    P1_HitBox02x2 = get_config_int(P[1].State_chs, "HitBox02x2", -5555);
-    P1_HitBox02y2 = get_config_int(P[1].State_chs, "HitBox02y2", -5555);
-    P1_HitBox03x1 = get_config_int(P[1].State_chs, "HitBox03x1", -5555);
-    if (P1_HitBox03x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox03y1 = get_config_int(P[1].State_chs, "HitBox03y1", -5555);
-    P1_HitBox03x2 = get_config_int(P[1].State_chs, "HitBox03x2", -5555);
-    P1_HitBox03y2 = get_config_int(P[1].State_chs, "HitBox03y2", -5555);
-    P1_HitBox04x1 = get_config_int(P[1].State_chs, "HitBox04x1", -5555);
-    if (P1_HitBox04x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox04y1 = get_config_int(P[1].State_chs, "HitBox04y1", -5555);
-    P1_HitBox04x2 = get_config_int(P[1].State_chs, "HitBox04x2", -5555);
-    P1_HitBox04y2 = get_config_int(P[1].State_chs, "HitBox04y2", -5555);
-    P1_HitBox05x1 = get_config_int(P[1].State_chs, "HitBox05x1", -5555);
-    if (P1_HitBox05x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox05y1 = get_config_int(P[1].State_chs, "HitBox05y1", -5555);
-    P1_HitBox05x2 = get_config_int(P[1].State_chs, "HitBox05x2", -5555);
-    P1_HitBox05y2 = get_config_int(P[1].State_chs, "HitBox05y2", -5555);
-    P1_HitBox06x1 = get_config_int(P[1].State_chs, "HitBox06x1", -5555);
-    if (P1_HitBox06x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox06y1 = get_config_int(P[1].State_chs, "HitBox06y1", -5555);
-    P1_HitBox06x2 = get_config_int(P[1].State_chs, "HitBox06x2", -5555);
-    P1_HitBox06y2 = get_config_int(P[1].State_chs, "HitBox06y2", -5555);
-    P1_HitBox07x1 = get_config_int(P[1].State_chs, "HitBox07x1", -5555);
-    if (P1_HitBox07x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox07y1 = get_config_int(P[1].State_chs, "HitBox07y1", -5555);
-    P1_HitBox07x2 = get_config_int(P[1].State_chs, "HitBox07x2", -5555);
-    P1_HitBox07y2 = get_config_int(P[1].State_chs, "HitBox07y2", -5555);
-    P1_HitBox08x1 = get_config_int(P[1].State_chs, "HitBox08x1", -5555);
-    if (P1_HitBox08x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox08y1 = get_config_int(P[1].State_chs, "HitBox08y1", -5555);
-    P1_HitBox08x2 = get_config_int(P[1].State_chs, "HitBox08x2", -5555);
-    P1_HitBox08y2 = get_config_int(P[1].State_chs, "HitBox08y2", -5555);
-    P1_HitBox09x1 = get_config_int(P[1].State_chs, "HitBox09x1", -5555);
-    if (P1_HitBox09x1 != -5555) { P1_HitBox_tot++; }
-    P1_HitBox09y1 = get_config_int(P[1].State_chs, "HitBox09y1", -5555);
-    P1_HitBox09x2 = get_config_int(P[1].State_chs, "HitBox09x2", -5555);
-    P1_HitBox09y2 = get_config_int(P[1].State_chs, "HitBox09y2", -5555);
-    P1_HurtBox01x1 = get_config_int(P[1].State_chs, "HurtBox01x1", -5555);
-    if (P1_HurtBox01x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox01y1 = get_config_int(P[1].State_chs, "HurtBox01y1", -5555);
-    P1_HurtBox01x2 = get_config_int(P[1].State_chs, "HurtBox01x2", -5555);
-    P1_HurtBox01y2 = get_config_int(P[1].State_chs, "HurtBox01y2", -5555);
-    P1_HurtBox02x1 = get_config_int(P[1].State_chs, "HurtBox02x1", -5555);
-    if (P1_HurtBox02x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox02y1 = get_config_int(P[1].State_chs, "HurtBox02y1", -5555);
-    P1_HurtBox02x2 = get_config_int(P[1].State_chs, "HurtBox02x2", -5555);
-    P1_HurtBox02y2 = get_config_int(P[1].State_chs, "HurtBox02y2", -5555);
-    P1_HurtBox03x1 = get_config_int(P[1].State_chs, "HurtBox03x1", -5555);
-    if (P1_HurtBox03x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox03y1 = get_config_int(P[1].State_chs, "HurtBox03y1", -5555);
-    P1_HurtBox03x2 = get_config_int(P[1].State_chs, "HurtBox03x2", -5555);
-    P1_HurtBox03y2 = get_config_int(P[1].State_chs, "HurtBox03y2", -5555);
-    P1_HurtBox04x1 = get_config_int(P[1].State_chs, "HurtBox04x1", -5555);
-    if (P1_HurtBox04x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox04y1 = get_config_int(P[1].State_chs, "HurtBox04y1", -5555);
-    P1_HurtBox04x2 = get_config_int(P[1].State_chs, "HurtBox04x2", -5555);
-    P1_HurtBox04y2 = get_config_int(P[1].State_chs, "HurtBox04y2", -5555);
-    P1_HurtBox05x1 = get_config_int(P[1].State_chs, "HurtBox05x1", -5555);
-    if (P1_HurtBox05x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox05y1 = get_config_int(P[1].State_chs, "HurtBox05y1", -5555);
-    P1_HurtBox05x2 = get_config_int(P[1].State_chs, "HurtBox05x2", -5555);
-    P1_HurtBox05y2 = get_config_int(P[1].State_chs, "HurtBox05y2", -5555);
-    P1_HurtBox06x1 = get_config_int(P[1].State_chs, "HurtBox06x1", -5555);
-    if (P1_HurtBox06x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox06y1 = get_config_int(P[1].State_chs, "HurtBox06y1", -5555);
-    P1_HurtBox06x2 = get_config_int(P[1].State_chs, "HurtBox06x2", -5555);
-    P1_HurtBox06y2 = get_config_int(P[1].State_chs, "HurtBox06y2", -5555);
-    P1_HurtBox07x1 = get_config_int(P[1].State_chs, "HurtBox07x1", -5555);
-    if (P1_HurtBox07x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox07y1 = get_config_int(P[1].State_chs, "HurtBox07y1", -5555);
-    P1_HurtBox07x2 = get_config_int(P[1].State_chs, "HurtBox07x2", -5555);
-    P1_HurtBox07y2 = get_config_int(P[1].State_chs, "HurtBox07y2", -5555);
-    P1_HurtBox08x1 = get_config_int(P[1].State_chs, "HurtBox08x1", -5555);
-    if (P1_HurtBox08x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox08y1 = get_config_int(P[1].State_chs, "HurtBox08y1", -5555);
-    P1_HurtBox08x2 = get_config_int(P[1].State_chs, "HurtBox08x2", -5555);
-    P1_HurtBox08y2 = get_config_int(P[1].State_chs, "HurtBox08y2", -5555);
-    P1_HurtBox09x1 = get_config_int(P[1].State_chs, "HurtBox09x1", -5555);
-    if (P1_HurtBox09x1 != -5555) { P1_HurtBox_tot++; }
-    P1_HurtBox09y1 = get_config_int(P[1].State_chs, "HurtBox09y1", -5555);
-    P1_HurtBox09x2 = get_config_int(P[1].State_chs, "HurtBox09x2", -5555);
-    P1_HurtBox09y2 = get_config_int(P[1].State_chs, "HurtBox09y2", -5555);
+    int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS] = {
+        {&P1_HitBox01x1, &P1_HitBox01y1, &P1_HitBox01x2, &P1_HitBox01y2},
+        {&P1_HitBox02x1, &P1_HitBox02y1, &P1_HitBox02x2, &P1_HitBox02y2},
+        {&P1_HitBox03x1, &P1_HitBox03y1, &P1_HitBox03x2, &P1_HitBox03y2},
+        {&P1_HitBox04x1, &P1_HitBox04y1, &P1_HitBox04x2, &P1_HitBox04y2},
+        {&P1_HitBox05x1, &P1_HitBox05y1, &P1_HitBox05x2, &P1_HitBox05y2},
+        {&P1_HitBox06x1, &P1_HitBox06y1, &P1_HitBox06x2, &P1_HitBox06y2},
+        {&P1_HitBox07x1, &P1_HitBox07y1, &P1_HitBox07x2, &P1_HitBox07y2},
+        {&P1_HitBox08x1, &P1_HitBox08y1, &P1_HitBox08x2, &P1_HitBox08y2},
+        {&P1_HitBox09x1, &P1_HitBox09y1, &P1_HitBox09x2, &P1_HitBox09y2},
+        {&P1_HurtBox01x1, &P1_HurtBox01y1, &P1_HurtBox01x2, &P1_HurtBox01y2},
+        {&P1_HurtBox02x1, &P1_HurtBox02y1, &P1_HurtBox02x2, &P1_HurtBox02y2},
+        {&P1_HurtBox03x1, &P1_HurtBox03y1, &P1_HurtBox03x2, &P1_HurtBox03y2},
+        {&P1_HurtBox04x1, &P1_HurtBox04y1, &P1_HurtBox04x2, &P1_HurtBox04y2},
+        {&P1_HurtBox05x1, &P1_HurtBox05y1, &P1_HurtBox05x2, &P1_HurtBox05y2},
+        {&P1_HurtBox06x1, &P1_HurtBox06y1, &P1_HurtBox06x2, &P1_HurtBox06y2},
+        {&P1_HurtBox07x1, &P1_HurtBox07y1, &P1_HurtBox07x2, &P1_HurtBox07y2},
+        {&P1_HurtBox08x1, &P1_HurtBox08y1, &P1_HurtBox08x2, &P1_HurtBox08y2},
+        {&P1_HurtBox09x1, &P1_HurtBox09y1, &P1_HurtBox09x2, &P1_HurtBox09y2},
+    };
+
+    int line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
+    apply_chbox_globals_from_cache(1, line, -5555, &P1_HitBox_tot, &P1_HurtBox_tot, boxes);
 }
 
 void Draw_CHBoxes_P2() {
-    P2_HitBox01x1 = +5555;
-    P2_HitBox01y1 = +5555;
-    P2_HitBox01x2 = +5555;
-    P2_HitBox01y2 = +5555;
-    P2_HitBox02x1 = +5555;
-    P2_HitBox02y1 = +5555;
-    P2_HitBox02x2 = +5555;
-    P2_HitBox02y2 = +5555;
-    P2_HitBox03x1 = +5555;
-    P2_HitBox03y1 = +5555;
-    P2_HitBox03x2 = +5555;
-    P2_HitBox03y2 = +5555;
-    P2_HitBox04x1 = +5555;
-    P2_HitBox04y1 = +5555;
-    P2_HitBox04x2 = +5555;
-    P2_HitBox04y2 = +5555;
-    P2_HitBox05x1 = +5555;
-    P2_HitBox05y1 = +5555;
-    P2_HitBox05x2 = +5555;
-    P2_HitBox05y2 = +5555;
-    P2_HitBox06x1 = +5555;
-    P2_HitBox06y1 = +5555;
-    P2_HitBox06x2 = +5555;
-    P2_HitBox06y2 = +5555;
-    P2_HitBox07x1 = +5555;
-    P2_HitBox07y1 = +5555;
-    P2_HitBox07x2 = +5555;
-    P2_HitBox07y2 = +5555;
-    P2_HitBox08x1 = +5555;
-    P2_HitBox08y1 = +5555;
-    P2_HitBox08x2 = +5555;
-    P2_HitBox08y2 = +5555;
-    P2_HitBox09x1 = +5555;
-    P2_HitBox09y1 = +5555;
-    P2_HitBox09x2 = +5555;
-    P2_HitBox09y2 = +5555;
-    P2_HurtBox01x1 = +5555;
-    P2_HurtBox01y1 = +5555;
-    P2_HurtBox01x2 = +5555;
-    P2_HurtBox01y2 = +5555;
-    P2_HurtBox02x1 = +5555;
-    P2_HurtBox02y1 = +5555;
-    P2_HurtBox02x2 = +5555;
-    P2_HurtBox02y2 = +5555;
-    P2_HurtBox03x1 = +5555;
-    P2_HurtBox03y1 = +5555;
-    P2_HurtBox03x2 = +5555;
-    P2_HurtBox03y2 = +5555;
-    P2_HurtBox04x1 = +5555;
-    P2_HurtBox04y1 = +5555;
-    P2_HurtBox04x2 = +5555;
-    P2_HurtBox04y2 = +5555;
-    P2_HurtBox05x1 = +5555;
-    P2_HurtBox05y1 = +5555;
-    P2_HurtBox05x2 = +5555;
-    P2_HurtBox05y2 = +5555;
-    P2_HurtBox06x1 = +5555;
-    P2_HurtBox06y1 = +5555;
-    P2_HurtBox06x2 = +5555;
-    P2_HurtBox06y2 = +5555;
-    P2_HurtBox07x1 = +5555;
-    P2_HurtBox07y1 = +5555;
-    P2_HurtBox07x2 = +5555;
-    P2_HurtBox07y2 = +5555;
-    P2_HurtBox08x1 = +5555;
-    P2_HurtBox08y1 = +5555;
-    P2_HurtBox08x2 = +5555;
-    P2_HurtBox08y2 = +5555;
-    P2_HurtBox09x1 = +5555;
-    P2_HurtBox09y1 = +5555;
-    P2_HurtBox09x2 = +5555;
-    P2_HurtBox09y2 = +5555;
-    P2_HurtBox_tot = 0;
-    P2_HitBox_tot = 0;
-
-    sprintf(P[2].Caminho_CHBOX, "data/chars/%s/chbox.ini", P[2].Name);
     if (P[2].IndexAnim < 10) { sprintf(P[2].State_chs, "%i_0%i", P[2].State, P[2].IndexAnim); }
     if (P[2].IndexAnim >= 10) { sprintf(P[2].State_chs, "%i_%i", P[2].State, P[2].IndexAnim); }
 
-    set_config_file(P[2].Caminho_CHBOX);
-    P2_HitBox01x1 = get_config_int(P[2].State_chs, "HitBox01x1", +5555);
-    if (P2_HitBox01x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox01y1 = get_config_int(P[2].State_chs, "HitBox01y1", +5555);
-    P2_HitBox01x2 = get_config_int(P[2].State_chs, "HitBox01x2", +5555);
-    P2_HitBox01y2 = get_config_int(P[2].State_chs, "HitBox01y2", +5555);
-    P2_HitBox02x1 = get_config_int(P[2].State_chs, "HitBox02x1", +5555);
-    if (P2_HitBox02x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox02y1 = get_config_int(P[2].State_chs, "HitBox02y1", +5555);
-    P2_HitBox02x2 = get_config_int(P[2].State_chs, "HitBox02x2", +5555);
-    P2_HitBox02y2 = get_config_int(P[2].State_chs, "HitBox02y2", +5555);
-    P2_HitBox03x1 = get_config_int(P[2].State_chs, "HitBox03x1", +5555);
-    if (P2_HitBox03x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox03y1 = get_config_int(P[2].State_chs, "HitBox03y1", +5555);
-    P2_HitBox03x2 = get_config_int(P[2].State_chs, "HitBox03x2", +5555);
-    P2_HitBox03y2 = get_config_int(P[2].State_chs, "HitBox03y2", +5555);
-    P2_HitBox04x1 = get_config_int(P[2].State_chs, "HitBox04x1", +5555);
-    if (P2_HitBox04x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox04y1 = get_config_int(P[2].State_chs, "HitBox04y1", +5555);
-    P2_HitBox04x2 = get_config_int(P[2].State_chs, "HitBox04x2", +5555);
-    P2_HitBox04y2 = get_config_int(P[2].State_chs, "HitBox04y2", +5555);
-    P2_HitBox05x1 = get_config_int(P[2].State_chs, "HitBox05x1", +5555);
-    if (P2_HitBox05x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox05y1 = get_config_int(P[2].State_chs, "HitBox05y1", +5555);
-    P2_HitBox05x2 = get_config_int(P[2].State_chs, "HitBox05x2", +5555);
-    P2_HitBox05y2 = get_config_int(P[2].State_chs, "HitBox05y2", +5555);
-    P2_HitBox06x1 = get_config_int(P[2].State_chs, "HitBox06x1", +5555);
-    if (P2_HitBox06x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox06y1 = get_config_int(P[2].State_chs, "HitBox06y1", +5555);
-    P2_HitBox06x2 = get_config_int(P[2].State_chs, "HitBox06x2", +5555);
-    P2_HitBox06y2 = get_config_int(P[2].State_chs, "HitBox06y2", +5555);
-    P2_HitBox07x1 = get_config_int(P[2].State_chs, "HitBox07x1", +5555);
-    if (P2_HitBox07x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox07y1 = get_config_int(P[2].State_chs, "HitBox07y1", +5555);
-    P2_HitBox07x2 = get_config_int(P[2].State_chs, "HitBox07x2", +5555);
-    P2_HitBox07y2 = get_config_int(P[2].State_chs, "HitBox07y2", +5555);
-    P2_HitBox08x1 = get_config_int(P[2].State_chs, "HitBox08x1", +5555);
-    if (P2_HitBox08x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox08y1 = get_config_int(P[2].State_chs, "HitBox08y1", +5555);
-    P2_HitBox08x2 = get_config_int(P[2].State_chs, "HitBox08x2", +5555);
-    P2_HitBox08y2 = get_config_int(P[2].State_chs, "HitBox08y2", +5555);
-    P2_HitBox09x1 = get_config_int(P[2].State_chs, "HitBox09x1", +5555);
-    if (P2_HitBox09x1 != +5555) { P2_HitBox_tot++; }
-    P2_HitBox09y1 = get_config_int(P[2].State_chs, "HitBox09y1", +5555);
-    P2_HitBox09x2 = get_config_int(P[2].State_chs, "HitBox09x2", +5555);
-    P2_HitBox09y2 = get_config_int(P[2].State_chs, "HitBox09y2", +5555);
-    P2_HurtBox01x1 = get_config_int(P[2].State_chs, "HurtBox01x1", +5555);
-    if (P2_HurtBox01x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox01y1 = get_config_int(P[2].State_chs, "HurtBox01y1", +5555);
-    P2_HurtBox01x2 = get_config_int(P[2].State_chs, "HurtBox01x2", +5555);
-    P2_HurtBox01y2 = get_config_int(P[2].State_chs, "HurtBox01y2", +5555);
-    P2_HurtBox02x1 = get_config_int(P[2].State_chs, "HurtBox02x1", +5555);
-    if (P2_HurtBox02x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox02y1 = get_config_int(P[2].State_chs, "HurtBox02y1", +5555);
-    P2_HurtBox02x2 = get_config_int(P[2].State_chs, "HurtBox02x2", +5555);
-    P2_HurtBox02y2 = get_config_int(P[2].State_chs, "HurtBox02y2", +5555);
-    P2_HurtBox03x1 = get_config_int(P[2].State_chs, "HurtBox03x1", +5555);
-    if (P2_HurtBox03x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox03y1 = get_config_int(P[2].State_chs, "HurtBox03y1", +5555);
-    P2_HurtBox03x2 = get_config_int(P[2].State_chs, "HurtBox03x2", +5555);
-    P2_HurtBox03y2 = get_config_int(P[2].State_chs, "HurtBox03y2", +5555);
-    P2_HurtBox04x1 = get_config_int(P[2].State_chs, "HurtBox04x1", +5555);
-    if (P2_HurtBox04x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox04y1 = get_config_int(P[2].State_chs, "HurtBox04y1", +5555);
-    P2_HurtBox04x2 = get_config_int(P[2].State_chs, "HurtBox04x2", +5555);
-    P2_HurtBox04y2 = get_config_int(P[2].State_chs, "HurtBox04y2", +5555);
-    P2_HurtBox05x1 = get_config_int(P[2].State_chs, "HurtBox05x1", +5555);
-    if (P2_HurtBox05x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox05y1 = get_config_int(P[2].State_chs, "HurtBox05y1", +5555);
-    P2_HurtBox05x2 = get_config_int(P[2].State_chs, "HurtBox05x2", +5555);
-    P2_HurtBox05y2 = get_config_int(P[2].State_chs, "HurtBox05y2", +5555);
-    P2_HurtBox06x1 = get_config_int(P[2].State_chs, "HurtBox06x1", +5555);
-    if (P2_HurtBox06x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox06y1 = get_config_int(P[2].State_chs, "HurtBox06y1", +5555);
-    P2_HurtBox06x2 = get_config_int(P[2].State_chs, "HurtBox06x2", +5555);
-    P2_HurtBox06y2 = get_config_int(P[2].State_chs, "HurtBox06y2", +5555);
-    P2_HurtBox07x1 = get_config_int(P[2].State_chs, "HurtBox07x1", +5555);
-    if (P2_HurtBox07x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox07y1 = get_config_int(P[2].State_chs, "HurtBox07y1", +5555);
-    P2_HurtBox07x2 = get_config_int(P[2].State_chs, "HurtBox07x2", +5555);
-    P2_HurtBox07y2 = get_config_int(P[2].State_chs, "HurtBox07y2", +5555);
-    P2_HurtBox08x1 = get_config_int(P[2].State_chs, "HurtBox08x1", +5555);
-    if (P2_HurtBox08x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox08y1 = get_config_int(P[2].State_chs, "HurtBox08y1", +5555);
-    P2_HurtBox08x2 = get_config_int(P[2].State_chs, "HurtBox08x2", +5555);
-    P2_HurtBox08y2 = get_config_int(P[2].State_chs, "HurtBox08y2", +5555);
-    P2_HurtBox09x1 = get_config_int(P[2].State_chs, "HurtBox09x1", +5555);
-    if (P2_HurtBox09x1 != +5555) { P2_HurtBox_tot++; }
-    P2_HurtBox09y1 = get_config_int(P[2].State_chs, "HurtBox09y1", +5555);
-    P2_HurtBox09x2 = get_config_int(P[2].State_chs, "HurtBox09x2", +5555);
-    P2_HurtBox09y2 = get_config_int(P[2].State_chs, "HurtBox09y2", +5555);
+    int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS] = {
+        {&P2_HitBox01x1, &P2_HitBox01y1, &P2_HitBox01x2, &P2_HitBox01y2},
+        {&P2_HitBox02x1, &P2_HitBox02y1, &P2_HitBox02x2, &P2_HitBox02y2},
+        {&P2_HitBox03x1, &P2_HitBox03y1, &P2_HitBox03x2, &P2_HitBox03y2},
+        {&P2_HitBox04x1, &P2_HitBox04y1, &P2_HitBox04x2, &P2_HitBox04y2},
+        {&P2_HitBox05x1, &P2_HitBox05y1, &P2_HitBox05x2, &P2_HitBox05y2},
+        {&P2_HitBox06x1, &P2_HitBox06y1, &P2_HitBox06x2, &P2_HitBox06y2},
+        {&P2_HitBox07x1, &P2_HitBox07y1, &P2_HitBox07x2, &P2_HitBox07y2},
+        {&P2_HitBox08x1, &P2_HitBox08y1, &P2_HitBox08x2, &P2_HitBox08y2},
+        {&P2_HitBox09x1, &P2_HitBox09y1, &P2_HitBox09x2, &P2_HitBox09y2},
+        {&P2_HurtBox01x1, &P2_HurtBox01y1, &P2_HurtBox01x2, &P2_HurtBox01y2},
+        {&P2_HurtBox02x1, &P2_HurtBox02y1, &P2_HurtBox02x2, &P2_HurtBox02y2},
+        {&P2_HurtBox03x1, &P2_HurtBox03y1, &P2_HurtBox03x2, &P2_HurtBox03y2},
+        {&P2_HurtBox04x1, &P2_HurtBox04y1, &P2_HurtBox04x2, &P2_HurtBox04y2},
+        {&P2_HurtBox05x1, &P2_HurtBox05y1, &P2_HurtBox05x2, &P2_HurtBox05y2},
+        {&P2_HurtBox06x1, &P2_HurtBox06y1, &P2_HurtBox06x2, &P2_HurtBox06y2},
+        {&P2_HurtBox07x1, &P2_HurtBox07y1, &P2_HurtBox07x2, &P2_HurtBox07y2},
+        {&P2_HurtBox08x1, &P2_HurtBox08y1, &P2_HurtBox08x2, &P2_HurtBox08y2},
+        {&P2_HurtBox09x1, &P2_HurtBox09y1, &P2_HurtBox09x2, &P2_HurtBox09y2},
+    };
+
+    int line = FindAtlasLine(2, P[2].State, P[2].IndexAnim);
+    apply_chbox_globals_from_cache(2, line, +5555, &P2_HitBox_tot, &P2_HurtBox_tot, boxes);
 }
 
 void Draw_CHBoxes_ED() {
@@ -5244,13 +4978,9 @@ void Aplicar_HIT() {
     char P2_Caminho[99];
 
     //P2 HitType
-    int line = 0;
-    for (int indx = 0; indx <= 500; indx++) {
-        if (P[2].State == P[2].TableAtlas[indx][0]
-            && P[2].IndexAnim == P[2].TableAtlas[indx][1]) {
-            line = P[2].TableAtlas[indx][2];
-        }
-        if (line != 0) break;
+    int line = FindAtlasLine(2, P[2].State, P[2].IndexAnim);
+    if (line < 0) {
+        line = 0;
     }
     if (P[2].TableAtlas[line][16] == 1) { strcpy(P[2].HitType_string, "Normal"); }
     if (P[2].TableAtlas[line][16] == 2) { strcpy(P[2].HitType_string, "Fall"); }
@@ -5549,13 +5279,9 @@ void Aplicar_HIT() {
     }
 
     //P1 HitType
-    line = 0;
-    for (int indx = 0; indx <= 500; indx++) {
-        if (P[1].State == P[1].TableAtlas[indx][0]
-            && P[1].IndexAnim == P[1].TableAtlas[indx][1]) {
-            line = P[1].TableAtlas[indx][2];
-        }
-        if (line != 0) break;
+    line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
+    if (line < 0) {
+        line = 0;
     }
     if (P[1].TableAtlas[line][16] == 1) { strcpy(P[1].HitType_string, "Normal"); }
     if (P[1].TableAtlas[line][16] == 2) { strcpy(P[1].HitType_string, "Fall"); }

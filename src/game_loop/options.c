@@ -465,11 +465,11 @@ void GameLoop_OptionsMode() {
     if (P[1].key_LEFT_pressed == 1 && options_op == 7 && P[2].Special > 0) { P[2].Special = P[2].Special - 100; }
     if (P[1].key_RIGHT_pressed == 1 && options_op == 8 && ModoFullscreen == 0) {
         ModoFullscreen = 1;
-        set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, 640, 480, 0, 0);
+        set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     }
     if (P[1].key_LEFT_pressed == 1 && options_op == 8 && ModoFullscreen == 1) {
         ModoFullscreen = 0;
-        set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, 0, 0);
+        set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     }
     if (P[1].key_RIGHT_pressed == 1 && options_op == 9 && WindowResNumber <= 7) { WindowResNumber++; }
     if (P[1].key_LEFT_pressed == 1 && options_op == 9 && WindowResNumber >= 2) { WindowResNumber--; }
@@ -506,7 +506,7 @@ void GameLoop_OptionsMode() {
             WindowResX = 1280;
             WindowResY = 720;
         }
-        set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, 0, 0);
+        set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     }
     if (P[1].key_LEFT_pressed == 1 && options_op == 10) op_desenhar_sombras = 0;
     if (P[1].key_RIGHT_pressed == 1 && options_op == 10) op_desenhar_sombras = 1;

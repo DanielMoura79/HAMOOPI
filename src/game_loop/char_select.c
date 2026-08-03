@@ -829,6 +829,10 @@ void GameLoop_SelectCharMode()
                     bg_test->w = bg_hamoopi[ind]->w;
                     bg_test->h = bg_hamoopi[ind]->h;
                     blit(bg_hamoopi[ind], bg_test, 0, 0, 0, 0, bg_hamoopi[ind]->w, bg_hamoopi[ind]->h);
+                    bg_test_2x->w = bg_test->w * 2;
+                    bg_test_2x->h = bg_test->h * 2;
+                    stretch_blit(bg_test, bg_test_2x, 0, 0, bg_test->w, bg_test->h,
+                                 0, 0, bg_test_2x->w, bg_test_2x->h);
                 }
             }
 
