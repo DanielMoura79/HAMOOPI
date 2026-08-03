@@ -6,6 +6,7 @@
 #define PLATFORM_COMPAT_H
 
 #include "platform.h"
+#include "platform_host.h"
 
 // ============================================================================
 // TYPE COMPATIBILITY MAPPINGS

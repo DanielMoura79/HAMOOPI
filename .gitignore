@@ -1,5 +1,6 @@
 *.o
 build
+build-switch
 .idea
 cmake-build-debug
 HAMOOPI
@@ -10,3 +11,4 @@ _codeql_*
 CMakeLists.txt.user
 dist
 *.zip
+.DS_Store

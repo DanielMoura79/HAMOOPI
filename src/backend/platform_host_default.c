@@ -1,0 +1,41 @@
+/* platform_host_default.c - Desktop / generic host (no special target). */
+
+#include "platform_host.h"
+
+int platform_host_pre_sdl_init(void) {
+    return 0;
+}
+
+void platform_host_set_sdl_hints(void) {
+    /* Common hints are set in platform_sdl2.c; no host extras. */
+}
+
+uint32_t platform_host_extra_sdl_init_flags(void) {
+    return 0;
+}
+
+void platform_host_post_sdl_init(void) {
+}
+
+int platform_host_resolve_base_path(char *out, size_t out_sz) {
+    (void)out;
+    (void)out_sz;
+    return 0;
+}
+
+int platform_host_path_is_absolute(const char *path) {
+    (void)path;
+    return 0;
+}
+
+void platform_host_adjust_gfx_mode(int *mode, int *width, int *height) {
+    (void)mode;
+    (void)width;
+    (void)height;
+}
+
+void platform_host_apply_display_defaults(int *width, int *height, int *fullscreen) {
+    (void)width;
+    (void)height;
+    (void)fullscreen;
+}

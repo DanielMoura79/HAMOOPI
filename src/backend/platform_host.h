@@ -1,0 +1,37 @@
+/* platform_host.h - Per-target host hooks (Switch, Steam Deck, desktop, ...).
+ *
+ * Exactly one of platform_switch.c / platform_host_default.c / future hosts
+ * is compiled into the binary. platform_sdl2.c stays target-agnostic.
+ */
+
+#ifndef PLATFORM_HOST_H
+#define PLATFORM_HOST_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+/* Before SDL_Init (mount RomFS, etc.). 0 = ok, -1 = fatal. */
+int platform_host_pre_sdl_init(void);
+
+/* Host-specific SDL hints (render driver preference, etc.). */
+void platform_host_set_sdl_hints(void);
+
+/* Extra SDL_Init flags beyond VIDEO|TIMER. */
+uint32_t platform_host_extra_sdl_init_flags(void);
+
+/* After SDL_Init and key mapping (open joysticks, etc.). */
+void platform_host_post_sdl_init(void);
+
+/* Fill asset/config base path. Return 1 if set; 0 = use SDL_GetBasePath. */
+int platform_host_resolve_base_path(char *out, size_t out_sz);
+
+/* Extra absolute-path prefixes (romfs:, sdmc:, ...). */
+int platform_host_path_is_absolute(const char *path);
+
+/* Adjust window mode/size before SDL_CreateWindow. */
+void platform_host_adjust_gfx_mode(int *mode, int *width, int *height);
+
+/* Override display settings after reading SETUP.ini (main). */
+void platform_host_apply_display_defaults(int *width, int *height, int *fullscreen);
+
+#endif /* PLATFORM_HOST_H */

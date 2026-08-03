@@ -1,0 +1,43 @@
+# Nintendo Switch homebrew build environment for HAMOOPI.
+# Uses the official devkitPro image (devkitA64 + libnx + Switch portlibs).
+#
+# Build:
+#   docker build -f Dockerfile.switch -t hamoopi-switch .
+#   docker run --rm -v "$PWD":/src -w /src hamoopi-switch
+#
+# Or one-shot with the upstream image (no local Dockerfile build needed):
+#   docker run --rm -v "$PWD":/src -w /src devkitpro/devkita64:latest \
+#     bash -lc 'cmake -B build-switch -G "Unix Makefiles" \
+#       -DCMAKE_BUILD_TYPE=Release \
+#       -DNINTENDO_SWITCH=ON \
+#       -DCMAKE_TOOLCHAIN_FILE=cmake/DevkitA64Libnx.cmake && \
+#       cmake --build build-switch --parallel'
+
+FROM devkitpro/devkita64:latest
+
+WORKDIR /src
+
+# Ensure Switch SDL portlibs are present (image usually ships them).
+RUN dkp-pacman -Syu --noconfirm && \
+    dkp-pacman -S --noconfirm \
+      switch-sdl2 \
+      switch-sdl2_image \
+      switch-sdl2_mixer \
+      switch-sdl2_ttf \
+      switch-pkg-config \
+      switch-zlib \
+      switch-libpng \
+      switch-freetype \
+      switch-libogg \
+      switch-libvorbis \
+      switch-libjpeg-turbo \
+      switch-libwebp \
+      devkitpro-pkgbuild-helpers \
+      || true
+
+ENV DEVKITPRO=/opt/devkitpro
+ENV DEVKITARM=/opt/devkitpro/devkitARM
+ENV DEVKITA64=/opt/devkitpro/devkitA64
+ENV PATH="${DEVKITPRO}/tools/bin:${DEVKITA64}/bin:${PATH}"
+
+CMD ["bash", "-lc", "cmake -B build-switch -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=Release -DNINTENDO_SWITCH=ON -DCMAKE_TOOLCHAIN_FILE=cmake/DevkitA64Libnx.cmake && cmake --build build-switch --parallel && ls -la build-switch/HAMOOPI.nro"]

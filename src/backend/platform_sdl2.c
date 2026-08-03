@@ -1,6 +1,7 @@
 // platform_sdl2.c - SDL2 implementation of platform abstraction layer
 
 #include "platform.h"
+#include "platform_host.h"
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_mixer.h>
@@ -180,14 +181,20 @@ static void init_key_mapping(void) {
 // ============================================================================
 
 int platform_init(void) {
+    if (platform_host_pre_sdl_init() != 0) {
+        return -1;
+    }
+
     /* ---------- SDL hints ---------- */
     SDL_SetHint(SDL_HINT_RENDER_VSYNC, "0");
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
     SDL_SetHint(SDL_HINT_FRAMEBUFFER_ACCELERATION, "1");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "direct3d,opengl,opengles2,software");
+    platform_host_set_sdl_hints();
 
-    /* ---------- Init VIDEO + TIMER (mandatory) ---------- */
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) < 0) {
+    /* ---------- Init VIDEO + TIMER (+ host extras, e.g. joystick) ---------- */
+    Uint32 sdl_flags = SDL_INIT_VIDEO | SDL_INIT_TIMER | platform_host_extra_sdl_init_flags();
+    if (SDL_Init(sdl_flags) < 0) {
         fprintf(stderr, "SDL_Init(VIDEO) failed: %s\n", SDL_GetError());
         return -1;
     }
@@ -196,6 +203,7 @@ int platform_init(void) {
     printf("SDL video driver: %s\n", driver);
 
     init_key_mapping();
+    platform_host_post_sdl_init();
 
     /* ---------- Init AUDIO (optional) ---------- */
     int audio_enabled = 1;
@@ -219,9 +227,8 @@ int platform_init(void) {
         /* Not fatal */
     }
 
-    /* Cache executable directory for relative path resolution (macOS Finder,
-     * absolute-path launches, etc.). Does not change process cwd. */
-    {
+    /* Asset base path: host override (e.g. romfs:/) or executable directory. */
+    if (!platform_host_resolve_base_path(g_base_path, sizeof(g_base_path))) {
         char *base = SDL_GetBasePath();
         if (base) {
             strncpy(g_base_path, base, sizeof(g_base_path) - 1);
@@ -236,6 +243,9 @@ int platform_init(void) {
 static int path_is_absolute(const char *path) {
     if (!path || !path[0]) {
         return 0;
+    }
+    if (platform_host_path_is_absolute(path)) {
+        return 1;
     }
 #if defined(_WIN32)
     if (path[0] == '\\' || path[0] == '/') {
@@ -319,6 +329,8 @@ void platform_set_color_depth(int depth) {
 
 int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_height) {
     Uint32 flags = SDL_WINDOW_SHOWN;
+
+    platform_host_adjust_gfx_mode(&mode, &width, &height);
 
     if (mode == PGFX_AUTODETECT_FULLSCREEN) {
         flags |= SDL_WINDOW_FULLSCREEN;

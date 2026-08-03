@@ -1045,6 +1045,8 @@ int load_configuration() {
     }
     //define se resolucao é fullscreen
     ModoFullscreen = get_config_int("CONFIG", "FullScreen", 0);
+    platform_host_apply_display_defaults(&WindowResX, &WindowResY, &ModoFullscreen);
+    WindowResNumber = get_resolution_number(WindowResX, WindowResY);
     //ajusta a tela com as novas configuracoes
     if (ModoFullscreen == 1) { set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
     if (ModoFullscreen == 0) { set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
