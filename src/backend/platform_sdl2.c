@@ -19,6 +19,10 @@ static PlatformBitmap *g_screen = NULL;
 static volatile Uint8 *g_sdl_key_state = NULL;
 static int g_key_state_size = 0;
 static void (*g_close_callback)(void) = NULL;
+static int g_window_w = 0;
+static int g_window_h = 0;
+static int g_back_w = 640;
+static int g_back_h = 480;
 
 // Drawing state
 static int g_drawing_mode = PDRAW_MODE_SOLID;
@@ -271,6 +275,12 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
         g_window = NULL;
     }
 
+    g_window_w = width;
+    g_window_h = height;
+    // Keep a fixed logical backbuffer; GPU scales it to the window on present.
+    g_back_w = (v_width > 0) ? v_width : 640;
+    g_back_h = (v_height > 0) ? v_height : 480;
+
     g_window = SDL_CreateWindow("HAMOOPI",
                                  SDL_WINDOWPOS_CENTERED,
                                  SDL_WINDOWPOS_CENTERED,
@@ -292,9 +302,9 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
         return -1;
     }
 
-    // Create streaming texture for the screen
+    // Streaming texture matches the logical backbuffer (not the window size)
     g_screen_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ARGB8888,
-                                         SDL_TEXTUREACCESS_STREAMING, width, height);
+                                         SDL_TEXTUREACCESS_STREAMING, g_back_w, g_back_h);
     if (!g_screen_texture) {
         fprintf(stderr, "SDL_CreateTexture failed: %s\n", SDL_GetError());
         SDL_DestroyRenderer(g_renderer);
@@ -303,14 +313,17 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
         g_window = NULL;
         return -1;
     }
+#if SDL_VERSION_ATLEAST(2, 0, 12)
+    SDL_SetTextureScaleMode(g_screen_texture, SDL_ScaleModeNearest);
+#endif
 
-    // Create screen surface (for drawing operations)
+    // Logical screen surface for CPU composition at base resolution
     g_screen = (PlatformBitmap*)malloc(sizeof(PlatformBitmap));
     if (g_screen) {
-        g_screen->surface = SDL_CreateRGBSurface(0, width, height, 32,
+        g_screen->surface = SDL_CreateRGBSurface(0, g_back_w, g_back_h, 32,
                                                   0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
-        g_screen->w = width;
-        g_screen->h = height;
+        g_screen->w = g_back_w;
+        g_screen->h = g_back_h;
 
         // Don't set color key on screen surface - it's the final composite
         // Screen surface should have blending disabled for direct pixel writes
@@ -345,8 +358,17 @@ volatile char* platform_get_key_state(void) {
     // Update SDL events to refresh keyboard state
     SDL_PumpEvents();
 
-    // Update mouse state
-    Uint32 mouse_state = SDL_GetMouseState((int*)&platform_mouse_x, (int*)&platform_mouse_y);
+    // Update mouse state (map window coords to logical backbuffer)
+    int mx = 0;
+    int my = 0;
+    Uint32 mouse_state = SDL_GetMouseState(&mx, &my);
+    if (g_window_w > 0 && g_window_h > 0) {
+        platform_mouse_x = mx * g_back_w / g_window_w;
+        platform_mouse_y = my * g_back_h / g_window_h;
+    } else {
+        platform_mouse_x = mx;
+        platform_mouse_y = my;
+    }
     platform_mouse_b = 0;
     if (mouse_state & SDL_BUTTON(SDL_BUTTON_LEFT)) platform_mouse_b |= 1;
     if (mouse_state & SDL_BUTTON(SDL_BUTTON_RIGHT)) platform_mouse_b |= 2;
@@ -1193,4 +1215,18 @@ void platform_draw_trans_sprite(PlatformBitmap *dest, PlatformBitmap *src, int x
 void platform_present_screen(void) {
     // Update the screen texture and present it to the window
     update_screen_with_renderer();
+}
+
+void platform_present_bitmap(PlatformBitmap *src) {
+    if (!src || !src->surface || !g_renderer || !g_screen_texture) {
+        return;
+    }
+
+    SDL_Surface *surf = (SDL_Surface *)src->surface;
+    // Upload the top-left logical backbuffer region; pitch may be wider (e.g. bufferx).
+    SDL_UpdateTexture(g_screen_texture, NULL, surf->pixels, surf->pitch);
+    SDL_RenderClear(g_renderer);
+    // NULL dest fills the window — GPU scales 640x480 → window size
+    SDL_RenderCopy(g_renderer, g_screen_texture, NULL, NULL);
+    SDL_RenderPresent(g_renderer);
 }

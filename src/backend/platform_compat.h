@@ -144,6 +144,7 @@
 
 // Screen access
 #define screen platform_get_screen()
+#define present_bitmap(bmp) platform_present_bitmap(bmp)
 
 // ============================================================================
 // FUNCTION MAPPINGS - GRAPHICS/BITMAP

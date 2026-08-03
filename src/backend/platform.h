@@ -167,6 +167,9 @@ PlatformBitmap* platform_get_screen(void);
 // Present/flip screen (updates display with drawn content)
 void platform_present_screen(void);
 
+// Upload a bitmap's top-left backbuffer region and GPU-scale to the window
+void platform_present_bitmap(PlatformBitmap *src);
+
 // ============================================================================
 // GRAPHICS - BITMAP OPERATIONS
 // ============================================================================

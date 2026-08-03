@@ -1046,8 +1046,8 @@ int load_configuration() {
     //define se resolucao é fullscreen
     ModoFullscreen = get_config_int("CONFIG", "FullScreen", 0);
     //ajusta a tela com as novas configuracoes
-    if (ModoFullscreen == 1) { set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, 0, 0); }
-    if (ModoFullscreen == 0) { set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, 0, 0); }
+    if (ModoFullscreen == 1) { set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
+    if (ModoFullscreen == 0) { set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
     //opcao de framedata
     op_ShowFrameData = get_config_int("CONFIG", "frame_data", 0);
 
@@ -1750,11 +1750,11 @@ int main() {
         P[2].ticks_4slot = P[2].ticks_4slot + 1;
         if (ModoFullscreen == 0 && key[KEY_ALT] && key[KEY_ENTER]) {
             ModoFullscreen = 1;
-            set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, 640, 480, 0, 0);
+            set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
         }
         if (ModoFullscreen == 1 && key[KEY_ALT] && key[KEY_ENTER]) {
             ModoFullscreen = 0;
-            set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, 0, 0);
+            set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
         }
         set_volume(op_sfx_volume, op_sound_volume); //volume //set_volume(int digi_volume, int midi_volume);
 
@@ -1869,19 +1869,13 @@ int main() {
         }
 
         //////////////////////////////
-        //BLIT de BUFFERX em SCREEN!//
+        // Present logical frame (GPU scales to window)
         //////////////////////////////
-        if (GamePlayMode == 0) { stretch_blit(bufferx, screen, 0, 0, GAME_BASE_WIDTH, GAME_BASE_HEIGHT, 0, 0, screen->w, screen->h); }
-        if (GamePlayMode == 1) {
-            // LayerHUDa is already composited at base res; scale once to the window.
-            // Clear screen first so color-keyed holes cannot leave the previous frame.
-            clear_to_color(screen, COLOR_BLACK);
-            stretch_blit(LayerHUDa, screen, 0, 0, LayerHUDa->w, LayerHUDa->h, 0, 0, screen->w, screen->h);
+        if (GamePlayMode == 0) {
+            present_bitmap(bufferx);
+        } else {
+            present_bitmap(LayerHUDa);
         }
-        //show_mouse(screen);
-
-        // Present the rendered frame to the screen
-        platform_present_screen();
 
         // Frame timing - maintain target FPS based on Ctrl_FPS
         Uint64 frame_end = SDL_GetTicks64();
