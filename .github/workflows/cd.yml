@@ -64,7 +64,8 @@ jobs:
             sudo apt-get install -y \
               libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
               libxinerama-dev libxi-dev libxss-dev libxrender-dev \
-              libasound2-dev libpulse-dev libpipewire-0.3-dev
+              libasound2-dev libpulse-dev libpipewire-0.3-dev \
+              bzip2
           fi
 
       - name: Install macOS deps
