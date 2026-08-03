@@ -546,8 +546,8 @@ static void platform_apply_gamepad_to_keys(void) {
         } else if (g_joys[p] && SDL_JoystickGetAttached(g_joys[p])) {
             SDL_Joystick *joy = g_joys[p];
             Uint8 hat = SDL_JoystickGetHat(joy, 0);
-            Sint16 axis_x = SDL_JoystickGetNumAxes(joy) > 0 ? SDL_JoystickGetAxis(joy, 0) : 0;
-            Sint16 axis_y = SDL_JoystickGetNumAxes(joy) > 1 ? SDL_JoystickGetAxis(joy, 1) : 0;
+            Sint16 axis_x = SDL_JoystickNumAxes(joy) > 0 ? SDL_JoystickGetAxis(joy, 0) : 0;
+            Sint16 axis_y = SDL_JoystickNumAxes(joy) > 1 ? SDL_JoystickGetAxis(joy, 1) : 0;
 
             up = (hat & SDL_HAT_UP) || (axis_y < -PLATFORM_STICK_DEADZONE);
             down = (hat & SDL_HAT_DOWN) || (axis_y > PLATFORM_STICK_DEADZONE);
