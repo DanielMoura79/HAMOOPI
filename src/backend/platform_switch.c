@@ -85,12 +85,13 @@ uint32_t platform_host_window_flags(void) {
 }
 
 void platform_host_clamp_buffer_size(int *width, int *height) {
-    /* Match gameplay resolution — zoom is disabled on Switch. */
-    if (width && *width > 640) {
-        *width = 640;
+    /* Must fit 2x stage blit (e.g. 717x260 -> 1434x520). Tighter than desktop
+     * 2560x1920, but large enough for shipped backgrounds. */
+    if (width && *width > 1600) {
+        *width = 1600;
     }
-    if (height && *height > 480) {
-        *height = 480;
+    if (height && *height > 800) {
+        *height = 800;
     }
 }
 

@@ -826,13 +826,34 @@ void GameLoop_SelectCharMode()
             //cenario, atribuicao
             for (int ind = 1; ind <= 8; ind++) {
                 if (SelectBGID == ind) {
-                    bg_test->w = bg_hamoopi[ind]->w;
-                    bg_test->h = bg_hamoopi[ind]->h;
-                    blit(bg_hamoopi[ind], bg_test, 0, 0, 0, 0, bg_hamoopi[ind]->w, bg_hamoopi[ind]->h);
-                    bg_test_2x->w = bg_test->w * 2;
-                    bg_test_2x->h = bg_test->h * 2;
-                    stretch_blit(bg_test, bg_test_2x, 0, 0, bg_test->w, bg_test->h,
-                                 0, 0, bg_test_2x->w, bg_test_2x->h);
+                    BITMAP *src_bg = bg_hamoopi[ind];
+                    if (!src_bg || !src_bg->surface || !bg_test || !bg_test->surface ||
+                        !bg_test_2x || !bg_test_2x->surface) {
+                        continue;
+                    }
+                    /* Logical size may be mutated; never blit past the real surface. */
+                    const int bg_cap_w = ((SDL_Surface *)bg_test->surface)->w;
+                    const int bg_cap_h = ((SDL_Surface *)bg_test->surface)->h;
+                    const int bg2_cap_w = ((SDL_Surface *)bg_test_2x->surface)->w;
+                    const int bg2_cap_h = ((SDL_Surface *)bg_test_2x->surface)->h;
+                    const int copy_w = (src_bg->w < bg_cap_w) ? src_bg->w : bg_cap_w;
+                    const int copy_h = (src_bg->h < bg_cap_h) ? src_bg->h : bg_cap_h;
+
+                    bg_test->w = copy_w;
+                    bg_test->h = copy_h;
+                    blit(src_bg, bg_test, 0, 0, 0, 0, copy_w, copy_h);
+
+                    int dst_w = copy_w * 2;
+                    int dst_h = copy_h * 2;
+                    if (dst_w > bg2_cap_w) {
+                        dst_w = bg2_cap_w;
+                    }
+                    if (dst_h > bg2_cap_h) {
+                        dst_h = bg2_cap_h;
+                    }
+                    bg_test_2x->w = dst_w;
+                    bg_test_2x->h = dst_h;
+                    stretch_blit(bg_test, bg_test_2x, 0, 0, copy_w, copy_h, 0, 0, dst_w, dst_h);
                 }
             }
 
