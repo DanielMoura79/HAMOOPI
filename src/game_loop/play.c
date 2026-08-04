@@ -1,4 +1,5 @@
 #include "play.h"
+#include "../core/utils.h"
 
 void GameLoop_GamePlayMode() {
     //inicio de round
@@ -17,6 +18,10 @@ void GameLoop_GamePlayMode() {
         sprintf(P2_1s, "data/chars/%s/000_01.png", P[2].Name);
         P2_1 = load_bitmap(P2_1s, NULL);
         if (!P2_1) { P2_1 = load_bitmap("data/system/000_01.png", NULL); }
+        if (P2_1_flip && P2_1) {
+            clear_to_color(P2_1_flip, makecol(255, 0, 255));
+            draw_sprite_h_flip(P2_1_flip, P2_1, 0, 0);
+        }
     }
 
     //timer_rounds é um contador de frames crescente utilizado em animacoes
@@ -3663,58 +3668,49 @@ void GameLoop_GamePlayMode() {
         solid_mode();
     }
 
+    static int p1_flip_cache = -1;
+    static int p2_flip_cache = -1;
+    static int fb1_flip_cache = -1;
+    static int fb2_flip_cache = -1;
+
     for (int indp = 0; indp <= 1; indp++) {
         /* <P2> desenhado no bufferx */
         if (P[2].Visible == 1) {
             if (P[2].Prioridade == indp) {
-                if (P[2].State != 607 && P[2].State != 608) {
-                    if (P[2].Lado == 1) {
-                        draw_sprite(bufferx, P[2].Spr, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2 - cam_x,
-                                    P[2].y*2-P[2].YAlign*2 - cam_y);
-                    }
-                    if (P[2].Lado == -1) {
-                        draw_sprite_h_flip(bufferx, P[2].Spr,
-                                           ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2 - cam_x,
-                                           P[2].y*2-P[2].YAlign*2 - cam_y);
-                    }
+                const int flip2 = (P[2].State == 607 || P[2].State == 608)
+                                      ? (P[2].Lado == 1)
+                                      : (P[2].Lado == -1);
+                BITMAP *spr2 = P[2].Spr;
+                int dx2;
+                int dy2 = P[2].y*2-P[2].YAlign*2 - cam_y;
+                if (flip2) {
+                    ensure_hflip_index(P2_Spr_Aux, P[2].Spr, P[2].SprCacheIndex, &p2_flip_cache);
+                    spr2 = P2_Spr_Aux;
+                    dx2 = ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2 - cam_x;
                 } else {
-                    if (P[2].Lado == -1) {
-                        draw_sprite(bufferx, P[2].Spr, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2 - cam_x,
-                                    P[2].y*2-P[2].YAlign*2 - cam_y);
-                    }
-                    if (P[2].Lado == 1) {
-                        draw_sprite_h_flip(bufferx, P[2].Spr,
-                                           ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2 - cam_x,
-                                           P[2].y*2-P[2].YAlign*2 - cam_y);
-                    }
+                    dx2 = (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2 - cam_x;
                 }
+                draw_sprite(bufferx, spr2, dx2, dy2);
             }
         }
 
         /* <P1> desenhado no bufferx */
         if (P[1].Visible == 1) {
             if (P[1].Prioridade == indp) {
-                if (P[1].State != 607 && P[1].State != 608) {
-                    if (P[1].Lado == 1) {
-                        draw_sprite(bufferx, P[1].Spr, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2 - cam_x,
-                                    P[1].y*2-P[1].YAlign*2 - cam_y);
-                    }
-                    if (P[1].Lado == -1) {
-                        draw_sprite_h_flip(bufferx, P[1].Spr,
-                                           ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2 - cam_x,
-                                           P[1].y*2-P[1].YAlign*2 - cam_y);
-                    }
+                const int flip1 = (P[1].State == 607 || P[1].State == 608)
+                                      ? (P[1].Lado == 1)
+                                      : (P[1].Lado == -1);
+                BITMAP *spr1 = P[1].Spr;
+                int dx1;
+                int dy1 = P[1].y*2-P[1].YAlign*2 - cam_y;
+                if (flip1) {
+                    ensure_hflip_index(P1_Spr_Aux, P[1].Spr, P[1].SprCacheIndex, &p1_flip_cache);
+                    spr1 = P1_Spr_Aux;
+                    dx1 = ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2 - cam_x;
                 } else {
-                    if (P[1].Lado == -1) {
-                        draw_sprite(bufferx, P[1].Spr, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2 - cam_x,
-                                    P[1].y*2-P[1].YAlign*2 - cam_y);
-                    }
-                    if (P[1].Lado == 1) {
-                        draw_sprite_h_flip(bufferx, P[1].Spr,
-                                           ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2 - cam_x,
-                                           P[1].y*2-P[1].YAlign*2 - cam_y);
-                    }
+                    dx1 = (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2 - cam_x;
                 }
+                draw_sprite(bufferx, spr1, dx1, dy1);
             }
         }
     }
@@ -3874,9 +3870,11 @@ void GameLoop_GamePlayMode() {
                 );
             }
             if (Fireball[ind].Direcao == -1) {
-                draw_sprite_h_flip(
+                int *fc = (ind == 1) ? &fb1_flip_cache : &fb2_flip_cache;
+                ensure_hflip_index(ED_Spr_Aux, Fireball[ind].Spr, Fireball[ind].SprCacheIndex + ind * 1000, fc);
+                draw_sprite(
                     bufferx,
-                    Fireball[ind].Spr,
+                    ED_Spr_Aux,
                     (Fireball[ind].x*2)-Fireball[ind].XAlign*2 - cam_x,
                     Fireball[ind].y*2-Fireball[ind].YAlign*2 - cam_y
                 );
@@ -6423,11 +6421,9 @@ void GameLoop_GamePlayMode() {
     //stretch_blit(BITMAP*source, BITMAP*dest, source_x, source_y, source_width, source_height, dest_x, dest_y, dest_width, dest_height);
     //masked_blit(BITMAP *source, BITMAP *dest, int source_x, int source_y, int dest_x, int dest_y, int width, int height);
 
-    //energia
+    //energia — flipped bars are prepared once at asset load
 
     /*p1red*/
-    clear_to_color(P1_energy_red_flip, makecol(255, 0, 255));
-    draw_sprite_h_flip(P1_energy_red_flip, spr_energy_red_bar_full, 0, 0);
     masked_blit(P1_energy_red_flip, LayerHUDa, P1_energy_red_flip->w-(P[1].EnergyRedBar*250)/1000, 0,
                 50+(P1_energy_red_flip->w-(P[1].EnergyRedBar*250)/1000), 0, P1_energy_red_flip->w,
                 P1_energy_red_flip->h);
@@ -6435,8 +6431,6 @@ void GameLoop_GamePlayMode() {
     masked_blit(spr_energy_red_bar_full, LayerHUDa, 0, 0, 320+20, 0, (P[2].EnergyRedBar*250)/1000,
                 spr_energy_red_bar_full->h);
     /*p1*/
-    clear_to_color(P1_energy_flip, makecol(255, 0, 255));
-    draw_sprite_h_flip(P1_energy_flip, spr_energy_bar_full, 0, 0);
     masked_blit(P1_energy_flip, LayerHUDa, P1_energy_flip->w-((((P[1].Energy*100)/1000)/100)*250), 0,
                 50+(P1_energy_flip->w-((((P[1].Energy*100)/1000)/100)*250)), 0, P1_energy_flip->w, P1_energy_flip->h);
     /*p2*/
@@ -6454,11 +6448,19 @@ void GameLoop_GamePlayMode() {
     /*p1*/
     draw_sprite(LayerHUDa, spr_bg_bar_sp, 0, 440);
     /*p2*/
-    draw_sprite_h_flip(LayerHUDa, spr_bg_bar_sp, 480, 440);
+    if (spr_bg_bar_sp_flip) {
+        draw_sprite(LayerHUDa, spr_bg_bar_sp_flip, 480, 440);
+    } else {
+        draw_sprite_h_flip(LayerHUDa, spr_bg_bar_sp, 480, 440);
+    }
 
     //mini fotos in game
     draw_sprite(LayerHUDa, P1_1, 5, 5);
-    draw_sprite_h_flip(LayerHUDa, P2_1, 602, 5);
+    if (P2_1_flip) {
+        draw_sprite(LayerHUDa, P2_1_flip, 602, 5);
+    } else {
+        draw_sprite_h_flip(LayerHUDa, P2_1, 602, 5);
+    }
 
     /*relogio*/
     //calculo de digitos
@@ -6478,24 +6480,30 @@ void GameLoop_GamePlayMode() {
         }
     }
 
-    //desenha numero (valor) do Special 1,2,3
-    if (P[1].Special < 333) { textprintf_centre_ex(LayerHUDa, font_debug, 18, 449, makecol(255, 255, 255), -1, "0"); }
-    if (P[1].Special >= 333 && P[1].Special < 666) {
-        textprintf_centre_ex(LayerHUDa, font_debug, 18, 449, makecol(255, 255, 255), -1, "1");
-    }
-    if (P[1].Special >= 666 && P[1].Special < 999) {
-        textprintf_centre_ex(LayerHUDa, font_debug, 18, 449, makecol(255, 255, 255), -1, "2");
-    }
-    if (P[1].Special == 1000) { textprintf_centre_ex(LayerHUDa, font_debug, 18, 449, makecol(255, 255, 255), -1, "3"); }
-    if (P[2].Special < 333) { textprintf_centre_ex(LayerHUDa, font_debug, 622, 449, makecol(255, 255, 255), -1, "0"); }
-    if (P[2].Special >= 333 && P[2].Special < 666) {
-        textprintf_centre_ex(LayerHUDa, font_debug, 622, 449, makecol(255, 255, 255), -1, "1");
-    }
-    if (P[2].Special >= 666 && P[2].Special < 999) {
-        textprintf_centre_ex(LayerHUDa, font_debug, 622, 449, makecol(255, 255, 255), -1, "2");
-    }
-    if (P[2].Special == 1000) {
-        textprintf_centre_ex(LayerHUDa, font_debug, 622, 449, makecol(255, 255, 255), -1, "3");
+    //desenha numero (valor) do Special 1,2,3 — digit sprites, not TTF
+    {
+        int sp1 = 0;
+        int sp2 = 0;
+        if (P[1].Special >= 333 && P[1].Special < 666) {
+            sp1 = 1;
+        } else if (P[1].Special >= 666 && P[1].Special < 999) {
+            sp1 = 2;
+        } else if (P[1].Special >= 999) {
+            sp1 = 3;
+        }
+        if (P[2].Special >= 333 && P[2].Special < 666) {
+            sp2 = 1;
+        } else if (P[2].Special >= 666 && P[2].Special < 999) {
+            sp2 = 2;
+        } else if (P[2].Special >= 999) {
+            sp2 = 3;
+        }
+        if (spr_num[sp1]) {
+            draw_sprite(LayerHUDa, spr_num[sp1], 10, 449);
+        }
+        if (spr_num[sp2]) {
+            draw_sprite(LayerHUDa, spr_num[sp2], 614, 449);
+        }
     }
 
     //desenha splash round 1 fight

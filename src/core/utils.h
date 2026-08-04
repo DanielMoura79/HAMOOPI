@@ -121,6 +121,37 @@ static inline void ensure_hflip_cache(BITMAP *dest, BITMAP *src, BITMAP **cached
 }
 
 /**
+ * Stretch a 128 portrait into a 256 cache when the source changes.
+ */
+static inline void ensure_scaled_portrait(BITMAP *dest256, BITMAP *src, BITMAP **cached_src) {
+    if (!dest256 || !src || !cached_src) {
+        return;
+    }
+    if (*cached_src == src) {
+        return;
+    }
+    stretch_blit(src, dest256, 0, 0, src->w, src->h, 0, 0, 256, 256);
+    *cached_src = src;
+}
+
+/**
+ * Refresh flip cache keyed by an integer (e.g. SprCacheIndex).
+ */
+static inline void ensure_hflip_index(BITMAP *dest, BITMAP *src, int index, int *cached_index) {
+    if (!dest || !src || !cached_index) {
+        return;
+    }
+    if (*cached_index == index) {
+        return;
+    }
+    clear_to_color(dest, makecol(255, 0, 255));
+    draw_sprite_h_flip(dest, src, 0, 0);
+    dest->w = src->w;
+    dest->h = src->h;
+    *cached_index = index;
+}
+
+/**
  * Normaliza valor de volume para range válido
  * @param volume Valor de volume a normalizar
  * @return Volume normalizado entre MIN_VOLUME e MAX_VOLUME

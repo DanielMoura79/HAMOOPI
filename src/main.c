@@ -656,7 +656,8 @@ BITMAP *MINIsprDisplay[9];
 BITMAP *P1BIGDisplay;
 BITMAP *P2BIGDisplay;
 BITMAP *P2BIGDisplayInv;
-
+BITMAP *P1BIGDisplay2x;
+BITMAP *P2BIGDisplay2x;
 BITMAP *spr991_00 = NULL;
 BITMAP *spr991_01 = NULL;
 BITMAP *spr991_02 = NULL;
@@ -706,6 +707,7 @@ BITMAP *spr_energy_bar_full = NULL;
 BITMAP *spr_energy_red_bar = NULL;
 BITMAP *spr_energy_red_bar_full = NULL;
 BITMAP *spr_bg_bar_sp = NULL;
+BITMAP *spr_bg_bar_sp_flip = NULL;
 BITMAP *spr_bg_energy_bar_sp = NULL;
 BITMAP *GAME_logo = NULL;
 BITMAP *flag_BR = NULL;
@@ -847,6 +849,7 @@ FONT *font_30 = NULL;
 
 BITMAP *P1_1 = NULL;
 BITMAP *P2_1 = NULL;
+BITMAP *P2_1_flip = NULL;
 BITMAP *AnimTrans[30];
 BITMAP *MINIspr[9];
 BITMAP *MINIsprDisplay[9];
@@ -854,6 +857,8 @@ BITMAP *MINIsprDisplayArcadeMode[9];
 BITMAP *P1BIGDisplay;
 BITMAP *P2BIGDisplay;
 BITMAP *P2BIGDisplayInv ;
+BITMAP *P1BIGDisplay2x = NULL;
+BITMAP *P2BIGDisplay2x = NULL;
 BITMAP *AnimIntro[16];
 
 
@@ -939,10 +944,14 @@ void dispose_game_elements() {
     destroy_bitmap(P1BIGDisplay);
     destroy_bitmap(P2BIGDisplay);
     destroy_bitmap(P2BIGDisplayInv);
+    destroy_bitmap(P1BIGDisplay2x);
+    destroy_bitmap(P2BIGDisplay2x);
+    destroy_bitmap(P2_1_flip);
     destroy_bitmap(spr_energy_bar);
     destroy_bitmap(spr_energy_bar_full);
     destroy_bitmap(P1_energy_flip);
     destroy_bitmap(P1_energy_red_flip);
+    destroy_bitmap(spr_bg_bar_sp_flip);
     destroy_bitmap(char_generic);
     destroy_bitmap(char_generic2x);
     destroy_bitmap(spr_mold_results);
@@ -1353,6 +1362,27 @@ int load_system_bitmaps() {
     if (!spr_bg_bar_sp) { HamoopiError = 1; }
     spr_bg_energy_bar_sp = load_bitmap("data/system/spr_bg_energy_bar_sp.png", NULL);
     if (!spr_bg_energy_bar_sp) { HamoopiError = 1; }
+
+    /* PrefLip HUD assets once — play loop used to h-flip these every frame. */
+    if (P1_energy_flip && spr_energy_bar_full) {
+        clear_to_color(P1_energy_flip, makecol(255, 0, 255));
+        draw_sprite_h_flip(P1_energy_flip, spr_energy_bar_full, 0, 0);
+        P1_energy_flip->w = spr_energy_bar_full->w;
+        P1_energy_flip->h = spr_energy_bar_full->h;
+    }
+    if (P1_energy_red_flip && spr_energy_red_bar_full) {
+        clear_to_color(P1_energy_red_flip, makecol(255, 0, 255));
+        draw_sprite_h_flip(P1_energy_red_flip, spr_energy_red_bar_full, 0, 0);
+        P1_energy_red_flip->w = spr_energy_red_bar_full->w;
+        P1_energy_red_flip->h = spr_energy_red_bar_full->h;
+    }
+    if (spr_bg_bar_sp) {
+        spr_bg_bar_sp_flip = create_bitmap(spr_bg_bar_sp->w, spr_bg_bar_sp->h);
+        if (spr_bg_bar_sp_flip) {
+            clear_to_color(spr_bg_bar_sp_flip, makecol(255, 0, 255));
+            draw_sprite_h_flip(spr_bg_bar_sp_flip, spr_bg_bar_sp, 0, 0);
+        }
+    }
     spr_num[0] = load_bitmap("data/system/spr_num_0.png", NULL);
     if (!spr_num[0]) { HamoopiError = 1; }
     spr_num[1] = load_bitmap("data/system/spr_num_1.png", NULL);
@@ -1634,6 +1664,9 @@ int initialize_character_and_stage_lists() {
     CREATE_BITMAP_CHECKED(P1BIGDisplay, BIG_DISPLAY_SIZE, BIG_DISPLAY_SIZE);
     CREATE_BITMAP_CHECKED(P2BIGDisplay, BIG_DISPLAY_SIZE, BIG_DISPLAY_SIZE);
     CREATE_BITMAP_CHECKED(P2BIGDisplayInv, BIG_DISPLAY_SIZE, BIG_DISPLAY_SIZE);
+    CREATE_BITMAP_CHECKED(P1BIGDisplay2x, 256, 256);
+    CREATE_BITMAP_CHECKED(P2BIGDisplay2x, 256, 256);
+    CREATE_BITMAP_CHECKED(P2_1_flip, 32, 32);
 
     //carrega a lista de personagens instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
