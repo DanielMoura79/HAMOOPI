@@ -1,4 +1,5 @@
 #include "presentation.h"
+#include "../backend/platform_host.h"
 
 void GameLoop_ApresentacaoMode() {
     if (timermenus == 0) {
@@ -73,11 +74,13 @@ void GameLoop_ApresentacaoMode() {
     if (menu_op == 5) { draw_sprite(bufferx, spr_menu_icon, 180, 225+(espacamento*4)); }
 
     if (strcmp(IDIOMA, "US") == 0) {
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPTIONS");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "EXIT");
+        if (platform_host_menu_text_shadows()) {
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPTIONS");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "EXIT");
+        }
         textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 0, makecol(155, 155, 155), -1, "ARCADE");
         textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 1, makecol(255, 255, 255), -1, "VERSUS");
         textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 2, makecol(255, 255, 255), -1, "EDITOR");
@@ -95,11 +98,13 @@ void GameLoop_ApresentacaoMode() {
             textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 4, makecol(255, 170, 000), -1, "EXIT");
     }
     if (strcmp(IDIOMA, "BR") == 0) {
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPÇÕES");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "SAIR");
+        if (platform_host_menu_text_shadows()) {
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPÇÕES");
+            textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "SAIR");
+        }
         textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 0, makecol(155, 155, 155), -1, "ARCADE");
         textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 1, makecol(255, 255, 255), -1, "VERSUS");
         textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 2, makecol(255, 255, 255), -1, "EDITOR");
@@ -118,8 +123,9 @@ void GameLoop_ApresentacaoMode() {
     }
 
     //versao da HAMOOPI
-    textprintf_right_ex(bufferx, font_debug, 629, 457, makecol(000, 000, 000), -1, "%s", versao); //sombra do texto
+    if (platform_host_menu_text_shadows()) {
+        textprintf_right_ex(bufferx, font_debug, 629, 457, makecol(000, 000, 000), -1, "%s", versao); //sombra do texto
+    }
     textprintf_right_ex(bufferx, font_debug, 627, 455, makecol(255, 255, 255), -1, "%s", versao); //texto
 
-    stretch_blit(bufferx, bufferx, 0, 0, 640, 480, 0, 0, 640, 480);
 }

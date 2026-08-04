@@ -50,6 +50,9 @@ int platform_host_software_fps_limit(void);
 /* Optional gameplay defaults after config load (e.g. disable zoom). */
 void platform_host_apply_game_defaults(int *draw_shadows, int *zoom);
 
+/* 1 = draw drop-shadow menu text (extra TTF passes). */
+int platform_host_menu_text_shadows(void);
+
 /* Per-frame: return 0 to quit (e.g. applet exit on Switch). */
 int platform_host_should_continue(void);
 

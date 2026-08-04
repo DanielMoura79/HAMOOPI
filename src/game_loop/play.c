@@ -1784,7 +1784,7 @@ void GameLoop_GamePlayMode() {
     }
     //DIF02 - Define a distancia maxima entre os jogadores
     if (op_Zoom == 1) {
-        if (abs(P[1].x - P[2].x) > bufferx->h * 0.6) {
+        if (abs(P[1].x - P[2].x) > bg_test_2x->h * 0.6) {
             P[1].x += (P[1].Hspeed * -1);
             P[2].x += (P[2].Hspeed * -1);
         }
@@ -1823,7 +1823,7 @@ void GameLoop_GamePlayMode() {
     }
     //DIF02 - Define a distancia maxima entre os jogadores
     if (op_Zoom == 1) {
-        if (abs(P[1].x - P[2].x) > bufferx->h * 0.6) {
+        if (abs(P[1].x - P[2].x) > bg_test_2x->h * 0.6) {
             P[1].x += (P[1].Hspeed * -1);
             P[2].x += (P[2].Hspeed * -1);
         }
@@ -1856,8 +1856,7 @@ void GameLoop_GamePlayMode() {
     int Atuador1 = 0;
     int Atuador2 = 0;
 
-    //clear_to_color(bufferx,makecol(100,149,237)); //fundo azul
-    clear_to_color(bufferx, makecol(0,0,0)); //fundo preto
+    /* BG blit below covers the visible camera; skip full-surface clear. */
 
     /* <P1> anim */
     if (P1HitPause == 0 && P2HitPause == 0) {
@@ -3428,15 +3427,14 @@ void GameLoop_GamePlayMode() {
     // DESENHA PERSONAGENS NA TELA --------------------------------------------
     ///////////////////////////////////////////////////////////////////////////
 
-    //desenha o cenario em render 2X em bufferx (BG ja pre-escalado)
-    bufferx->w = bg_test_2x->w;
-    bufferx->h = bg_test_2x->h;
-    blit(bg_test_2x, bufferx, 0, 0, 0, 0, bg_test_2x->w, bg_test_2x->h);
+    /* Camera against full 2x stage; compose only the visible rect into bufferx. */
+    const int stage_w = bg_test_2x->w;
+    const int stage_h = bg_test_2x->h;
 
     //---VScreen+Zoom---//
 
     if (op_Zoom == 1) {
-        if ((VScreen_h - VScreen_y) / bufferx->h < 1) {
+        if ((VScreen_h - VScreen_y) / stage_h < 1) {
             ZoomMaximoAtingido = 0;
         } else {
             if (ZoomMaximoAtingido == 0) {
@@ -3454,7 +3452,7 @@ void GameLoop_GamePlayMode() {
     if (ZoomMaximoAtingido == 0) {
         //VS_x
         VScreen_x = MeioDaTela * 2 - VScreen_FatorZoom;
-        if (VScreen_x > bufferx->w - VScreen_FatorZoom * 2) VScreen_x = bufferx->w - VScreen_FatorZoom * 2;
+        if (VScreen_x > stage_w - VScreen_FatorZoom * 2) VScreen_x = stage_w - VScreen_FatorZoom * 2;
         if (VScreen_x < 0) { VScreen_x = 0; }
         //VS_y
         VScreen_y = bg_test->h * 2 - (480 * VScreen_FatorZoom / 320);
@@ -3462,14 +3460,14 @@ void GameLoop_GamePlayMode() {
         if (VScreen_y < 0) { VScreen_y = 0; }
         //VS_w, VS_h
         VScreen_w = VScreen_x + VScreen_FatorZoom * 2;
-        if (VScreen_w > bufferx->w) { VScreen_w = bufferx->w; }
+        if (VScreen_w > stage_w) { VScreen_w = stage_w; }
         VScreen_h = VScreen_y + (480 * VScreen_FatorZoom / 320);
         //VS_x2
         VScreen_x2 = VScreen_w - VScreen_x;
-        if (VScreen_x2 > bufferx->w) { VScreen_x2 = bufferx->w; }
+        if (VScreen_x2 > stage_w) { VScreen_x2 = stage_w; }
         //VS_y2
         VScreen_y2 = VScreen_h - VScreen_y;
-        if (VScreen_y2 > bufferx->h) { VScreen_y2 = bufferx->h; }
+        if (VScreen_y2 > stage_h) { VScreen_y2 = stage_h; }
     }
 
     //desliga o efeito de zoom
@@ -3481,7 +3479,7 @@ void GameLoop_GamePlayMode() {
     if (ZoomMaximoAtingido == 1) {
         VScreen_x = MeioDaTela * 2 - Zoom_eixo;
         if (VScreen_x < 0) { VScreen_x = 0; }
-        if ((VScreen_x + Zoom_eixo * 2) > bufferx->w) { VScreen_x = bufferx->w - Zoom_eixo * 2; }
+        if ((VScreen_x + Zoom_eixo * 2) > stage_w) { VScreen_x = stage_w - Zoom_eixo * 2; }
         if (op_Zoom == 1) {
             //calcular a reentrada do zoom
             int ZVScreen_y;
@@ -3493,7 +3491,7 @@ void GameLoop_GamePlayMode() {
             //VS_h
             ZVScreen_h = ZVScreen_y + (480 * VScreen_FatorZoom / 320);
             //ativa o zoom in
-            if ((ZVScreen_h - ZVScreen_y) / bufferx->h < 1) {
+            if ((ZVScreen_h - ZVScreen_y) / stage_h < 1) {
                 ZoomMaximoAtingido = 0;
                 VScreen_h = ZVScreen_h;
                 VScreen_y = ZVScreen_y;
@@ -3501,6 +3499,34 @@ void GameLoop_GamePlayMode() {
         }
     }
     //---fim de VScreen+Zoom---//
+
+    const int cam_x = (int)VScreen_x;
+    const int cam_y = (int)VScreen_y;
+    int cam_w = (int)VScreen_x2;
+    int cam_h = (int)VScreen_y2;
+    if (cam_w < 1) {
+        cam_w = 1;
+    }
+    if (cam_h < 1) {
+        cam_h = 1;
+    }
+    if (cam_x + cam_w > stage_w) {
+        cam_w = stage_w - cam_x;
+    }
+    if (cam_y + cam_h > stage_h) {
+        cam_h = stage_h - cam_y;
+    }
+    if (cam_w < 1) {
+        cam_w = 1;
+    }
+    if (cam_h < 1) {
+        cam_h = 1;
+    }
+
+    /* Compose camera-sized frame (avoids full-stage memcpy every frame). */
+    bufferx->w = cam_w;
+    bufferx->h = cam_h;
+    blit(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
 
     int ShakeTemp1 = ShakeDist;
     int ShakeTemp2 = ShakeDist;
@@ -3615,23 +3641,23 @@ void GameLoop_GamePlayMode() {
         /* sombra <P2> no bufferx */
         if (P[2].Visible == 1) {
             if (P[2].Lado == 1) {
-                draw_trans_sprite(bufferx, P2_Sombra_Aux, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2,
-                                  AlturaPiso*2-P2_Sombra_Aux->h+P[2].ConstanteY/3);
+                draw_trans_sprite(bufferx, P2_Sombra_Aux, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2 - cam_x,
+                                  AlturaPiso*2-P2_Sombra_Aux->h+P[2].ConstanteY/3 - cam_y);
             }
             if (P[2].Lado == -1) {
-                draw_trans_sprite(bufferx, P2_Sombra_Aux, ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2,
-                                  AlturaPiso*2-P2_Sombra_Aux->h+P[2].ConstanteY/3);
+                draw_trans_sprite(bufferx, P2_Sombra_Aux, ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2 - cam_x,
+                                  AlturaPiso*2-P2_Sombra_Aux->h+P[2].ConstanteY/3 - cam_y);
             }
         }
         /* sombra <P1> no bufferx */
         if (P[1].Visible == 1) {
             if (P[1].Lado == 1) {
-                draw_trans_sprite(bufferx, P1_Sombra_Aux, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2,
-                                  AlturaPiso*2-P1_Sombra_Aux->h+P[1].ConstanteY/3);
+                draw_trans_sprite(bufferx, P1_Sombra_Aux, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2 - cam_x,
+                                  AlturaPiso*2-P1_Sombra_Aux->h+P[1].ConstanteY/3 - cam_y);
             }
             if (P[1].Lado == -1) {
-                draw_trans_sprite(bufferx, P1_Sombra_Aux, ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2,
-                                  AlturaPiso*2-P1_Sombra_Aux->h+P[1].ConstanteY/3);
+                draw_trans_sprite(bufferx, P1_Sombra_Aux, ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2 - cam_x,
+                                  AlturaPiso*2-P1_Sombra_Aux->h+P[1].ConstanteY/3 - cam_y);
             }
         }
         solid_mode();
@@ -3643,19 +3669,23 @@ void GameLoop_GamePlayMode() {
             if (P[2].Prioridade == indp) {
                 if (P[2].State != 607 && P[2].State != 608) {
                     if (P[2].Lado == 1) {
-                        draw_sprite(bufferx, P[2].Spr, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2, P[2].y*2-P[2].YAlign*2);
+                        draw_sprite(bufferx, P[2].Spr, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2 - cam_x,
+                                    P[2].y*2-P[2].YAlign*2 - cam_y);
                     }
                     if (P[2].Lado == -1) {
-                        draw_sprite_h_flip(bufferx, P[2].Spr, ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2,
-                                           P[2].y*2-P[2].YAlign*2);
+                        draw_sprite_h_flip(bufferx, P[2].Spr,
+                                           ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2 - cam_x,
+                                           P[2].y*2-P[2].YAlign*2 - cam_y);
                     }
                 } else {
                     if (P[2].Lado == -1) {
-                        draw_sprite(bufferx, P[2].Spr, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2, P[2].y*2-P[2].YAlign*2);
+                        draw_sprite(bufferx, P[2].Spr, (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2 - cam_x,
+                                    P[2].y*2-P[2].YAlign*2 - cam_y);
                     }
                     if (P[2].Lado == 1) {
-                        draw_sprite_h_flip(bufferx, P[2].Spr, ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2,
-                                           P[2].y*2-P[2].YAlign*2);
+                        draw_sprite_h_flip(bufferx, P[2].Spr,
+                                           ((P[2].x*2+ShakeTemp2*2)-P[2].Spr->w)+P[2].XAlign*2 - cam_x,
+                                           P[2].y*2-P[2].YAlign*2 - cam_y);
                     }
                 }
             }
@@ -3666,19 +3696,23 @@ void GameLoop_GamePlayMode() {
             if (P[1].Prioridade == indp) {
                 if (P[1].State != 607 && P[1].State != 608) {
                     if (P[1].Lado == 1) {
-                        draw_sprite(bufferx, P[1].Spr, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2, P[1].y*2-P[1].YAlign*2);
+                        draw_sprite(bufferx, P[1].Spr, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2 - cam_x,
+                                    P[1].y*2-P[1].YAlign*2 - cam_y);
                     }
                     if (P[1].Lado == -1) {
-                        draw_sprite_h_flip(bufferx, P[1].Spr, ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2,
-                                           P[1].y*2-P[1].YAlign*2);
+                        draw_sprite_h_flip(bufferx, P[1].Spr,
+                                           ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2 - cam_x,
+                                           P[1].y*2-P[1].YAlign*2 - cam_y);
                     }
                 } else {
                     if (P[1].Lado == -1) {
-                        draw_sprite(bufferx, P[1].Spr, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2, P[1].y*2-P[1].YAlign*2);
+                        draw_sprite(bufferx, P[1].Spr, (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2 - cam_x,
+                                    P[1].y*2-P[1].YAlign*2 - cam_y);
                     }
                     if (P[1].Lado == 1) {
-                        draw_sprite_h_flip(bufferx, P[1].Spr, ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2,
-                                           P[1].y*2-P[1].YAlign*2);
+                        draw_sprite_h_flip(bufferx, P[1].Spr,
+                                           ((P[1].x*2+ShakeTemp1*2)-P[1].Spr->w)+P[1].XAlign*2 - cam_x,
+                                           P[1].y*2-P[1].YAlign*2 - cam_y);
                     }
                 }
             }
@@ -3835,16 +3869,16 @@ void GameLoop_GamePlayMode() {
                 draw_sprite(
                     bufferx,
                     Fireball[ind].Spr,
-                    (Fireball[ind].x*2)-Fireball[ind].XAlign*2,
-                    Fireball[ind].y*2-Fireball[ind].YAlign*2
+                    (Fireball[ind].x*2)-Fireball[ind].XAlign*2 - cam_x,
+                    Fireball[ind].y*2-Fireball[ind].YAlign*2 - cam_y
                 );
             }
             if (Fireball[ind].Direcao == -1) {
                 draw_sprite_h_flip(
                     bufferx,
                     Fireball[ind].Spr,
-                    (Fireball[ind].x*2)-Fireball[ind].XAlign*2,
-                    Fireball[ind].y*2-Fireball[ind].YAlign*2
+                    (Fireball[ind].x*2)-Fireball[ind].XAlign*2 - cam_x,
+                    Fireball[ind].y*2-Fireball[ind].YAlign*2 - cam_y
                 );
             }
             //destruir a fireball caso ela passe os limites da tela
@@ -4022,8 +4056,8 @@ void GameLoop_GamePlayMode() {
 
             stretch_blit(HitSpark_Aux, HitSparkspr, 0, 0, HitSpark_Aux->w, HitSpark_Aux->h, 0, 0, HitSpark_Aux->w*2,
                          HitSpark_Aux->h*2);
-            draw_sprite(bufferx, HitSparkspr, HitSpark[ind].x+HitSpark[ind].XAlign*2,
-                        HitSpark[ind].y+HitSpark[ind].YAlign*2);
+            draw_sprite(bufferx, HitSparkspr, HitSpark[ind].x+HitSpark[ind].XAlign*2 - cam_x,
+                        HitSpark[ind].y+HitSpark[ind].YAlign*2 - cam_y);
         }
     }
 
@@ -4350,11 +4384,7 @@ void GameLoop_GamePlayMode() {
                 textprintf_centre_ex(LayerHUD, font_debug, 320,  60, makecol(255,255,255), -1, "HitSpark[1].y: %i", HitSpark[1].y);
                 circlefill (bufferx, HitSpark[1].x, HitSpark[1].y, 5, makecol(000,000,255));
                 circlefill (bufferx, HitSpark[1].x, HitSpark[1].y, 3, makecol(255,255,255));
-                rect(bufferx,
-                HitSpark[1].x-HitSpark[1].XAlign*2,
-                HitSpark[1].y-HitSpark[1].YAlign*2,
-                HitSpark[1].x+HitSpark[1].XAlign*2,
-                HitSpark[1].y+HitSpark[1].YAlign*2, 0);
+                rect(bufferx, (HitSpark[1].x-HitSpark[1].XAlign*2) - cam_x, (HitSpark[1].y-HitSpark[1].YAlign*2) - cam_y, (HitSpark[1].x+HitSpark[1].XAlign*2) - cam_x, (HitSpark[1].y+HitSpark[1].YAlign*2) - cam_y, 0);
                 }
             */
 
@@ -4362,7 +4392,12 @@ void GameLoop_GamePlayMode() {
     // DESENHA BUFFERX em LAYERHUD //
     /////////////////////////////////
 
-    stretch_blit(bufferx, LayerHUDa, VScreen_x, VScreen_y, VScreen_x2, VScreen_y2, 0, 0, LayerHUDa->w, LayerHUDa->h);
+    /* bufferx already holds the camera rect; avoid a second full-stage crop. */
+    if (cam_w == LayerHUDa->w && cam_h == LayerHUDa->h) {
+        blit(bufferx, LayerHUDa, 0, 0, 0, 0, cam_w, cam_h);
+    } else {
+        stretch_blit(bufferx, LayerHUDa, 0, 0, cam_w, cam_h, 0, 0, LayerHUDa->w, LayerHUDa->h);
+    }
 
     /////////////////////////////////////////////////////////////////////////////
     // DEBUG --------------------------------------------------------------[**08]

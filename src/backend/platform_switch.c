@@ -115,6 +115,11 @@ void platform_host_apply_game_defaults(int *draw_shadows, int *zoom) {
     }
 }
 
+int platform_host_menu_text_shadows(void) {
+    /* Each textprintf is a TTF_Render + alloc; skip drop shadows in menus. */
+    return 0;
+}
+
 int platform_host_should_continue(void) {
     return appletMainLoop() ? 1 : 0;
 }

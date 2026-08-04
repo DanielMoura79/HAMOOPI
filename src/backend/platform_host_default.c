@@ -62,6 +62,10 @@ void platform_host_apply_game_defaults(int *draw_shadows, int *zoom) {
     (void)zoom;
 }
 
+int platform_host_menu_text_shadows(void) {
+    return 1;
+}
+
 int platform_host_should_continue(void) {
     return 1;
 }

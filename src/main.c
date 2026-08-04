@@ -1127,7 +1127,15 @@ int create_render_buffers() {
 
     CREATE_BITMAP_CHECKED(bg_test, bg_w, bg_h);
     CREATE_BITMAP_CHECKED(bg_test_2x, buf_w, buf_h);
-    CREATE_BITMAP_CHECKED(bufferx, buf_w, buf_h);
+    /* With zoom off, match compose is camera-sized (~640x480). Keep the large
+     * buffer only when zoom can expand the camera beyond base resolution. */
+    int compose_w = buf_w;
+    int compose_h = buf_h;
+    if (op_Zoom == 0) {
+        compose_w = GAME_BASE_WIDTH;
+        compose_h = GAME_BASE_HEIGHT;
+    }
+    CREATE_BITMAP_CHECKED(bufferx, compose_w, compose_h);
     CREATE_BITMAP_CHECKED(LayerHUD, WindowResX, WindowResY);
     CREATE_BITMAP_CHECKED(LayerHUDa, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     CREATE_BITMAP_CHECKED(LayerHUDb, WindowResX, WindowResY);
@@ -1911,10 +1919,8 @@ int main() {
             }
         }
 
-        clear(LayerHUD);
-        clear_to_color(LayerHUD, COLOR_TRANSPARENT);
-        clear_to_color(LayerHUDa, COLOR_TRANSPARENT);
-        clear(bufferx);
+        // Menus fully overwrite bufferx; LayerHUD/LayerHUDa are unused for present.
+        // Skip multi-MB clears every menu frame.
     } //(while sair==0)
 
     //limpa a memoria, destroi imagens e audios utilizados no jogo

@@ -517,5 +517,4 @@ void GameLoop_OptionsMode() {
     if (P[1].key_LEFT_pressed == 1 && options_op == 13) op_ShowFrameData = 0;
     if (P[1].key_RIGHT_pressed == 1 && options_op == 13) op_ShowFrameData = 1;
 
-    stretch_blit(bufferx, bufferx, 0, 0, 640, 480, 0, 0, 640, 480);
 }
