@@ -49,6 +49,19 @@ void platform_host_clamp_buffer_size(int *width, int *height) {
     (void)height;
 }
 
+int platform_host_prefer_vsync(void) {
+    return 0;
+}
+
+int platform_host_software_fps_limit(void) {
+    return 1;
+}
+
+void platform_host_apply_game_defaults(int *draw_shadows, int *zoom) {
+    (void)draw_shadows;
+    (void)zoom;
+}
+
 int platform_host_should_continue(void) {
     return 1;
 }

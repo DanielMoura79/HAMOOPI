@@ -56,6 +56,7 @@ void platform_host_adjust_gfx_mode(int *mode, int *width, int *height) {
     if (mode) {
         *mode = PGFX_AUTODETECT_FULLSCREEN;
     }
+    /* Fullscreen SwapChain at native 720p; logical backbuffer stays 640x480. */
     if (width) {
         *width = 1280;
     }
@@ -65,11 +66,13 @@ void platform_host_adjust_gfx_mode(int *mode, int *width, int *height) {
 }
 
 void platform_host_apply_display_defaults(int *width, int *height, int *fullscreen) {
+    /* Keep logical window at base res; GPU scales the 640x480 present to 720p.
+     * Avoids clearing/compositing 1280x720 software layers every frame. */
     if (width) {
-        *width = 1280;
+        *width = 640;
     }
     if (height) {
-        *height = 720;
+        *height = 480;
     }
     if (fullscreen) {
         *fullscreen = 1;
@@ -82,12 +85,32 @@ uint32_t platform_host_window_flags(void) {
 }
 
 void platform_host_clamp_buffer_size(int *width, int *height) {
-    /* Avoid 2560x1920 scratch buffers (~40MB+); 2x 640x480 gameplay fits here. */
-    if (width && *width > 1280) {
-        *width = 1280;
+    /* Match gameplay resolution — zoom is disabled on Switch. */
+    if (width && *width > 640) {
+        *width = 640;
     }
-    if (height && *height > 960) {
-        *height = 960;
+    if (height && *height > 480) {
+        *height = 480;
+    }
+}
+
+int platform_host_prefer_vsync(void) {
+    return 1;
+}
+
+int platform_host_software_fps_limit(void) {
+    /* Vsync already paces frames; SDL_Delay would double-wait. */
+    return 0;
+}
+
+void platform_host_apply_game_defaults(int *draw_shadows, int *zoom) {
+    /* Soft shadow scans are very expensive on Switch CPU. */
+    if (draw_shadows) {
+        *draw_shadows = 0;
+    }
+    /* 2x stretch path needs huge buffers; keep 1:1 software compose. */
+    if (zoom) {
+        *zoom = 0;
     }
 }
 

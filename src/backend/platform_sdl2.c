@@ -117,22 +117,31 @@ static int upload_surface_to_screen_texture(SDL_Surface *surf) {
         src = g_present_stage;
     }
 
+    const int row_bytes = g_back_w * 4;
+
+    /* Fast path: contiguous 640x480 upload (no per-row loop). */
+    if (src->w >= g_back_w && src->h >= g_back_h && src->pitch == row_bytes) {
+        return SDL_UpdateTexture(g_screen_texture, NULL, src->pixels, src->pitch);
+    }
+
     void *tex_pixels = NULL;
     int tex_pitch = 0;
     if (SDL_LockTexture(g_screen_texture, NULL, &tex_pixels, &tex_pitch) == 0) {
-        const int row_bytes = g_back_w * 4;
         const Uint8 *src_row = (const Uint8 *)src->pixels;
         Uint8 *dst_row = (Uint8 *)tex_pixels;
-        for (int y = 0; y < g_back_h; y++) {
-            memcpy(dst_row, src_row, (size_t)row_bytes);
-            src_row += src->pitch;
-            dst_row += tex_pitch;
+        if (tex_pitch == src->pitch && tex_pitch == row_bytes) {
+            memcpy(dst_row, src_row, (size_t)row_bytes * (size_t)g_back_h);
+        } else {
+            for (int y = 0; y < g_back_h; y++) {
+                memcpy(dst_row, src_row, (size_t)row_bytes);
+                src_row += src->pitch;
+                dst_row += tex_pitch;
+            }
         }
         SDL_UnlockTexture(g_screen_texture);
         return 0;
     }
 
-    /* Fallback: UpdateTexture with logical pitch from staging/source top-left. */
     return SDL_UpdateTexture(g_screen_texture, NULL, src->pixels, src->pitch);
 }
 
@@ -460,9 +469,14 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
         return -1;
     }
 
-    // Prefer accelerated; fall back to software (important on some Switch builds).
-    g_renderer = SDL_CreateRenderer(g_window, -1,
-                                    SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    // Prefer accelerated; enable vsync only when the host wants it (Switch).
+    {
+        Uint32 rflags = SDL_RENDERER_ACCELERATED;
+        if (platform_host_prefer_vsync()) {
+            rflags |= SDL_RENDERER_PRESENTVSYNC;
+        }
+        g_renderer = SDL_CreateRenderer(g_window, -1, rflags);
+    }
     if (!g_renderer) {
         g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
     }
@@ -476,40 +490,35 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
         return -1;
     }
 
-    /* Pick a texture format the renderer actually supports (GLES on Switch
-     * often prefers RGBA/ABGR over ARGB). */
+    /* Prefer ARGB8888 so CPU surfaces match the texture (avoids per-frame convert).
+     * Only fall back if CreateTexture rejects it. */
     {
         static const Uint32 candidates[] = {
             SDL_PIXELFORMAT_ARGB8888,
-            SDL_PIXELFORMAT_RGBA8888,
             SDL_PIXELFORMAT_ABGR8888,
+            SDL_PIXELFORMAT_RGBA8888,
             SDL_PIXELFORMAT_BGRA8888,
         };
-        SDL_RendererInfo info;
+        g_screen_texture = NULL;
         g_tex_format = SDL_PIXELFORMAT_ARGB8888;
-        if (SDL_GetRendererInfo(g_renderer, &info) == 0 && info.num_texture_formats > 0) {
-            int found = 0;
-            for (size_t c = 0; c < sizeof(candidates) / sizeof(candidates[0]) && !found; c++) {
-                for (Uint32 i = 0; i < info.num_texture_formats; i++) {
-                    if (info.texture_formats[i] == candidates[c]) {
-                        g_tex_format = candidates[c];
-                        found = 1;
-                        break;
-                    }
-                }
+        for (size_t c = 0; c < sizeof(candidates) / sizeof(candidates[0]); c++) {
+            g_screen_texture = SDL_CreateTexture(g_renderer, candidates[c],
+                                                 SDL_TEXTUREACCESS_STREAMING,
+                                                 g_back_w, g_back_h);
+            if (g_screen_texture) {
+                g_tex_format = candidates[c];
+                break;
             }
-            if (!found) {
-                g_tex_format = info.texture_formats[0];
+        }
+        {
+            SDL_RendererInfo info;
+            if (SDL_GetRendererInfo(g_renderer, &info) == 0) {
+                printf("SDL renderer: %s, texture format: %s\n",
+                       info.name ? info.name : "?",
+                       SDL_GetPixelFormatName(g_tex_format));
             }
-            printf("SDL renderer: %s, texture format: %s\n",
-                   info.name ? info.name : "?",
-                   SDL_GetPixelFormatName(g_tex_format));
         }
     }
-
-    // Streaming texture matches the logical backbuffer (not the window size)
-    g_screen_texture = SDL_CreateTexture(g_renderer, g_tex_format,
-                                         SDL_TEXTUREACCESS_STREAMING, g_back_w, g_back_h);
     if (!g_screen_texture) {
         fprintf(stderr, "SDL_CreateTexture failed: %s\n", SDL_GetError());
         SDL_DestroyRenderer(g_renderer);

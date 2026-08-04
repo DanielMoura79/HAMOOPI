@@ -40,6 +40,16 @@ uint32_t platform_host_window_flags(void);
 /* Cap software buffer sizes (0 = use engine defaults). */
 void platform_host_clamp_buffer_size(int *width, int *height);
 
+/* 1 = create renderer with PRESENTVSYNC. */
+int platform_host_prefer_vsync(void);
+
+/* 1 = also use SDL_Delay frame limiter in main loop.
+ * Return 0 when vsync already paces frames (avoids double-wait). */
+int platform_host_software_fps_limit(void);
+
+/* Optional gameplay defaults after config load (e.g. disable zoom). */
+void platform_host_apply_game_defaults(int *draw_shadows, int *zoom);
+
 /* Per-frame: return 0 to quit (e.g. applet exit on Switch). */
 int platform_host_should_continue(void);
 

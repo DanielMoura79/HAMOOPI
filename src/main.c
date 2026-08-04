@@ -1025,6 +1025,7 @@ int load_configuration() {
     op_desenhar_sombras = get_config_int("CONFIG", "draw_shadows", 1);
     //opcao que ativa o zoom
     op_Zoom = get_config_int("CONFIG", "zoom", 1);
+    platform_host_apply_game_defaults(&op_desenhar_sombras, &op_Zoom);
     //opcao que mostra os inputs ingame
     Draw_Input = get_config_int("CONFIG", "show_inputs", 0);
     //sound e soundfx volumes
@@ -1747,8 +1748,8 @@ int main() {
     frame_start_time = SDL_GetTicks64();
 
     while (sair == 0 && platform_host_should_continue()) {
-        // Start of frame timing
-        Uint64 frame_begin = SDL_GetTicks64();
+        // Start of frame timing (only used when software FPS limit is active)
+        Uint64 frame_begin = platform_host_software_fps_limit() ? SDL_GetTicks64() : 0;
         
         check_keys_P1();
         check_keys_P2(); //verifica teclas key_press, key_hold, key_released
@@ -1900,11 +1901,14 @@ int main() {
         }
 
         // Frame timing - maintain target FPS based on Ctrl_FPS
-        Uint64 frame_end = SDL_GetTicks64();
-        Uint64 frame_time = frame_end - frame_begin;
-        Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
-        if (frame_time < target_frame_time) {
-            SDL_Delay(target_frame_time - frame_time);
+        // Skip software limiter when the host already vsyncs (Switch).
+        if (platform_host_software_fps_limit()) {
+            Uint64 frame_end = SDL_GetTicks64();
+            Uint64 frame_time = frame_end - frame_begin;
+            Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
+            if (frame_time < target_frame_time) {
+                SDL_Delay(target_frame_time - frame_time);
+            }
         }
 
         clear(LayerHUD);
