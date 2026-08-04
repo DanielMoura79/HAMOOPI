@@ -3528,10 +3528,22 @@ void GameLoop_GamePlayMode() {
         cam_h = 1;
     }
 
-    /* Compose camera-sized frame (avoids full-stage memcpy every frame). */
+    /* Compose camera-sized frame (avoids full-stage memcpy every frame).
+     * When the camera matches LayerHUDa (no zoom) and soft shadows are off,
+     * skip CPU BG blit: clear to magenta and let the GPU sample bg_test_2x. */
     bufferx->w = cam_w;
     bufferx->h = cam_h;
-    blit(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
+    Present_Cam_x = cam_x;
+    Present_Cam_y = cam_y;
+    Present_Cam_w = cam_w;
+    Present_Cam_h = cam_h;
+    Present_UseGpuStage =
+        (cam_w == LayerHUDa->w && cam_h == LayerHUDa->h && op_desenhar_sombras == 0) ? 1 : 0;
+    if (Present_UseGpuStage) {
+        clear_to_color(bufferx, makecol(255, 0, 255));
+    } else {
+        blit(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
+    }
 
     int ShakeTemp1 = ShakeDist;
     int ShakeTemp2 = ShakeDist;

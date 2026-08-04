@@ -836,6 +836,7 @@ void GameLoop_SelectCharMode()
                     bg_test_2x->w = dst_w;
                     bg_test_2x->h = dst_h;
                     stretch_blit(bg_test, bg_test_2x, 0, 0, copy_w, copy_h, 0, 0, dst_w, dst_h);
+                    platform_invalidate_stage_texture();
                 }
             }
 

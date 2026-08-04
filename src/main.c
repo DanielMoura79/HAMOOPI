@@ -179,6 +179,11 @@ float VScreen_x2 = 0;
 float VScreen_y2 = 0;
 float VScreen_w = 640;
 float VScreen_h = 480;
+int Present_Cam_x = 0;
+int Present_Cam_y = 0;
+int Present_Cam_w = 640;
+int Present_Cam_h = 480;
+int Present_UseGpuStage = 0;
 int VScreen_FatorZoom = 0;
 int Zoom_eixo = 0;
 int ZoomMaximoAtingido = 0;
@@ -1937,6 +1942,8 @@ int main() {
         //////////////////////////////
         if (GamePlayMode == 0) {
             present_bitmap(bufferx);
+        } else if (Present_UseGpuStage) {
+            present_stage(bg_test_2x, Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h, LayerHUDa);
         } else {
             present_bitmap(LayerHUDa);
         }

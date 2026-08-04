@@ -17,6 +17,13 @@
 static SDL_Window *g_window = NULL;
 static SDL_Renderer *g_renderer = NULL;
 static SDL_Texture *g_screen_texture = NULL;
+static SDL_Texture *g_stage_bg_tex = NULL;
+static SDL_Texture *g_overlay_tex = NULL;
+static int g_overlay_tex_w = 0;
+static int g_overlay_tex_h = 0;
+static SDL_Surface *g_stage_bg_src = NULL; /* non-owning; identity of last uploaded BG */
+static int g_stage_bg_w = 0;
+static int g_stage_bg_h = 0;
 static PlatformBitmap *g_screen = NULL;
 static Uint32 g_tex_format = SDL_PIXELFORMAT_ARGB8888;
 static SDL_Surface *g_present_stage = NULL; /* optional convert staging for present */
@@ -432,6 +439,17 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
     }
 
     // Destroy existing resources if they exist
+    if (g_stage_bg_tex) {
+        SDL_DestroyTexture(g_stage_bg_tex);
+        g_stage_bg_tex = NULL;
+        g_stage_bg_src = NULL;
+    }
+    if (g_overlay_tex) {
+        SDL_DestroyTexture(g_overlay_tex);
+        g_overlay_tex = NULL;
+        g_overlay_tex_w = 0;
+        g_overlay_tex_h = 0;
+    }
     if (g_screen_texture) {
         SDL_DestroyTexture(g_screen_texture);
         g_screen_texture = NULL;
@@ -1603,5 +1621,146 @@ void platform_present_bitmap(PlatformBitmap *src) {
     SDL_RenderClear(g_renderer);
     /* NULL dest fills the window — GPU scales 640x480 → window size */
     SDL_RenderCopy(g_renderer, g_screen_texture, NULL, NULL);
+    SDL_RenderPresent(g_renderer);
+}
+
+void platform_invalidate_stage_texture(void) {
+    if (g_stage_bg_tex) {
+        SDL_DestroyTexture(g_stage_bg_tex);
+        g_stage_bg_tex = NULL;
+    }
+    g_stage_bg_src = NULL;
+    g_stage_bg_w = 0;
+    g_stage_bg_h = 0;
+}
+
+static int ensure_stage_bg_texture(PlatformBitmap *bg) {
+    if (!bg || !bg->surface || !g_renderer) {
+        return -1;
+    }
+    SDL_Surface *surf = (SDL_Surface *)bg->surface;
+    const int w = surf->w;
+    const int h = surf->h;
+    if (g_stage_bg_tex && g_stage_bg_src == surf && g_stage_bg_w == w && g_stage_bg_h == h) {
+        return 0;
+    }
+    platform_invalidate_stage_texture();
+    /* CreateTextureFromSurface converts color-key magenta to alpha. */
+    g_stage_bg_tex = SDL_CreateTextureFromSurface(g_renderer, surf);
+    if (!g_stage_bg_tex) {
+        fprintf(stderr, "stage BG texture failed: %s\n", SDL_GetError());
+        return -1;
+    }
+    SDL_SetTextureBlendMode(g_stage_bg_tex, SDL_BLENDMODE_NONE);
+#if SDL_VERSION_ATLEAST(2, 0, 12)
+    SDL_SetTextureScaleMode(g_stage_bg_tex, SDL_ScaleModeNearest);
+#endif
+    g_stage_bg_src = surf;
+    g_stage_bg_w = w;
+    g_stage_bg_h = h;
+    return 0;
+}
+
+static int upload_overlay_colorkey(PlatformBitmap *overlay) {
+    if (!overlay || !overlay->surface || !g_renderer) {
+        return -1;
+    }
+    SDL_Surface *surf = (SDL_Surface *)overlay->surface;
+    const int w = (overlay->w > 0 && overlay->w <= surf->w) ? overlay->w : surf->w;
+    const int h = (overlay->h > 0 && overlay->h <= surf->h) ? overlay->h : surf->h;
+    if (w <= 0 || h <= 0) {
+        return -1;
+    }
+
+    if (!g_overlay_tex || g_overlay_tex_w != w || g_overlay_tex_h != h) {
+        if (g_overlay_tex) {
+            SDL_DestroyTexture(g_overlay_tex);
+            g_overlay_tex = NULL;
+        }
+        g_overlay_tex = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ARGB8888,
+                                          SDL_TEXTUREACCESS_STREAMING, w, h);
+        if (!g_overlay_tex) {
+            fprintf(stderr, "overlay texture failed: %s\n", SDL_GetError());
+            return -1;
+        }
+        SDL_SetTextureBlendMode(g_overlay_tex, SDL_BLENDMODE_BLEND);
+#if SDL_VERSION_ATLEAST(2, 0, 12)
+        SDL_SetTextureScaleMode(g_overlay_tex, SDL_ScaleModeNearest);
+#endif
+        g_overlay_tex_w = w;
+        g_overlay_tex_h = h;
+    }
+
+    void *tex_pixels = NULL;
+    int tex_pitch = 0;
+    if (SDL_LockTexture(g_overlay_tex, NULL, &tex_pixels, &tex_pitch) != 0) {
+        return -1;
+    }
+
+    /* Magenta (255,0,255) → alpha 0; everything else opaque. */
+    const Uint32 magenta = 0x00FF00FF;
+    if (SDL_MUSTLOCK(surf)) {
+        SDL_LockSurface(surf);
+    }
+    for (int y = 0; y < h; y++) {
+        const Uint32 *src_row = (const Uint32 *)((const Uint8 *)surf->pixels + y * surf->pitch);
+        Uint32 *dst_row = (Uint32 *)((Uint8 *)tex_pixels + y * tex_pitch);
+        for (int x = 0; x < w; x++) {
+            const Uint32 p = src_row[x];
+            if ((p & 0x00FFFFFF) == magenta) {
+                dst_row[x] = 0x00000000;
+            } else {
+                dst_row[x] = p | 0xFF000000;
+            }
+        }
+    }
+    if (SDL_MUSTLOCK(surf)) {
+        SDL_UnlockSurface(surf);
+    }
+    SDL_UnlockTexture(g_overlay_tex);
+    return 0;
+}
+
+void platform_present_stage(PlatformBitmap *bg,
+                            int cam_x, int cam_y, int cam_w, int cam_h,
+                            PlatformBitmap *overlay) {
+    if (!g_renderer || !bg || !overlay) {
+        return;
+    }
+    if (ensure_stage_bg_texture(bg) != 0) {
+        /* Fallback: soft-style present of overlay only would lose BG — use classic path. */
+        platform_present_bitmap(overlay);
+        return;
+    }
+    if (upload_overlay_colorkey(overlay) != 0) {
+        platform_present_bitmap(overlay);
+        return;
+    }
+
+    if (cam_w < 1) {
+        cam_w = 1;
+    }
+    if (cam_h < 1) {
+        cam_h = 1;
+    }
+    if (cam_x < 0) {
+        cam_x = 0;
+    }
+    if (cam_y < 0) {
+        cam_y = 0;
+    }
+    if (cam_x + cam_w > g_stage_bg_w) {
+        cam_w = g_stage_bg_w - cam_x;
+    }
+    if (cam_y + cam_h > g_stage_bg_h) {
+        cam_h = g_stage_bg_h - cam_y;
+    }
+
+    SDL_Rect src = { cam_x, cam_y, cam_w, cam_h };
+    SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
+    SDL_RenderClear(g_renderer);
+    /* GPU scales camera rect to the full window. */
+    SDL_RenderCopy(g_renderer, g_stage_bg_tex, &src, NULL);
+    SDL_RenderCopy(g_renderer, g_overlay_tex, NULL, NULL);
     SDL_RenderPresent(g_renderer);
 }

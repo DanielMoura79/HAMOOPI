@@ -278,6 +278,7 @@ extern SAMPLE *back;
 extern int Ctrl_FPS, Draw_Debug, Draw_Input, Draw_Box, ativa_especial, bta, btb, btc;
 extern int ZoomMaximoAtingido, Zoom_eixo, VScreen_FatorZoom;
 extern float VScreen_w, VScreen_h, VScreen_x, VScreen_y, VScreen_x2, VScreen_y2;
+extern int Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h, Present_UseGpuStage;
 extern int op_ShowFrameData, op_Zoom, op_desenhar_sombras;
 extern SAMPLE *attacklvl1, *attacklvl2, *attacklvl3, *hitlvl1, *hitlvl2, *hitlvl3, *ko, *perfect, *round1, *round2, *
         round3, *fight;

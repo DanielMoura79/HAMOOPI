@@ -177,6 +177,14 @@ void platform_present_screen(void);
 // Upload a bitmap's top-left backbuffer region and GPU-scale to the window
 void platform_present_bitmap(PlatformBitmap *src);
 
+/* Match present: GPU samples stage BG (uploaded once) + transparent overlay. */
+void platform_present_stage(PlatformBitmap *bg,
+                            int cam_x, int cam_y, int cam_w, int cam_h,
+                            PlatformBitmap *overlay);
+
+/* Call when bg_test_2x pixels change (stage select). */
+void platform_invalidate_stage_texture(void);
+
 // ============================================================================
 // GRAPHICS - BITMAP OPERATIONS
 // ============================================================================
