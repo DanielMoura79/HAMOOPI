@@ -63,6 +63,7 @@ static void load_chbox_cache_for_player(int ind) {
 void LOAD_PLAYERS() {
     //conta as imagens dos players, abastece o total de frames de cada movimento
     char txt[50] = "";
+    platform_invalidate_sprite_textures();
     P[1].SprCacheIndex = -1;
     P[2].SprCacheIndex = -1;
     Fireball[1].SprCacheIndex = -1;

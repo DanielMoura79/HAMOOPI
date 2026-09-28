@@ -146,7 +146,8 @@
 // Screen access
 #define screen platform_get_screen()
 #define present_bitmap(bmp) platform_present_bitmap(bmp)
-#define present_stage(bg, cx, cy, cw, ch, ov) platform_present_stage(bg, cx, cy, cw, ch, ov)
+#define present_stage(bg, cx, cy, cw, ch, sprites, count, ov) \
+    platform_present_stage(bg, cx, cy, cw, ch, sprites, count, ov)
 
 // ============================================================================
 // FUNCTION MAPPINGS - GRAPHICS/BITMAP

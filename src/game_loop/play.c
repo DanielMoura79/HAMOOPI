@@ -3529,21 +3529,16 @@ void GameLoop_GamePlayMode() {
     }
 
     /* Compose camera-sized frame (avoids full-stage memcpy every frame).
-     * When the camera matches LayerHUDa (no zoom) and soft shadows are off,
-     * skip CPU BG blit: clear to magenta and let the GPU sample bg_test_2x. */
+     * GPU stage/sprite present is currently disabled (unstable on Switch). */
     bufferx->w = cam_w;
     bufferx->h = cam_h;
     Present_Cam_x = cam_x;
     Present_Cam_y = cam_y;
     Present_Cam_w = cam_w;
     Present_Cam_h = cam_h;
-    Present_UseGpuStage =
-        (cam_w == LayerHUDa->w && cam_h == LayerHUDa->h && op_desenhar_sombras == 0) ? 1 : 0;
-    if (Present_UseGpuStage) {
-        clear_to_color(bufferx, makecol(255, 0, 255));
-    } else {
-        blit(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
-    }
+    Present_UseGpuStage = 0;
+    Present_GpuSpriteCount = 0;
+    blit(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
 
     int ShakeTemp1 = ShakeDist;
     int ShakeTemp2 = ShakeDist;
@@ -3604,6 +3599,9 @@ void GameLoop_GamePlayMode() {
         carga = FindAtlasLine(indx, P[indx].State, P[indx].IndexAnim);
         if (carga < 0) {
             carga = 0;
+        }
+        if (!P[indx].SprAtlas[carga] || !P[indx].Spr) {
+            continue;
         }
         // copia do atlas apenas quando o frame muda
         if (carga != P[indx].SprCacheIndex) {
@@ -3686,15 +3684,15 @@ void GameLoop_GamePlayMode() {
     static int fb2_flip_cache = -1;
 
     for (int indp = 0; indp <= 1; indp++) {
-        /* <P2> desenhado no bufferx */
-        if (P[2].Visible == 1) {
+        /* <P2> desenhado no bufferx (ou na lista GPU) */
+        if (P[2].Visible == 1 && P[2].Spr) {
             if (P[2].Prioridade == indp) {
                 const int flip2 = (P[2].State == 607 || P[2].State == 608)
                                       ? (P[2].Lado == 1)
                                       : (P[2].Lado == -1);
-                BITMAP *spr2 = P[2].Spr;
                 int dx2;
                 int dy2 = P[2].y*2-P[2].YAlign*2 - cam_y;
+                BITMAP *spr2 = P[2].Spr;
                 if (flip2) {
                     ensure_hflip_index(P2_Spr_Aux, P[2].Spr, P[2].SprCacheIndex, &p2_flip_cache);
                     spr2 = P2_Spr_Aux;
@@ -3702,19 +3700,32 @@ void GameLoop_GamePlayMode() {
                 } else {
                     dx2 = (P[2].x*2+ShakeTemp2*2)-P[2].XAlign*2 - cam_x;
                 }
-                draw_sprite(bufferx, spr2, dx2, dy2);
+                if (Present_UseGpuStage) {
+                    if (Present_GpuSpriteCount < PLATFORM_GPU_SPRITE_SLOTS && spr2) {
+                        PlatformGpuSprite *gs = &Present_GpuSprites[Present_GpuSpriteCount++];
+                        gs->bmp = spr2;
+                        gs->slot = 1;
+                        gs->cache_key = P[2].SprCacheIndex + (flip2 ? 10000 : 0);
+                        gs->x = dx2;
+                        gs->y = dy2;
+                        gs->flip_h = 0;
+                        gs->visible = 1;
+                    }
+                } else {
+                    draw_sprite(bufferx, spr2, dx2, dy2);
+                }
             }
         }
 
-        /* <P1> desenhado no bufferx */
-        if (P[1].Visible == 1) {
+        /* <P1> desenhado no bufferx (ou na lista GPU) */
+        if (P[1].Visible == 1 && P[1].Spr) {
             if (P[1].Prioridade == indp) {
                 const int flip1 = (P[1].State == 607 || P[1].State == 608)
                                       ? (P[1].Lado == 1)
                                       : (P[1].Lado == -1);
-                BITMAP *spr1 = P[1].Spr;
                 int dx1;
                 int dy1 = P[1].y*2-P[1].YAlign*2 - cam_y;
+                BITMAP *spr1 = P[1].Spr;
                 if (flip1) {
                     ensure_hflip_index(P1_Spr_Aux, P[1].Spr, P[1].SprCacheIndex, &p1_flip_cache);
                     spr1 = P1_Spr_Aux;
@@ -3722,7 +3733,20 @@ void GameLoop_GamePlayMode() {
                 } else {
                     dx1 = (P[1].x*2+ShakeTemp1*2)-P[1].XAlign*2 - cam_x;
                 }
-                draw_sprite(bufferx, spr1, dx1, dy1);
+                if (Present_UseGpuStage) {
+                    if (Present_GpuSpriteCount < PLATFORM_GPU_SPRITE_SLOTS && spr1) {
+                        PlatformGpuSprite *gs = &Present_GpuSprites[Present_GpuSpriteCount++];
+                        gs->bmp = spr1;
+                        gs->slot = 0;
+                        gs->cache_key = P[1].SprCacheIndex + (flip1 ? 10000 : 0);
+                        gs->x = dx1;
+                        gs->y = dy1;
+                        gs->flip_h = 0;
+                        gs->visible = 1;
+                    }
+                } else {
+                    draw_sprite(bufferx, spr1, dx1, dy1);
+                }
             }
         }
     }
@@ -3737,12 +3761,16 @@ void GameLoop_GamePlayMode() {
             }
             //blit apenas quando o frame da fireball muda
             if (carga != Fireball[ind].SprCacheIndex) {
-                blit(P[ind].SprAtlas[carga], Fireball[ind].Spr, 0, 0, 0, 0, P[ind].SprAtlas[carga]->w,
-                     P[ind].SprAtlas[carga]->h);
-                Fireball[ind].SprCacheIndex = carga;
+                if (P[ind].SprAtlas[carga] && Fireball[ind].Spr) {
+                    blit(P[ind].SprAtlas[carga], Fireball[ind].Spr, 0, 0, 0, 0, P[ind].SprAtlas[carga]->w,
+                         P[ind].SprAtlas[carga]->h);
+                    Fireball[ind].SprCacheIndex = carga;
+                }
             }
-            Fireball[ind].Spr->w = P[ind].SprAtlas[carga]->w;
-            Fireball[ind].Spr->h = P[ind].SprAtlas[carga]->h;
+            if (P[ind].SprAtlas[carga] && Fireball[ind].Spr) {
+                Fireball[ind].Spr->w = P[ind].SprAtlas[carga]->w;
+                Fireball[ind].Spr->h = P[ind].SprAtlas[carga]->h;
+            }
         }
 
         if (Fireball[ind].Ativa == 1 && P[ind].IndexAnim == Fireball[ind].ThrowFireball) { Fireball[ind].Ativa = 2; }
@@ -3872,24 +3900,31 @@ void GameLoop_GamePlayMode() {
                 if (ForcaDoGolpeP1 == 3) { play_sample(hitlvl3, 255, 128, 1000, 0); }
             }
 
-            //desenha a Fireball na tela (bufferx)
-            if (Fireball[ind].Direcao == 1) {
-                draw_sprite(
-                    bufferx,
-                    Fireball[ind].Spr,
-                    (Fireball[ind].x*2)-Fireball[ind].XAlign*2 - cam_x,
-                    Fireball[ind].y*2-Fireball[ind].YAlign*2 - cam_y
-                );
-            }
-            if (Fireball[ind].Direcao == -1) {
-                int *fc = (ind == 1) ? &fb1_flip_cache : &fb2_flip_cache;
-                ensure_hflip_index(ED_Spr_Aux, Fireball[ind].Spr, Fireball[ind].SprCacheIndex + ind * 1000, fc);
-                draw_sprite(
-                    bufferx,
-                    ED_Spr_Aux,
-                    (Fireball[ind].x*2)-Fireball[ind].XAlign*2 - cam_x,
-                    Fireball[ind].y*2-Fireball[ind].YAlign*2 - cam_y
-                );
+            //desenha a Fireball na tela (bufferx ou GPU)
+            if (Fireball[ind].Spr) {
+                const int fb_x = (Fireball[ind].x*2)-Fireball[ind].XAlign*2 - cam_x;
+                const int fb_y = Fireball[ind].y*2-Fireball[ind].YAlign*2 - cam_y;
+                const int fb_flip = (Fireball[ind].Direcao == -1);
+                BITMAP *fb_spr = Fireball[ind].Spr;
+                if (fb_flip) {
+                    int *fc = (ind == 1) ? &fb1_flip_cache : &fb2_flip_cache;
+                    ensure_hflip_index(ED_Spr_Aux, Fireball[ind].Spr, Fireball[ind].SprCacheIndex + ind * 1000, fc);
+                    fb_spr = ED_Spr_Aux;
+                }
+                if (Present_UseGpuStage) {
+                    if (Present_GpuSpriteCount < PLATFORM_GPU_SPRITE_SLOTS && fb_spr) {
+                        PlatformGpuSprite *gs = &Present_GpuSprites[Present_GpuSpriteCount++];
+                        gs->bmp = fb_spr;
+                        gs->slot = (ind == 1) ? 2 : 3;
+                        gs->cache_key = Fireball[ind].SprCacheIndex + ind * 1000 + (fb_flip ? 10000 : 0);
+                        gs->x = fb_x;
+                        gs->y = fb_y;
+                        gs->flip_h = 0;
+                        gs->visible = 1;
+                    }
+                } else {
+                    draw_sprite(bufferx, fb_spr, fb_x, fb_y);
+                }
             }
             //destruir a fireball caso ela passe os limites da tela
             //esq

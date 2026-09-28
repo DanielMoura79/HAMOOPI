@@ -1,6 +1,7 @@
 *.o
 build
 build-switch
+build-desktop
 .idea
 cmake-build-debug
 HAMOOPI

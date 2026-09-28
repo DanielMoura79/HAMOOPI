@@ -177,13 +177,32 @@ void platform_present_screen(void);
 // Upload a bitmap's top-left backbuffer region and GPU-scale to the window
 void platform_present_bitmap(PlatformBitmap *src);
 
-/* Match present: GPU samples stage BG (uploaded once) + transparent overlay. */
+/* One fighter/FX sprite drawn by platform_present_stage (camera / 640x480 space). */
+typedef struct PlatformGpuSprite {
+    PlatformBitmap *bmp; /* current frame surface */
+    int slot;            /* 0..3 stable texture cache slot (P1/P2/FB1/FB2) */
+    int cache_key;       /* SprCacheIndex; reupload when changed */
+    int x, y;            /* top-left in camera space */
+    int flip_h;
+    int visible;
+} PlatformGpuSprite;
+
+#define PLATFORM_GPU_SPRITE_SLOTS 4
+
+/* Match present: GPU BG + optional sprites + transparent overlay. */
 void platform_present_stage(PlatformBitmap *bg,
                             int cam_x, int cam_y, int cam_w, int cam_h,
+                            const PlatformGpuSprite *sprites, int sprite_count,
                             PlatformBitmap *overlay);
 
 /* Call when bg_test_2x pixels change (stage select). */
 void platform_invalidate_stage_texture(void);
+
+/* Call when SprAtlas / fighter surfaces are rebuilt (LOAD_PLAYERS). */
+void platform_invalidate_sprite_textures(void);
+
+/* 0 if stage GPU path failed and software compose should be used. */
+int platform_stage_gpu_available(void);
 
 // ============================================================================
 // GRAPHICS - BITMAP OPERATIONS
