@@ -163,6 +163,8 @@
     platform_stretch_blit(src, dest, sx, sy, sw, sh, dx, dy, dw, dh)
 #define blit(src, dest, sx, sy, dx, dy, w, h) \
     platform_blit(src, dest, sx, sy, dx, dy, w, h)
+#define blit_opaque(src, dest, sx, sy, dx, dy, w, h) \
+    platform_blit_opaque(src, dest, sx, sy, dx, dy, w, h)
 #define masked_blit(src, dest, sx, sy, dx, dy, w, h) \
     platform_masked_blit(src, dest, sx, sy, dx, dy, w, h)
 #define draw_sprite_h_flip(dest, src, x, y) platform_draw_sprite_h_flip(dest, src, x, y)

@@ -279,6 +279,8 @@ extern int Ctrl_FPS, Draw_Debug, Draw_Input, Draw_Box, ativa_especial, bta, btb,
 extern int ZoomMaximoAtingido, Zoom_eixo, VScreen_FatorZoom;
 extern float VScreen_w, VScreen_h, VScreen_x, VScreen_y, VScreen_x2, VScreen_y2;
 extern int Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h, Present_UseGpuStage;
+extern void *Present_HudSavedSurface;
+extern int Present_HudSavedW, Present_HudSavedH, Present_HudAliased;
 extern PlatformGpuSprite Present_GpuSprites[PLATFORM_GPU_SPRITE_SLOTS];
 extern int Present_GpuSpriteCount;
 extern int op_ShowFrameData, op_Zoom, op_desenhar_sombras;

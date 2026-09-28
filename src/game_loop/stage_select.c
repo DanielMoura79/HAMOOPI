@@ -32,10 +32,22 @@ void GameLoop_ModoMapa() {
     }
 
     draw_sprite(bufferx, SELECT_CHARS, 0, 0); //bg
-    if (platform_host_menu_text_shadows()) {
-        textprintf_centre_ex(bufferx, font_20, 323, 5, makecol(000, 000, 000), -1, "Proximo Oponente");
+    {
+        static BITMAP *map_title = NULL;
+        if (!map_title) {
+            map_title = create_bitmap(640, 36);
+            if (map_title) {
+                clear_to_color(map_title, makecol(255, 0, 255));
+                if (platform_host_menu_text_shadows()) {
+                    textprintf_centre_ex(map_title, font_20, 323, 5, makecol(000, 000, 000), -1, "Proximo Oponente");
+                }
+                textprintf_centre_ex(map_title, font_20, 320, 2, makecol(255, 255, 255), -1, "Proximo Oponente");
+            }
+        }
+        if (map_title) {
+            draw_sprite(bufferx, map_title, 0, 0);
+        }
     }
-    textprintf_centre_ex(bufferx, font_20, 320, 2, makecol(255, 255, 255), -1, "Proximo Oponente");
     //miniaturas
     draw_sprite(bufferx, spr_cursor_vazio, 64+(64*0), 400);
     draw_sprite(bufferx, spr_cursor_vazio, 64+(64*1), 400);

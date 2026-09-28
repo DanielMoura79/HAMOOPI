@@ -218,19 +218,44 @@ void GameLoop_SelectCharMode()
 
     SelectCharTimerAnim++;
     if (SelectCharTimerAnim > 5) { SelectCharTimerAnim = 0; } //usado para animar o cursor e elementos da tela
+
+    static BITMAP *sel_text = NULL;
+    static unsigned sel_fp = 0;
+    if (!sel_text) {
+        sel_text = create_bitmap(640, 480);
+    }
+    unsigned sfp = 2166136261u;
+    sfp = (sfp ^ (unsigned)SelectCharP1ID) * 16777619u;
+    sfp = (sfp ^ (unsigned)SelectCharP2ID) * 16777619u;
+    sfp = (sfp ^ (unsigned)SelectBGID) * 16777619u;
+    sfp = (sfp ^ (unsigned)NumPersonagensEscolhidos) * 16777619u;
+    sfp = (sfp ^ (unsigned)(strcmp(ChoiceP2, "-P2CPU-") == 0)) * 16777619u;
+    sfp = (sfp ^ (unsigned)(unsigned char)IDIOMA[0]) * 16777619u;
+    sfp = (sfp ^ (unsigned)(unsigned char)IDIOMA[1]) * 16777619u;
+    BITMAP *sel_dst = bufferx;
+    if (sel_text) {
+        if (sfp != sel_fp) {
+            sel_fp = sfp;
+            clear_to_color(sel_text, makecol(255, 0, 255));
+            sel_dst = sel_text;
+        } else {
+            sel_dst = NULL;
+        }
+    }
+
     draw_sprite(bufferx, SELECT_CHARS, 0, 0); //bg
-    if (NumPersonagensEscolhidos < 2) {
+    if (sel_dst && NumPersonagensEscolhidos < 2) {
         if (strcmp(IDIOMA, "US") == 0) {
             if (platform_host_menu_text_shadows()) {
-                textprintf_centre_ex(bufferx, font_20, 323, 5, makecol(000, 000, 000), -1, "Select your Character");
+                textprintf_centre_ex(sel_dst, font_20, 323, 5, makecol(000, 000, 000), -1, "Select your Character");
             }
-            textprintf_centre_ex(bufferx, font_20, 320, 2, makecol(255, 255, 255), -1, "Select your Character");
+            textprintf_centre_ex(sel_dst, font_20, 320, 2, makecol(255, 255, 255), -1, "Select your Character");
         }
         if (strcmp(IDIOMA, "BR") == 0) {
             if (platform_host_menu_text_shadows()) {
-                textprintf_centre_ex(bufferx, font_20, 323, 5, makecol(000, 000, 000), -1, "Escolha seu Personagem");
+                textprintf_centre_ex(sel_dst, font_20, 323, 5, makecol(000, 000, 000), -1, "Escolha seu Personagem");
             }
-            textprintf_centre_ex(bufferx, font_20, 320, 2, makecol(255, 255, 255), -1, "Escolha seu Personagem");
+            textprintf_centre_ex(sel_dst, font_20, 320, 2, makecol(255, 255, 255), -1, "Escolha seu Personagem");
         }
     }
 
@@ -262,17 +287,17 @@ void GameLoop_SelectCharMode()
         } //16 pq o ponteiro tem 32x32px
 
         draw_sprite(bufferx, SELECT_BG, 20, 405);
-        if (strcmp(IDIOMA, "US") == 0) {
+        if (sel_dst && strcmp(IDIOMA, "US") == 0) {
             if (platform_host_menu_text_shadows()) {
-                textprintf_centre_ex(bufferx, font_20, 323, 410, makecol(000, 000, 000), -1, "Background Choice");
+                textprintf_centre_ex(sel_dst, font_20, 323, 410, makecol(000, 000, 000), -1, "Background Choice");
             }
-            textprintf_centre_ex(bufferx, font_20, 320, 407, makecol(255, 255, 255), -1, "Background Choice");
+            textprintf_centre_ex(sel_dst, font_20, 320, 407, makecol(255, 255, 255), -1, "Background Choice");
         }
-        if (strcmp(IDIOMA, "BR") == 0) {
+        if (sel_dst && strcmp(IDIOMA, "BR") == 0) {
             if (platform_host_menu_text_shadows()) {
-                textprintf_centre_ex(bufferx, font_20, 323, 410, makecol(000, 000, 000), -1, "Escolha o Cenario");
+                textprintf_centre_ex(sel_dst, font_20, 323, 410, makecol(000, 000, 000), -1, "Escolha o Cenario");
             }
-            textprintf_centre_ex(bufferx, font_20, 320, 407, makecol(255, 255, 255), -1, "Escolha o Cenario");
+            textprintf_centre_ex(sel_dst, font_20, 320, 407, makecol(255, 255, 255), -1, "Escolha o Cenario");
         }
 
         //desenha nome do cenario na tela (cache until SelectBGID changes)
@@ -288,10 +313,12 @@ void GameLoop_SelectCharMode()
                 strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", bg_key, ""));
             }
         }
-        if (platform_host_menu_text_shadows()) {
-            textprintf_centre_ex(bufferx, font_20, 322, 439, makecol(000, 000, 000), -1, "%s", bg_read);
+        if (sel_dst && platform_host_menu_text_shadows()) {
+            textprintf_centre_ex(sel_dst, font_20, 322, 439, makecol(000, 000, 000), -1, "%s", bg_read);
         }
-        textprintf_centre_ex(bufferx, font_20, 320, 437, makecol(255, 255, 000), -1, "%s", bg_read);
+        if (sel_dst) {
+            textprintf_centre_ex(sel_dst, font_20, 320, 437, makecol(255, 255, 000), -1, "%s", bg_read);
+        }
     }
 
     //escolha dos personagens
@@ -686,15 +713,17 @@ void GameLoop_SelectCharMode()
         draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     }
     //nomes
-    if (platform_host_menu_text_shadows()) {
-        textprintf_ex(bufferx, font_10, 12, 382, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
+    if (sel_dst && platform_host_menu_text_shadows()) {
+        textprintf_ex(sel_dst, font_10, 12, 382, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
     }
-    textprintf_ex(bufferx, font_10, 10, 380, makecol(255, 255, 255), -1, "%s", P[1].Name_Display);
-    if (strcmp(ChoiceP2, "-P2CPU-") != 0) {
+    if (sel_dst) {
+        textprintf_ex(sel_dst, font_10, 10, 380, makecol(255, 255, 255), -1, "%s", P[1].Name_Display);
+    }
+    if (sel_dst && strcmp(ChoiceP2, "-P2CPU-") != 0) {
         if (platform_host_menu_text_shadows()) {
-            textprintf_right_ex(bufferx, font_10, 632, 382, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
+            textprintf_right_ex(sel_dst, font_10, 632, 382, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
         }
-        textprintf_right_ex(bufferx, font_10, 630, 380, makecol(255, 255, 255), -1, "%s", P[2].Name_Display);
+        textprintf_right_ex(sel_dst, font_10, 630, 380, makecol(255, 255, 255), -1, "%s", P[2].Name_Display);
     }
 
     //escolha do cenario
@@ -876,6 +905,10 @@ void GameLoop_SelectCharMode()
                 SelectCharMode = 0;
             }
         }
+    }
+
+    if (sel_text) {
+        draw_sprite(bufferx, sel_text, 0, 0);
     }
 
 }

@@ -235,6 +235,10 @@ void platform_stretch_blit(PlatformBitmap *src, PlatformBitmap *dest,
 void platform_blit(PlatformBitmap *src, PlatformBitmap *dest,
                   int src_x, int src_y, int dest_x, int dest_y, int w, int h);
 
+/* Copy without a color-key test. For opaque stages this is a straight blit. */
+void platform_blit_opaque(PlatformBitmap *src, PlatformBitmap *dest,
+                         int src_x, int src_y, int dest_x, int dest_y, int w, int h);
+
 // Masked blit (copy with transparency)
 void platform_masked_blit(PlatformBitmap *src, PlatformBitmap *dest,
                          int src_x, int src_y, int dest_x, int dest_y, int w, int h);

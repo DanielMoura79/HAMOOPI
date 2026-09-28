@@ -120,6 +120,11 @@ int platform_host_menu_text_shadows(void) {
     return 0;
 }
 
+int platform_host_stage_gpu(void) {
+    /* GLES stage present was crashing at match start. Keep software compose. */
+    return 0;
+}
+
 int platform_host_should_continue(void) {
     return appletMainLoop() ? 1 : 0;
 }

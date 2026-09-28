@@ -105,7 +105,35 @@ void GameLoop_OptionsMode() {
     if (options_op == 15) { draw_sprite(bufferx, spr_menu_icon, 130, 70+(espacamento*14)); }
 
     //desenha valores configuraveis
-
+    static BITMAP *opt_text = NULL;
+    static unsigned opt_fp = 0;
+    if (!opt_text) {
+        opt_text = create_bitmap(640, 480);
+    }
+    unsigned fp = 2166136261u;
+    fp = (fp ^ (unsigned)options_op) * 16777619u;
+    fp = (fp ^ (unsigned)RoundTotal) * 16777619u;
+    fp = (fp ^ (unsigned)RoundTime) * 16777619u;
+    fp = (fp ^ (unsigned)P[1].Energy) * 16777619u;
+    fp = (fp ^ (unsigned)P[1].Special) * 16777619u;
+    fp = (fp ^ (unsigned)P[2].Energy) * 16777619u;
+    fp = (fp ^ (unsigned)P[2].Special) * 16777619u;
+    fp = (fp ^ (unsigned)ModoFullscreen) * 16777619u;
+    fp = (fp ^ (unsigned)WindowResNumber) * 16777619u;
+    fp = (fp ^ (unsigned)op_desenhar_sombras) * 16777619u;
+    fp = (fp ^ (unsigned)op_Zoom) * 16777619u;
+    fp = (fp ^ (unsigned)Draw_Input) * 16777619u;
+    fp = (fp ^ (unsigned)op_ShowFrameData) * 16777619u;
+    fp = (fp ^ (unsigned)(unsigned char)IDIOMA[0]) * 16777619u;
+    fp = (fp ^ (unsigned)(unsigned char)IDIOMA[1]) * 16777619u;
+    const int opt_rebuild = (!opt_text || fp != opt_fp);
+    BITMAP *opt_screen = bufferx;
+    if (opt_rebuild && opt_text) {
+        opt_fp = fp;
+        clear_to_color(opt_text, makecol(255, 0, 255));
+        bufferx = opt_text;
+    }
+    if (opt_rebuild) {
     if (strcmp(IDIOMA, "US") == 0) {
         draw_sprite(bufferx, flag_US, 422, 58);
         textprintf_ex(bufferx, font_20, 192, 82 + (espacamento * 0), makecol(025, 025, 025), -1, "Language: %s",
@@ -440,6 +468,13 @@ void GameLoop_OptionsMode() {
 
         if (options_op == 15)
             textprintf_ex(bufferx, font_20, 190, 80 + (espacamento * 14), makecol(255, 170, 000), -1, "SAIR");
+    }
+    }
+    if (opt_rebuild && opt_text) {
+        bufferx = opt_screen;
+    }
+    if (opt_text) {
+        draw_sprite(opt_screen, opt_text, 0, 0);
     }
 
     //altera valores configuraveis

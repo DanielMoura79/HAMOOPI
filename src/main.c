@@ -184,6 +184,10 @@ int Present_Cam_y = 0;
 int Present_Cam_w = 640;
 int Present_Cam_h = 480;
 int Present_UseGpuStage = 0;
+void *Present_HudSavedSurface = NULL;
+int Present_HudSavedW = 0;
+int Present_HudSavedH = 0;
+int Present_HudAliased = 0;
 PlatformGpuSprite Present_GpuSprites[PLATFORM_GPU_SPRITE_SLOTS];
 int Present_GpuSpriteCount = 0;
 int VScreen_FatorZoom = 0;
@@ -1894,6 +1898,8 @@ int main() {
             rectfill(bufferx, 0, 0, fx_w, fx_h, COLOR_BLACK);
             if (CtrlAnimTrans[16] == 0) { rectfill(LayerHUDa, 0, 0, fx_w, fx_h, COLOR_BLACK); }
             drawing_mode(DRAW_MODE_SOLID, 0, 0, 0);
+        } else {
+            set_trans_blender(0, 0, 0, 255);
         }
 
         //efeito animação de Introducao (AnimIntro)
@@ -1950,6 +1956,7 @@ int main() {
         } else {
             present_bitmap(LayerHUDa);
         }
+        gameplay_release_hud_alias();
 
         // Frame timing - maintain target FPS based on Ctrl_FPS
         // Skip software limiter when the host already vsyncs (Switch).

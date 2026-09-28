@@ -67,23 +67,44 @@ void GameLoop_TelaDeVersus() {
     //VS
     draw_sprite(bufferx, vs_icon, 195, 20);
 
-    /* Stats text is expensive TTF; skip on lite hosts (Switch). */
+    /* Stats text is expensive TTF; bake until the record changes. */
     if (platform_host_menu_text_shadows()) {
-        textprintf_centre_ex(bufferx, font_debug, 152, 405, makecol(000, 000, 000), -1, "P1 WINS: %i", P[1].Wins);
-        textprintf_centre_ex(bufferx, font_debug, 152, 420, makecol(000, 000, 000), -1, "P1 LOSES: %i", P[1].Loses);
-        textprintf_centre_ex(bufferx, font_debug, 152, 435, makecol(000, 000, 000), -1, "P1 DRAWS: %i", P[1].Draws);
-        textprintf_centre_ex(bufferx, font_debug, 152, 450, makecol(000, 000, 000), -1, "P1 PERFECTS: %i", P[1].Perfects);
-        textprintf_centre_ex(bufferx, font_debug, 492, 405, makecol(000, 000, 000), -1, "P2 WINS: %i", P[2].Wins);
-        textprintf_centre_ex(bufferx, font_debug, 492, 420, makecol(000, 000, 000), -1, "P2 LOSES: %i", P[2].Loses);
-        textprintf_centre_ex(bufferx, font_debug, 492, 435, makecol(000, 000, 000), -1, "P2 DRAWS: %i", P[2].Draws);
-        textprintf_centre_ex(bufferx, font_debug, 492, 450, makecol(000, 000, 000), -1, "P2 PERFECTS: %i", P[2].Perfects);
-        textprintf_centre_ex(bufferx, font_debug, 150, 403, makecol(255, 255, 255), -1, "P1 WINS: %i", P[1].Wins);
-        textprintf_centre_ex(bufferx, font_debug, 150, 418, makecol(255, 255, 255), -1, "P1 LOSES: %i", P[1].Loses);
-        textprintf_centre_ex(bufferx, font_debug, 150, 433, makecol(255, 255, 255), -1, "P1 DRAWS: %i", P[1].Draws);
-        textprintf_centre_ex(bufferx, font_debug, 150, 448, makecol(255, 255, 255), -1, "P1 PERFECTS: %i", P[1].Perfects);
-        textprintf_centre_ex(bufferx, font_debug, 490, 403, makecol(255, 255, 255), -1, "P2 WINS: %i", P[2].Wins);
-        textprintf_centre_ex(bufferx, font_debug, 490, 418, makecol(255, 255, 255), -1, "P2 LOSES: %i", P[2].Loses);
-        textprintf_centre_ex(bufferx, font_debug, 490, 433, makecol(255, 255, 255), -1, "P2 DRAWS: %i", P[2].Draws);
-        textprintf_centre_ex(bufferx, font_debug, 490, 448, makecol(255, 255, 255), -1, "P2 PERFECTS: %i", P[2].Perfects);
+        static BITMAP *vs_text = NULL;
+        static unsigned vs_fp = 0;
+        if (!vs_text) {
+            vs_text = create_bitmap(640, 80);
+        }
+        unsigned fp = 2166136261u;
+        fp = (fp ^ (unsigned)P[1].Wins) * 16777619u;
+        fp = (fp ^ (unsigned)P[1].Loses) * 16777619u;
+        fp = (fp ^ (unsigned)P[1].Draws) * 16777619u;
+        fp = (fp ^ (unsigned)P[1].Perfects) * 16777619u;
+        fp = (fp ^ (unsigned)P[2].Wins) * 16777619u;
+        fp = (fp ^ (unsigned)P[2].Loses) * 16777619u;
+        fp = (fp ^ (unsigned)P[2].Draws) * 16777619u;
+        fp = (fp ^ (unsigned)P[2].Perfects) * 16777619u;
+        if (vs_text && fp != vs_fp) {
+            vs_fp = fp;
+            clear_to_color(vs_text, makecol(255, 0, 255));
+            textprintf_centre_ex(vs_text, font_debug, 152, 5, makecol(000, 000, 000), -1, "P1 WINS: %i", P[1].Wins);
+            textprintf_centre_ex(vs_text, font_debug, 152, 20, makecol(000, 000, 000), -1, "P1 LOSES: %i", P[1].Loses);
+            textprintf_centre_ex(vs_text, font_debug, 152, 35, makecol(000, 000, 000), -1, "P1 DRAWS: %i", P[1].Draws);
+            textprintf_centre_ex(vs_text, font_debug, 152, 50, makecol(000, 000, 000), -1, "P1 PERFECTS: %i", P[1].Perfects);
+            textprintf_centre_ex(vs_text, font_debug, 492, 5, makecol(000, 000, 000), -1, "P2 WINS: %i", P[2].Wins);
+            textprintf_centre_ex(vs_text, font_debug, 492, 20, makecol(000, 000, 000), -1, "P2 LOSES: %i", P[2].Loses);
+            textprintf_centre_ex(vs_text, font_debug, 492, 35, makecol(000, 000, 000), -1, "P2 DRAWS: %i", P[2].Draws);
+            textprintf_centre_ex(vs_text, font_debug, 492, 50, makecol(000, 000, 000), -1, "P2 PERFECTS: %i", P[2].Perfects);
+            textprintf_centre_ex(vs_text, font_debug, 150, 3, makecol(255, 255, 255), -1, "P1 WINS: %i", P[1].Wins);
+            textprintf_centre_ex(vs_text, font_debug, 150, 18, makecol(255, 255, 255), -1, "P1 LOSES: %i", P[1].Loses);
+            textprintf_centre_ex(vs_text, font_debug, 150, 33, makecol(255, 255, 255), -1, "P1 DRAWS: %i", P[1].Draws);
+            textprintf_centre_ex(vs_text, font_debug, 150, 48, makecol(255, 255, 255), -1, "P1 PERFECTS: %i", P[1].Perfects);
+            textprintf_centre_ex(vs_text, font_debug, 490, 3, makecol(255, 255, 255), -1, "P2 WINS: %i", P[2].Wins);
+            textprintf_centre_ex(vs_text, font_debug, 490, 18, makecol(255, 255, 255), -1, "P2 LOSES: %i", P[2].Loses);
+            textprintf_centre_ex(vs_text, font_debug, 490, 33, makecol(255, 255, 255), -1, "P2 DRAWS: %i", P[2].Draws);
+            textprintf_centre_ex(vs_text, font_debug, 490, 48, makecol(255, 255, 255), -1, "P2 PERFECTS: %i", P[2].Perfects);
+        }
+        if (vs_text) {
+            draw_sprite(bufferx, vs_text, 0, 400);
+        }
     }
 }

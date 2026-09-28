@@ -1,6 +1,90 @@
 #include "play.h"
 #include "../core/utils.h"
 
+void gameplay_release_hud_alias(void) {
+    if (!Present_HudAliased || !LayerHUDa) {
+        return;
+    }
+    LayerHUDa->surface = Present_HudSavedSurface;
+    LayerHUDa->w = Present_HudSavedW;
+    LayerHUDa->h = Present_HudSavedH;
+    Present_HudAliased = 0;
+    Present_HudSavedSurface = NULL;
+}
+
+static void gameplay_alias_hud(void) {
+    gameplay_release_hud_alias();
+    if (!LayerHUDa || !bufferx || !bufferx->surface) {
+        return;
+    }
+    Present_HudSavedSurface = LayerHUDa->surface;
+    Present_HudSavedW = LayerHUDa->w;
+    Present_HudSavedH = LayerHUDa->h;
+    LayerHUDa->surface = bufferx->surface;
+    LayerHUDa->w = bufferx->w;
+    LayerHUDa->h = bufferx->h;
+    Present_HudAliased = 1;
+}
+
+/* Frame times are stored as ini value minus 1 when the state starts. */
+static int stored_frame_time(int player, int anim) {
+    if (anim < 0 || anim > 29) {
+        return 6;
+    }
+    if (player == 1) {
+        static int *const t[30] = {
+            &P1_FrameTime_00, &P1_FrameTime_01, &P1_FrameTime_02, &P1_FrameTime_03, &P1_FrameTime_04,
+            &P1_FrameTime_05, &P1_FrameTime_06, &P1_FrameTime_07, &P1_FrameTime_08, &P1_FrameTime_09,
+            &P1_FrameTime_10, &P1_FrameTime_11, &P1_FrameTime_12, &P1_FrameTime_13, &P1_FrameTime_14,
+            &P1_FrameTime_15, &P1_FrameTime_16, &P1_FrameTime_17, &P1_FrameTime_18, &P1_FrameTime_19,
+            &P1_FrameTime_20, &P1_FrameTime_21, &P1_FrameTime_22, &P1_FrameTime_23, &P1_FrameTime_24,
+            &P1_FrameTime_25, &P1_FrameTime_26, &P1_FrameTime_27, &P1_FrameTime_28, &P1_FrameTime_29
+        };
+        return t[anim][0] + 1;
+    }
+    static int *const t2[30] = {
+        &P2_FrameTime_00, &P2_FrameTime_01, &P2_FrameTime_02, &P2_FrameTime_03, &P2_FrameTime_04,
+        &P2_FrameTime_05, &P2_FrameTime_06, &P2_FrameTime_07, &P2_FrameTime_08, &P2_FrameTime_09,
+        &P2_FrameTime_10, &P2_FrameTime_11, &P2_FrameTime_12, &P2_FrameTime_13, &P2_FrameTime_14,
+        &P2_FrameTime_15, &P2_FrameTime_16, &P2_FrameTime_17, &P2_FrameTime_18, &P2_FrameTime_19,
+        &P2_FrameTime_20, &P2_FrameTime_21, &P2_FrameTime_22, &P2_FrameTime_23, &P2_FrameTime_24,
+        &P2_FrameTime_25, &P2_FrameTime_26, &P2_FrameTime_27, &P2_FrameTime_28, &P2_FrameTime_29
+    };
+    return t2[anim][0] + 1;
+}
+
+static void fill_move_frame_data(int player, int *startup, int *active, int *recovery, int *active_in, int *active_out) {
+    const int sentinel = (player == 1) ? -5555 : 5555;
+    const int total = P[player].TotalFrames;
+    const int state = P[player].State;
+    *startup = 0;
+    *active = 0;
+    *recovery = 0;
+    *active_in = -1;
+    *active_out = -1;
+    for (int anim = 0; anim <= total; anim++) {
+        const int line = FindAtlasLine(player, state, anim);
+        if (line < 0) {
+            continue;
+        }
+        if (P[player].ChBoxCache[line][0][0] != sentinel) {
+            if (*active_in < 0) {
+                *active_in = anim;
+            }
+            *active_out = anim;
+        }
+    }
+    for (int anim = 0; anim <= *active_in - 1; anim++) {
+        *startup += stored_frame_time(player, anim);
+    }
+    for (int anim = *active_out + 1; anim <= total; anim++) {
+        *recovery += stored_frame_time(player, anim);
+    }
+    for (int anim = *active_in; anim <= *active_out; anim++) {
+        *active += stored_frame_time(player, anim);
+    }
+}
+
 void GameLoop_GamePlayMode() {
     //inicio de round
     if (timer_rounds == 0) {
@@ -3529,16 +3613,22 @@ void GameLoop_GamePlayMode() {
     }
 
     /* Compose camera-sized frame (avoids full-stage memcpy every frame).
-     * GPU stage/sprite present is currently disabled (unstable on Switch). */
+     * Desktop can leave the stage on the GPU. Switch stays on this blit. */
     bufferx->w = cam_w;
     bufferx->h = cam_h;
     Present_Cam_x = cam_x;
     Present_Cam_y = cam_y;
     Present_Cam_w = cam_w;
     Present_Cam_h = cam_h;
-    Present_UseGpuStage = 0;
     Present_GpuSpriteCount = 0;
-    blit(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
+    Present_UseGpuStage = (platform_stage_gpu_available() &&
+                           cam_w == LayerHUDa->w && cam_h == LayerHUDa->h &&
+                           op_desenhar_sombras == 0) ? 1 : 0;
+    if (Present_UseGpuStage) {
+        clear_to_color(bufferx, makecol(255, 0, 255));
+    } else {
+        blit_opaque(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
+    }
 
     int ShakeTemp1 = ShakeDist;
     int ShakeTemp2 = ShakeDist;
@@ -3619,36 +3709,57 @@ void GameLoop_GamePlayMode() {
         }
     }
 
-    if (op_desenhar_sombras == 1) {
+    if (op_desenhar_sombras == 1 && P[1].Spr && P[2].Spr) {
         const int magenta = makecol(255, 0, 255);
         const int black = makecol(0, 0, 0);
+        static int p1_sh_key = -1;
+        static int p1_sh_flip = -2;
+        static int p2_sh_key = -1;
+        static int p2_sh_flip = -2;
+        const int flip1 = (P[1].Lado == -1);
+        /* P2's shadow bitmap follows P1's side, same as the previous branch. */
+        const int flip2 = (P[1].Lado == 1);
 
-        //sombra p1 preparacao
-        clear_to_color(P1_Sombra, magenta);
-        clear_to_color(P1_Sombra_Aux, magenta);
-        P1_Sombra->w = P[1].Spr->w;
-        P1_Sombra->h = P[1].Spr->h / 5;
-        stretch_sprite(P1_Sombra, P[1].Spr, 0, 0, P[1].Spr->w, P[1].Spr->h / 5);
-        silhouette_nontransparent(P1_Sombra, magenta, black);
-        P1_Sombra_Aux->w = P1_Sombra->w;
-        P1_Sombra_Aux->h = P1_Sombra->h;
-        if (P[1].Visible == 1) {
-            if (P[1].Lado == 1) { draw_sprite(P1_Sombra_Aux, P1_Sombra, 0, 0); }
-            if (P[1].Lado == -1) { draw_sprite_h_flip(P1_Sombra_Aux, P1_Sombra, 0, 0); }
+        if (p1_sh_key != P[1].SprCacheIndex || p1_sh_flip != flip1) {
+            clear_to_color(P1_Sombra, magenta);
+            clear_to_color(P1_Sombra_Aux, magenta);
+            P1_Sombra->w = P[1].Spr->w;
+            P1_Sombra->h = P[1].Spr->h / 5;
+            if (P1_Sombra->h < 1) {
+                P1_Sombra->h = 1;
+            }
+            stretch_sprite(P1_Sombra, P[1].Spr, 0, 0, P[1].Spr->w, P1_Sombra->h);
+            silhouette_nontransparent(P1_Sombra, magenta, black);
+            P1_Sombra_Aux->w = P1_Sombra->w;
+            P1_Sombra_Aux->h = P1_Sombra->h;
+            if (flip1) {
+                draw_sprite_h_flip(P1_Sombra_Aux, P1_Sombra, 0, 0);
+            } else {
+                draw_sprite(P1_Sombra_Aux, P1_Sombra, 0, 0);
+            }
+            p1_sh_key = P[1].SprCacheIndex;
+            p1_sh_flip = flip1;
         }
 
-        //sombra p2 preparacao
-        clear_to_color(P2_Sombra, magenta);
-        clear_to_color(P2_Sombra_Aux, magenta);
-        P2_Sombra->w = P[2].Spr->w;
-        P2_Sombra->h = P[2].Spr->h / 5;
-        stretch_sprite(P2_Sombra, P[2].Spr, 0, 0, P[2].Spr->w, P[2].Spr->h / 5);
-        silhouette_nontransparent(P2_Sombra, magenta, black);
-        P2_Sombra_Aux->w = P2_Sombra->w;
-        P2_Sombra_Aux->h = P2_Sombra->h;
-        if (P[2].Visible == 1) {
-            if (P[1].Lado == -1) { draw_sprite(P2_Sombra_Aux, P2_Sombra, 0, 0); }
-            if (P[1].Lado == 1) { draw_sprite_h_flip(P2_Sombra_Aux, P2_Sombra, 0, 0); }
+        if (p2_sh_key != P[2].SprCacheIndex || p2_sh_flip != flip2) {
+            clear_to_color(P2_Sombra, magenta);
+            clear_to_color(P2_Sombra_Aux, magenta);
+            P2_Sombra->w = P[2].Spr->w;
+            P2_Sombra->h = P[2].Spr->h / 5;
+            if (P2_Sombra->h < 1) {
+                P2_Sombra->h = 1;
+            }
+            stretch_sprite(P2_Sombra, P[2].Spr, 0, 0, P[2].Spr->w, P2_Sombra->h);
+            silhouette_nontransparent(P2_Sombra, magenta, black);
+            P2_Sombra_Aux->w = P2_Sombra->w;
+            P2_Sombra_Aux->h = P2_Sombra->h;
+            if (flip2) {
+                draw_sprite_h_flip(P2_Sombra_Aux, P2_Sombra, 0, 0);
+            } else {
+                draw_sprite(P2_Sombra_Aux, P2_Sombra, 0, 0);
+            }
+            p2_sh_key = P[2].SprCacheIndex;
+            p2_sh_flip = flip2;
         }
 
         drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
@@ -4072,8 +4183,6 @@ void GameLoop_GamePlayMode() {
                 Qtde_HitBox--;
             }
 
-            clear_to_color(HitSparkspr, makecol(255, 0, 255));
-            //clear_to_color(HitSpark_Aux, makecol(255, 0, 255));
             if (HitSpark[ind].Type == 991 && HitSpark[ind].IndexAnim == 0) { HitSpark_Aux = spr991_00; }
             if (HitSpark[ind].Type == 991 && HitSpark[ind].IndexAnim == 1) { HitSpark_Aux = spr991_01; }
             if (HitSpark[ind].Type == 991 && HitSpark[ind].IndexAnim == 2) { HitSpark_Aux = spr991_02; }
@@ -4099,10 +4208,19 @@ void GameLoop_GamePlayMode() {
             if (HitSpark[ind].Type == 994 && HitSpark[ind].IndexAnim == 4) { HitSpark_Aux = spr994_04; }
             if (HitSpark[ind].Type == 994 && HitSpark[ind].IndexAnim == 5) { HitSpark_Aux = spr994_05; }
 
-            stretch_blit(HitSpark_Aux, HitSparkspr, 0, 0, HitSpark_Aux->w, HitSpark_Aux->h, 0, 0, HitSpark_Aux->w*2,
-                         HitSpark_Aux->h*2);
-            draw_sprite(bufferx, HitSparkspr, HitSpark[ind].x+HitSpark[ind].XAlign*2 - cam_x,
-                        HitSpark[ind].y+HitSpark[ind].YAlign*2 - cam_y);
+            static BITMAP *spark_src_cache = NULL;
+            if (HitSpark_Aux && HitSparkspr && spark_src_cache != HitSpark_Aux) {
+                clear_to_color(HitSparkspr, makecol(255, 0, 255));
+                stretch_blit(HitSpark_Aux, HitSparkspr, 0, 0, HitSpark_Aux->w, HitSpark_Aux->h, 0, 0,
+                             HitSpark_Aux->w * 2, HitSpark_Aux->h * 2);
+                HitSparkspr->w = HitSpark_Aux->w * 2;
+                HitSparkspr->h = HitSpark_Aux->h * 2;
+                spark_src_cache = HitSpark_Aux;
+            }
+            if (HitSparkspr && HitSpark_Aux) {
+                draw_sprite(bufferx, HitSparkspr, HitSpark[ind].x+HitSpark[ind].XAlign*2 - cam_x,
+                            HitSpark[ind].y+HitSpark[ind].YAlign*2 - cam_y);
+            }
         }
     }
 
@@ -4437,10 +4555,15 @@ void GameLoop_GamePlayMode() {
     // DESENHA BUFFERX em LAYERHUD //
     /////////////////////////////////
 
-    /* bufferx already holds the camera rect; avoid a second full-stage crop. */
-    if (cam_w == LayerHUDa->w && cam_h == LayerHUDa->h) {
+    /* Same-size camera: draw the HUD onto bufferx and skip the second full copy.
+     * GPU path keeps LayerHUDa as a transparent overlay (sparks + HUD). */
+    if (Present_UseGpuStage) {
+        gameplay_release_hud_alias();
         blit(bufferx, LayerHUDa, 0, 0, 0, 0, cam_w, cam_h);
+    } else if (cam_w == LayerHUDa->w && cam_h == LayerHUDa->h) {
+        gameplay_alias_hud();
     } else {
+        gameplay_release_hud_alias();
         stretch_blit(bufferx, LayerHUDa, 0, 0, cam_w, cam_h, 0, 0, LayerHUDa->w, LayerHUDa->h);
     }
 
@@ -4650,71 +4773,8 @@ void GameLoop_GamePlayMode() {
         }
 
         if (P[1].MovStartFrame == P[1].StartFrame) {
-            //inicializacao P1
-            FD_P1_Status; //1=STARTUP, 2=ACTIVE, 3=RECOVERY
-            FD_P1_Startup = 0;
-            FD_P1_Active = 0;
-            FD_P1_Recovery = 0;
-            FD_P1_Active_IN = -1;
-            FD_P1_Active_OUT = -1;
-            FD_P1_HitBox01x1;
-            //chbox.ini
-            sprintf(P[1].Caminho_CHBOX, "data/chars/%s/chbox.ini", P[1].Name);
-            set_config_file(P[1].Caminho_CHBOX);
-            //encontra o inicio de Active (active_in)
-            for (int ind = 0; ind <= P[1].TotalFrames; ind++) {
-                if (P[1].IndexAnim < 10) { sprintf(P[1].State_chs, "%i_0%i", P[1].State, ind); }
-                if (P[1].IndexAnim >= 10) { sprintf(P[1].State_chs, "%i_%i", P[1].State, ind); }
-                FD_P1_HitBox01x1 = get_config_int(P[1].State_chs, "HitBox01x1", -5555);
-                if (FD_P1_HitBox01x1 != -5555) {
-                    FD_P1_Active_IN = ind;
-                    break;
-                }
-            }
-            //encontra o final de Active (active_out)
-            for (int ind = P[1].TotalFrames; ind >= 0; ind--) {
-                if (P[1].IndexAnim < 10) { sprintf(P[1].State_chs, "%i_0%i", P[1].State, ind); }
-                if (P[1].IndexAnim >= 10) { sprintf(P[1].State_chs, "%i_%i", P[1].State, ind); }
-                FD_P1_HitBox01x1 = get_config_int(P[1].State_chs, "HitBox01x1", -5555);
-                if (FD_P1_HitBox01x1 != -5555) {
-                    FD_P1_Active_OUT = ind;
-                    break;
-                }
-            }
-            //char.ini
-            sprintf(P[1].Caminho_CHBOX, "data/chars/%s/char.ini", P[1].Name);
-            set_config_file(P[1].Caminho_CHBOX);
-            //soma todos os frames de Startup usando active_in-1
-            for (int ind = 0; ind <= FD_P1_Active_IN - 1; ind++) {
-                sprintf(P[1].State_chs, "%i", P[1].State);
-                char Index_chs[15];
-                int sum;
-                if (P[1].IndexAnim < 10) { sprintf(Index_chs, "FrameTime_0%i", ind); }
-                if (P[1].IndexAnim >= 10) { sprintf(Index_chs, "FrameTime_%i", ind); }
-                sum = get_config_int(P[1].State_chs, Index_chs, 6);
-                if (sum != -5555) { FD_P1_Startup += sum; }
-            }
-            //soma todos os frames de Recovery usando active_out+1
-            for (int ind = FD_P1_Active_OUT + 1; ind <= P[1].TotalFrames; ind++) {
-                sprintf(P[1].State_chs, "%i", P[1].State);
-                char Index_chs[15];
-                int sum;
-                if (P[1].IndexAnim < 10) { sprintf(Index_chs, "FrameTime_0%i", ind); }
-                if (P[1].IndexAnim >= 10) { sprintf(Index_chs, "FrameTime_%i", ind); }
-                sum = get_config_int(P[1].State_chs, Index_chs, 6);
-                if (sum != -5555) { FD_P1_Recovery += sum; }
-            }
-            //soma todos os frames de Active usando o intervalo active_in e active_out
-            for (int ind = FD_P1_Active_IN; ind <= FD_P1_Active_OUT; ind++) {
-                sprintf(P[1].State_chs, "%i", P[1].State);
-                char Index_chs[15];
-                int sum;
-                if (P[1].IndexAnim < 10) { sprintf(Index_chs, "FrameTime_0%i", ind); }
-                if (P[1].IndexAnim >= 10) { sprintf(Index_chs, "FrameTime_%i", ind); }
-                sum = get_config_int(P[1].State_chs, Index_chs, 6);
-                if (sum != -5555) { FD_P1_Active += sum; }
-            }
-            //soma todos os frames deste Mov
+            fill_move_frame_data(1, &FD_P1_Startup, &FD_P1_Active, &FD_P1_Recovery,
+                                 &FD_P1_Active_IN, &FD_P1_Active_OUT);
             FD_P1_MovFramesTot = FD_P1_Startup + FD_P1_Active + FD_P1_Recovery;
         }
 
@@ -4795,71 +4855,8 @@ void GameLoop_GamePlayMode() {
         }
 
         if (P[2].MovStartFrame == P[2].StartFrame) {
-            //inicializacao P2
-            FD_P2_Status; //1=STARTUP, 2=ACTIVE, 3=RECOVERY
-            FD_P2_Startup = 0;
-            FD_P2_Active = 0;
-            FD_P2_Recovery = 0;
-            FD_P2_Active_IN = -1;
-            FD_P2_Active_OUT = -1;
-            FD_P2_HitBox01x1;
-            //chbox.ini
-            sprintf(P[2].Caminho_CHBOX, "data/chars/%s/chbox.ini", P[2].Name);
-            set_config_file(P[2].Caminho_CHBOX);
-            //encontra o inicio de Active (active_in)
-            for (int ind = 0; ind <= P[2].TotalFrames; ind++) {
-                if (P[2].IndexAnim < 10) { sprintf(P[2].State_chs, "%i_0%i", P[2].State, ind); }
-                if (P[2].IndexAnim >= 10) { sprintf(P[2].State_chs, "%i_%i", P[2].State, ind); }
-                FD_P2_HitBox01x1 = get_config_int(P[2].State_chs, "HitBox01x1", -5555);
-                if (FD_P2_HitBox01x1 != -5555) {
-                    FD_P2_Active_IN = ind;
-                    break;
-                }
-            }
-            //encontra o final de Active (active_out)
-            for (int ind = P[2].TotalFrames; ind >= 0; ind--) {
-                if (P[2].IndexAnim < 10) { sprintf(P[2].State_chs, "%i_0%i", P[2].State, ind); }
-                if (P[2].IndexAnim >= 10) { sprintf(P[2].State_chs, "%i_%i", P[2].State, ind); }
-                FD_P2_HitBox01x1 = get_config_int(P[2].State_chs, "HitBox01x1", -5555);
-                if (FD_P2_HitBox01x1 != -5555) {
-                    FD_P2_Active_OUT = ind;
-                    break;
-                }
-            }
-            //char.ini
-            sprintf(P[2].Caminho_CHBOX, "data/chars/%s/char.ini", P[2].Name);
-            set_config_file(P[2].Caminho_CHBOX);
-            //soma todos os frames de Startup usando active_in-1
-            for (int ind = 0; ind <= FD_P2_Active_IN - 1; ind++) {
-                sprintf(P[2].State_chs, "%i", P[2].State);
-                char Index_chs[15];
-                int sum;
-                if (P[2].IndexAnim < 10) { sprintf(Index_chs, "FrameTime_0%i", ind); }
-                if (P[2].IndexAnim >= 10) { sprintf(Index_chs, "FrameTime_%i", ind); }
-                sum = get_config_int(P[2].State_chs, Index_chs, 6);
-                if (sum != -5555) { FD_P2_Startup += sum; }
-            }
-            //soma todos os frames de Recovery usando active_out+1
-            for (int ind = FD_P2_Active_OUT + 1; ind <= P[2].TotalFrames; ind++) {
-                sprintf(P[2].State_chs, "%i", P[2].State);
-                char Index_chs[15];
-                int sum;
-                if (P[2].IndexAnim < 10) { sprintf(Index_chs, "FrameTime_0%i", ind); }
-                if (P[2].IndexAnim >= 10) { sprintf(Index_chs, "FrameTime_%i", ind); }
-                sum = get_config_int(P[2].State_chs, Index_chs, 6);
-                if (sum != -5555) { FD_P2_Recovery += sum; }
-            }
-            //soma todos os frames de Active usando o intervalo active_in e active_out
-            for (int ind = FD_P2_Active_IN; ind <= FD_P2_Active_OUT; ind++) {
-                sprintf(P[2].State_chs, "%i", P[2].State);
-                char Index_chs[15];
-                int sum;
-                if (P[2].IndexAnim < 10) { sprintf(Index_chs, "FrameTime_0%i", ind); }
-                if (P[2].IndexAnim >= 10) { sprintf(Index_chs, "FrameTime_%i", ind); }
-                sum = get_config_int(P[2].State_chs, Index_chs, 6);
-                if (sum != -5555) { FD_P2_Active += sum; }
-            }
-            //soma todos os frames deste Mov
+            fill_move_frame_data(2, &FD_P2_Startup, &FD_P2_Active, &FD_P2_Recovery,
+                                 &FD_P2_Active_IN, &FD_P2_Active_OUT);
             FD_P2_MovFramesTot = FD_P2_Startup + FD_P2_Active + FD_P2_Recovery;
         }
 
@@ -5010,17 +5007,35 @@ void GameLoop_GamePlayMode() {
         textprintf_ex(LayerHUDa, font_10, 447, 120, makecol(255, 255, 255), -1, "P2_FramesTot: %d", FD_P2_MovFramesTot);
     } //<-end ShowFrameData
 
-    //Nomes dos Personagens ingame
-    textprintf_ex(LayerHUDa, font_debug, 49, 26, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
-    textprintf_right_ex(LayerHUDa, font_debug, 593, 26, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
-    textprintf_ex(LayerHUDa, font_debug, 47, 24, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
-    textprintf_right_ex(LayerHUDa, font_debug, 591, 24, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
-    textprintf_ex(LayerHUDa, font_debug, 47, 26, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
-    textprintf_right_ex(LayerHUDa, font_debug, 591, 26, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
-    textprintf_ex(LayerHUDa, font_debug, 49, 24, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
-    textprintf_right_ex(LayerHUDa, font_debug, 593, 24, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
-    textprintf_ex(LayerHUDa, font_debug, 48, 25, makecol(255, 255, 255), -1, "%s", P[1].Name_Display);
-    textprintf_right_ex(LayerHUDa, font_debug, 592, 25, makecol(255, 255, 255), -1, "%s", P[2].Name_Display);
+    //Nomes dos Personagens ingame — baked until the display name changes
+    {
+        static BITMAP *hud_names = NULL;
+        static char cached_n1[50] = "";
+        static char cached_n2[50] = "";
+        if (!hud_names) {
+            hud_names = create_bitmap(640, 32);
+        }
+        if (hud_names && (strcmp(cached_n1, P[1].Name_Display) != 0 || strcmp(cached_n2, P[2].Name_Display) != 0)) {
+            strncpy(cached_n1, P[1].Name_Display, sizeof(cached_n1) - 1);
+            cached_n1[sizeof(cached_n1) - 1] = '\0';
+            strncpy(cached_n2, P[2].Name_Display, sizeof(cached_n2) - 1);
+            cached_n2[sizeof(cached_n2) - 1] = '\0';
+            clear_to_color(hud_names, makecol(255, 0, 255));
+            textprintf_ex(hud_names, font_debug, 49, 6, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
+            textprintf_right_ex(hud_names, font_debug, 593, 6, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
+            textprintf_ex(hud_names, font_debug, 47, 4, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
+            textprintf_right_ex(hud_names, font_debug, 591, 4, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
+            textprintf_ex(hud_names, font_debug, 47, 6, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
+            textprintf_right_ex(hud_names, font_debug, 591, 6, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
+            textprintf_ex(hud_names, font_debug, 49, 4, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
+            textprintf_right_ex(hud_names, font_debug, 593, 4, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
+            textprintf_ex(hud_names, font_debug, 48, 5, makecol(255, 255, 255), -1, "%s", P[1].Name_Display);
+            textprintf_right_ex(hud_names, font_debug, 592, 5, makecol(255, 255, 255), -1, "%s", P[2].Name_Display);
+        }
+        if (hud_names) {
+            draw_sprite(LayerHUDa, hud_names, 0, 20);
+        }
+    }
 
     if (Draw_Input == 1) {
         //INPUT SLOTS sombra

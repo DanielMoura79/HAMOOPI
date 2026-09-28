@@ -934,6 +934,26 @@ void platform_blit(PlatformBitmap *src, PlatformBitmap *dest,
     }
 }
 
+void platform_blit_opaque(PlatformBitmap *src, PlatformBitmap *dest,
+                         int src_x, int src_y, int dest_x, int dest_y, int w, int h) {
+    if (!src || !src->surface || !dest || !dest->surface || w <= 0 || h <= 0) {
+        return;
+    }
+    SDL_Surface *src_surf = (SDL_Surface *)src->surface;
+    SDL_Surface *dest_surf = (SDL_Surface *)dest->surface;
+    Uint32 key = 0;
+    const int had_key = (SDL_GetColorKey(src_surf, &key) == 0);
+    if (had_key) {
+        SDL_SetColorKey(src_surf, SDL_FALSE, 0);
+    }
+    SDL_Rect src_rect = { src_x, src_y, w, h };
+    SDL_Rect dest_rect = { dest_x, dest_y, w, h };
+    SDL_BlitSurface(src_surf, &src_rect, dest_surf, &dest_rect);
+    if (had_key) {
+        SDL_SetColorKey(src_surf, SDL_TRUE, key);
+    }
+}
+
 void platform_masked_blit(PlatformBitmap *src, PlatformBitmap *dest,
                          int src_x, int src_y, int dest_x, int dest_y, int w, int h) {
     // SDL2 blit is already masked by color key / alpha
@@ -1716,7 +1736,76 @@ void platform_stretch_sprite(PlatformBitmap *dest, PlatformBitmap *src, int x, i
     }
 }
 void platform_solid_mode(void) { g_drawing_mode = PDRAW_MODE_SOLID; }
-void platform_draw_trans_sprite(PlatformBitmap *dest, PlatformBitmap *src, int x, int y) { platform_draw_sprite(dest, src, x, y); }
+
+void platform_draw_trans_sprite(PlatformBitmap *dest, PlatformBitmap *src, int x, int y) {
+    if (!dest || !dest->surface || !src || !src->surface || src->w <= 0 || src->h <= 0) {
+        return;
+    }
+    if (g_trans_alpha >= 255) {
+        platform_draw_sprite(dest, src, x, y);
+        return;
+    }
+    if (g_trans_alpha <= 0) {
+        return;
+    }
+    SDL_Surface *src_surf = (SDL_Surface *)src->surface;
+    SDL_Surface *dest_surf = (SDL_Surface *)dest->surface;
+    if (src_surf->format->BytesPerPixel != 4 || dest_surf->format->BytesPerPixel != 4) {
+        platform_draw_sprite(dest, src, x, y);
+        return;
+    }
+
+    const int x0 = x < 0 ? 0 : x;
+    const int y0 = y < 0 ? 0 : y;
+    int x1 = x + src->w;
+    int y1 = y + src->h;
+    if (x1 > dest->w) {
+        x1 = dest->w;
+    }
+    if (y1 > dest->h) {
+        y1 = dest->h;
+    }
+    if (x0 >= x1 || y0 >= y1) {
+        return;
+    }
+
+    const int a = g_trans_alpha;
+    const int ia = 255 - a;
+    const Uint32 magenta = 0x00FF00FFu;
+    if (SDL_MUSTLOCK(src_surf)) {
+        SDL_LockSurface(src_surf);
+    }
+    if (SDL_MUSTLOCK(dest_surf)) {
+        SDL_LockSurface(dest_surf);
+    }
+    for (int dy = y0; dy < y1; dy++) {
+        const Uint32 *srow = (const Uint32 *)((const Uint8 *)src_surf->pixels + (dy - y) * src_surf->pitch);
+        Uint32 *drow = (Uint32 *)((Uint8 *)dest_surf->pixels + dy * dest_surf->pitch);
+        for (int dx = x0; dx < x1; dx++) {
+            const Uint32 sp = srow[dx - x];
+            if ((sp & 0x00FFFFFFu) == magenta) {
+                continue;
+            }
+            const int sr = (sp >> 16) & 0xFF;
+            const int sg = (sp >> 8) & 0xFF;
+            const int sb = sp & 0xFF;
+            const Uint32 old = drow[dx];
+            const int dr = (old >> 16) & 0xFF;
+            const int dg = (old >> 8) & 0xFF;
+            const int db = old & 0xFF;
+            const int r = (sr * a + dr * ia) / 255;
+            const int g = (sg * a + dg * ia) / 255;
+            const int b = (sb * a + db * ia) / 255;
+            drow[dx] = 0xFF000000u | ((Uint32)r << 16) | ((Uint32)g << 8) | (Uint32)b;
+        }
+    }
+    if (SDL_MUSTLOCK(dest_surf)) {
+        SDL_UnlockSurface(dest_surf);
+    }
+    if (SDL_MUSTLOCK(src_surf)) {
+        SDL_UnlockSurface(src_surf);
+    }
+}
 
 void platform_present_screen(void) {
     // Update the screen texture and present it to the window
@@ -1762,10 +1851,11 @@ static void destroy_stage_bg_texture_only(void) {
 }
 
 int platform_stage_gpu_available(void) {
-    /* Disabled on all hosts for now: Switch GLES stage/sprite present was
-     * crashing or freezing at match start. Software compose + present_bitmap
-     * remains the stable path. */
-    return 0;
+    if (g_stage_gpu_disabled) {
+        return 0;
+    }
+    /* Switch keeps the software path. Desktop composites the stage on the GPU. */
+    return platform_host_stage_gpu();
 }
 
 void platform_invalidate_sprite_textures(void) {
