@@ -1889,10 +1889,13 @@ int main() {
             SDL_Delay(target_frame_time - frame_time);
         }
 
-        clear(LayerHUD);
         clear_to_color(LayerHUD, COLOR_TRANSPARENT);
         clear_to_color(LayerHUDa, COLOR_TRANSPARENT);
-        clear(bufferx);
+        // Gameplay overwrites the camera rect. Menus only use the logical view,
+        // so avoid wiping the full 2560x1920 buffer every frame.
+        if (GamePlayMode == 0) {
+            rectfill(bufferx, 0, 0, GAME_BASE_WIDTH - 1, GAME_BASE_HEIGHT - 1, 0);
+        }
     } //(while sair==0)
 
     //limpa a memoria, destroi imagens e audios utilizados no jogo

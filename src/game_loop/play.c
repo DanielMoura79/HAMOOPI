@@ -3428,10 +3428,10 @@ void GameLoop_GamePlayMode() {
     // DESENHA PERSONAGENS NA TELA --------------------------------------------
     ///////////////////////////////////////////////////////////////////////////
 
-    //desenha o cenario em render 2X em bufferx (BG ja pre-escalado)
+    // O cenario 2x cabe em bufferx. A copia acontece depois da camera,
+    // so na regiao que o stretch vai ler.
     bufferx->w = bg_test_2x->w;
     bufferx->h = bg_test_2x->h;
-    blit(bg_test_2x, bufferx, 0, 0, 0, 0, bg_test_2x->w, bg_test_2x->h);
 
     //---VScreen+Zoom---//
 
@@ -3501,6 +3501,22 @@ void GameLoop_GamePlayMode() {
         }
     }
     //---fim de VScreen+Zoom---//
+
+    // Copia so o retangulo da camera. O buffer tem 2560x1920; copiar ele
+    // inteiro com color key era o grosso do tempo de frame.
+    {
+        int vx = (int)VScreen_x;
+        int vy = (int)VScreen_y;
+        int vw = (int)VScreen_x2;
+        int vh = (int)VScreen_y2;
+        if (vw < 1) {
+            vw = 1;
+        }
+        if (vh < 1) {
+            vh = 1;
+        }
+        blit_opaque(bg_test_2x, bufferx, vx, vy, vx, vy, vw, vh);
+    }
 
     int ShakeTemp1 = ShakeDist;
     int ShakeTemp2 = ShakeDist;
