@@ -36,9 +36,9 @@ include(FetchContent)
 
 # --- bzip2 ---
 FetchContent_Declare(
-        bzip2
-        GIT_REPOSITORY https://sourceware.org/git/bzip2.git
-        GIT_TAG bzip2-1.0.8
+    bzip2
+    URL https://mirrors.edge.kernel.org/sourceware/bzip2/bzip2-1.0.8.tar.gz
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(bzip2)
 
@@ -78,16 +78,30 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(libpng)
 
-if(STEAMDECK)
-    # SDL estático, áudio dinâmico (CORRETO)
-    set(SDL_AUDIO_DRIVER_PIPEWIRE OFF CACHE BOOL "" FORCE)
-    set(SDL_AUDIO_DRIVER_PULSEAUDIO OFF CACHE BOOL "" FORCE)
-    set(SDL_AUDIO_DRIVER_ALSA OFF CACHE BOOL "" FORCE)
+# --- Audio and video backends (Linux) ---
+if(UNIX AND NOT APPLE)
 
-    set(SDL_VIDEO_WAYLAND ON CACHE BOOL "" FORCE)
-    set(SDL_VIDEO_X11 ON CACHE BOOL "" FORCE)
+    # Audio backends
+    if(STEAMDECK)
+        # SteamOS: avoid static PipeWire linking problems
+        set(SDL_PIPEWIRE OFF CACHE BOOL "" FORCE)
+        set(SDL_PULSEAUDIO ON CACHE BOOL "" FORCE)
+        set(SDL_ALSA ON CACHE BOOL "" FORCE)
 
-    set(SDL_HIDAPI_JOYSTICK ON CACHE BOOL "" FORCE)
+        # Dynamically load audio dependencies
+        set(SDL_PULSEAUDIO_SHARED ON CACHE BOOL "" FORCE)
+        set(SDL_ALSA_SHARED ON CACHE BOOL "" FORCE)
+
+    else()
+        set(SDL_PIPEWIRE OFF CACHE BOOL "" FORCE)
+        set(SDL_PULSEAUDIO ON CACHE BOOL "" FORCE)
+        set(SDL_ALSA ON CACHE BOOL "" FORCE)
+    endif()
+
+    # Video backends
+    set(SDL_X11 ON CACHE BOOL "" FORCE)
+    set(SDL_WAYLAND ON CACHE BOOL "" FORCE)
+
 endif()
 
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
