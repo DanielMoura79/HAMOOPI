@@ -10,3 +10,4 @@ _codeql_*
 CMakeLists.txt.user
 dist
 *.zip
+.DS_Store
