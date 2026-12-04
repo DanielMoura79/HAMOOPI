@@ -1,10 +1,10 @@
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL_ttf.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <stdbool.h>
 #include <string.h>
 
-// 2025 - v02 - SDL2 Version
+// SDL3 version
 
 // DECLARACOES INICIAIS //
 int sair = 0;
@@ -12,7 +12,7 @@ int timer = 0;
 int Ctrl_FPS = 60;
 float delay = 0;
 
-// SDL2 globals
+// SDL3 globals
 SDL_Window *window = NULL;
 SDL_Renderer *renderer = NULL;
 SDL_Texture *buffer_texture = NULL;
@@ -21,31 +21,46 @@ Uint32 timer_interval = 0;
 TTF_Font *font = NULL;
 
 // Timer callback
-Uint32 tempo_callback(Uint32 interval, void *param) {
+Uint64 SDLCALL tempo_callback(void *param, SDL_TimerID timerID, Uint64 interval) {
+    (void)param;
+    (void)timerID;
     timer++;
     return interval;
 }
 
+static void surface_get_rgb(SDL_Surface *surface, Uint32 color, Uint8 *r, Uint8 *g, Uint8 *b) {
+    const SDL_PixelFormatDetails *fmt = SDL_GetPixelFormatDetails(surface->format);
+    SDL_GetRGB(color, fmt, SDL_GetSurfacePalette(surface), r, g, b);
+}
+
+static int surface_bpp(SDL_Surface *surface) {
+    const SDL_PixelFormatDetails *fmt = SDL_GetPixelFormatDetails(surface->format);
+    return fmt ? fmt->bytes_per_pixel : 0;
+}
+
 // Color functions
 Uint32 makecol(int r, int g, int b) {
-    return SDL_MapRGB(buffer_surface->format, r, g, b);
+    if (!buffer_surface) {
+        return (Uint32)(0xFF000000u | ((r & 255) << 16) | ((g & 255) << 8) | (b & 255));
+    }
+    return SDL_MapSurfaceRGB(buffer_surface, (Uint8)r, (Uint8)g, (Uint8)b);
 }
 
 int getr(Uint32 color) {
     Uint8 r, g, b;
-    SDL_GetRGB(color, buffer_surface->format, &r, &g, &b);
+    surface_get_rgb(buffer_surface, color, &r, &g, &b);
     return r;
 }
 
 int getg(Uint32 color) {
     Uint8 r, g, b;
-    SDL_GetRGB(color, buffer_surface->format, &r, &g, &b);
+    surface_get_rgb(buffer_surface, color, &r, &g, &b);
     return g;
 }
 
 int getb(Uint32 color) {
     Uint8 r, g, b;
-    SDL_GetRGB(color, buffer_surface->format, &r, &g, &b);
+    surface_get_rgb(buffer_surface, color, &r, &g, &b);
     return b;
 }
 
@@ -53,9 +68,10 @@ int getb(Uint32 color) {
 Uint32 getpixel(SDL_Surface *surface, int x, int y) {
     if (x < 0 || x >= surface->w || y < 0 || y >= surface->h) return 0;
     
-    Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * surface->format->BytesPerPixel;
+    int bpp = surface_bpp(surface);
+    Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
     
-    switch (surface->format->BytesPerPixel) {
+    switch (bpp) {
         case 1:
             return *p;
         case 2:
@@ -73,9 +89,10 @@ Uint32 getpixel(SDL_Surface *surface, int x, int y) {
 void putpixel(SDL_Surface *surface, int x, int y, Uint32 color) {
     if (x < 0 || x >= surface->w || y < 0 || y >= surface->h) return;
     
-    Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * surface->format->BytesPerPixel;
+    int bpp = surface_bpp(surface);
+    Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
     
-    switch (surface->format->BytesPerPixel) {
+    switch (bpp) {
         case 1:
             *p = color;
             break;
@@ -95,7 +112,7 @@ void putpixel(SDL_Surface *surface, int x, int y, Uint32 color) {
 
 // Clear surface to color
 void clear_to_color(SDL_Surface *surface, Uint32 color) {
-    SDL_FillRect(surface, NULL, color);
+    SDL_FillSurfaceRect(surface, NULL, color);
 }
 
 // Blit (copy) one surface to another
@@ -110,7 +127,7 @@ void stretch_blit(SDL_Surface *src, SDL_Surface *dest, int src_x, int src_y, int
                   int dest_x, int dest_y, int dest_w, int dest_h) {
     SDL_Rect src_rect = {src_x, src_y, src_w, src_h};
     SDL_Rect dest_rect = {dest_x, dest_y, dest_w, dest_h};
-    SDL_BlitScaled(src, &src_rect, dest, &dest_rect);
+    SDL_BlitSurfaceScaled(src, &src_rect, dest, &dest_rect, SDL_SCALEMODE_NEAREST);
 }
 
 // Draw sprite
@@ -133,14 +150,14 @@ SDL_Surface* load_bitmap(const char *filename) {
     
     SDL_Surface *loaded = IMG_Load(png_filename);
     if (!loaded) {
-        printf("Failed to load %s: %s\n", png_filename, IMG_GetError());
+        printf("Failed to load %s: %s\n", png_filename, SDL_GetError());
         return NULL;
     }
     
     // Convert to 32-bit ARGB format for consistent pixel operations
     // Use a standard format that doesn't depend on buffer_surface
-    SDL_Surface *converted = SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_ARGB8888, 0);
-    SDL_FreeSurface(loaded);
+    SDL_Surface *converted = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_ARGB8888);
+    SDL_DestroySurface(loaded);
     
     return converted;
 }
@@ -162,8 +179,7 @@ int save_bitmap(const char *filename, SDL_Surface *surface) {
 
 // Create bitmap
 SDL_Surface* create_bitmap(int width, int height) {
-    return SDL_CreateRGBSurface(0, width, height, 32, 
-                                0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+    return SDL_CreateSurface(width, height, SDL_PIXELFORMAT_ARGB8888);
 }
 
 // Create sub-bitmap
@@ -181,7 +197,7 @@ void textprintf_centre_ex(SDL_Surface *surface, int x, int y, Uint32 fg_color, U
     if (!font || !surface || !text) return;
     
     SDL_Color fg = { (fg_color >> 16) & 0xFF, (fg_color >> 8) & 0xFF, fg_color & 0xFF, 255 };
-    SDL_Surface *text_surface = TTF_RenderUTF8_Blended(font, text, fg);
+    SDL_Surface *text_surface = TTF_RenderText_Blended(font, text, 0, fg);
     
     if (text_surface) {
         // Center the text horizontally around x
@@ -190,11 +206,11 @@ void textprintf_centre_ex(SDL_Surface *surface, int x, int y, Uint32 fg_color, U
         // If background color is specified (not -1), draw background
         if (bg_color != (Uint32)-1) {
             SDL_Rect bg_rect = dest_rect;
-            SDL_FillRect(surface, &bg_rect, bg_color);
+            SDL_FillSurfaceRect(surface, &bg_rect, bg_color);
         }
         
         SDL_BlitSurface(text_surface, NULL, surface, &dest_rect);
-        SDL_FreeSurface(text_surface);
+        SDL_DestroySurface(text_surface);
     }
 }
 
@@ -203,7 +219,7 @@ void textprintf_right_ex(SDL_Surface *surface, int x, int y, Uint32 fg_color, Ui
     if (!font || !surface || !text) return;
     
     SDL_Color fg = { (fg_color >> 16) & 0xFF, (fg_color >> 8) & 0xFF, fg_color & 0xFF, 255 };
-    SDL_Surface *text_surface = TTF_RenderUTF8_Blended(font, text, fg);
+    SDL_Surface *text_surface = TTF_RenderText_Blended(font, text, 0, fg);
     
     if (text_surface) {
         // Right-align the text (x is the right edge)
@@ -212,73 +228,57 @@ void textprintf_right_ex(SDL_Surface *surface, int x, int y, Uint32 fg_color, Ui
         // If background color is specified (not -1), draw background
         if (bg_color != (Uint32)-1) {
             SDL_Rect bg_rect = dest_rect;
-            SDL_FillRect(surface, &bg_rect, bg_color);
+            SDL_FillSurfaceRect(surface, &bg_rect, bg_color);
         }
         
         SDL_BlitSurface(text_surface, NULL, surface, &dest_rect);
-        SDL_FreeSurface(text_surface);
+        SDL_DestroySurface(text_surface);
     }
 }
 
-// INICIALIZACAO SDL2 //
+// INICIALIZACAO SDL3 //
 int main(int argc, char *argv[])
 {
-    // Initialize SDL2
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) < 0) {
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
         printf("SDL_Init failed: %s\n", SDL_GetError());
         return 1;
     }
-    
-    // Initialize SDL_image for PNG support
-    int img_flags = IMG_INIT_PNG;
-    if (!(IMG_Init(img_flags) & img_flags)) {
-        printf("IMG_Init failed: %s\n", IMG_GetError());
-        SDL_Quit();
-        return 1;
-    }
-    
-    // Initialize SDL_ttf
-    if (TTF_Init() < 0) {
-        printf("TTF_Init failed: %s\n", TTF_GetError());
-        IMG_Quit();
+
+    if (!TTF_Init()) {
+        printf("TTF_Init failed: %s\n", SDL_GetError());
         SDL_Quit();
         return 1;
     }
     
     // Load font (try to load from data/system directory, fallback to relative path)
-    font = TTF_OpenFont("data/system/font_10.ttf", 10);
+    font = TTF_OpenFont("data/system/font_10.ttf", 10.0f);
     if (!font) {
         // Try alternative path
-        font = TTF_OpenFont("../../data/system/font_10.ttf", 10);
+        font = TTF_OpenFont("../../data/system/font_10.ttf", 10.0f);
         if (!font) {
-            printf("Failed to load font: %s\n", TTF_GetError());
+            printf("Failed to load font: %s\n", SDL_GetError());
             TTF_Quit();
-            IMG_Quit();
             SDL_Quit();
             return 1;
         }
     }
     
     // Create window
-    window = SDL_CreateWindow("HAMOOPI - PALLETE GENERATOR",
-                              SDL_WINDOWPOS_CENTERED,
-                              SDL_WINDOWPOS_CENTERED,
-                              640, 480,
-                              SDL_WINDOW_SHOWN);
-    
+    window = SDL_CreateWindow("HAMOOPI - PALLETE GENERATOR", 640, 480, 0);
+
     if (!window) {
         printf("SDL_CreateWindow failed: %s\n", SDL_GetError());
-        IMG_Quit();
         SDL_Quit();
         return 1;
     }
-    
-    // Create renderer
-    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+
+    renderer = SDL_CreateRenderer(window, NULL);
+    if (renderer) {
+        SDL_SetRenderVSync(renderer, 1);
+    }
     if (!renderer) {
         printf("SDL_CreateRenderer failed: %s\n", SDL_GetError());
         SDL_DestroyWindow(window);
-        IMG_Quit();
         SDL_Quit();
         return 1;
     }
@@ -289,7 +289,6 @@ int main(int argc, char *argv[])
         printf("Failed to create buffer surface\n");
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
-        IMG_Quit();
         SDL_Quit();
         return 1;
     }
@@ -332,7 +331,7 @@ int main(int argc, char *argv[])
     SDL_Surface *temp = load_bitmap("data/pallete.pcx");
     if (temp) {
         blit(temp, SlotPallete, 0, 0, 0, 0, 32, 10);
-        SDL_FreeSurface(temp);
+        SDL_DestroySurface(temp);
     } else {
         Palletefound = 0;
     }
@@ -346,15 +345,15 @@ int main(int argc, char *argv[])
     SDL_Surface *EditorBackground = load_bitmap("data/system/EditorBackground.pcx");
     SDL_Surface *SlotVazio = load_bitmap("data/system/SlotVazio.pcx");
     SDL_Surface *StatusOK = load_bitmap("data/system/StatusOK.pcx");
-    SDL_Surface *StripPal0 = create_bitmap(32, 1); clear_to_color(StripPal0, makecol(255, 0, 255)); SDL_SetColorKey(StripPal0, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal1 = create_bitmap(32, 1); clear_to_color(StripPal1, makecol(255, 0, 255)); SDL_SetColorKey(StripPal1, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal2 = create_bitmap(32, 1); clear_to_color(StripPal2, makecol(255, 0, 255)); SDL_SetColorKey(StripPal2, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal3 = create_bitmap(32, 1); clear_to_color(StripPal3, makecol(255, 0, 255)); SDL_SetColorKey(StripPal3, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal4 = create_bitmap(32, 1); clear_to_color(StripPal4, makecol(255, 0, 255)); SDL_SetColorKey(StripPal4, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal5 = create_bitmap(32, 1); clear_to_color(StripPal5, makecol(255, 0, 255)); SDL_SetColorKey(StripPal5, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal6 = create_bitmap(32, 1); clear_to_color(StripPal6, makecol(255, 0, 255)); SDL_SetColorKey(StripPal6, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal7 = create_bitmap(32, 1); clear_to_color(StripPal7, makecol(255, 0, 255)); SDL_SetColorKey(StripPal7, SDL_TRUE, makecol(255, 0, 255));
-    SDL_Surface *StripPal8 = create_bitmap(32, 1); clear_to_color(StripPal8, makecol(255, 0, 255)); SDL_SetColorKey(StripPal8, SDL_TRUE, makecol(255, 0, 255));
+    SDL_Surface *StripPal0 = create_bitmap(32, 1); clear_to_color(StripPal0, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal0, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal1 = create_bitmap(32, 1); clear_to_color(StripPal1, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal1, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal2 = create_bitmap(32, 1); clear_to_color(StripPal2, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal2, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal3 = create_bitmap(32, 1); clear_to_color(StripPal3, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal3, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal4 = create_bitmap(32, 1); clear_to_color(StripPal4, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal4, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal5 = create_bitmap(32, 1); clear_to_color(StripPal5, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal5, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal6 = create_bitmap(32, 1); clear_to_color(StripPal6, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal6, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal7 = create_bitmap(32, 1); clear_to_color(StripPal7, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal7, true, makecol(255, 0, 255));
+    SDL_Surface *StripPal8 = create_bitmap(32, 1); clear_to_color(StripPal8, makecol(255, 0, 255)); SDL_SetSurfaceColorKey(StripPal8, true, makecol(255, 0, 255));
     SDL_Surface *Slot0 = load_bitmap("data/pal0.pcx"); if (!Slot0) { Pal0found = 0; }
     SDL_Surface *Slot1 = load_bitmap("data/pal1.pcx"); if (!Slot1) { Pal1found = 0; }
     SDL_Surface *Slot2 = load_bitmap("data/pal2.pcx"); if (!Slot2) { Pal2found = 0; }
@@ -367,7 +366,7 @@ int main(int argc, char *argv[])
     
     // LOOP DE JOGO //
     SDL_Event event;
-    const Uint8 *key_state = SDL_GetKeyboardState(NULL);
+    const bool *key_state = SDL_GetKeyboardState(NULL);
     
     while (sair == 0)
     { 
@@ -376,7 +375,7 @@ int main(int argc, char *argv[])
         
         // Handle events
         while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) {
+            if (event.type == SDL_EVENT_QUIT) {
                 sair = 1;
             }
         }
@@ -390,11 +389,11 @@ int main(int argc, char *argv[])
         
         if (ModoFullscreen == 0 && key_state[SDL_SCANCODE_LALT] && key_state[SDL_SCANCODE_RETURN]) {
             ModoFullscreen = 1;
-            SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN);
+            SDL_SetWindowFullscreen(window, true);
         }
         if (ModoFullscreen == 1 && key_state[SDL_SCANCODE_LALT] && key_state[SDL_SCANCODE_RETURN]) {
             ModoFullscreen = 0;
-            SDL_SetWindowFullscreen(window, 0);
+            SDL_SetWindowFullscreen(window, false);
         }
         
         if (key_state[SDL_SCANCODE_F1]) {
@@ -852,7 +851,7 @@ int main(int argc, char *argv[])
         // Update texture and render
         SDL_UpdateTexture(buffer_texture, NULL, buffer_surface->pixels, buffer_surface->pitch);
         SDL_RenderClear(renderer);
-        SDL_RenderCopy(renderer, buffer_texture, NULL, NULL);
+        SDL_RenderTexture(renderer, buffer_texture, NULL, NULL);
         SDL_RenderPresent(renderer);
         
         // FINALIZACOES //
@@ -864,40 +863,39 @@ int main(int argc, char *argv[])
     // Cleanup
     SDL_RemoveTimer(timer_id);
     if (font) TTF_CloseFont(font);
-    if (Slot0) SDL_FreeSurface(Slot0);
-    if (Slot1) SDL_FreeSurface(Slot1);
-    if (Slot2) SDL_FreeSurface(Slot2);
-    if (Slot3) SDL_FreeSurface(Slot3);
-    if (Slot4) SDL_FreeSurface(Slot4);
-    if (Slot5) SDL_FreeSurface(Slot5);
-    if (Slot6) SDL_FreeSurface(Slot6);
-    if (Slot7) SDL_FreeSurface(Slot7);
-    if (Slot8) SDL_FreeSurface(Slot8);
-    if (StripPal0) SDL_FreeSurface(StripPal0);
-    if (StripPal1) SDL_FreeSurface(StripPal1);
-    if (StripPal2) SDL_FreeSurface(StripPal2);
-    if (StripPal3) SDL_FreeSurface(StripPal3);
-    if (StripPal4) SDL_FreeSurface(StripPal4);
-    if (StripPal5) SDL_FreeSurface(StripPal5);
-    if (StripPal6) SDL_FreeSurface(StripPal6);
-    if (StripPal7) SDL_FreeSurface(StripPal7);
-    if (StripPal8) SDL_FreeSurface(StripPal8);
-    if (StatusOK) SDL_FreeSurface(StatusOK);
-    if (SlotVazio) SDL_FreeSurface(SlotVazio);
-    if (EditorBackground) SDL_FreeSurface(EditorBackground);
-    if (SlotPalleteDisplay) SDL_FreeSurface(SlotPalleteDisplay);
-    if (SlotPallete) SDL_FreeSurface(SlotPallete);
+    if (Slot0) SDL_DestroySurface(Slot0);
+    if (Slot1) SDL_DestroySurface(Slot1);
+    if (Slot2) SDL_DestroySurface(Slot2);
+    if (Slot3) SDL_DestroySurface(Slot3);
+    if (Slot4) SDL_DestroySurface(Slot4);
+    if (Slot5) SDL_DestroySurface(Slot5);
+    if (Slot6) SDL_DestroySurface(Slot6);
+    if (Slot7) SDL_DestroySurface(Slot7);
+    if (Slot8) SDL_DestroySurface(Slot8);
+    if (StripPal0) SDL_DestroySurface(StripPal0);
+    if (StripPal1) SDL_DestroySurface(StripPal1);
+    if (StripPal2) SDL_DestroySurface(StripPal2);
+    if (StripPal3) SDL_DestroySurface(StripPal3);
+    if (StripPal4) SDL_DestroySurface(StripPal4);
+    if (StripPal5) SDL_DestroySurface(StripPal5);
+    if (StripPal6) SDL_DestroySurface(StripPal6);
+    if (StripPal7) SDL_DestroySurface(StripPal7);
+    if (StripPal8) SDL_DestroySurface(StripPal8);
+    if (StatusOK) SDL_DestroySurface(StatusOK);
+    if (SlotVazio) SDL_DestroySurface(SlotVazio);
+    if (EditorBackground) SDL_DestroySurface(EditorBackground);
+    if (SlotPalleteDisplay) SDL_DestroySurface(SlotPalleteDisplay);
+    if (SlotPallete) SDL_DestroySurface(SlotPallete);
     
     SDL_DestroyTexture(buffer_texture);
-    SDL_FreeSurface(buffer_surface);
+    SDL_DestroySurface(buffer_surface);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     TTF_Quit();
-    IMG_Quit();
     SDL_Quit();
     
     return 0;
 }
 
 // Pallete Editor by Daniel Moura - danielmouradesigner@gmail.com - 16/03/2019
-// SDL2 Port - 2025
+// SDL3 port

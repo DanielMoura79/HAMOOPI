@@ -63,7 +63,7 @@ char versao[45] = "HAMOOPI v.002A";
 
 int sair = 0;
 void sair_allegro() { sair = 1; }
-// Frame timing variables for SDL2
+// Frame timing variables for SDL3
 Uint64 frame_start_time = 0;
 Uint64 frame_count = 0;  // Global frame counter replacing timer
 float delay = 0;
@@ -997,7 +997,7 @@ void initialize_allegro_subsystems() {
     install_mouse();
     set_color_depth(32);
     install_sound(DIGI_AUTODETECT, MIDI_AUTODETECT, NULL);
-    // Timer callback no longer needed - using SDL2's efficient frame timing
+    // Timer callback no longer needed - using SDL3 frame timing
     set_window_title("HAMOOPI is Loading... Please wait :) ");
     set_close_button_callback(sair_allegro);
 }
@@ -1726,11 +1726,11 @@ int main() {
     /////////////////////////////////////////////////////////////////////////////
 
     // Initialize frame timing for 60 FPS
-    frame_start_time = SDL_GetTicks64();
+    frame_start_time = SDL_GetTicks();
 
     while (sair == 0) {
         // Start of frame timing
-        Uint64 frame_begin = SDL_GetTicks64();
+        Uint64 frame_begin = SDL_GetTicks();
         
         check_keys_P1();
         check_keys_P2(); //verifica teclas key_press, key_hold, key_released
@@ -1882,7 +1882,7 @@ int main() {
         }
 
         // Frame timing - maintain target FPS based on Ctrl_FPS
-        Uint64 frame_end = SDL_GetTicks64();
+        Uint64 frame_end = SDL_GetTicks();
         Uint64 frame_time = frame_end - frame_begin;
         Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
         if (frame_time < target_frame_time) {

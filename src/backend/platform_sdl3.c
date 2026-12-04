@@ -1,10 +1,6 @@
-// platform_sdl2.c - SDL2 implementation of platform abstraction layer
+// platform_sdl3.c - SDL3 implementation of platform abstraction layer
 
 #include "platform.h"
-#include <SDL.h>
-#include <SDL_image.h>
-#include <SDL_mixer.h>
-#include <SDL_ttf.h>
 #include <stdarg.h>
 #include <string.h>
 #include <stdint.h>
@@ -17,7 +13,11 @@ static SDL_Window *g_window = NULL;
 static SDL_Renderer *g_renderer = NULL;
 static SDL_Texture *g_screen_texture = NULL;
 static PlatformBitmap *g_screen = NULL;
-static volatile Uint8 *g_sdl_key_state = NULL;
+static const bool *g_sdl_key_state = NULL;
+static MIX_Mixer *g_mixer = NULL;
+static MIX_Track *g_music_track = NULL;
+static float g_digi_gain = 1.0f;
+static float g_midi_gain = 1.0f;
 static int g_key_state_size = 0;
 static void (*g_close_callback)(void) = NULL;
 static int g_window_w = 0;
@@ -36,13 +36,8 @@ static int g_trans_alpha = 255;
 static SDL_Surface *g_hflip_surface = NULL;
 static SDL_Surface *g_vflip_surface = NULL;
 static SDL_Surface *g_vhflip_surface = NULL;
-static SDL_PixelFormat *g_argb8888_format = NULL;
-
-static SDL_PixelFormat *get_argb8888_format(void) {
-    if (!g_argb8888_format) {
-        g_argb8888_format = SDL_AllocFormat(SDL_PIXELFORMAT_ARGB8888);
-    }
-    return g_argb8888_format;
+static SDL_Surface *create_argb_surface(int w, int h) {
+    return SDL_CreateSurface(w, h, SDL_PIXELFORMAT_ARGB8888);
 }
 
 static SDL_Surface *ensure_scratch_surface(SDL_Surface **slot, int w, int h) {
@@ -50,23 +45,60 @@ static SDL_Surface *ensure_scratch_surface(SDL_Surface **slot, int w, int h) {
         return NULL;
     }
     if (*slot && ((*slot)->w < w || (*slot)->h < h)) {
-        SDL_FreeSurface(*slot);
+        SDL_DestroySurface(*slot);
         *slot = NULL;
     }
     if (!*slot) {
-        *slot = SDL_CreateRGBSurface(0, w, h, 32,
-                                     0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+        *slot = create_argb_surface(w, h);
     }
     return *slot;
 }
 
 static void copy_colorkey(SDL_Surface *src, SDL_Surface *dst) {
+    Uint32 key = 0;
     if (!src || !dst) {
         return;
     }
-    Uint32 key = 0;
-    if (SDL_GetColorKey(src, &key) == 0) {
-        SDL_SetColorKey(dst, SDL_TRUE, key);
+    if (SDL_GetSurfaceColorKey(src, &key)) {
+        SDL_SetSurfaceColorKey(dst, true, key);
+    }
+}
+
+static int ensure_mixer(void) {
+    SDL_AudioSpec spec;
+
+    if (g_mixer) {
+        return 1;
+    }
+    if (!MIX_Init()) {
+        fprintf(stderr, "MIX_Init failed: %s\n", SDL_GetError());
+        return 0;
+    }
+    SDL_zero(spec);
+    spec.format = SDL_AUDIO_S16;
+    spec.channels = 2;
+    spec.freq = 44100;
+    g_mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec);
+    if (!g_mixer) {
+        fprintf(stderr, "MIX_CreateMixerDevice failed: %s\n", SDL_GetError());
+        return 0;
+    }
+    return 1;
+}
+
+static void play_track_loops(MIX_Track *track, int loop) {
+    SDL_PropertiesID props = 0;
+
+    if (!track) {
+        return;
+    }
+    if (loop) {
+        props = SDL_CreateProperties();
+        SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+    }
+    MIX_PlayTrack(track, props);
+    if (props) {
+        SDL_DestroyProperties(props);
     }
 }
 
@@ -81,8 +113,8 @@ static void update_screen_with_renderer(void) {
         // Clear renderer
         SDL_RenderClear(g_renderer);
 
-        // Copy texture to renderer
-        SDL_RenderCopy(g_renderer, g_screen_texture, NULL, NULL);
+        // Copy texture to renderer (NULL dest fills the window)
+        SDL_RenderTexture(g_renderer, g_screen_texture, NULL, NULL);
 
         // Present renderer
         SDL_RenderPresent(g_renderer);
@@ -182,12 +214,9 @@ static void init_key_mapping(void) {
 int platform_init(void) {
     /* ---------- SDL hints ---------- */
     SDL_SetHint(SDL_HINT_RENDER_VSYNC, "0");
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
-    SDL_SetHint(SDL_HINT_FRAMEBUFFER_ACCELERATION, "1");
-    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "direct3d,opengl,opengles2,software");
 
-    /* ---------- Init VIDEO + TIMER (mandatory) ---------- */
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) < 0) {
+    /* ---------- Init VIDEO (mandatory). Timers are always available. ---------- */
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
         fprintf(stderr, "SDL_Init(VIDEO) failed: %s\n", SDL_GetError());
         return -1;
     }
@@ -200,33 +229,23 @@ int platform_init(void) {
     /* ---------- Init AUDIO (optional) ---------- */
     int audio_enabled = 1;
 
-    if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) {
+    if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
         fprintf(stderr, "SDL audio disabled: %s\n", SDL_GetError());
         audio_enabled = 0;
     }
 
-    if (audio_enabled) {
-        if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-            fprintf(stderr, "Mix_OpenAudio failed: %s\n", Mix_GetError());
-            audio_enabled = 0;
-        }
-    }
-
-    /* ---------- Init SDL_image ---------- */
-    int img_flags = IMG_INIT_PNG | IMG_INIT_JPG;
-    if ((IMG_Init(img_flags) & img_flags) != img_flags) {
-        fprintf(stderr, "IMG_Init failed: %s\n", IMG_GetError());
-        /* Not fatal */
+    if (audio_enabled && !ensure_mixer()) {
+        audio_enabled = 0;
     }
 
     /* Cache executable directory for relative path resolution (macOS Finder,
      * absolute-path launches, etc.). Does not change process cwd. */
     {
-        char *base = SDL_GetBasePath();
+        const char *base = SDL_GetBasePath();
         if (base) {
             strncpy(g_base_path, base, sizeof(g_base_path) - 1);
             g_base_path[sizeof(g_base_path) - 1] = '\0';
-            SDL_free(base);
+            SDL_free((void *)base);
         }
     }
 
@@ -290,16 +309,16 @@ static const char *resolve_asset_path(const char *path, char *out, size_t out_sz
 
 
 void platform_set_uformat(int format) {
-    // SDL2 uses UTF-8 internally, no action needed
+    // SDL3 uses UTF-8 internally, no action needed
 }
 
 int platform_install_timer(void) {
-    // SDL2 timer is initialized with SDL_Init
+    // SDL3 timer is always available
     return 0;
 }
 
 int platform_install_keyboard(void) {
-    // SDL2 keyboard is initialized with SDL_Init
+    // SDL3 keyboard is initialized with SDL_Init
     g_sdl_key_state = SDL_GetKeyboardState(&g_key_state_size);
 
     // Initialize translated key state array
@@ -309,16 +328,16 @@ int platform_install_keyboard(void) {
 }
 
 int platform_install_mouse(void) {
-    // SDL2 mouse is initialized with SDL_Init
+    // SDL3 mouse is initialized with SDL_Init
     return 0;
 }
 
 void platform_set_color_depth(int depth) {
-    // SDL2 handles color depth automatically
+    // SDL3 handles color depth automatically
 }
 
 int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_height) {
-    Uint32 flags = SDL_WINDOW_SHOWN;
+    SDL_WindowFlags flags = 0;
 
     if (mode == PGFX_AUTODETECT_FULLSCREEN) {
         flags |= SDL_WINDOW_FULLSCREEN;
@@ -335,7 +354,7 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
     }
     if (g_screen) {
         if (g_screen->surface) {
-            SDL_FreeSurface((SDL_Surface*)g_screen->surface);
+            SDL_DestroySurface((SDL_Surface*)g_screen->surface);
         }
         free(g_screen);
         g_screen = NULL;
@@ -351,20 +370,18 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
     g_back_w = (v_width > 0) ? v_width : 640;
     g_back_h = (v_height > 0) ? v_height : 480;
 
-    g_window = SDL_CreateWindow("HAMOOPI",
-                                 SDL_WINDOWPOS_CENTERED,
-                                 SDL_WINDOWPOS_CENTERED,
-                                 width, height,
-                                 flags);
+    g_window = SDL_CreateWindow("HAMOOPI", width, height, flags);
 
     if (!g_window) {
         fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
         return -1;
     }
 
-    // Create renderer with hardware acceleration
-    // Note: PRESENTVSYNC removed - let game loop control frame timing
-    g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
+    // Default renderer is accelerated. Frame pacing stays in the game loop.
+    g_renderer = SDL_CreateRenderer(g_window, NULL);
+    if (g_renderer) {
+        SDL_SetRenderVSync(g_renderer, 0);
+    }
     if (!g_renderer) {
         fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
         SDL_DestroyWindow(g_window);
@@ -383,15 +400,12 @@ int platform_set_gfx_mode(int mode, int width, int height, int v_width, int v_he
         g_window = NULL;
         return -1;
     }
-#if SDL_VERSION_ATLEAST(2, 0, 12)
-    SDL_SetTextureScaleMode(g_screen_texture, SDL_ScaleModeNearest);
-#endif
+    SDL_SetTextureScaleMode(g_screen_texture, SDL_SCALEMODE_NEAREST);
 
     // Logical screen surface for CPU composition at base resolution
     g_screen = (PlatformBitmap*)malloc(sizeof(PlatformBitmap));
     if (g_screen) {
-        g_screen->surface = SDL_CreateRGBSurface(0, g_back_w, g_back_h, 32,
-                                                  0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+        g_screen->surface = create_argb_surface(g_back_w, g_back_h);
         g_screen->w = g_back_w;
         g_screen->h = g_back_h;
 
@@ -417,7 +431,7 @@ void platform_set_close_button_callback(void (*callback)(void)) {
 }
 
 void platform_install_int_ex(void (*callback)(void), int interval_us) {
-    // Timer callbacks are no longer used in SDL2 implementation
+    // Timer callbacks are no longer used in the SDL3 implementation
     // Frame timing is now handled by platform_present_screen() and SDL_Delay()
     // This function is kept for API compatibility but does nothing
     (void)callback;
@@ -429,25 +443,25 @@ volatile char* platform_get_key_state(void) {
     SDL_PumpEvents();
 
     // Update mouse state (map window coords to logical backbuffer)
-    int mx = 0;
-    int my = 0;
-    Uint32 mouse_state = SDL_GetMouseState(&mx, &my);
+    float mx = 0;
+    float my = 0;
+    SDL_MouseButtonFlags mouse_state = SDL_GetMouseState(&mx, &my);
     if (g_window_w > 0 && g_window_h > 0) {
-        platform_mouse_x = mx * g_back_w / g_window_w;
-        platform_mouse_y = my * g_back_h / g_window_h;
+        platform_mouse_x = (int)mx * g_back_w / g_window_w;
+        platform_mouse_y = (int)my * g_back_h / g_window_h;
     } else {
         platform_mouse_x = mx;
         platform_mouse_y = my;
     }
     platform_mouse_b = 0;
-    if (mouse_state & SDL_BUTTON(SDL_BUTTON_LEFT)) platform_mouse_b |= 1;
-    if (mouse_state & SDL_BUTTON(SDL_BUTTON_RIGHT)) platform_mouse_b |= 2;
-    if (mouse_state & SDL_BUTTON(SDL_BUTTON_MIDDLE)) platform_mouse_b |= 4;
+    if (mouse_state & SDL_BUTTON_MASK(SDL_BUTTON_LEFT)) platform_mouse_b |= 1;
+    if (mouse_state & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT)) platform_mouse_b |= 2;
+    if (mouse_state & SDL_BUTTON_MASK(SDL_BUTTON_MIDDLE)) platform_mouse_b |= 4;
 
     // Check for close button
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_QUIT && g_close_callback) {
+        if (event.type == SDL_EVENT_QUIT && g_close_callback) {
             g_close_callback();
         }
     }
@@ -460,7 +474,7 @@ volatile char* platform_get_key_state(void) {
     for (int i = 0; i < 256; i++) {
         SDL_Scancode scancode = platform_to_sdl_key[i];
         if (scancode != 0 && scancode < g_key_state_size) {
-            g_translated_key_state[i] = g_sdl_key_state[scancode];
+            g_translated_key_state[i] = g_sdl_key_state[scancode] ? 1 : 0;
         }
     }
 
@@ -478,8 +492,7 @@ PlatformBitmap* platform_get_screen(void) {
 PlatformBitmap* platform_create_bitmap(int width, int height) {
     PlatformBitmap *pb = (PlatformBitmap*)malloc(sizeof(PlatformBitmap));
     if (pb) {
-        pb->surface = SDL_CreateRGBSurface(0, width, height, 32,
-                                           0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+        pb->surface = create_argb_surface(width, height);
         pb->w = width;
         pb->h = height;
 
@@ -490,7 +503,7 @@ PlatformBitmap* platform_create_bitmap(int width, int height) {
 
         // Set magenta (255, 0, 255) as the color key for transparency
         SDL_Surface *surf = (SDL_Surface*)pb->surface;
-        SDL_SetColorKey(surf, SDL_TRUE, SDL_MapRGB(surf->format, 255, 0, 255));
+        SDL_SetSurfaceColorKey(surf, true, SDL_MapSurfaceRGB(surf, 255, 0, 255));
     }
     return pb;
 }
@@ -498,7 +511,7 @@ PlatformBitmap* platform_create_bitmap(int width, int height) {
 void platform_destroy_bitmap(PlatformBitmap *bitmap) {
     if (bitmap) {
         if (bitmap->surface) {
-            SDL_FreeSurface(bitmap->surface);
+            SDL_DestroySurface(bitmap->surface);
         }
         free(bitmap);
     }
@@ -512,29 +525,28 @@ PlatformBitmap* platform_load_bitmap(const char *filename, void *palette) {
     if (!loaded) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "IMG_Load failed for '%s': %s",
-                     path, IMG_GetError());
+                     path, SDL_GetError());
         return NULL;
     }
 
-    SDL_Surface *surface = SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_ARGB8888, 0);
-    SDL_FreeSurface(loaded);
+    SDL_Surface *surface = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_ARGB8888);
+    SDL_DestroySurface(loaded);
 
     if (!surface) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                     "SDL_ConvertSurfaceFormat failed for '%s': %s",
+                     "SDL_ConvertSurface failed for '%s': %s",
                      filename, SDL_GetError());
         return NULL;
     }
 
     // Enable transparency (magenta)
-    Uint32 colorkey = SDL_MapRGB(surface->format, 255, 0, 255);
-    SDL_SetColorKey(surface, SDL_TRUE, colorkey);
+    SDL_SetSurfaceColorKey(surface, true, SDL_MapSurfaceRGB(surface, 255, 0, 255));
 
     PlatformBitmap *pb = malloc(sizeof(PlatformBitmap));
     if (!pb) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "malloc() failed allocating PlatformBitmap for '%s'", filename);
-        SDL_FreeSurface(surface);
+        SDL_DestroySurface(surface);
         return NULL;
     }
 
@@ -549,19 +561,19 @@ PlatformBitmap* platform_load_bitmap(const char *filename, void *palette) {
 
 void platform_clear_bitmap(PlatformBitmap *bitmap) {
     if (bitmap && bitmap->surface) {
-        SDL_FillRect(bitmap->surface, NULL, 0);
+        SDL_FillSurfaceRect(bitmap->surface, NULL, 0);
     }
 }
 
 void platform_clear_to_color(PlatformBitmap *bitmap, PlatformColor color) {
     if (bitmap && bitmap->surface) {
         SDL_Surface *surf = (SDL_Surface*)bitmap->surface;
-        SDL_FillRect(surf, NULL, color);
+        SDL_FillSurfaceRect(surf, NULL, color);
 
         // If clearing to magenta (255, 0, 255), set it as the color key for transparency
         // This is the standard Allegro transparency color
         if ((color & 0x00FFFFFF) == 0x00FF00FF) {  // Check if RGB is 255, 0, 255
-            SDL_SetColorKey(surf, SDL_TRUE, SDL_MapRGB(surf->format, 255, 0, 255));
+            SDL_SetSurfaceColorKey(surf, true, SDL_MapSurfaceRGB(surf, 255, 0, 255));
         }
     }
 }
@@ -580,7 +592,9 @@ void platform_stretch_blit(PlatformBitmap *src, PlatformBitmap *dest,
     if (src && src->surface && dest && dest->surface) {
         SDL_Rect src_rect = { src_x, src_y, src_w, src_h };
         SDL_Rect dest_rect = { dest_x, dest_y, dest_w, dest_h };
-        SDL_BlitScaled((SDL_Surface*)src->surface, &src_rect, (SDL_Surface*)dest->surface, &dest_rect);
+        SDL_BlitSurfaceScaled((SDL_Surface*)src->surface, &src_rect,
+                              (SDL_Surface*)dest->surface, &dest_rect,
+                              SDL_SCALEMODE_NEAREST);
     }
 }
 
@@ -593,10 +607,10 @@ void platform_blit(PlatformBitmap *src, PlatformBitmap *dest,
         // color key first. SDL color-key blit skips transparent source pixels, so
         // without this the previous frame remains visible in those holes.
         if (dest_x == 0 && dest_y == 0 && src_x == 0 && src_y == 0) {
-            Uint32 magenta = SDL_MapRGB(dest_surf->format, 255, 0, 255);
+            Uint32 magenta = SDL_MapSurfaceRGB(dest_surf, 255, 0, 255);
             SDL_Rect clear_rect = { 0, 0, w, h };
-            SDL_FillRect(dest_surf, &clear_rect, magenta);
-            SDL_SetColorKey(dest_surf, SDL_TRUE, magenta);
+            SDL_FillSurfaceRect(dest_surf, &clear_rect, magenta);
+            SDL_SetSurfaceColorKey(dest_surf, true, magenta);
         }
 
         SDL_Rect src_rect = { src_x, src_y, w, h };
@@ -607,7 +621,7 @@ void platform_blit(PlatformBitmap *src, PlatformBitmap *dest,
 
 void platform_masked_blit(PlatformBitmap *src, PlatformBitmap *dest,
                          int src_x, int src_y, int dest_x, int dest_y, int w, int h) {
-    // SDL2 blit is already masked by color key / alpha
+    // SDL3 blit is already masked by color key / alpha
     platform_blit(src, dest, src_x, src_y, dest_x, dest_y, w, h);
 }
 
@@ -737,14 +751,13 @@ void platform_silhouette_nontransparent(PlatformBitmap *bitmap, PlatformColor tr
 
 void platform_rotate_sprite(PlatformBitmap *dest, PlatformBitmap *src,
                            int x, int y, int angle) {
-    // Rotation requires SDL2_gfx or manual implementation
-    // For now, just draw without rotation
+    // Rotation is not implemented; draw the sprite unrotated
     platform_draw_sprite(dest, src, x, y);
 }
 
 void platform_pivot_sprite(PlatformBitmap *dest, PlatformBitmap *src,
                           int x, int y, int cx, int cy, int angle) {
-    // Rotation requires SDL2_gfx or manual implementation
+    // Rotation is not implemented; draw the sprite unrotated
     // For now, just draw without rotation
     platform_draw_sprite(dest, src, x - cx, y - cy);
 }
@@ -818,9 +831,10 @@ void platform_rectfill(PlatformBitmap *bitmap, int x1, int y1, int x2, int y2, P
 
         if (g_drawing_mode == PDRAW_MODE_TRANS) {
             // Extract RGB components from the color
-            SDL_PixelFormat *fmt = surface->format;
+            const SDL_PixelFormatDetails *fmt = SDL_GetPixelFormatDetails(surface->format);
+            const SDL_Palette *pal = SDL_GetSurfacePalette(surface);
             Uint8 r, g, b, a;
-            SDL_GetRGBA(color, fmt, &r, &g, &b, &a);
+            SDL_GetRGBA(color, fmt, pal, &r, &g, &b, &a);
 
             // Apply transparency by blending manually
             SDL_LockSurface(surface);
@@ -833,7 +847,7 @@ void platform_rectfill(PlatformBitmap *bitmap, int x1, int y1, int x2, int y2, P
 
                         // Get destination RGB
                         Uint8 dst_r, dst_g, dst_b;
-                        SDL_GetRGB(dst_pixel, fmt, &dst_r, &dst_g, &dst_b);
+                        SDL_GetRGB(dst_pixel, fmt, pal, &dst_r, &dst_g, &dst_b);
 
                         // Alpha blend: result = src * alpha + dst * (1 - alpha)
                         float alpha = g_trans_alpha / 255.0f;
@@ -842,14 +856,14 @@ void platform_rectfill(PlatformBitmap *bitmap, int x1, int y1, int x2, int y2, P
                         Uint8 result_b = (Uint8)(b * alpha + dst_b * (1.0f - alpha));
 
                         // Write blended pixel
-                        pixels[y * (surface->pitch / 4) + x] = SDL_MapRGB(fmt, result_r, result_g, result_b);
+                        pixels[y * (surface->pitch / 4) + x] = SDL_MapRGB(fmt, pal, result_r, result_g, result_b);
                     }
                 }
             }
             SDL_UnlockSurface(surface);
         } else {
-            // Solid mode - use normal SDL_FillRect
-            SDL_FillRect(surface, &rect, color);
+            // Solid mode - use normal SDL_FillSurfaceRect
+            SDL_FillSurfaceRect(surface, &rect, color);
         }
     }
 }
@@ -897,7 +911,10 @@ void platform_circlefill(PlatformBitmap *bitmap, int x, int y, int radius, Platf
 }
 
 PlatformColor platform_makecol(int r, int g, int b) {
-    return SDL_MapRGB(get_argb8888_format(), r, g, b);
+    return (PlatformColor)(0xFF000000u |
+                           (((unsigned)r & 255u) << 16) |
+                           (((unsigned)g & 255u) << 8) |
+                           ((unsigned)b & 255u));
 }
 
 int platform_bitmap_width(PlatformBitmap *bitmap) {
@@ -918,12 +935,12 @@ PlatformFont* platform_load_font(const char *filename, void *palette, void *para
     const char *path = resolve_asset_path(filename, resolved, sizeof(resolved));
 
     int size = 16;  // Default size
-    TTF_Font *font = TTF_OpenFont(path, size);
+    TTF_Font *font = TTF_OpenFont(path, (float)size);
 
     if (!font) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "TTF_OpenFont failed for '%s': %s",
-                     path, TTF_GetError());
+                     path, SDL_GetError());
         return NULL;
     }
 
@@ -956,12 +973,12 @@ void platform_textout_ex(PlatformBitmap *bitmap, PlatformFont *font,
                         PlatformColor color, PlatformColor bg) {
     if (bitmap && bitmap->surface && font && font->font && text) {
         SDL_Color fg = { (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 255 };
-        SDL_Surface *text_surface = TTF_RenderUTF8_Blended(font->font, text, fg);
+        SDL_Surface *text_surface = TTF_RenderText_Blended((TTF_Font *)font->font, text, 0, fg);
 
         if (text_surface) {
             SDL_Rect dest_rect = { x, y, text_surface->w, text_surface->h };
             SDL_BlitSurface(text_surface, NULL, bitmap->surface, &dest_rect);
-            SDL_FreeSurface(text_surface);
+            SDL_DestroySurface(text_surface);
         }
     }
 }
@@ -971,7 +988,7 @@ void platform_textout_centre_ex(PlatformBitmap *bitmap, PlatformFont *font,
                                PlatformColor color, PlatformColor bg) {
     if (bitmap && bitmap->surface && font && font->font && text) {
         int w, h;
-        if (TTF_SizeText(font->font, text, &w, &h) == 0) {
+        if (TTF_GetStringSize((TTF_Font *)font->font, text, 0, &w, &h)) {
             platform_textout_ex(bitmap, font, text, x - w / 2, y, color, bg);
         }
     }
@@ -1018,13 +1035,12 @@ void platform_textprintf_centre_ex(PlatformBitmap *bitmap, PlatformFont *font,
 // ============================================================================
 
 int platform_install_sound(int digi, int midi, const char *cfg) {
-    if (TTF_Init() < 0) {
-        fprintf(stderr, "TTF_Init failed: %s\n", TTF_GetError());
+    if (!TTF_Init()) {
+        fprintf(stderr, "TTF_Init failed: %s\n", SDL_GetError());
         return -1;
     }
 
-    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-        fprintf(stderr, "Mix_OpenAudio failed: %s\n", Mix_GetError());
+    if (!ensure_mixer()) {
         return -1;
     }
 
@@ -1035,14 +1051,17 @@ int platform_install_sound(int digi, int midi, const char *cfg) {
         printf("No SDL audio driver\n");
     }
 
-    Mix_AllocateChannels(16);
     return 0;
 }
 
 PlatformSample* platform_load_sample(const char *filename) {
     char resolved[1024];
     const char *path = resolve_asset_path(filename, resolved, sizeof(resolved));
-    Mix_Chunk *chunk = Mix_LoadWAV(path);
+    MIX_Audio *chunk = NULL;
+
+    if (g_mixer) {
+        chunk = MIX_LoadAudio(g_mixer, path, true);
+    }
 
     if (!chunk) {
         // Try alternate extension
@@ -1051,9 +1070,9 @@ PlatformSample* platform_load_sample(const char *filename) {
         alt_filename[sizeof(alt_filename) - 5] = '\0';
 
         char *ext = strrchr(alt_filename, '.');
-        if (ext) {
+        if (ext && g_mixer) {
             strcpy(ext, ".ogg");
-            chunk = Mix_LoadWAV(alt_filename);
+            chunk = MIX_LoadAudio(g_mixer, alt_filename, true);
         }
     }
 
@@ -1064,9 +1083,9 @@ PlatformSample* platform_load_sample(const char *filename) {
     PlatformSample *ps = (PlatformSample*)malloc(sizeof(PlatformSample));
     if (ps) {
         ps->chunk = chunk;
-        ps->channel = -1;
+        ps->track = NULL;
     } else {
-        Mix_FreeChunk(chunk);
+        MIX_DestroyAudio(chunk);
     }
 
     return ps;
@@ -1075,7 +1094,11 @@ PlatformSample* platform_load_sample(const char *filename) {
 PlatformMidi* platform_load_midi(const char *filename) {
     char resolved[1024];
     const char *path = resolve_asset_path(filename, resolved, sizeof(resolved));
-    Mix_Music *music = Mix_LoadMUS(path);
+    MIX_Audio *music = NULL;
+
+    if (g_mixer) {
+        music = MIX_LoadAudio(g_mixer, path, true);
+    }
 
     if (!music) {
         // Try alternate extension
@@ -1084,9 +1107,9 @@ PlatformMidi* platform_load_midi(const char *filename) {
         alt_filename[sizeof(alt_filename) - 5] = '\0';
 
         char *ext = strrchr(alt_filename, '.');
-        if (ext) {
+        if (ext && g_mixer) {
             strcpy(ext, ".ogg");
-            music = Mix_LoadMUS(alt_filename);
+            music = MIX_LoadAudio(g_mixer, alt_filename, true);
         }
     }
 
@@ -1098,7 +1121,7 @@ PlatformMidi* platform_load_midi(const char *filename) {
     if (pm) {
         pm->music = music;
     } else {
-        Mix_FreeMusic(music);
+        MIX_DestroyAudio(music);
     }
 
     return pm;
@@ -1106,8 +1129,11 @@ PlatformMidi* platform_load_midi(const char *filename) {
 
 void platform_destroy_sample(PlatformSample *sample) {
     if (sample) {
+        if (sample->track) {
+            MIX_DestroyTrack((MIX_Track *)sample->track);
+        }
         if (sample->chunk) {
-            Mix_FreeChunk(sample->chunk);
+            MIX_DestroyAudio((MIX_Audio *)sample->chunk);
         }
         free(sample);
     }
@@ -1115,44 +1141,86 @@ void platform_destroy_sample(PlatformSample *sample) {
 
 void platform_destroy_midi(PlatformMidi *midi) {
     if (midi) {
+        if (midi->music && g_music_track &&
+            MIX_GetTrackAudio(g_music_track) == (MIX_Audio *)midi->music) {
+            MIX_StopTrack(g_music_track, 0);
+            MIX_SetTrackAudio(g_music_track, NULL);
+        }
         if (midi->music) {
-            Mix_FreeMusic(midi->music);
+            MIX_DestroyAudio((MIX_Audio *)midi->music);
         }
         free(midi);
     }
 }
 
 int platform_play_sample(PlatformSample *sample, int vol, int pan, int freq, int loop) {
-    if (sample && sample->chunk) {
-        Mix_VolumeChunk(sample->chunk, (vol * MIX_MAX_VOLUME) / 255);
-        sample->channel = Mix_PlayChannel(-1, sample->chunk, loop ? -1 : 0);
-        return sample->channel;
+    MIX_Track *track;
+    float gain;
+
+    (void)pan;
+    (void)freq;
+    if (!sample || !sample->chunk || !g_mixer) {
+        return -1;
     }
-    return -1;
+    if (!sample->track) {
+        sample->track = MIX_CreateTrack(g_mixer);
+        if (sample->track) {
+            MIX_TagTrack((MIX_Track *)sample->track, "sfx");
+        }
+    }
+    track = (MIX_Track *)sample->track;
+    if (!track || !MIX_SetTrackAudio(track, (MIX_Audio *)sample->chunk)) {
+        return -1;
+    }
+    gain = ((vol < 0) ? 0 : (vol > 255 ? 255 : vol)) / 255.0f;
+    MIX_SetTrackGain(track, gain);
+    play_track_loops(track, loop);
+    return 0;
 }
 
 int platform_play_midi(PlatformMidi *midi, int loop) {
-    if (midi && midi->music) {
-        return Mix_PlayMusic(midi->music, loop ? -1 : 0);
+    if (!midi || !midi->music || !g_mixer) {
+        return -1;
     }
-    return -1;
+    if (!g_music_track) {
+        g_music_track = MIX_CreateTrack(g_mixer);
+    }
+    if (!g_music_track || !MIX_SetTrackAudio(g_music_track, (MIX_Audio *)midi->music)) {
+        return -1;
+    }
+    MIX_SetTrackGain(g_music_track, g_midi_gain);
+    play_track_loops(g_music_track, loop);
+    return 0;
 }
 
 void platform_stop_midi(void) {
-    Mix_HaltMusic();
+    if (g_music_track) {
+        MIX_StopTrack(g_music_track, 0);
+    }
 }
 
 void platform_set_volume(int digi, int midi) {
-    Mix_Volume(-1, (digi * MIX_MAX_VOLUME) / 255);
-    Mix_VolumeMusic((midi * MIX_MAX_VOLUME) / 255);
+    if (digi < 0) digi = 0;
+    if (digi > 255) digi = 255;
+    if (midi < 0) midi = 0;
+    if (midi > 255) midi = 255;
+    g_digi_gain = digi / 255.0f;
+    g_midi_gain = midi / 255.0f;
+    if (g_mixer) {
+        MIX_SetTagGain(g_mixer, "sfx", g_digi_gain);
+    }
+    if (g_music_track) {
+        MIX_SetTrackGain(g_music_track, g_midi_gain);
+    }
 }
 
 void platform_adjust_sample(PlatformSample *sample, int vol, int pan, int freq, int loop) {
-    if (sample && sample->chunk) {
-        Mix_VolumeChunk(sample->chunk, (vol * MIX_MAX_VOLUME) / 255);
-        if (sample->channel >= 0) {
-            Mix_Volume(sample->channel, (vol * MIX_MAX_VOLUME) / 255);
-        }
+    (void)pan;
+    (void)freq;
+    (void)loop;
+    if (sample && sample->track) {
+        float gain = ((vol < 0) ? 0 : (vol > 255 ? 255 : vol)) / 255.0f;
+        MIX_SetTrackGain((MIX_Track *)sample->track, gain);
     }
 }
 
@@ -1222,13 +1290,13 @@ void platform_rest(int milliseconds) {
 
 void platform_drawing_mode(int mode, void *pattern, int x_anchor, int y_anchor) {
     g_drawing_mode = mode;
-    // Note: SDL2 doesn't have direct equivalent, would need custom implementation
+    // SDL3 has no Allegro drawing-mode equivalent; the mode is applied in rectfill
 }
 
 void platform_masked_stretch_blit(PlatformBitmap *src, PlatformBitmap *dest,
                                   int src_x, int src_y, int src_w, int src_h,
                                   int dest_x, int dest_y, int dest_w, int dest_h) {
-    // SDL2 blit is already masked
+    // SDL3 blit is already masked
     platform_stretch_blit(src, dest, src_x, src_y, src_w, src_h, dest_x, dest_y, dest_w, dest_h);
 }
 
@@ -1237,8 +1305,7 @@ void platform_clear(PlatformBitmap *bitmap) {
 }
 
 void platform_clear_keybuf(void) {
-    // SDL2 event queue is cleared automatically
-    SDL_FlushEvents(SDL_KEYDOWN, SDL_KEYUP);
+    SDL_FlushEvents(SDL_EVENT_KEY_DOWN, SDL_EVENT_KEY_UP);
 }
 
 void platform_set_trans_blender(int r, int g, int b, int a) {
@@ -1261,7 +1328,7 @@ void platform_textprintf_right_ex(PlatformBitmap *bitmap, PlatformFont *font,
 
         // Calculate width and draw right-aligned
         int w, h;
-        if (TTF_SizeText((TTF_Font*)font->font, buffer, &w, &h) == 0) {
+        if (TTF_GetStringSize((TTF_Font*)font->font, buffer, 0, &w, &h)) {
             platform_textout_ex(bitmap, font, buffer, x - w, y, color, bg);
         }
     }
@@ -1303,6 +1370,6 @@ void platform_present_bitmap(PlatformBitmap *src) {
     SDL_UpdateTexture(g_screen_texture, NULL, surf->pixels, surf->pitch);
     SDL_RenderClear(g_renderer);
     // NULL dest fills the window — GPU scales 640x480 → window size
-    SDL_RenderCopy(g_renderer, g_screen_texture, NULL, NULL);
+    SDL_RenderTexture(g_renderer, g_screen_texture, NULL, NULL);
     SDL_RenderPresent(g_renderer);
 }
