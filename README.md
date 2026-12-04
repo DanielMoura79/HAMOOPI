@@ -19,3 +19,21 @@ PTBR
 **HAMOOPI** é um jogo de Luta Open Source feito em C/SDL. Seu nome é um acrônimo de **Half-Moon Punch** ou **Meia Lua Soco**, uma maneira muito brasileira e particular de se referir ao movimento de soltar um hadouken, movimento clássico e emblemático dos jogos de luta. Esta é uma Engine Brasileira, que está em fase ALPHA e EXPERIMENTAL de desenvolvimento. Este é um software livre, sob a licença GPL v2.
 
 Por favor leia os documentos da pasta [docs](docs) para maiores informações sobre o funcionamento da engine.
+
+Nintendo Switch (homebrew)
+--------------------------
+
+Cross-build with Docker (`devkitpro/devkita64`) produces `HAMOOPI.nro` with RomFS (`data/`, `SETUP.ini`).
+Target-specific code lives in `src/backend/platform_switch.c` (hooks in `platform_host.h`); desktop uses `platform_host_default.c`.
+
+```bash
+docker run --rm -v "$PWD":/src -w /src devkitpro/devkita64:latest bash -lc '
+  cmake -B build-switch -G "Unix Makefiles" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DNINTENDO_SWITCH=ON \
+    -DCMAKE_TOOLCHAIN_FILE=cmake/DevkitA64Libnx.cmake &&
+  cmake --build build-switch --parallel
+'
+```
+
+Or use [`Dockerfile.switch`](Dockerfile.switch). CI builds Switch on every push via the `build-switch` job.

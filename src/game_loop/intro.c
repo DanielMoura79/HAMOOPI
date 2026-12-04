@@ -34,5 +34,4 @@ void GameLoop_IntroMode() {
         DonationScreen = 1;
     }
     draw_sprite(bufferx, GAME_intro, 0, 0);
-    stretch_blit(bufferx, bufferx, 0, 0, 640, 480, 0, 0, 640, 480);
 }

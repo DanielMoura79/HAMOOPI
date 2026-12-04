@@ -272,12 +272,17 @@ extern char versao[45];
 
 // game_play
 extern int timer_rounds, RoundTime, timer_final_de_rounds, EndRoundT, RoundAtual, RoundTotal, ModoHistoria, ModoMapa, SelectCharMode, EditModeTime;
-extern BITMAP *P1_1, *P2_1, *bg_test, *bg_test_2x;
+extern BITMAP *P1_1, *P2_1, *P2_1_flip, *bg_test, *bg_test_2x;
 extern MIDI *bgm_select_screen;
 extern SAMPLE *back;
 extern int Ctrl_FPS, Draw_Debug, Draw_Input, Draw_Box, ativa_especial, bta, btb, btc;
 extern int ZoomMaximoAtingido, Zoom_eixo, VScreen_FatorZoom;
 extern float VScreen_w, VScreen_h, VScreen_x, VScreen_y, VScreen_x2, VScreen_y2;
+extern int Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h, Present_UseGpuStage;
+extern void *Present_HudSavedSurface;
+extern int Present_HudSavedW, Present_HudSavedH, Present_HudAliased;
+extern PlatformGpuSprite Present_GpuSprites[PLATFORM_GPU_SPRITE_SLOTS];
+extern int Present_GpuSpriteCount;
 extern int op_ShowFrameData, op_Zoom, op_desenhar_sombras;
 extern SAMPLE *attacklvl1, *attacklvl2, *attacklvl3, *hitlvl1, *hitlvl2, *hitlvl3, *ko, *perfect, *round1, *round2, *
         round3, *fight;
@@ -297,7 +302,7 @@ extern BITMAP *spr991_00, *spr991_01, *spr991_02, *spr991_03, *spr991_04, *spr99
 extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input_4, *spr_input_5, *spr_input_6, *
         spr_input_7, *spr_input_8, *spr_input_9, *spr_input_10, *spr_input_11, *spr_input_12, *spr_input_13, *
         spr_input_14, *spr_input_15, *spr_input_16, *spr_input_17, *spr_bg_bar, *spr_energy_bar, *spr_energy_bar_full, *
-        spr_energy_red_bar, *spr_energy_red_bar_ful, *spr_bg_bar_sp, *spr_bg_energy_bar_sp, *GAME_logo, *flag_BR, *
+        spr_energy_red_bar, *spr_energy_red_bar_ful, *spr_bg_bar_sp, *spr_bg_bar_sp_flip, *spr_bg_energy_bar_sp, *GAME_logo, *flag_BR, *
         sel_mark_p1, *sel_mark_p2, *flag_US, *SELECT_CHARS, *VS_SCREEN, *vs_icon, *SELECT_BG, *donation, *spr_p1_cursor,
         *spr_p2_cursor, *spr_cursor_historia, *spr_cursor_vazio, *spr_ponteiro, *spr_menu_icon, *GAME_intro, *
         GAME_options, *char_generic, *char_generic2x, *spr_mold_results, *spr_result_perfect, *spr_result_win, *
@@ -318,7 +323,7 @@ extern int FD_P1_Status, FD_P1_Startup, FD_P1_Active, FD_P1_Recovery, FD_P1_Acti
 extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input_4, *spr_input_5, *spr_input_6, *
         spr_input_7, *spr_input_8, *spr_input_9, *spr_input_10, *spr_input_11, *spr_input_12, *spr_input_13, *
         spr_input_14, *spr_input_15, *spr_input_16, *spr_input_17, *spr_bg_bar, *spr_energy_bar, *spr_energy_bar_full, *
-        spr_energy_red_bar, *spr_energy_red_bar_full, *spr_bg_bar_sp, *spr_bg_energy_bar_sp, *GAME_logo, *flag_BR, *
+        spr_energy_red_bar, *spr_energy_red_bar_full, *spr_bg_bar_sp, *spr_bg_bar_sp_flip, *spr_bg_energy_bar_sp, *GAME_logo, *flag_BR, *
         sel_mark_p1, *sel_mark_p2, *flag_US, *SELECT_CHARS, *VS_SCREEN, *vs_icon, *SELECT_BG, *donation, *spr_p1_cursor,
         *spr_p2_cursor, *spr_cursor_historia, *spr_cursor_vazio, *spr_ponteiro, *spr_menu_icon, *GAME_intro, *
         GAME_options, *char_generic, *char_generic2x, *spr_mold_results, *spr_result_perfect, *spr_result_win, *
@@ -337,7 +342,7 @@ extern MIDI *bgm_versus_mode, *bgm_apresentacao;
 extern int NumPersonagensEscolhidos, SelectCharTimerAnim, ModoMapaTimerAnim, Estagio_Atual, MapPosX, MapPosY, MapCenterX
         , MapCenterY;
 extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], P1_Pallete_string[40], P2_Pallete_string[40];
-extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_test_2x, *bg_hamoopi[9];
+extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *P1BIGDisplay2x, *P2BIGDisplay2x, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_test_2x, *bg_hamoopi[9];
 extern char Lista_de_Personagens_Instalados[9][50], Lista_de_Personagens_ArcadeMode[9][50], Lista_de_Cenarios_Instalados
         [9][50], Lista_de_Cenarios_ArcadeMode[9][50];
 extern int Qtde_Personagens_Instalados, Qtde_Cenarios_Instalados, SelectCharP1ID, SelectCharP2ID, SelectBGID, TelaDeVersusTimer, TelaDeVersus, ModoFullscreen, WindowResX, WindowResY, op_sfx_volume, op_sound_volume, WindowResNumber;

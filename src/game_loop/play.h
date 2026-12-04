@@ -7,3 +7,4 @@
 #include <math.h>
 
 void GameLoop_GamePlayMode();
+void gameplay_release_hud_alias(void);

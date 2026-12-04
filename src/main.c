@@ -179,6 +179,17 @@ float VScreen_x2 = 0;
 float VScreen_y2 = 0;
 float VScreen_w = 640;
 float VScreen_h = 480;
+int Present_Cam_x = 0;
+int Present_Cam_y = 0;
+int Present_Cam_w = 640;
+int Present_Cam_h = 480;
+int Present_UseGpuStage = 0;
+void *Present_HudSavedSurface = NULL;
+int Present_HudSavedW = 0;
+int Present_HudSavedH = 0;
+int Present_HudAliased = 0;
+PlatformGpuSprite Present_GpuSprites[PLATFORM_GPU_SPRITE_SLOTS];
+int Present_GpuSpriteCount = 0;
 int VScreen_FatorZoom = 0;
 int Zoom_eixo = 0;
 int ZoomMaximoAtingido = 0;
@@ -656,7 +667,8 @@ BITMAP *MINIsprDisplay[9];
 BITMAP *P1BIGDisplay;
 BITMAP *P2BIGDisplay;
 BITMAP *P2BIGDisplayInv;
-
+BITMAP *P1BIGDisplay2x;
+BITMAP *P2BIGDisplay2x;
 BITMAP *spr991_00 = NULL;
 BITMAP *spr991_01 = NULL;
 BITMAP *spr991_02 = NULL;
@@ -706,6 +718,7 @@ BITMAP *spr_energy_bar_full = NULL;
 BITMAP *spr_energy_red_bar = NULL;
 BITMAP *spr_energy_red_bar_full = NULL;
 BITMAP *spr_bg_bar_sp = NULL;
+BITMAP *spr_bg_bar_sp_flip = NULL;
 BITMAP *spr_bg_energy_bar_sp = NULL;
 BITMAP *GAME_logo = NULL;
 BITMAP *flag_BR = NULL;
@@ -847,6 +860,7 @@ FONT *font_30 = NULL;
 
 BITMAP *P1_1 = NULL;
 BITMAP *P2_1 = NULL;
+BITMAP *P2_1_flip = NULL;
 BITMAP *AnimTrans[30];
 BITMAP *MINIspr[9];
 BITMAP *MINIsprDisplay[9];
@@ -854,6 +868,8 @@ BITMAP *MINIsprDisplayArcadeMode[9];
 BITMAP *P1BIGDisplay;
 BITMAP *P2BIGDisplay;
 BITMAP *P2BIGDisplayInv ;
+BITMAP *P1BIGDisplay2x = NULL;
+BITMAP *P2BIGDisplay2x = NULL;
 BITMAP *AnimIntro[16];
 
 
@@ -939,10 +955,14 @@ void dispose_game_elements() {
     destroy_bitmap(P1BIGDisplay);
     destroy_bitmap(P2BIGDisplay);
     destroy_bitmap(P2BIGDisplayInv);
+    destroy_bitmap(P1BIGDisplay2x);
+    destroy_bitmap(P2BIGDisplay2x);
+    destroy_bitmap(P2_1_flip);
     destroy_bitmap(spr_energy_bar);
     destroy_bitmap(spr_energy_bar_full);
     destroy_bitmap(P1_energy_flip);
     destroy_bitmap(P1_energy_red_flip);
+    destroy_bitmap(spr_bg_bar_sp_flip);
     destroy_bitmap(char_generic);
     destroy_bitmap(char_generic2x);
     destroy_bitmap(spr_mold_results);
@@ -1025,6 +1045,7 @@ int load_configuration() {
     op_desenhar_sombras = get_config_int("CONFIG", "draw_shadows", 1);
     //opcao que ativa o zoom
     op_Zoom = get_config_int("CONFIG", "zoom", 1);
+    platform_host_apply_game_defaults(&op_desenhar_sombras, &op_Zoom);
     //opcao que mostra os inputs ingame
     Draw_Input = get_config_int("CONFIG", "show_inputs", 0);
     //sound e soundfx volumes
@@ -1045,9 +1066,13 @@ int load_configuration() {
     }
     //define se resolucao é fullscreen
     ModoFullscreen = get_config_int("CONFIG", "FullScreen", 0);
+    platform_host_apply_display_defaults(&WindowResX, &WindowResY, &ModoFullscreen);
+    WindowResNumber = get_resolution_number(WindowResX, WindowResY);
     //ajusta a tela com as novas configuracoes
-    if (ModoFullscreen == 1) { set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
-    if (ModoFullscreen == 0) { set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
+    if (set_gfx_mode(ModoFullscreen == 1 ? GFX_AUTODETECT_FULLSCREEN : GFX_AUTODETECT_WINDOWED,
+                     WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT) != 0) {
+        return -1;
+    }
     //opcao de framedata
     op_ShowFrameData = get_config_int("CONFIG", "frame_data", 0);
 
@@ -1091,6 +1116,13 @@ int load_configuration() {
     p2_select = get_config_int("P2_CONTROL", "P2_SELECT", 18);
     p2_start = get_config_int("P2_CONTROL", "P2_START", 20);
 
+    platform_set_player_binds(1, p1_up, p1_down, p1_left, p1_right,
+                              p1_bt1, p1_bt2, p1_bt3, p1_bt4, p1_bt5, p1_bt6,
+                              p1_select, p1_start);
+    platform_set_player_binds(2, p2_up, p2_down, p2_left, p2_right,
+                              p2_bt1, p2_bt2, p2_bt3, p2_bt4, p2_bt5, p2_bt6,
+                              p2_select, p2_start);
+
     //propriedades da paleta de cor
     P[1].DefineCorDaPaleta = 0;
     P[2].DefineCorDaPaleta = 0;
@@ -1108,16 +1140,33 @@ int create_render_buffers() {
     //Snes [256x224]
     //CapcomCPS1 [384x224]
     //NeoGeo [320x224]
-    CREATE_BITMAP_CHECKED(bg_test, BACKGROUND_MAX_WIDTH, BACKGROUND_MAX_HEIGHT);
-    CREATE_BITMAP_CHECKED(bg_test_2x, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
-    CREATE_BITMAP_CHECKED(bufferx, BUFFER_MAX_WIDTH, BUFFER_MAX_HEIGHT);
+    int bg_w = BACKGROUND_MAX_WIDTH;
+    int bg_h = BACKGROUND_MAX_HEIGHT;
+    int buf_w = BUFFER_MAX_WIDTH;
+    int buf_h = BUFFER_MAX_HEIGHT;
+    platform_host_clamp_buffer_size(&bg_w, &bg_h);
+    platform_host_clamp_buffer_size(&buf_w, &buf_h);
+
+    CREATE_BITMAP_CHECKED(bg_test, bg_w, bg_h);
+    CREATE_BITMAP_CHECKED(bg_test_2x, buf_w, buf_h);
+    /* With zoom off, match compose is camera-sized (~640x480). Keep the large
+     * buffer only when zoom can expand the camera beyond base resolution. */
+    int compose_w = buf_w;
+    int compose_h = buf_h;
+    if (op_Zoom == 0) {
+        compose_w = GAME_BASE_WIDTH;
+        compose_h = GAME_BASE_HEIGHT;
+    }
+    CREATE_BITMAP_CHECKED(bufferx, compose_w, compose_h);
     CREATE_BITMAP_CHECKED(LayerHUD, WindowResX, WindowResY);
     CREATE_BITMAP_CHECKED(LayerHUDa, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     CREATE_BITMAP_CHECKED(LayerHUDb, WindowResX, WindowResY);
 
+    /* Defer SprAtlas surfaces until LOAD_PLAYERS — preallocating 501*2*480*480
+     * ARGB buffers is ~900MB and OOMs Nintendo Switch (and wastes desktop RAM). */
     for (int ind = 0; ind < MAX_SPRITE_ATLAS; ind++) {
-        CREATE_BITMAP_CHECKED(P[1].SprAtlas[ind], SPRITE_SIZE, SPRITE_SIZE);
-        CREATE_BITMAP_CHECKED(P[2].SprAtlas[ind], SPRITE_SIZE, SPRITE_SIZE);
+        P[1].SprAtlas[ind] = NULL;
+        P[2].SprAtlas[ind] = NULL;
     }
 
     CREATE_BITMAP_CHECKED(P[1].Spr, SPRITE_SIZE, SPRITE_SIZE);
@@ -1326,6 +1375,27 @@ int load_system_bitmaps() {
     if (!spr_bg_bar_sp) { HamoopiError = 1; }
     spr_bg_energy_bar_sp = load_bitmap("data/system/spr_bg_energy_bar_sp.png", NULL);
     if (!spr_bg_energy_bar_sp) { HamoopiError = 1; }
+
+    /* PrefLip HUD assets once — play loop used to h-flip these every frame. */
+    if (P1_energy_flip && spr_energy_bar_full) {
+        clear_to_color(P1_energy_flip, makecol(255, 0, 255));
+        draw_sprite_h_flip(P1_energy_flip, spr_energy_bar_full, 0, 0);
+        P1_energy_flip->w = spr_energy_bar_full->w;
+        P1_energy_flip->h = spr_energy_bar_full->h;
+    }
+    if (P1_energy_red_flip && spr_energy_red_bar_full) {
+        clear_to_color(P1_energy_red_flip, makecol(255, 0, 255));
+        draw_sprite_h_flip(P1_energy_red_flip, spr_energy_red_bar_full, 0, 0);
+        P1_energy_red_flip->w = spr_energy_red_bar_full->w;
+        P1_energy_red_flip->h = spr_energy_red_bar_full->h;
+    }
+    if (spr_bg_bar_sp) {
+        spr_bg_bar_sp_flip = create_bitmap(spr_bg_bar_sp->w, spr_bg_bar_sp->h);
+        if (spr_bg_bar_sp_flip) {
+            clear_to_color(spr_bg_bar_sp_flip, makecol(255, 0, 255));
+            draw_sprite_h_flip(spr_bg_bar_sp_flip, spr_bg_bar_sp, 0, 0);
+        }
+    }
     spr_num[0] = load_bitmap("data/system/spr_num_0.png", NULL);
     if (!spr_num[0]) { HamoopiError = 1; }
     spr_num[1] = load_bitmap("data/system/spr_num_1.png", NULL);
@@ -1607,6 +1677,9 @@ int initialize_character_and_stage_lists() {
     CREATE_BITMAP_CHECKED(P1BIGDisplay, BIG_DISPLAY_SIZE, BIG_DISPLAY_SIZE);
     CREATE_BITMAP_CHECKED(P2BIGDisplay, BIG_DISPLAY_SIZE, BIG_DISPLAY_SIZE);
     CREATE_BITMAP_CHECKED(P2BIGDisplayInv, BIG_DISPLAY_SIZE, BIG_DISPLAY_SIZE);
+    CREATE_BITMAP_CHECKED(P1BIGDisplay2x, 256, 256);
+    CREATE_BITMAP_CHECKED(P2BIGDisplay2x, 256, 256);
+    CREATE_BITMAP_CHECKED(P2_1_flip, 32, 32);
 
     //carrega a lista de personagens instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
@@ -1728,9 +1801,9 @@ int main() {
     // Initialize frame timing for 60 FPS
     frame_start_time = SDL_GetTicks();
 
-    while (sair == 0) {
-        // Start of frame timing
-        Uint64 frame_begin = SDL_GetTicks();
+    while (sair == 0 && platform_host_should_continue()) {
+        // Start of frame timing (only used when software FPS limit is active)
+        Uint64 frame_begin = platform_host_software_fps_limit() ? SDL_GetTicks() : 0;
         
         check_keys_P1();
         check_keys_P2(); //verifica teclas key_press, key_hold, key_released
@@ -1827,6 +1900,8 @@ int main() {
             rectfill(bufferx, 0, 0, fx_w, fx_h, COLOR_BLACK);
             if (CtrlAnimTrans[16] == 0) { rectfill(LayerHUDa, 0, 0, fx_w, fx_h, COLOR_BLACK); }
             drawing_mode(DRAW_MODE_SOLID, 0, 0, 0);
+        } else {
+            set_trans_blender(0, 0, 0, 255);
         }
 
         //efeito animação de Introducao (AnimIntro)
@@ -1877,25 +1952,27 @@ int main() {
         //////////////////////////////
         if (GamePlayMode == 0) {
             present_bitmap(bufferx);
+        } else if (Present_UseGpuStage) {
+            present_stage(bg_test_2x, Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h,
+                          Present_GpuSprites, Present_GpuSpriteCount, LayerHUDa);
         } else {
             present_bitmap(LayerHUDa);
         }
+        gameplay_release_hud_alias();
 
         // Frame timing - maintain target FPS based on Ctrl_FPS
-        Uint64 frame_end = SDL_GetTicks();
-        Uint64 frame_time = frame_end - frame_begin;
-        Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
-        if (frame_time < target_frame_time) {
-            SDL_Delay(target_frame_time - frame_time);
+        // Skip software limiter when the host already vsyncs (Switch).
+        if (platform_host_software_fps_limit()) {
+            Uint64 frame_end = SDL_GetTicks();
+            Uint64 frame_time = frame_end - frame_begin;
+            Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
+            if (frame_time < target_frame_time) {
+                SDL_Delay(target_frame_time - frame_time);
+            }
         }
 
-        clear_to_color(LayerHUD, COLOR_TRANSPARENT);
-        clear_to_color(LayerHUDa, COLOR_TRANSPARENT);
-        // Gameplay overwrites the camera rect. Menus only use the logical view,
-        // so avoid wiping the full 2560x1920 buffer every frame.
-        if (GamePlayMode == 0) {
-            rectfill(bufferx, 0, 0, GAME_BASE_WIDTH - 1, GAME_BASE_HEIGHT - 1, 0);
-        }
+        // Menus fully overwrite bufferx; LayerHUD/LayerHUDa are unused for present.
+        // Skip multi-MB clears every menu frame.
     } //(while sair==0)
 
     //limpa a memoria, destroi imagens e audios utilizados no jogo

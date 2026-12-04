@@ -1,4 +1,5 @@
 #include "stage_select.h"
+#include "../core/utils.h"
 
 void GameLoop_ModoMapa() {
     if (timermenus == 0) { play_midi(bgm_versus_mode, 0); } //bgm
@@ -19,14 +20,34 @@ void GameLoop_ModoMapa() {
     ModoMapaTimerAnim++;
     if (ModoMapaTimerAnim > 5) { ModoMapaTimerAnim = 0; } //usado para animar elementos da tela
 
-    //define qual imagem mostrar para o P2
-    sprintf(P2BIGDisplaystring, "data/chars/%s/000_00.png", P[2].Name);
-    P2BIGDisplay = load_bitmap(P2BIGDisplaystring, NULL);
-    if (!P2BIGDisplay) { P2BIGDisplay = load_bitmap("data/system/000_00.png", NULL); }
+    /* Load P2 portrait only when the name changes (was every frame). */
+    static char cached_p2_name[50] = "";
+    static BITMAP *p2_inv_src = NULL;
+    if (timermenus == 0 || strcmp(cached_p2_name, P[2].Name) != 0) {
+        safe_copy_name(cached_p2_name, P[2].Name, sizeof(cached_p2_name));
+        snprintf(P2BIGDisplaystring, sizeof(P2BIGDisplaystring), "data/chars/%s/000_00.png", P[2].Name);
+        load_bitmap_into(P2BIGDisplay, P2BIGDisplaystring, "data/system/000_00.png");
+        p2_inv_src = NULL;
+        ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
+    }
 
     draw_sprite(bufferx, SELECT_CHARS, 0, 0); //bg
-    textprintf_centre_ex(bufferx, font_20, 323, 5, makecol(000, 000, 000), -1, "Proximo Oponente");
-    textprintf_centre_ex(bufferx, font_20, 320, 2, makecol(255, 255, 255), -1, "Proximo Oponente");
+    {
+        static BITMAP *map_title = NULL;
+        if (!map_title) {
+            map_title = create_bitmap(640, 36);
+            if (map_title) {
+                clear_to_color(map_title, makecol(255, 0, 255));
+                if (platform_host_menu_text_shadows()) {
+                    textprintf_centre_ex(map_title, font_20, 323, 5, makecol(000, 000, 000), -1, "Proximo Oponente");
+                }
+                textprintf_centre_ex(map_title, font_20, 320, 2, makecol(255, 255, 255), -1, "Proximo Oponente");
+            }
+        }
+        if (map_title) {
+            draw_sprite(bufferx, map_title, 0, 0);
+        }
+    }
     //miniaturas
     draw_sprite(bufferx, spr_cursor_vazio, 64+(64*0), 400);
     draw_sprite(bufferx, spr_cursor_vazio, 64+(64*1), 400);
@@ -86,13 +107,14 @@ void GameLoop_ModoMapa() {
     }
 
     //P1
-    masked_stretch_blit(P1BIGDisplay, bufferx, 0, 0, 128, 128, 5, 140, 256, 256);
+    static BITMAP *p1_2x_src = NULL;
+    static BITMAP *p2_2x_src = NULL;
+    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, &p1_2x_src);
+    draw_sprite(bufferx, P1BIGDisplay2x, 5, 140);
     //P2
     if (strcmp(ChoiceP2, "-P2CPU-") != 0) {
-        clear_to_color(P2BIGDisplayInv, makecol(255, 0, 255));
-        draw_sprite_h_flip(P2BIGDisplayInv, P2BIGDisplay, 0, 0);
-        masked_stretch_blit(P2BIGDisplayInv, bufferx, 0, 0, 128, 128, 379, 140, 256, 256);
+        ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
+        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, &p2_2x_src);
+        draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     }
-
-    stretch_blit(bufferx, bufferx, 0, 0, 640, 480, 0, 0, 640, 480);
 }

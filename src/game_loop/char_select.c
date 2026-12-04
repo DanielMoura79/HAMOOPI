@@ -1,4 +1,5 @@
 #include "char_select.h"
+#include "../core/utils.h"
 
 void GameLoop_SelectCharMode()
 {
@@ -193,78 +194,68 @@ void GameLoop_SelectCharMode()
         }
     }
 
-    //define nome dos personagens
-    //P1 name
-    char SelectCharP1Caminho[99];
-    if (SelectCharP1ID == 1) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[1]);
+    //define nome dos personagens (only when cursor ID changes)
+    static int last_name_p1_id = -1;
+    static int last_name_p2_id = -1;
+    if (SelectCharP1ID != last_name_p1_id) {
+        last_name_p1_id = SelectCharP1ID;
+        char SelectCharP1Caminho[99];
+        if (SelectCharP1ID >= 1 && SelectCharP1ID <= 8) {
+            sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[SelectCharP1ID]);
+            set_config_file(SelectCharP1Caminho);
+            strcpy(P[1].Name_Display, (char *)get_config_string("Info", "Name", "-"));
+        }
     }
-    if (SelectCharP1ID == 2) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[2]);
+    if (SelectCharP2ID != last_name_p2_id) {
+        last_name_p2_id = SelectCharP2ID;
+        char SelectCharP2Caminho[99];
+        if (SelectCharP2ID >= 1 && SelectCharP2ID <= 8) {
+            sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[SelectCharP2ID]);
+            set_config_file(SelectCharP2Caminho);
+            strcpy(P[2].Name_Display, (char *)get_config_string("Info", "Name", "-"));
+        }
     }
-    if (SelectCharP1ID == 3) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[3]);
-    }
-    if (SelectCharP1ID == 4) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[4]);
-    }
-    if (SelectCharP1ID == 5) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[5]);
-    }
-    if (SelectCharP1ID == 6) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[6]);
-    }
-    if (SelectCharP1ID == 7) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[7]);
-    }
-    if (SelectCharP1ID == 8) {
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[8]);
-    }
-    set_config_file(SelectCharP1Caminho);
-    strcpy(P[1].Name_Display, (char *)get_config_string("Info", "Name", "-"));
-    //P2 name
-    char SelectCharP2Caminho[99];
-    if (SelectCharP2ID == 1) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[1]);
-    }
-    if (SelectCharP2ID == 2) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[2]);
-    }
-    if (SelectCharP2ID == 3) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[3]);
-    }
-    if (SelectCharP2ID == 4) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[4]);
-    }
-    if (SelectCharP2ID == 5) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[5]);
-    }
-    if (SelectCharP2ID == 6) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[6]);
-    }
-    if (SelectCharP2ID == 7) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[7]);
-    }
-    if (SelectCharP2ID == 8) {
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[8]);
-    }
-    set_config_file(SelectCharP2Caminho);
-    strcpy(P[2].Name_Display, (char *)get_config_string("Info", "Name", "-"));
 
     SelectCharTimerAnim++;
     if (SelectCharTimerAnim > 5) { SelectCharTimerAnim = 0; } //usado para animar o cursor e elementos da tela
+
+    static BITMAP *sel_text = NULL;
+    static unsigned sel_fp = 0;
+    if (!sel_text) {
+        sel_text = create_bitmap(640, 480);
+    }
+    unsigned sfp = 2166136261u;
+    sfp = (sfp ^ (unsigned)SelectCharP1ID) * 16777619u;
+    sfp = (sfp ^ (unsigned)SelectCharP2ID) * 16777619u;
+    sfp = (sfp ^ (unsigned)SelectBGID) * 16777619u;
+    sfp = (sfp ^ (unsigned)NumPersonagensEscolhidos) * 16777619u;
+    sfp = (sfp ^ (unsigned)(strcmp(ChoiceP2, "-P2CPU-") == 0)) * 16777619u;
+    sfp = (sfp ^ (unsigned)(unsigned char)IDIOMA[0]) * 16777619u;
+    sfp = (sfp ^ (unsigned)(unsigned char)IDIOMA[1]) * 16777619u;
+    BITMAP *sel_dst = bufferx;
+    if (sel_text) {
+        if (sfp != sel_fp) {
+            sel_fp = sfp;
+            clear_to_color(sel_text, makecol(255, 0, 255));
+            sel_dst = sel_text;
+        } else {
+            sel_dst = NULL;
+        }
+    }
+
     draw_sprite(bufferx, SELECT_CHARS, 0, 0); //bg
-    if (NumPersonagensEscolhidos < 2) {
+    if (sel_dst && NumPersonagensEscolhidos < 2) {
         if (strcmp(IDIOMA, "US") == 0) {
-            textprintf_centre_ex(bufferx, font_20, 323, 5, makecol(000, 000, 000), -1, "Select your Character");
-            //sombra do texto
-            textprintf_centre_ex(bufferx, font_20, 320, 2, makecol(255, 255, 255), -1, "Select your Character"); //texto
+            if (platform_host_menu_text_shadows()) {
+                textprintf_centre_ex(sel_dst, font_20, 323, 5, makecol(000, 000, 000), -1, "Select your Character");
+            }
+            textprintf_centre_ex(sel_dst, font_20, 320, 2, makecol(255, 255, 255), -1, "Select your Character");
         }
         if (strcmp(IDIOMA, "BR") == 0) {
-            textprintf_centre_ex(bufferx, font_20, 323, 5, makecol(000, 000, 000), -1, "Escolha seu Personagem");
-            //sombra do texto
-            textprintf_centre_ex(bufferx, font_20, 320, 2, makecol(255, 255, 255), -1, "Escolha seu Personagem");
-            //texto
+            if (platform_host_menu_text_shadows()) {
+                textprintf_centre_ex(sel_dst, font_20, 323, 5, makecol(000, 000, 000), -1, "Escolha seu Personagem");
+            }
+            textprintf_centre_ex(sel_dst, font_20, 320, 2, makecol(255, 255, 255), -1, "Escolha seu Personagem");
         }
     }
 
@@ -296,28 +287,38 @@ void GameLoop_SelectCharMode()
         } //16 pq o ponteiro tem 32x32px
 
         draw_sprite(bufferx, SELECT_BG, 20, 405);
-        if (strcmp(IDIOMA, "US") == 0) {
-            textprintf_centre_ex(bufferx, font_20, 323, 410, makecol(000, 000, 000), -1, "Background Choice");
-            textprintf_centre_ex(bufferx, font_20, 320, 407, makecol(255, 255, 255), -1, "Background Choice");
+        if (sel_dst && strcmp(IDIOMA, "US") == 0) {
+            if (platform_host_menu_text_shadows()) {
+                textprintf_centre_ex(sel_dst, font_20, 323, 410, makecol(000, 000, 000), -1, "Background Choice");
+            }
+            textprintf_centre_ex(sel_dst, font_20, 320, 407, makecol(255, 255, 255), -1, "Background Choice");
         }
-        if (strcmp(IDIOMA, "BR") == 0) {
-            textprintf_centre_ex(bufferx, font_20, 323, 410, makecol(000, 000, 000), -1, "Escolha o Cenario");
-            textprintf_centre_ex(bufferx, font_20, 320, 407, makecol(255, 255, 255), -1, "Escolha o Cenario");
+        if (sel_dst && strcmp(IDIOMA, "BR") == 0) {
+            if (platform_host_menu_text_shadows()) {
+                textprintf_centre_ex(sel_dst, font_20, 323, 410, makecol(000, 000, 000), -1, "Escolha o Cenario");
+            }
+            textprintf_centre_ex(sel_dst, font_20, 320, 407, makecol(255, 255, 255), -1, "Escolha o Cenario");
         }
 
-        //desenha nome do cenario na tela
-        set_config_file("SETUP.ini");
-        char bg_read[40] = "";
-        if (SelectBGID == 1) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg1", "")); }
-        if (SelectBGID == 2) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg2", "")); }
-        if (SelectBGID == 3) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg3", "")); }
-        if (SelectBGID == 4) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg4", "")); }
-        if (SelectBGID == 5) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg5", "")); }
-        if (SelectBGID == 6) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg6", "")); }
-        if (SelectBGID == 7) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg7", "")); }
-        if (SelectBGID == 8) { strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", "bg8", "")); }
-        textprintf_centre_ex(bufferx, font_20, 322, 439, makecol(000, 000, 000), -1, "%s", bg_read);
-        textprintf_centre_ex(bufferx, font_20, 320, 437, makecol(255, 255, 000), -1, "%s", bg_read);
+        //desenha nome do cenario na tela (cache until SelectBGID changes)
+        static int last_bg_id = -1;
+        static char bg_read[40] = "";
+        if (SelectBGID != last_bg_id) {
+            last_bg_id = SelectBGID;
+            set_config_file("SETUP.ini");
+            bg_read[0] = '\0';
+            if (SelectBGID >= 1 && SelectBGID <= 8) {
+                char bg_key[8];
+                snprintf(bg_key, sizeof(bg_key), "bg%d", SelectBGID);
+                strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", bg_key, ""));
+            }
+        }
+        if (sel_dst && platform_host_menu_text_shadows()) {
+            textprintf_centre_ex(sel_dst, font_20, 322, 439, makecol(000, 000, 000), -1, "%s", bg_read);
+        }
+        if (sel_dst) {
+            textprintf_centre_ex(sel_dst, font_20, 320, 437, makecol(255, 255, 000), -1, "%s", bg_read);
+        }
     }
 
     //escolha dos personagens
@@ -699,20 +700,30 @@ void GameLoop_SelectCharMode()
     if (strcmp(ChoiceP2, "") == 0) { draw_sprite(bufferx, sel_mark_p2, -32+64+(64*(SelectCharP2ID)), 449); }
 
     //BIG DISPLAYs
+    static BITMAP *p2_inv_src = NULL;
+    static BITMAP *p1_2x_src = NULL;
+    static BITMAP *p2_2x_src = NULL;
     //P1
-    masked_stretch_blit(P1BIGDisplay, bufferx, 0, 0, 128, 128, 5, 140, 256, 256);
+    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, &p1_2x_src);
+    draw_sprite(bufferx, P1BIGDisplay2x, 5, 140);
     //P2
     if (strcmp(ChoiceP2, "-P2CPU-") != 0) {
-        clear_to_color(P2BIGDisplayInv, makecol(255, 0, 255));
-        draw_sprite_h_flip(P2BIGDisplayInv, P2BIGDisplay, 0, 0);
-        masked_stretch_blit(P2BIGDisplayInv, bufferx, 0, 0, 128, 128, 379, 140, 256, 256);
+        ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
+        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, &p2_2x_src);
+        draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     }
     //nomes
-    textprintf_ex(bufferx, font_10, 12, 382, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
-    textprintf_ex(bufferx, font_10, 10, 380, makecol(255, 255, 255), -1, "%s", P[1].Name_Display);
-    if (strcmp(ChoiceP2, "-P2CPU-") != 0) {
-        textprintf_right_ex(bufferx, font_10, 632, 382, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
-        textprintf_right_ex(bufferx, font_10, 630, 380, makecol(255, 255, 255), -1, "%s", P[2].Name_Display);
+    if (sel_dst && platform_host_menu_text_shadows()) {
+        textprintf_ex(sel_dst, font_10, 12, 382, makecol(000, 000, 000), -1, "%s", P[1].Name_Display);
+    }
+    if (sel_dst) {
+        textprintf_ex(sel_dst, font_10, 10, 380, makecol(255, 255, 255), -1, "%s", P[1].Name_Display);
+    }
+    if (sel_dst && strcmp(ChoiceP2, "-P2CPU-") != 0) {
+        if (platform_host_menu_text_shadows()) {
+            textprintf_right_ex(sel_dst, font_10, 632, 382, makecol(000, 000, 000), -1, "%s", P[2].Name_Display);
+        }
+        textprintf_right_ex(sel_dst, font_10, 630, 380, makecol(255, 255, 255), -1, "%s", P[2].Name_Display);
     }
 
     //escolha do cenario
@@ -826,13 +837,35 @@ void GameLoop_SelectCharMode()
             //cenario, atribuicao
             for (int ind = 1; ind <= 8; ind++) {
                 if (SelectBGID == ind) {
-                    bg_test->w = bg_hamoopi[ind]->w;
-                    bg_test->h = bg_hamoopi[ind]->h;
-                    blit(bg_hamoopi[ind], bg_test, 0, 0, 0, 0, bg_hamoopi[ind]->w, bg_hamoopi[ind]->h);
-                    bg_test_2x->w = bg_test->w * 2;
-                    bg_test_2x->h = bg_test->h * 2;
-                    stretch_blit(bg_test, bg_test_2x, 0, 0, bg_test->w, bg_test->h,
-                                 0, 0, bg_test_2x->w, bg_test_2x->h);
+                    BITMAP *src_bg = bg_hamoopi[ind];
+                    if (!src_bg || !src_bg->surface || !bg_test || !bg_test->surface ||
+                        !bg_test_2x || !bg_test_2x->surface) {
+                        continue;
+                    }
+                    /* Logical size may be mutated; never blit past the real surface. */
+                    const int bg_cap_w = ((SDL_Surface *)bg_test->surface)->w;
+                    const int bg_cap_h = ((SDL_Surface *)bg_test->surface)->h;
+                    const int bg2_cap_w = ((SDL_Surface *)bg_test_2x->surface)->w;
+                    const int bg2_cap_h = ((SDL_Surface *)bg_test_2x->surface)->h;
+                    const int copy_w = (src_bg->w < bg_cap_w) ? src_bg->w : bg_cap_w;
+                    const int copy_h = (src_bg->h < bg_cap_h) ? src_bg->h : bg_cap_h;
+
+                    bg_test->w = copy_w;
+                    bg_test->h = copy_h;
+                    blit(src_bg, bg_test, 0, 0, 0, 0, copy_w, copy_h);
+
+                    int dst_w = copy_w * 2;
+                    int dst_h = copy_h * 2;
+                    if (dst_w > bg2_cap_w) {
+                        dst_w = bg2_cap_w;
+                    }
+                    if (dst_h > bg2_cap_h) {
+                        dst_h = bg2_cap_h;
+                    }
+                    bg_test_2x->w = dst_w;
+                    bg_test_2x->h = dst_h;
+                    stretch_blit(bg_test, bg_test_2x, 0, 0, copy_w, copy_h, 0, 0, dst_w, dst_h);
+                    platform_invalidate_stage_texture();
                 }
             }
 
@@ -874,5 +907,8 @@ void GameLoop_SelectCharMode()
         }
     }
 
-    stretch_blit(bufferx, bufferx, 0, 0, 640, 480, 0, 0, 640, 480);
+    if (sel_text) {
+        draw_sprite(bufferx, sel_text, 0, 0);
+    }
+
 }

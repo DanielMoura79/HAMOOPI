@@ -1,4 +1,5 @@
 #include "presentation.h"
+#include "../backend/platform_host.h"
 
 void GameLoop_ApresentacaoMode() {
     if (timermenus == 0) {
@@ -72,54 +73,75 @@ void GameLoop_ApresentacaoMode() {
     if (menu_op == 4) { draw_sprite(bufferx, spr_menu_icon, 180, 225+(espacamento*3)); }
     if (menu_op == 5) { draw_sprite(bufferx, spr_menu_icon, 180, 225+(espacamento*4)); }
 
-    if (strcmp(IDIOMA, "US") == 0) {
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPTIONS");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "EXIT");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 0, makecol(155, 155, 155), -1, "ARCADE");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 1, makecol(255, 255, 255), -1, "VERSUS");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 2, makecol(255, 255, 255), -1, "EDITOR");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 3, makecol(255, 255, 255), -1, "OPTIONS");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 4, makecol(255, 010, 005), -1, "EXIT");
-        if (menu_op == 1)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 0, makecol(255, 170, 000), -1, "ARCADE");
-        if (menu_op == 2)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 1, makecol(255, 170, 000), -1, "VERSUS");
-        if (menu_op == 3)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 2, makecol(255, 170, 000), -1, "EDITOR");
-        if (menu_op == 4)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 3, makecol(255, 170, 000), -1, "OPTIONS");
-        if (menu_op == 5)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 4, makecol(255, 170, 000), -1, "EXIT");
+    /* Bake menu labels once per selection/language — TTF every frame is costly. */
+    static BITMAP *menu_text_layer = NULL;
+    static int cached_menu_op = -1;
+    static char cached_idioma[8] = "";
+    if (!menu_text_layer) {
+        menu_text_layer = create_bitmap(640, 480);
     }
-    if (strcmp(IDIOMA, "BR") == 0) {
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPÇÕES");
-        textprintf_centre_ex(bufferx, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "SAIR");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 0, makecol(155, 155, 155), -1, "ARCADE");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 1, makecol(255, 255, 255), -1, "VERSUS");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 2, makecol(255, 255, 255), -1, "EDITOR");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 3, makecol(255, 255, 255), -1, "OPÇÕES");
-        textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 4, makecol(255, 010, 005), -1, "SAIR");
-        if (menu_op == 1)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 0, makecol(255, 170, 000), -1, "ARCADE");
-        if (menu_op == 2)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 1, makecol(255, 170, 000), -1, "VERSUS");
-        if (menu_op == 3)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 2, makecol(255, 170, 000), -1, "EDITOR");
-        if (menu_op == 4)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 3, makecol(255, 170, 000), -1, "OPÇÕES");
-        if (menu_op == 5)
-            textprintf_centre_ex(bufferx, font_30, 320, 225 + 30 * 4, makecol(255, 170, 000), -1, "SAIR");
+    if (menu_text_layer && (menu_op != cached_menu_op || strcmp(IDIOMA, cached_idioma) != 0)) {
+        cached_menu_op = menu_op;
+        strncpy(cached_idioma, IDIOMA, sizeof(cached_idioma) - 1);
+        cached_idioma[sizeof(cached_idioma) - 1] = '\0';
+        clear_to_color(menu_text_layer, makecol(255, 0, 255));
+
+        if (strcmp(IDIOMA, "US") == 0) {
+            if (platform_host_menu_text_shadows()) {
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPTIONS");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "EXIT");
+            }
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 0, makecol(155, 155, 155), -1, "ARCADE");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 1, makecol(255, 255, 255), -1, "VERSUS");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 2, makecol(255, 255, 255), -1, "EDITOR");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 3, makecol(255, 255, 255), -1, "OPTIONS");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 4, makecol(255, 010, 005), -1, "EXIT");
+            if (menu_op == 1)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 0, makecol(255, 170, 000), -1, "ARCADE");
+            if (menu_op == 2)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 1, makecol(255, 170, 000), -1, "VERSUS");
+            if (menu_op == 3)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 2, makecol(255, 170, 000), -1, "EDITOR");
+            if (menu_op == 4)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 3, makecol(255, 170, 000), -1, "OPTIONS");
+            if (menu_op == 5)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 4, makecol(255, 170, 000), -1, "EXIT");
+        }
+        if (strcmp(IDIOMA, "BR") == 0) {
+            if (platform_host_menu_text_shadows()) {
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 0, makecol(000, 000, 000), -1, "ARCADE");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 1, makecol(000, 000, 000), -1, "VERSUS");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 2, makecol(000, 000, 000), -1, "EDITOR");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 3, makecol(000, 000, 000), -1, "OPÇÕES");
+                textprintf_centre_ex(menu_text_layer, font_30, 322, 227 + 30 * 4, makecol(000, 000, 000), -1, "SAIR");
+            }
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 0, makecol(155, 155, 155), -1, "ARCADE");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 1, makecol(255, 255, 255), -1, "VERSUS");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 2, makecol(255, 255, 255), -1, "EDITOR");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 3, makecol(255, 255, 255), -1, "OPÇÕES");
+            textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 4, makecol(255, 010, 005), -1, "SAIR");
+            if (menu_op == 1)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 0, makecol(255, 170, 000), -1, "ARCADE");
+            if (menu_op == 2)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 1, makecol(255, 170, 000), -1, "VERSUS");
+            if (menu_op == 3)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 2, makecol(255, 170, 000), -1, "EDITOR");
+            if (menu_op == 4)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 3, makecol(255, 170, 000), -1, "OPÇÕES");
+            if (menu_op == 5)
+                textprintf_centre_ex(menu_text_layer, font_30, 320, 225 + 30 * 4, makecol(255, 170, 000), -1, "SAIR");
+        }
+
+        if (platform_host_menu_text_shadows()) {
+            textprintf_right_ex(menu_text_layer, font_debug, 629, 457, makecol(000, 000, 000), -1, "%s", versao);
+        }
+        textprintf_right_ex(menu_text_layer, font_debug, 627, 455, makecol(255, 255, 255), -1, "%s", versao);
+    }
+    if (menu_text_layer) {
+        draw_sprite(bufferx, menu_text_layer, 0, 0);
     }
 
-    //versao da HAMOOPI
-    textprintf_right_ex(bufferx, font_debug, 629, 457, makecol(000, 000, 000), -1, "%s", versao); //sombra do texto
-    textprintf_right_ex(bufferx, font_debug, 627, 455, makecol(255, 255, 255), -1, "%s", versao); //texto
-
-    stretch_blit(bufferx, bufferx, 0, 0, 640, 480, 0, 0, 640, 480);
 }

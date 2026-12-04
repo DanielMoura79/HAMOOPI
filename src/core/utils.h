@@ -82,6 +82,76 @@ static inline void safe_copy_name(char* dest, const char* src, size_t max_size) 
 }
 
 /**
+ * Load a PNG into an existing bitmap slot (avoids leaking preallocated surfaces).
+ */
+static inline int load_bitmap_into(BITMAP *dest, const char *path, const char *fallback_path) {
+    if (!dest) {
+        return 0;
+    }
+    BITMAP *tmp = load_bitmap(path, NULL);
+    if (!tmp && fallback_path) {
+        tmp = load_bitmap(fallback_path, NULL);
+    }
+    if (!tmp) {
+        return 0;
+    }
+    clear_to_color(dest, makecol(255, 0, 255));
+    const int w = (tmp->w < dest->w) ? tmp->w : dest->w;
+    const int h = (tmp->h < dest->h) ? tmp->h : dest->h;
+    if (w > 0 && h > 0) {
+        blit(tmp, dest, 0, 0, 0, 0, w, h);
+    }
+    destroy_bitmap(tmp);
+    return 1;
+}
+
+/**
+ * Refresh a horizontally flipped copy when the source pointer changes.
+ */
+static inline void ensure_hflip_cache(BITMAP *dest, BITMAP *src, BITMAP **cached_src) {
+    if (!dest || !src || !cached_src) {
+        return;
+    }
+    if (*cached_src == src) {
+        return;
+    }
+    clear_to_color(dest, makecol(255, 0, 255));
+    draw_sprite_h_flip(dest, src, 0, 0);
+    *cached_src = src;
+}
+
+/**
+ * Stretch a 128 portrait into a 256 cache when the source changes.
+ */
+static inline void ensure_scaled_portrait(BITMAP *dest256, BITMAP *src, BITMAP **cached_src) {
+    if (!dest256 || !src || !cached_src) {
+        return;
+    }
+    if (*cached_src == src) {
+        return;
+    }
+    stretch_blit(src, dest256, 0, 0, src->w, src->h, 0, 0, 256, 256);
+    *cached_src = src;
+}
+
+/**
+ * Refresh flip cache keyed by an integer (e.g. SprCacheIndex).
+ */
+static inline void ensure_hflip_index(BITMAP *dest, BITMAP *src, int index, int *cached_index) {
+    if (!dest || !src || !cached_index) {
+        return;
+    }
+    if (*cached_index == index) {
+        return;
+    }
+    clear_to_color(dest, makecol(255, 0, 255));
+    draw_sprite_h_flip(dest, src, 0, 0);
+    dest->w = src->w;
+    dest->h = src->h;
+    *cached_index = index;
+}
+
+/**
  * Normaliza valor de volume para range válido
  * @param volume Valor de volume a normalizar
  * @return Volume normalizado entre MIN_VOLUME e MAX_VOLUME

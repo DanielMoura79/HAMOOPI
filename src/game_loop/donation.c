@@ -54,5 +54,4 @@ void GameLoop_DonationScreen() {
         textprintf_centre_ex(bufferx, font_19, 320, 400, makecol(000, 000, 000), -1, "Obrigado, Equipe Hamoopi");
     }
 
-    stretch_blit(bufferx, bufferx, 0, 0, 640, 480, 0, 0, 640, 480);
 }
