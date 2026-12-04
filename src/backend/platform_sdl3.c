@@ -439,6 +439,15 @@ void platform_install_int_ex(void (*callback)(void), int interval_us) {
 }
 
 volatile char* platform_get_key_state(void) {
+    // key[X] expands to this call. Refreshing the keyboard on every lookup
+    // pumps the event queue hundreds of times per frame.
+    static Uint64 s_key_stamp = UINT64_MAX;
+    Uint64 now = SDL_GetTicks();
+    if (g_sdl_key_state && now == s_key_stamp) {
+        return g_translated_key_state;
+    }
+    s_key_stamp = now;
+
     // Update SDL events to refresh keyboard state
     SDL_PumpEvents();
 
@@ -586,15 +595,104 @@ void platform_draw_sprite(PlatformBitmap *dest, PlatformBitmap *src, int x, int 
     }
 }
 
+/* SDL3 skips the nearest-neighbor stretch when the source has a color key
+ * and copies 1:1 instead. Allegro stretch_blit copies every pixel, including
+ * the mask color, so drop the key for the duration of the scale. */
+static void blit_scaled_opaque(SDL_Surface *src, const SDL_Rect *src_rect,
+                               SDL_Surface *dst, const SDL_Rect *dest_rect) {
+    Uint32 key = 0;
+    bool had_key = SDL_GetSurfaceColorKey(src, &key);
+    if (had_key) {
+        SDL_SetSurfaceColorKey(src, false, 0);
+    }
+    SDL_BlitSurfaceScaled(src, src_rect, dst, dest_rect, SDL_SCALEMODE_NEAREST);
+    if (had_key) {
+        SDL_SetSurfaceColorKey(src, true, key);
+    }
+}
+
+static void blit_scaled_masked(SDL_Surface *src, int sx0, int sy0, int sw, int sh,
+                               SDL_Surface *dst, int dx0, int dy0, int dw, int dh) {
+    Uint32 key = 0;
+    if (sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) {
+        return;
+    }
+    if (!SDL_GetSurfaceColorKey(src, &key)) {
+        SDL_Rect src_rect = { sx0, sy0, sw, sh };
+        SDL_Rect dest_rect = { dx0, dy0, dw, dh };
+        SDL_BlitSurfaceScaled(src, &src_rect, dst, &dest_rect, SDL_SCALEMODE_NEAREST);
+        return;
+    }
+    key &= 0x00FFFFFFu;
+
+    if (sx0 < 0) {
+        sx0 = 0;
+    }
+    if (sy0 < 0) {
+        sy0 = 0;
+    }
+    if (sx0 >= src->w || sy0 >= src->h || dx0 >= dst->w || dy0 >= dst->h) {
+        return;
+    }
+    if (sx0 + sw > src->w) {
+        sw = src->w - sx0;
+    }
+    if (sy0 + sh > src->h) {
+        sh = src->h - sy0;
+    }
+    if (dx0 < 0) {
+        dw += dx0;
+        dx0 = 0;
+    }
+    if (dy0 < 0) {
+        dh += dy0;
+        dy0 = 0;
+    }
+    if (dx0 + dw > dst->w) {
+        dw = dst->w - dx0;
+    }
+    if (dy0 + dh > dst->h) {
+        dh = dst->h - dy0;
+    }
+    if (sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) {
+        return;
+    }
+
+    SDL_LockSurface(src);
+    SDL_LockSurface(dst);
+    const int xstep = (sw << 16) / dw;
+    const int ystep = (sh << 16) / dh;
+    for (int y = 0; y < dh; y++) {
+        int sy = sy0 + ((y * ystep) >> 16);
+        if (sy >= src->h) {
+            sy = src->h - 1;
+        }
+        const Uint32 *srow = (const Uint32 *)((const Uint8 *)src->pixels + sy * src->pitch);
+        Uint32 *drow = (Uint32 *)((Uint8 *)dst->pixels + (dy0 + y) * dst->pitch);
+        for (int x = 0; x < dw; x++) {
+            int sx = sx0 + ((x * xstep) >> 16);
+            if (sx >= src->w) {
+                sx = src->w - 1;
+            }
+            Uint32 pixel = srow[sx];
+            if ((pixel & 0x00FFFFFFu) != key) {
+                drow[dx0 + x] = pixel;
+            }
+        }
+    }
+    SDL_UnlockSurface(dst);
+    SDL_UnlockSurface(src);
+}
+
 void platform_stretch_blit(PlatformBitmap *src, PlatformBitmap *dest,
                           int src_x, int src_y, int src_w, int src_h,
                           int dest_x, int dest_y, int dest_w, int dest_h) {
-    if (src && src->surface && dest && dest->surface) {
+    if (src && src->surface && dest && dest->surface && src_w > 0 && src_h > 0 &&
+        dest_w > 0 && dest_h > 0) {
         SDL_Rect src_rect = { src_x, src_y, src_w, src_h };
         SDL_Rect dest_rect = { dest_x, dest_y, dest_w, dest_h };
-        SDL_BlitSurfaceScaled((SDL_Surface*)src->surface, &src_rect,
-                              (SDL_Surface*)dest->surface, &dest_rect,
-                              SDL_SCALEMODE_NEAREST);
+        blit_scaled_opaque((SDL_Surface *)src->surface, &src_rect,
+                           (SDL_Surface *)dest->surface, &dest_rect);
     }
 }
 
@@ -617,6 +715,74 @@ void platform_blit(PlatformBitmap *src, PlatformBitmap *dest,
         SDL_Rect dest_rect = { dest_x, dest_y, w, h };
         SDL_BlitSurface((SDL_Surface*)src->surface, &src_rect, dest_surf, &dest_rect);
     }
+}
+
+void platform_blit_opaque(PlatformBitmap *src, PlatformBitmap *dest,
+                         int src_x, int src_y, int dest_x, int dest_y, int w, int h) {
+    if (!src || !src->surface || !dest || !dest->surface || w <= 0 || h <= 0) {
+        return;
+    }
+
+    SDL_Surface *src_surf = (SDL_Surface *)src->surface;
+    SDL_Surface *dest_surf = (SDL_Surface *)dest->surface;
+
+    if (src_x < 0) {
+        w += src_x;
+        dest_x -= src_x;
+        src_x = 0;
+    }
+    if (src_y < 0) {
+        h += src_y;
+        dest_y -= src_y;
+        src_y = 0;
+    }
+    if (dest_x < 0) {
+        w += dest_x;
+        src_x -= dest_x;
+        dest_x = 0;
+    }
+    if (dest_y < 0) {
+        h += dest_y;
+        src_y -= dest_y;
+        dest_y = 0;
+    }
+    if (w <= 0 || h <= 0 || src_x >= src_surf->w || src_y >= src_surf->h ||
+        dest_x >= dest_surf->w || dest_y >= dest_surf->h) {
+        return;
+    }
+    if (src_x + w > src_surf->w) {
+        w = src_surf->w - src_x;
+    }
+    if (src_y + h > src_surf->h) {
+        h = src_surf->h - src_y;
+    }
+    if (dest_x + w > dest_surf->w) {
+        w = dest_surf->w - dest_x;
+    }
+    if (dest_y + h > dest_surf->h) {
+        h = dest_surf->h - dest_y;
+    }
+    if (w <= 0 || h <= 0) {
+        return;
+    }
+
+    if (src_surf->format == dest_surf->format && SDL_BYTESPERPIXEL(src_surf->format) == 4) {
+        SDL_LockSurface(src_surf);
+        SDL_LockSurface(dest_surf);
+        const int row_bytes = w * 4;
+        for (int y = 0; y < h; y++) {
+            Uint8 *dst_row = (Uint8 *)dest_surf->pixels + (dest_y + y) * dest_surf->pitch + dest_x * 4;
+            const Uint8 *src_row = (const Uint8 *)src_surf->pixels + (src_y + y) * src_surf->pitch + src_x * 4;
+            memcpy(dst_row, src_row, (size_t)row_bytes);
+        }
+        SDL_UnlockSurface(dest_surf);
+        SDL_UnlockSurface(src_surf);
+        return;
+    }
+
+    SDL_Rect src_rect = { src_x, src_y, w, h };
+    SDL_Rect dest_rect = { dest_x, dest_y, w, h };
+    blit_scaled_opaque(src_surf, &src_rect, dest_surf, &dest_rect);
 }
 
 void platform_masked_blit(PlatformBitmap *src, PlatformBitmap *dest,
@@ -830,34 +996,60 @@ void platform_rectfill(PlatformBitmap *bitmap, int x1, int y1, int x2, int y2, P
         SDL_Rect rect = { x1, y1, x2 - x1 + 1, y2 - y1 + 1 };
 
         if (g_drawing_mode == PDRAW_MODE_TRANS) {
-            // Extract RGB components from the color
-            const SDL_PixelFormatDetails *fmt = SDL_GetPixelFormatDetails(surface->format);
-            const SDL_Palette *pal = SDL_GetSurfacePalette(surface);
-            Uint8 r, g, b, a;
-            SDL_GetRGBA(color, fmt, pal, &r, &g, &b, &a);
+            int x0 = rect.x;
+            int y0 = rect.y;
+            int x1 = rect.x + rect.w - 1;
+            int y1 = rect.y + rect.h - 1;
+            if (x0 > x1) {
+                int swap = x0;
+                x0 = x1;
+                x1 = swap;
+            }
+            if (y0 > y1) {
+                int swap = y0;
+                y0 = y1;
+                y1 = swap;
+            }
+            if (x0 < 0) {
+                x0 = 0;
+            }
+            if (y0 < 0) {
+                y0 = 0;
+            }
+            if (x1 >= surface->w) {
+                x1 = surface->w - 1;
+            }
+            if (y1 >= surface->h) {
+                y1 = surface->h - 1;
+            }
+            if (x0 > x1 || y0 > y1) {
+                return;
+            }
 
-            // Apply transparency by blending manually
+            int alpha = g_trans_alpha;
+            if (alpha < 0) {
+                alpha = 0;
+            }
+            if (alpha > 255) {
+                alpha = 255;
+            }
+            int inv = 256 - alpha;
+            Uint32 sr = (color >> 16) & 255u;
+            Uint32 sg = (color >> 8) & 255u;
+            Uint32 sb = color & 255u;
+
             SDL_LockSurface(surface);
-            for (int y = rect.y; y < rect.y + rect.h && y < surface->h; y++) {
-                for (int x = rect.x; x < rect.x + rect.w && x < surface->w; x++) {
-                    if (x >= 0 && y >= 0) {
-                        // Get the destination pixel
-                        Uint32 *pixels = (Uint32 *)surface->pixels;
-                        Uint32 dst_pixel = pixels[y * (surface->pitch / 4) + x];
-
-                        // Get destination RGB
-                        Uint8 dst_r, dst_g, dst_b;
-                        SDL_GetRGB(dst_pixel, fmt, pal, &dst_r, &dst_g, &dst_b);
-
-                        // Alpha blend: result = src * alpha + dst * (1 - alpha)
-                        float alpha = g_trans_alpha / 255.0f;
-                        Uint8 result_r = (Uint8)(r * alpha + dst_r * (1.0f - alpha));
-                        Uint8 result_g = (Uint8)(g * alpha + dst_g * (1.0f - alpha));
-                        Uint8 result_b = (Uint8)(b * alpha + dst_b * (1.0f - alpha));
-
-                        // Write blended pixel
-                        pixels[y * (surface->pitch / 4) + x] = SDL_MapRGB(fmt, pal, result_r, result_g, result_b);
-                    }
+            for (int y = y0; y <= y1; y++) {
+                Uint32 *row = (Uint32 *)((Uint8 *)surface->pixels + y * surface->pitch);
+                for (int x = x0; x <= x1; x++) {
+                    Uint32 dst = row[x];
+                    Uint32 dr = (dst >> 16) & 255u;
+                    Uint32 dg = (dst >> 8) & 255u;
+                    Uint32 db = dst & 255u;
+                    Uint32 rr = (sr * (Uint32)alpha + dr * (Uint32)inv) >> 8;
+                    Uint32 rg = (sg * (Uint32)alpha + dg * (Uint32)inv) >> 8;
+                    Uint32 rb = (sb * (Uint32)alpha + db * (Uint32)inv) >> 8;
+                    row[x] = 0xFF000000u | (rr << 16) | (rg << 8) | rb;
                 }
             }
             SDL_UnlockSurface(surface);
@@ -1204,6 +1396,13 @@ void platform_set_volume(int digi, int midi) {
     if (digi > 255) digi = 255;
     if (midi < 0) midi = 0;
     if (midi > 255) midi = 255;
+    static int s_digi = -1;
+    static int s_midi = -1;
+    if (digi == s_digi && midi == s_midi) {
+        return;
+    }
+    s_digi = digi;
+    s_midi = midi;
     g_digi_gain = digi / 255.0f;
     g_midi_gain = midi / 255.0f;
     if (g_mixer) {
@@ -1296,8 +1495,10 @@ void platform_drawing_mode(int mode, void *pattern, int x_anchor, int y_anchor) 
 void platform_masked_stretch_blit(PlatformBitmap *src, PlatformBitmap *dest,
                                   int src_x, int src_y, int src_w, int src_h,
                                   int dest_x, int dest_y, int dest_w, int dest_h) {
-    // SDL3 blit is already masked
-    platform_stretch_blit(src, dest, src_x, src_y, src_w, src_h, dest_x, dest_y, dest_w, dest_h);
+    if (src && src->surface && dest && dest->surface) {
+        blit_scaled_masked((SDL_Surface *)src->surface, src_x, src_y, src_w, src_h,
+                           (SDL_Surface *)dest->surface, dest_x, dest_y, dest_w, dest_h);
+    }
 }
 
 void platform_clear(PlatformBitmap *bitmap) {
