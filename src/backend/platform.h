@@ -1,5 +1,5 @@
 // platform.h - Platform abstraction layer for HAMOOPI
-// SDL2 implementation for graphics, audio, input, and system functions
+// SDL3 implementation for graphics, audio, input, and system functions
 
 #ifndef PLATFORM_H
 #define PLATFORM_H
@@ -7,13 +7,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Include SDL2 headers
-#include <SDL.h>
-#include <SDL_image.h>
-#include <SDL_mixer.h>
-#include <SDL_ttf.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_mixer/SDL_mixer.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
-// SDL2 structures with exposed w,h for compatibility
 struct PlatformBitmap {
     void *surface;  // SDL_Surface*
     int w, h;       // Exposed for Allegro compatibility
@@ -25,12 +23,12 @@ struct PlatformFont {
 };
 
 struct PlatformSample {
-    void *chunk;    // Mix_Chunk*
-    int channel;
+    void *chunk;    // MIX_Audio*
+    void *track;    // MIX_Track*
 };
 
 struct PlatformMidi {
-    void *music;    // Mix_Music*
+    void *music;    // MIX_Audio*
 };
 
 typedef struct PlatformBitmap PlatformBitmap;

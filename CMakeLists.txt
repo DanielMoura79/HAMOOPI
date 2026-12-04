@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.16)
 project(HAMOOPI C)
 set(EXECUTABLE_NAME "HAMOOPI")
 set(ICON_NAME "hamoopi")
@@ -104,53 +104,69 @@ if(UNIX AND NOT APPLE)
 
 endif()
 
+set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_TEST OFF CACHE BOOL "" FORCE)
+set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 
-FetchContent_Declare(SDL2 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git GIT_TAG release-2.32.10 GIT_SHALLOW TRUE)
-FetchContent_Declare(SDL2_image GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git GIT_TAG release-2.8.8 GIT_SHALLOW TRUE)
-FetchContent_Declare(SDL2_mixer GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git GIT_TAG release-2.8.1 GIT_SHALLOW TRUE)
-FetchContent_Declare(SDL2_ttf GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git GIT_TAG release-2.24.0 GIT_SHALLOW TRUE)
+FetchContent_Declare(SDL3
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+        GIT_TAG release-3.4.22
+        GIT_SHALLOW TRUE)
+# PNG/JPG come from in-tree stb. Skip codec submodules (avif, webp, tiff, jxl).
+FetchContent_Declare(SDL3_image
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git
+        GIT_TAG release-3.4.10
+        GIT_SHALLOW TRUE
+        GIT_SUBMODULES "")
+# WAVE, stb_vorbis and timidity are in-tree. Skip flac/ogg/opus/mpg123/xmp/gme/wavpack.
+FetchContent_Declare(SDL3_mixer
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
+        GIT_TAG release-3.2.6
+        GIT_SHALLOW TRUE
+        GIT_SUBMODULES "")
+FetchContent_Declare(SDL3_ttf
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
+        GIT_TAG release-3.2.2
+        GIT_SHALLOW TRUE
+        GIT_SUBMODULES "external/freetype")
 
-set(SDL2IMAGE_INSTALL OFF CACHE BOOL "" FORCE)
-set(SDL2IMAGE_DEPS_SHARED OFF CACHE BOOL "" FORCE)
-set(SDL2IMAGE_VENDORED ON CACHE BOOL "" FORCE)
+set(SDLIMAGE_INSTALL OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_DEPS_SHARED OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_VENDORED ON CACHE BOOL "" FORCE)
+set(SDLIMAGE_SAMPLES OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_TESTS OFF CACHE BOOL "" FORCE)
+# PNG/JPG via stb. Skip formats that pull nasm, libtiff, or extra codecs.
+set(SDLIMAGE_PNG_LIBPNG OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_AVIF OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_JXL OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_TIF OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_WEBP OFF CACHE BOOL "" FORCE)
 
-set(SDL2MIXER_INSTALL OFF CACHE BOOL "" FORCE)
-set(SDL2MIXER_DEPS_SHARED OFF CACHE BOOL "" FORCE)
-set(SDL2MIXER_VENDORED ON CACHE BOOL "" FORCE)
-set(SDL2MIXER_MIDI ON CACHE BOOL "" FORCE)
-set(SDL2MIXER_WAVE ON CACHE BOOL "" FORCE)
-# SDL_AUDIO_DRIVER_* / SDL_VIDEO_* are outputs written into SDL_config.h.
-# Forcing them on defines the driver in SDL_audio.c without compiling it
-# (undefined PIPEWIRE_bootstrap). Backends are selected above via SDL_ALSA,
-# SDL_PULSEAUDIO, SDL_PIPEWIRE, SDL_X11 and SDL_WAYLAND.
-if(UNIX AND NOT APPLE)
-    unset(SDL_AUDIO_DRIVER_ALSA CACHE)
-    unset(SDL_AUDIO_DRIVER_PULSEAUDIO CACHE)
-    unset(SDL_AUDIO_DRIVER_PIPEWIRE CACHE)
-    unset(SDL_VIDEO_X11 CACHE)
-    unset(SDL_VIDEO_WAYLAND CACHE)
-endif()
+set(SDLMIXER_INSTALL OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_DEPS_SHARED OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_VENDORED ON CACHE BOOL "" FORCE)
+set(SDLMIXER_TESTS OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_MIDI ON CACHE BOOL "" FORCE)
+set(SDLMIXER_WAVE ON CACHE BOOL "" FORCE)
+set(SDLMIXER_VORBIS_STB ON CACHE BOOL "" FORCE)
+set(SDLMIXER_VORBIS_VORBISFILE OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_FLAC OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_GME OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_MOD OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_MP3 OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_OPUS OFF CACHE BOOL "" FORCE)
+set(SDLMIXER_WAVPACK OFF CACHE BOOL "" FORCE)
 
-set(SDL2TTF_INSTALL OFF CACHE BOOL "" FORCE)
-set(SDL2TTF_VENDORED ON CACHE BOOL "" FORCE)
-# Disable AVIF / dav1d (avoids NASM dependency)
-set(SDL2IMAGE_AVIF OFF CACHE BOOL "" FORCE)
-set(SDL2IMAGE_VENDORED_DAV1D OFF CACHE BOOL "" FORCE)
-# Disable TIFF support (avoids libtiff.so dependency)
-set(SDL2IMAGE_TIF OFF CACHE BOOL "" FORCE)
-set(SDL2IMAGE_TIFF OFF CACHE BOOL "" FORCE)
+set(SDLTTF_INSTALL OFF CACHE BOOL "" FORCE)
+set(SDLTTF_VENDORED ON CACHE BOOL "" FORCE)
+set(SDLTTF_SAMPLES OFF CACHE BOOL "" FORCE)
+set(SDLTTF_HARFBUZZ OFF CACHE BOOL "" FORCE)
+set(SDLTTF_PLUTOSVG OFF CACHE BOOL "" FORCE)
 
-FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf)
-
-# --- Includes ---
-set(SDL2_INCLUDE_DIRS "./build/_deps/sdl2-src/include")
-set(SDL2_IMAGE_INCLUDE_DIRS "./build/_deps/sdl2_image-src/include")
-set(SDL2_MIXER_INCLUDE_DIRS "./build/_deps/sdl2_mixer-src/include")
-get_target_property(_SDL2_TTF_INCLUDES SDL2_ttf::SDL2_ttf-static INTERFACE_INCLUDE_DIRECTORIES)
-set(SDL2_TTF_INCLUDE_DIRS ${_SDL2_TTF_INCLUDES})
+FetchContent_MakeAvailable(SDL3 SDL3_image SDL3_mixer SDL3_ttf)
 
 # --- Biblioteca ---
 add_library(HAMOOPI_LIB STATIC
@@ -167,15 +183,11 @@ add_library(HAMOOPI_LIB STATIC
         src/game_loop/options.c
         src/game_loop/versus.c
         src/game_loop/edit.c
-        src/backend/platform_sdl2.c
+        src/backend/platform_sdl3.c
         src/backend/minini/minIni.c
 )
 
 target_include_directories(HAMOOPI_LIB PRIVATE
-        ${SDL2_INCLUDE_DIRS}
-        ${SDL2_IMAGE_INCLUDE_DIRS}
-        ${SDL2_MIXER_INCLUDE_DIRS}
-        ${SDL2_TTF_INCLUDE_DIRS}
         ${CMAKE_SOURCE_DIR}/src/backend/minini
 )
 
@@ -205,12 +217,15 @@ if(APPLE)
     )
 endif()
 
+target_link_libraries(HAMOOPI_LIB PUBLIC
+        SDL3::SDL3
+        SDL3_image::SDL3_image
+        SDL3_mixer::SDL3_mixer
+        SDL3_ttf::SDL3_ttf
+)
+
 target_link_libraries(HAMOOPI
         HAMOOPI_LIB
-        SDL2::SDL2-static
-        SDL2_image::SDL2_image-static
-        SDL2_mixer::SDL2_mixer-static
-        SDL2_ttf::SDL2_ttf-static
         png_static
         zlibstatic
 )
@@ -238,10 +253,6 @@ endif()
 
 # --- Includes ---
 target_include_directories(HAMOOPI PRIVATE
-        ${SDL2_INCLUDE_DIRS}
-        ${SDL2_IMAGE_INCLUDE_DIRS}
-        ${SDL2_MIXER_INCLUDE_DIRS}
-        ${SDL2_TTF_INCLUDE_DIRS}
         ${CMAKE_SOURCE_DIR}/src/backend/minini
 )
 
