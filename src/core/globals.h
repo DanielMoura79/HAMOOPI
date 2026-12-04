@@ -2,7 +2,7 @@
 #define HAMOOPI_GLOBALS_H
 
 #include "types.h"
-#include <SDL.h>  // For Uint64 type
+#include <SDL3/SDL.h>
 #include <string.h>
 
 // Global variable declarations for HAMOOPI game engine
@@ -38,7 +38,7 @@
 #endif
 
 // Core timing variables
-extern Uint64 frame_count;  // Frame counter for SDL2 timing
+extern Uint64 frame_count;  // Frame counter for SDL3 timing
 extern float delay;
 extern int timermenus;
 extern float EndRoundSlowDown;

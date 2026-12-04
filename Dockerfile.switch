@@ -17,21 +17,15 @@ FROM devkitpro/devkita64:latest
 
 WORKDIR /src
 
-# Ensure Switch SDL portlibs are present (image usually ships them).
+# SDL3, SDL3_image, SDL3_mixer and SDL3_ttf are built from source by CMake
+# (devkitPro switch-sdl-3.4 branch). The SDL3 Switch video driver needs Mesa.
 RUN dkp-pacman -Syu --noconfirm && \
     dkp-pacman -S --noconfirm \
-      switch-sdl2 \
-      switch-sdl2_image \
-      switch-sdl2_mixer \
-      switch-sdl2_ttf \
+      switch-mesa \
+      switch-libdrm_nouveau \
       switch-pkg-config \
       switch-zlib \
       switch-libpng \
-      switch-freetype \
-      switch-libogg \
-      switch-libvorbis \
-      switch-libjpeg-turbo \
-      switch-libwebp \
       devkitpro-pkgbuild-helpers \
       || true
 

@@ -80,8 +80,10 @@ void platform_host_apply_display_defaults(int *width, int *height, int *fullscre
 }
 
 uint32_t platform_host_window_flags(void) {
-    /* Native dock/handheld size; Switch SDL presents as fullscreen display. */
-    return (uint32_t)SDL_WINDOW_FULLSCREEN;
+    /* Native dock/handheld size; Switch SDL presents as fullscreen display.
+     * The SDL3 Switch driver refuses to create a window unless EGL is loaded,
+     * which only happens when SDL_WINDOW_OPENGL is requested. */
+    return (uint32_t)(SDL_WINDOW_FULLSCREEN | SDL_WINDOW_OPENGL);
 }
 
 void platform_host_clamp_buffer_size(int *width, int *height) {

@@ -7,7 +7,7 @@ int platform_host_pre_sdl_init(void) {
 }
 
 void platform_host_set_sdl_hints(void) {
-    /* Common hints are set in platform_sdl2.c; no host extras. */
+    /* Common hints are set in platform_sdl3.c; no host extras. */
 }
 
 uint32_t platform_host_extra_sdl_init_flags(void) {

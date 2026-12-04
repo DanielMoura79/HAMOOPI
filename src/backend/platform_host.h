@@ -1,7 +1,7 @@
 /* platform_host.h - Per-target host hooks (Switch, Steam Deck, desktop, ...).
  *
  * Exactly one of platform_switch.c / platform_host_default.c / future hosts
- * is compiled into the binary. platform_sdl2.c stays target-agnostic.
+ * is compiled into the binary. platform_sdl3.c stays target-agnostic.
  */
 
 #ifndef PLATFORM_HOST_H

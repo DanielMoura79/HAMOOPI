@@ -42,12 +42,22 @@ set(CMAKE_PREFIX_PATH ${PORTLIBS} CACHE PATH "Find libraries in the portlibs dir
 
 set_property(GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS FALSE)
 
+# Feature checks (SDL's check_symbol_exists etc.) must really link against
+# libnx, otherwise POSIX calls the Switch lacks (sigaction, iconv...) pass.
+set(CMAKE_EXE_LINKER_FLAGS_INIT "-specs=${LIBNX}/switch.specs")
+set(CMAKE_C_STANDARD_LIBRARIES "-L${LIBNX}/lib -lnx -lm")
+set(CMAKE_CXX_STANDARD_LIBRARIES "-L${LIBNX}/lib -lnx -lm")
+
+# Every target needs libnx (<switch.h>) and portlibs (EGL/GLES), including
+# SDL3 and its satellites built through FetchContent.
+set(CMAKE_C_STANDARD_INCLUDE_DIRECTORIES "${LIBNX}/include" "${PORTLIBS}/include")
+set(CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES "${LIBNX}/include" "${PORTLIBS}/include")
+
 add_definitions(-DNINTENDO_SWITCH -DSWITCH -D__SWITCH__)
 
 set(ARCH "-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -Wall -O2 -ffunction-sections ${ARCH}" CACHE STRING "C flags")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${CMAKE_C_FLAGS} -fno-rtti -fno-exceptions" CACHE STRING "C++ flags")
-set(CMAKE_EXE_LINKER_FLAGS "" CACHE STRING "Executable linker flags")
 set(CMAKE_STATIC_LINKER_FLAGS "" CACHE STRING "Library linker flags")
 set(CMAKE_MODULE_LINKER_FLAGS "" CACHE STRING "Module linker flags")
 

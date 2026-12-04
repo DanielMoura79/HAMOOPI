@@ -63,7 +63,7 @@ char versao[45] = "HAMOOPI v.002A";
 
 int sair = 0;
 void sair_allegro() { sair = 1; }
-// Frame timing variables for SDL2
+// Frame timing variables for SDL3
 Uint64 frame_start_time = 0;
 Uint64 frame_count = 0;  // Global frame counter replacing timer
 float delay = 0;
@@ -1017,7 +1017,7 @@ void initialize_allegro_subsystems() {
     install_mouse();
     set_color_depth(32);
     install_sound(DIGI_AUTODETECT, MIDI_AUTODETECT, NULL);
-    // Timer callback no longer needed - using SDL2's efficient frame timing
+    // Timer callback no longer needed - using SDL3 frame timing
     set_window_title("HAMOOPI is Loading... Please wait :) ");
     set_close_button_callback(sair_allegro);
 }
@@ -1069,8 +1069,10 @@ int load_configuration() {
     platform_host_apply_display_defaults(&WindowResX, &WindowResY, &ModoFullscreen);
     WindowResNumber = get_resolution_number(WindowResX, WindowResY);
     //ajusta a tela com as novas configuracoes
-    if (ModoFullscreen == 1) { set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
-    if (ModoFullscreen == 0) { set_gfx_mode(GFX_AUTODETECT_WINDOWED, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT); }
+    if (set_gfx_mode(ModoFullscreen == 1 ? GFX_AUTODETECT_FULLSCREEN : GFX_AUTODETECT_WINDOWED,
+                     WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT) != 0) {
+        return -1;
+    }
     //opcao de framedata
     op_ShowFrameData = get_config_int("CONFIG", "frame_data", 0);
 
@@ -1797,11 +1799,11 @@ int main() {
     /////////////////////////////////////////////////////////////////////////////
 
     // Initialize frame timing for 60 FPS
-    frame_start_time = SDL_GetTicks64();
+    frame_start_time = SDL_GetTicks();
 
     while (sair == 0 && platform_host_should_continue()) {
         // Start of frame timing (only used when software FPS limit is active)
-        Uint64 frame_begin = platform_host_software_fps_limit() ? SDL_GetTicks64() : 0;
+        Uint64 frame_begin = platform_host_software_fps_limit() ? SDL_GetTicks() : 0;
         
         check_keys_P1();
         check_keys_P2(); //verifica teclas key_press, key_hold, key_released
@@ -1961,7 +1963,7 @@ int main() {
         // Frame timing - maintain target FPS based on Ctrl_FPS
         // Skip software limiter when the host already vsyncs (Switch).
         if (platform_host_software_fps_limit()) {
-            Uint64 frame_end = SDL_GetTicks64();
+            Uint64 frame_end = SDL_GetTicks();
             Uint64 frame_time = frame_end - frame_begin;
             Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
             if (frame_time < target_frame_time) {

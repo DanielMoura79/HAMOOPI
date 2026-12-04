@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.16)
 project(HAMOOPI C)
 set(EXECUTABLE_NAME "HAMOOPI")
 set(ICON_NAME "hamoopi")
@@ -46,7 +46,7 @@ if(STEAMDECK)
     add_compile_definitions(STEAMDECK LINUX)
 endif()
 
-# --- Nintendo Switch: portlibs SDL (no FetchContent) ---
+# --- Nintendo Switch host (SDL itself is fetched below, same as desktop) ---
 if(NINTENDO_SWITCH)
     message(STATUS "Configuring build for Nintendo Switch (homebrew)")
 
@@ -55,25 +55,6 @@ if(NINTENDO_SWITCH)
 
     include(${CMAKE_SOURCE_DIR}/cmake/SwitchTools.cmake)
 
-    find_program(PKG_CONFIG_EXECUTABLE
-            NAMES aarch64-none-elf-pkg-config pkg-config
-            PATHS "${PORTLIBS}/bin" "${DEVKITPRO}/portlibs/switch/bin"
-            NO_DEFAULT_PATH
-    )
-    if(NOT PKG_CONFIG_EXECUTABLE)
-        find_program(PKG_CONFIG_EXECUTABLE NAMES aarch64-none-elf-pkg-config pkg-config)
-    endif()
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(SDL2 REQUIRED sdl2)
-    pkg_check_modules(SDL2_IMAGE REQUIRED SDL2_image)
-    pkg_check_modules(SDL2_MIXER REQUIRED SDL2_mixer)
-    pkg_check_modules(SDL2_TTF REQUIRED SDL2_ttf)
-
-    set(SDL2_INCLUDE_DIRS ${SDL2_INCLUDE_DIRS})
-    set(SDL2_IMAGE_INCLUDE_DIRS ${SDL2_IMAGE_INCLUDE_DIRS})
-    set(SDL2_MIXER_INCLUDE_DIRS ${SDL2_MIXER_INCLUDE_DIRS})
-    set(SDL2_TTF_INCLUDE_DIRS ${SDL2_TTF_INCLUDE_DIRS})
-
     # Stage RomFS contents next to the binary for elf2nro
     set(SWITCH_ROMFS_DIR "${CMAKE_BINARY_DIR}/romfs")
     file(MAKE_DIRECTORY "${SWITCH_ROMFS_DIR}")
@@ -81,14 +62,24 @@ if(NINTENDO_SWITCH)
     file(COPY "${CMAKE_SOURCE_DIR}/SETUP.ini" DESTINATION "${SWITCH_ROMFS_DIR}")
     file(COPY "${CMAKE_SOURCE_DIR}/README.md" DESTINATION "${SWITCH_ROMFS_DIR}")
     file(COPY "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${SWITCH_ROMFS_DIR}")
+
+    set(PLATFORM_HOST_SRC src/backend/platform_switch.c)
+    # Upstream SDL3 has no homebrew Switch driver. This branch is SDL 3.4 plus that port.
+    set(HAMOOPI_SDL_GIT_REPOSITORY https://github.com/devkitPro/SDL.git)
+    set(HAMOOPI_SDL_GIT_TAG switch-sdl-3.4)
 else()
-    include(FetchContent)
+    set(PLATFORM_HOST_SRC src/backend/platform_host_default.c)
+    set(HAMOOPI_SDL_GIT_REPOSITORY https://github.com/libsdl-org/SDL.git)
+    set(HAMOOPI_SDL_GIT_TAG release-3.4.22)
+endif()
+
+include(FetchContent)
 
     # --- bzip2 ---
     FetchContent_Declare(
-            bzip2
-            GIT_REPOSITORY https://sourceware.org/git/bzip2.git
-            GIT_TAG bzip2-1.0.8
+        bzip2
+        URL https://mirrors.edge.kernel.org/sourceware/bzip2/bzip2-1.0.8.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
     FetchContent_MakeAvailable(bzip2)
 
@@ -128,71 +119,86 @@ else()
     )
     FetchContent_MakeAvailable(libpng)
 
-    if(STEAMDECK)
-        # SDL estático, áudio dinâmico (CORRETO)
-        set(SDL_AUDIO_DRIVER_PIPEWIRE OFF CACHE BOOL "" FORCE)
-        set(SDL_AUDIO_DRIVER_PULSEAUDIO OFF CACHE BOOL "" FORCE)
-        set(SDL_AUDIO_DRIVER_ALSA OFF CACHE BOOL "" FORCE)
+    # --- Audio and video backends (Linux) ---
+    if(UNIX AND NOT APPLE)
+        if(STEAMDECK)
+            set(SDL_PIPEWIRE OFF CACHE BOOL "" FORCE)
+            set(SDL_PULSEAUDIO ON CACHE BOOL "" FORCE)
+            set(SDL_ALSA ON CACHE BOOL "" FORCE)
+            set(SDL_PULSEAUDIO_SHARED ON CACHE BOOL "" FORCE)
+            set(SDL_ALSA_SHARED ON CACHE BOOL "" FORCE)
+        else()
+            set(SDL_PIPEWIRE OFF CACHE BOOL "" FORCE)
+            set(SDL_PULSEAUDIO ON CACHE BOOL "" FORCE)
+            set(SDL_ALSA ON CACHE BOOL "" FORCE)
+        endif()
 
-        set(SDL_VIDEO_WAYLAND ON CACHE BOOL "" FORCE)
-        set(SDL_VIDEO_X11 ON CACHE BOOL "" FORCE)
-
-        set(SDL_HIDAPI_JOYSTICK ON CACHE BOOL "" FORCE)
+        set(SDL_X11 ON CACHE BOOL "" FORCE)
+        set(SDL_WAYLAND ON CACHE BOOL "" FORCE)
     endif()
 
+    set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
     set(SDL_STATIC ON CACHE BOOL "" FORCE)
     set(SDL_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_TEST OFF CACHE BOOL "" FORCE)
+    set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 
-    FetchContent_Declare(SDL2 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git GIT_TAG release-2.32.10 GIT_SHALLOW TRUE)
-    FetchContent_Declare(SDL2_image GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git GIT_TAG release-2.8.8 GIT_SHALLOW TRUE)
-    FetchContent_Declare(SDL2_mixer GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git GIT_TAG release-2.8.1 GIT_SHALLOW TRUE)
-    FetchContent_Declare(SDL2_ttf GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git GIT_TAG release-2.24.0 GIT_SHALLOW TRUE)
+    FetchContent_Declare(SDL3
+            GIT_REPOSITORY ${HAMOOPI_SDL_GIT_REPOSITORY}
+            GIT_TAG ${HAMOOPI_SDL_GIT_TAG}
+            GIT_SHALLOW TRUE)
+    FetchContent_Declare(SDL3_image
+            GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git
+            GIT_TAG release-3.4.10
+            GIT_SHALLOW TRUE
+            GIT_SUBMODULES "")
+    FetchContent_Declare(SDL3_mixer
+            GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
+            GIT_TAG release-3.2.6
+            GIT_SHALLOW TRUE
+            GIT_SUBMODULES "")
+    FetchContent_Declare(SDL3_ttf
+            GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
+            GIT_TAG release-3.2.2
+            GIT_SHALLOW TRUE
+            GIT_SUBMODULES "external/freetype")
 
-    set(SDL2IMAGE_INSTALL OFF CACHE BOOL "" FORCE)
-    set(SDL2IMAGE_DEPS_SHARED OFF CACHE BOOL "" FORCE)
-    set(SDL2IMAGE_VENDORED ON CACHE BOOL "" FORCE)
+    set(SDLIMAGE_INSTALL OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_DEPS_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_VENDORED ON CACHE BOOL "" FORCE)
+    set(SDLIMAGE_SAMPLES OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_TESTS OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_PNG_LIBPNG OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_AVIF OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_JXL OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_TIF OFF CACHE BOOL "" FORCE)
+    set(SDLIMAGE_WEBP OFF CACHE BOOL "" FORCE)
 
-    set(SDL2MIXER_INSTALL OFF CACHE BOOL "" FORCE)
-    set(SDL2MIXER_DEPS_SHARED OFF CACHE BOOL "" FORCE)
-    set(SDL2MIXER_VENDORED ON CACHE BOOL "" FORCE)
-    set(SDL2MIXER_MIDI ON CACHE BOOL "" FORCE)
-    set(SDL2MIXER_WAVE ON CACHE BOOL "" FORCE)
-    # Audio backends (Linux)
-    if(UNIX AND NOT APPLE)
-        set(SDL_AUDIO_DRIVER_ALSA ON CACHE BOOL "" FORCE)
-        set(SDL_AUDIO_DRIVER_PULSEAUDIO ON CACHE BOOL "" FORCE)
-        set(SDL_AUDIO_DRIVER_PIPEWIRE ON CACHE BOOL "" FORCE)
+    set(SDLMIXER_INSTALL OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_DEPS_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_VENDORED ON CACHE BOOL "" FORCE)
+    set(SDLMIXER_TESTS OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_MIDI ON CACHE BOOL "" FORCE)
+    set(SDLMIXER_WAVE ON CACHE BOOL "" FORCE)
+    set(SDLMIXER_VORBIS_STB ON CACHE BOOL "" FORCE)
+    set(SDLMIXER_VORBIS_VORBISFILE OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_FLAC OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_GME OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_MOD OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_MP3 OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_OPUS OFF CACHE BOOL "" FORCE)
+    set(SDLMIXER_WAVPACK OFF CACHE BOOL "" FORCE)
 
-        set(SDL_VIDEO_X11 ON CACHE BOOL "" FORCE)
-        set(SDL_VIDEO_WAYLAND ON CACHE BOOL "" FORCE)
-    endif()
+    set(SDLTTF_INSTALL OFF CACHE BOOL "" FORCE)
+    set(SDLTTF_VENDORED ON CACHE BOOL "" FORCE)
+    set(SDLTTF_SAMPLES OFF CACHE BOOL "" FORCE)
+    set(SDLTTF_HARFBUZZ OFF CACHE BOOL "" FORCE)
+    set(SDLTTF_PLUTOSVG OFF CACHE BOOL "" FORCE)
 
-    set(SDL2TTF_INSTALL OFF CACHE BOOL "" FORCE)
-    set(SDL2TTF_VENDORED ON CACHE BOOL "" FORCE)
-    # Disable AVIF / dav1d (avoids NASM dependency)
-    set(SDL2IMAGE_AVIF OFF CACHE BOOL "" FORCE)
-    set(SDL2IMAGE_VENDORED_DAV1D OFF CACHE BOOL "" FORCE)
-    # Disable TIFF support (avoids libtiff.so dependency)
-    set(SDL2IMAGE_TIF OFF CACHE BOOL "" FORCE)
-    set(SDL2IMAGE_TIFF OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(SDL3 SDL3_image SDL3_mixer SDL3_ttf)
 
-    FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf)
-
-    # --- Includes ---
-    set(SDL2_INCLUDE_DIRS "./build/_deps/sdl2-src/include")
-    set(SDL2_IMAGE_INCLUDE_DIRS "./build/_deps/sdl2_image-src/include")
-    set(SDL2_MIXER_INCLUDE_DIRS "./build/_deps/sdl2_mixer-src/include")
-    get_target_property(_SDL2_TTF_INCLUDES SDL2_ttf::SDL2_ttf-static INTERFACE_INCLUDE_DIRECTORIES)
-    set(SDL2_TTF_INCLUDE_DIRS ${_SDL2_TTF_INCLUDES})
-endif()
-
-# --- Host backend (one of: default desktop, Switch, future Steam Deck, ...) ---
-if(NINTENDO_SWITCH)
-    set(PLATFORM_HOST_SRC src/backend/platform_switch.c)
-else()
-    set(PLATFORM_HOST_SRC src/backend/platform_host_default.c)
-endif()
+set(PLATFORM_BACKEND_SRC src/backend/platform_sdl3.c)
 
 # --- Biblioteca ---
 add_library(HAMOOPI_LIB STATIC
@@ -209,17 +215,21 @@ add_library(HAMOOPI_LIB STATIC
         src/game_loop/options.c
         src/game_loop/versus.c
         src/game_loop/edit.c
-        src/backend/platform_sdl2.c
+        ${PLATFORM_BACKEND_SRC}
         ${PLATFORM_HOST_SRC}
         src/backend/minini/minIni.c
 )
 
 target_include_directories(HAMOOPI_LIB PRIVATE
-        ${SDL2_INCLUDE_DIRS}
-        ${SDL2_IMAGE_INCLUDE_DIRS}
-        ${SDL2_MIXER_INCLUDE_DIRS}
-        ${SDL2_TTF_INCLUDE_DIRS}
         ${CMAKE_SOURCE_DIR}/src/backend/minini
+)
+
+# Satellites first: with static archives SDL3 must come after its users.
+target_link_libraries(HAMOOPI_LIB PUBLIC
+        SDL3_image::SDL3_image
+        SDL3_mixer::SDL3_mixer
+        SDL3_ttf::SDL3_ttf
+        SDL3::SDL3
 )
 
 if(NINTENDO_SWITCH)
@@ -227,7 +237,6 @@ if(NINTENDO_SWITCH)
             ${LIBNX}/include
             ${PORTLIBS}/include
     )
-    target_compile_options(HAMOOPI_LIB PRIVATE ${SDL2_CFLAGS_OTHER})
 endif()
 
 # --- Executável ---
@@ -258,29 +267,23 @@ endif()
 
 if(NINTENDO_SWITCH)
     target_include_directories(HAMOOPI PRIVATE
-            ${SDL2_INCLUDE_DIRS}
-            ${SDL2_IMAGE_INCLUDE_DIRS}
-            ${SDL2_MIXER_INCLUDE_DIRS}
-            ${SDL2_TTF_INCLUDE_DIRS}
             ${LIBNX}/include
             ${PORTLIBS}/include
             ${CMAKE_SOURCE_DIR}/src/backend/minini
     )
-    target_compile_options(HAMOOPI PRIVATE ${SDL2_CFLAGS_OTHER})
     target_link_directories(HAMOOPI PRIVATE
-            ${SDL2_LIBRARY_DIRS}
-            ${SDL2_IMAGE_LIBRARY_DIRS}
-            ${SDL2_MIXER_LIBRARY_DIRS}
-            ${SDL2_TTF_LIBRARY_DIRS}
             ${PORTLIBS}/lib
             ${LIBNX}/lib
     )
     target_link_libraries(HAMOOPI
             HAMOOPI_LIB
-            ${SDL2_TTF_LIBRARIES}
-            ${SDL2_MIXER_LIBRARIES}
-            ${SDL2_IMAGE_LIBRARIES}
-            ${SDL2_LIBRARIES}
+            png_static
+            zlibstatic
+            EGL
+            GLESv2
+            glapi
+            drm_nouveau
+            stdc++
             nx
             m
     )
@@ -290,7 +293,6 @@ if(NINTENDO_SWITCH)
             APP_AUTHOR "HAMOOPI"
             APP_VERSION "1.0.0"
             ROMFS "${SWITCH_ROMFS_DIR}"
-            LINK_FLAGS "-specs=${LIBNX}/switch.specs"
     )
     add_nro_target(HAMOOPI)
 
@@ -298,15 +300,10 @@ if(NINTENDO_SWITCH)
 else()
     target_link_libraries(HAMOOPI
             HAMOOPI_LIB
-            SDL2::SDL2-static
-            SDL2_image::SDL2_image-static
-            SDL2_mixer::SDL2_mixer-static
-            SDL2_ttf::SDL2_ttf-static
             png_static
             zlibstatic
     )
 
-    # --- Steam Deck: runtime-safe link + RPATH ---
     if(STEAMDECK)
         target_link_libraries(HAMOOPI
                 m
@@ -327,12 +324,7 @@ else()
         )
     endif()
 
-    # --- Includes ---
     target_include_directories(HAMOOPI PRIVATE
-            ${SDL2_INCLUDE_DIRS}
-            ${SDL2_IMAGE_INCLUDE_DIRS}
-            ${SDL2_MIXER_INCLUDE_DIRS}
-            ${SDL2_TTF_INCLUDE_DIRS}
             ${CMAKE_SOURCE_DIR}/src/backend/minini
     )
 
