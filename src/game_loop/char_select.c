@@ -711,12 +711,12 @@ void GameLoop_SelectCharMode()
     static BITMAP *p1_2x_src = NULL;
     static BITMAP *p2_2x_src = NULL;
     //P1
-    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, &p1_2x_src);
+    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, P1BIGDisplay, &p1_2x_src);
     draw_sprite(bufferx, P1BIGDisplay2x, 5, 140);
     //P2
     if (strcmp(ChoiceP2, "-P2CPU-") != 0) {
         ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
-        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, &p2_2x_src);
+        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, P2BIGDisplay, &p2_2x_src);
         draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     }
     //nomes

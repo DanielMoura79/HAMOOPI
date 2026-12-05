@@ -57,10 +57,10 @@ void GameLoop_TelaDeVersus() {
     //bg
     draw_sprite(bufferx, VS_SCREEN, 0, 0);
     //P1 / P2 portraits (pre-scaled 256 caches)
-    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, &p1_2x_src);
+    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, P1BIGDisplay, &p1_2x_src);
     draw_sprite(bufferx, P1BIGDisplay2x, 5, 140);
     ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
-    ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, &p2_2x_src);
+    ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, P2BIGDisplay, &p2_2x_src);
     draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     //VS
     draw_sprite(bufferx, vs_icon, 195, 20);
