@@ -4,9 +4,12 @@ GID := $(shell id -g)
 DOCKER_IMAGE := registry.gitlab.com/doragasu/docker-sgdk:v$(SGDK_VERSION)
 ROOT := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 
-.PHONY: compile clean
+.PHONY: compile pack clean
 
-compile:
+pack:
+	python3 "$(ROOT)/tools/pack_state.py" RyuSSF2T 100
+
+compile: pack
 	docker run --rm --user $(UID):$(GID) -v "$(ROOT)":/workdir -w /workdir $(DOCKER_IMAGE)
 
 clean:
