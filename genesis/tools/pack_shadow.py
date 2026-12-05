@@ -58,7 +58,7 @@ def squash(state, box):
     return sheet_w, tile_h, visuals, sheet
 
 
-def pack(char_name, states):
+def pack(char_name, states, stem="shadow"):
     folder = pack_state.CHARS / char_name
     loaded = [pack_state.load_state(folder, state) for state in states]
     palette = [(0, 0, 0)] * 16
@@ -73,7 +73,7 @@ def pack(char_name, states):
     for state in loaded:
         box = pack_state.cell_box(state)
         sheet_w, tile_h, visuals, sheet = squash(state, box)
-        name = f"shadow_{state['state']}"
+        name = f"{stem}_sh_{state['state']}" if stem != "shadow" else f"shadow_{state['state']}"
         pack_state.write_indexed(gfx / f"{name}.png", sheet_w, tile_h, sheet, palette)
         res_lines.append(
             f'SPRITE {name} "gfx/{name}.png" {box["cell_w"] // 8} {tile_h // 8} NONE 0\n'
@@ -90,6 +90,41 @@ def pack(char_name, states):
             )
         )
         print(f"shadow {state['state']}: {len(visuals)} frames, {box['cell_w']}x{tile_h}, visual {max(visuals)}")
+
+    if stem != "shadow":
+        (pack_state.OUT_RES / f"{stem}_shadow.res").write_text("".join(res_lines))
+        guard = stem.upper()
+        (pack_state.OUT_INC / f"{stem}_shadow_moves.h").write_text(
+            f"#ifndef {guard}_SHADOW_MOVES_H\n"
+            f"#define {guard}_SHADOW_MOVES_H\n"
+            "\n"
+            "#include \"shadow_moves.h\"\n"
+            "\n"
+            f"const ShadowMove *{stem}_shadow_move(u16 state);\n"
+            "\n"
+            "#endif\n"
+        )
+        (pack_state.ROOT / "genesis" / "src" / f"{stem}_shadow_moves.c").write_text(
+            f"#include \"{stem}_shadow_moves.h\"\n"
+            f"#include \"{stem}_shadow.h\"\n"
+            "\n"
+            + "".join(visual_lines)
+            + f"\nstatic const ShadowMove {stem}_shadow_moves[] = {{\n"
+            + "".join(table_lines)
+            + "};\n"
+            "\n"
+            f"const ShadowMove *{stem}_shadow_move(u16 state) {{\n"
+            "    u16 i;\n"
+            f"    u16 count = sizeof {stem}_shadow_moves / sizeof {stem}_shadow_moves[0];\n"
+            "    for (i = 0; i < count; i++) {\n"
+            f"        if ({stem}_shadow_moves[i].state == state) {{\n"
+            f"            return &{stem}_shadow_moves[i];\n"
+            "        }\n"
+            "    }\n"
+            "    return 0;\n"
+            "}\n"
+        )
+        return
 
     (pack_state.OUT_RES / "shadow.res").write_text("".join(res_lines))
     (pack_state.OUT_INC / "shadow_pal.h").write_text(
@@ -143,6 +178,11 @@ def pack(char_name, states):
 
 
 if __name__ == "__main__":
-    character = sys.argv[1] if len(sys.argv) > 1 else "RyuSSF2T"
-    names = tokens(sys.argv[2:]) if len(sys.argv) > 2 else ["100"]
-    pack(character, names)
+    args = sys.argv[1:]
+    stem = "shadow"
+    if args and args[0] == "--stem":
+        stem = args[1]
+        args = args[2:]
+    character = args[0] if args else "RyuSSF2T"
+    names = tokens(args[1:]) if len(args) > 1 else ["100"]
+    pack(character, names, stem)

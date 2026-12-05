@@ -7,10 +7,13 @@
 #define STAGE_W 512
 
 #include "ryu_moves.h"
+#include "ryu_boxes.h"
 
 typedef struct Fighter {
     Sprite *sprite;
     Sprite *shadow;
+    /* 0 is CharTemplate. 1 is the packed RyuSSF2T moveset. */
+    u8 kind;
     const RyuMove *move;
     u16 state;
     u16 frame;
@@ -55,6 +58,8 @@ typedef struct Fighter {
 } Fighter;
 
 void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow, s16 x, s8 lado, SoundPCMChannel channel);
+const RyuMove *fighter_move(u8 kind, u16 id);
+const RyuBox *fighter_box(const Fighter *fighter, u16 state, u8 frame);
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over);
 /* Zoom is off. play.c cancels the step once the fighters are more than 250 apart. */
 void fighter_limit_gap(Fighter *fighter, s16 other_x);

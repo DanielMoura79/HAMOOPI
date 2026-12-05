@@ -133,6 +133,103 @@ def tenth(text):
     return int(round(float(text) * 10))
 
 
+def load_frame(path):
+    """RGBA, RGB, or indexed PNG. Index 0 is transparent when tRNS is absent."""
+    data = Path(path).read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit(f"{path} is not a PNG")
+    pos = 8
+    width = height = bit_depth = color_type = None
+    plte = None
+    trns = b""
+    idat = b""
+    while pos < len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        tag = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if tag == b"IHDR":
+            width, height, bit_depth, color_type = struct.unpack(">IIBB", chunk[:10])
+        elif tag == b"PLTE":
+            plte = [tuple(chunk[i:i + 3]) for i in range(0, len(chunk), 3)]
+        elif tag == b"tRNS":
+            trns = chunk
+        elif tag == b"IDAT":
+            idat += chunk
+        elif tag == b"IEND":
+            break
+    if color_type not in (2, 3, 6) or bit_depth not in (1, 2, 4, 8):
+        raise SystemExit(f"{path} is an unsupported PNG ({bit_depth}-bit type {color_type})")
+    raw = zlib.decompress(idat)
+    if color_type == 3:
+        channels = 1
+        stride = (width * bit_depth + 7) // 8
+    elif color_type == 2:
+        channels = 3
+        stride = width * 3
+    else:
+        channels = 4
+        stride = width * 4
+    rows = []
+    index = 0
+    prev = bytearray(stride)
+    for _y in range(height):
+        filt = raw[index]
+        index += 1
+        row = bytearray(raw[index:index + stride])
+        index += stride
+        if filt == 1:
+            for x in range(stride):
+                left = row[x - channels] if x >= channels else 0
+                row[x] = (row[x] + left) & 255
+        elif filt == 2:
+            for x in range(stride):
+                row[x] = (row[x] + prev[x]) & 255
+        elif filt == 3:
+            for x in range(stride):
+                left = row[x - channels] if x >= channels else 0
+                row[x] = (row[x] + ((left + prev[x]) // 2)) & 255
+        elif filt == 4:
+            for x in range(stride):
+                a = row[x - channels] if x >= channels else 0
+                b = prev[x]
+                c = prev[x - channels] if x >= channels else 0
+                row[x] = (row[x] + paeth(a, b, c)) & 255
+        elif filt != 0:
+            raise SystemExit(f"unsupported PNG filter {filt} in {path}")
+        rows.append(row)
+        prev = row
+    pixels = []
+    if color_type == 3:
+        for row in rows:
+            for x in range(width):
+                if bit_depth == 8:
+                    idx = row[x]
+                elif bit_depth == 4:
+                    byte = row[x // 2]
+                    idx = (byte >> 4) if x % 2 == 0 else (byte & 15)
+                elif bit_depth == 2:
+                    byte = row[x // 4]
+                    idx = (byte >> (6 - 2 * (x % 4))) & 3
+                else:
+                    byte = row[x // 8]
+                    idx = (byte >> (7 - (x % 8))) & 1
+                alpha = trns[idx] if idx < len(trns) else (0 if idx == 0 else 255)
+                r, g, b = plte[idx]
+                pixels.append((r, g, b, alpha))
+    elif color_type == 2:
+        for row in rows:
+            for x in range(width):
+                r, g, b = row[x * 3:x * 3 + 3]
+                alpha = 0 if (r, g, b) == (255, 0, 255) else 255
+                pixels.append((r, g, b, alpha))
+    else:
+        for row in rows:
+            for x in range(width):
+                pixels.append(tuple(row[x * 4:x * 4 + 4]))
+    return width, height, pixels
+
+
 def load_state(folder, state):
     ini = parse_section(folder / "char.ini", state)
     frames = []
@@ -141,11 +238,7 @@ def load_state(folder, state):
         path = folder / f"{state}_{index:02d}.png"
         if not path.exists():
             break
-        width, height, rows = load_rgba(path)
-        pixels = []
-        for row in rows:
-            for x in range(width):
-                pixels.append(tuple(row[x * 4:x * 4 + 4]))
+        width, height, pixels = load_frame(path)
         frames.append((width, height, pixels))
         index += 1
     if not frames:
@@ -229,7 +322,7 @@ def box_fields(section, prefix):
     return [section[key] for key in keys]
 
 
-def write_boxes(folder, loaded):
+def write_boxes(folder, loaded, stem="ryu"):
     sections = parse_chbox(folder / "chbox.ini")
     rows = []
     for state in loaded:
@@ -249,44 +342,75 @@ def write_boxes(folder, loaded):
                     ux1=hurt_vals[0], uy1=hurt_vals[1], ux2=hurt_vals[2], uy2=hurt_vals[3],
                 )
             )
-    (OUT_INC / "ryu_boxes.h").write_text(
-        "#ifndef RYU_BOXES_H\n"
-        "#define RYU_BOXES_H\n"
+    if stem == "ryu":
+        (OUT_INC / "ryu_boxes.h").write_text(
+            "#ifndef RYU_BOXES_H\n"
+            "#define RYU_BOXES_H\n"
+            "\n"
+            "#include <genesis.h>\n"
+            "\n"
+            "typedef struct {\n"
+            "    u16 state;\n"
+            "    u8 frame;\n"
+            "    u8 hit_on;\n"
+            "    u8 hurt_on;\n"
+            "    s16 hx1;\n"
+            "    s16 hy1;\n"
+            "    s16 hx2;\n"
+            "    s16 hy2;\n"
+            "    s16 ux1;\n"
+            "    s16 uy1;\n"
+            "    s16 ux2;\n"
+            "    s16 uy2;\n"
+            "} RyuBox;\n"
+            "\n"
+            "const RyuBox *ryu_box(u16 state, u8 frame);\n"
+            "\n"
+            "#endif\n"
+        )
+        (ROOT / "genesis" / "src" / "ryu_boxes.c").write_text(
+            "#include \"ryu_boxes.h\"\n"
+            "\n"
+            "static const RyuBox ryu_boxes[] = {\n"
+            + "".join(rows)
+            + "};\n"
+            "\n"
+            "const RyuBox *ryu_box(u16 state, u8 frame) {\n"
+            "    u16 i;\n"
+            "    u16 count = sizeof ryu_boxes / sizeof ryu_boxes[0];\n"
+            "    for (i = 0; i < count; i++) {\n"
+            "        if (ryu_boxes[i].state == state && ryu_boxes[i].frame == frame) {\n"
+            "            return &ryu_boxes[i];\n"
+            "        }\n"
+            "    }\n"
+            "    return 0;\n"
+            "}\n"
+        )
+        return
+    guard = stem.upper()
+    (OUT_INC / f"{stem}_boxes.h").write_text(
+        f"#ifndef {guard}_BOXES_H\n"
+        f"#define {guard}_BOXES_H\n"
         "\n"
-        "#include <genesis.h>\n"
+        "#include \"ryu_boxes.h\"\n"
         "\n"
-        "typedef struct {\n"
-        "    u16 state;\n"
-        "    u8 frame;\n"
-        "    u8 hit_on;\n"
-        "    u8 hurt_on;\n"
-        "    s16 hx1;\n"
-        "    s16 hy1;\n"
-        "    s16 hx2;\n"
-        "    s16 hy2;\n"
-        "    s16 ux1;\n"
-        "    s16 uy1;\n"
-        "    s16 ux2;\n"
-        "    s16 uy2;\n"
-        "} RyuBox;\n"
-        "\n"
-        "const RyuBox *ryu_box(u16 state, u8 frame);\n"
+        f"const RyuBox *{stem}_box(u16 state, u8 frame);\n"
         "\n"
         "#endif\n"
     )
-    (ROOT / "genesis" / "src" / "ryu_boxes.c").write_text(
-        "#include \"ryu_boxes.h\"\n"
+    (ROOT / "genesis" / "src" / f"{stem}_boxes.c").write_text(
+        f"#include \"{stem}_boxes.h\"\n"
         "\n"
-        "static const RyuBox ryu_boxes[] = {\n"
+        f"static const RyuBox {stem}_boxes[] = {{\n"
         + "".join(rows)
         + "};\n"
         "\n"
-        "const RyuBox *ryu_box(u16 state, u8 frame) {\n"
+        f"const RyuBox *{stem}_box(u16 state, u8 frame) {{\n"
         "    u16 i;\n"
-        "    u16 count = sizeof ryu_boxes / sizeof ryu_boxes[0];\n"
+        f"    u16 count = sizeof {stem}_boxes / sizeof {stem}_boxes[0];\n"
         "    for (i = 0; i < count; i++) {\n"
-        "        if (ryu_boxes[i].state == state && ryu_boxes[i].frame == frame) {\n"
-        "            return &ryu_boxes[i];\n"
+        f"        if ({stem}_boxes[i].state == state && {stem}_boxes[i].frame == frame) {{\n"
+        f"            return &{stem}_boxes[i];\n"
         "        }\n"
         "    }\n"
         "    return 0;\n"
@@ -313,7 +437,7 @@ def own_palette(state):
     return palette, {rgb: i + 1 for i, rgb in enumerate(colors)}
 
 
-def pack(char_name, states):
+def pack(char_name, states, stem="ryu"):
     folder = CHARS / char_name
     own = set()
     names = []
@@ -360,7 +484,7 @@ def pack(char_name, states):
         if state["state"] in own:
             sheet_palette, sheet_index = own_palette(state)
         sheet_w, sheet = paint(state, box, sheet_index)
-        name = f"ryu_{state['state']}"
+        name = f"{stem}_{state['state']}"
         write_indexed(gfx / f"{name}.png", sheet_w, box["cell_h"], sheet, sheet_palette)
         tiles_w = box["cell_w"] // 8
         tiles_h = box["cell_h"] // 8
@@ -382,48 +506,96 @@ def pack(char_name, states):
         )
         print(f"{char_name} {state['state']}: {len(state['frames'])} frames, {box['cell_w']}x{box['cell_h']}, {len(sheet_index)} colors")
 
-    (OUT_RES / "ryu.res").write_text("".join(res_lines))
-    stale = OUT_INC / "ryu_100.h"
-    if stale.exists():
-        stale.unlink()
-    (OUT_INC / "ryu_moves.h").write_text(
-        "#ifndef RYU_MOVES_H\n"
-        "#define RYU_MOVES_H\n"
+    face = folder / "000_01.png"
+    if stem != "ryu" and face.exists():
+        fw, fh, pixels = load_frame(face)
+        cell = 16
+        sheet = bytearray(cell * cell)
+        for y in range(cell):
+            sy = y * fh // cell
+            for x in range(cell):
+                sx = x * fw // cell
+                pixel = pixels[sy * fw + sx]
+                if not opaque(pixel):
+                    continue
+                rgb = pixel[:3]
+                if rgb in color_index:
+                    sheet[y * cell + x] = color_index[rgb]
+        write_indexed(gfx / f"{stem}_face.png", cell, cell, sheet, palette)
+        res_lines.append(f'SPRITE {stem}_face "gfx/{stem}_face.png" 2 2 NONE 0\n')
+
+    (OUT_RES / f"{stem}.res").write_text("".join(res_lines))
+    if stem == "ryu":
+        stale = OUT_INC / "ryu_100.h"
+        if stale.exists():
+            stale.unlink()
+        (OUT_INC / "ryu_moves.h").write_text(
+            "#ifndef RYU_MOVES_H\n"
+            "#define RYU_MOVES_H\n"
+            "\n"
+            "#include <genesis.h>\n"
+            "\n"
+            "typedef struct {\n"
+            "    u16 state;\n"
+            "    u8 frames;\n"
+            "    u16 anchor_x;\n"
+            "    u16 anchor_y;\n"
+            "    u16 cell_w;\n"
+            "    s16 hspeed;\n"
+            "    s16 vspeed_tenth;\n"
+            "    u16 gravity_tenth;\n"
+            "    const u8 *time;\n"
+            "    const SpriteDefinition *sprite;\n"
+            "} RyuMove;\n"
+            "\n"
+            "extern const RyuMove ryu_moves[];\n"
+            "extern const u16 ryu_move_count;\n"
+            "\n"
+            "#endif\n"
+        )
+        (ROOT / "genesis" / "src" / "ryu_moves.c").write_text(
+            "#include \"ryu_moves.h\"\n"
+            "#include \"ryu.h\"\n"
+            "\n"
+            + "".join(time_lines)
+            + "\nconst RyuMove ryu_moves[] = {\n"
+            + "".join(table_lines)
+            + "};\n"
+            "const u16 ryu_move_count = sizeof ryu_moves / sizeof ryu_moves[0];\n"
+        )
+        write_boxes(folder, loaded)
+        return
+    guard = stem.upper()
+    (OUT_INC / f"{stem}_moves.h").write_text(
+        f"#ifndef {guard}_MOVES_H\n"
+        f"#define {guard}_MOVES_H\n"
         "\n"
-        "#include <genesis.h>\n"
+        "#include \"ryu_moves.h\"\n"
         "\n"
-        "typedef struct {\n"
-        "    u16 state;\n"
-        "    u8 frames;\n"
-        "    u16 anchor_x;\n"
-        "    u16 anchor_y;\n"
-        "    u16 cell_w;\n"
-        "    s16 hspeed;\n"
-        "    s16 vspeed_tenth;\n"
-        "    u16 gravity_tenth;\n"
-        "    const u8 *time;\n"
-        "    const SpriteDefinition *sprite;\n"
-        "} RyuMove;\n"
-        "\n"
-        "extern const RyuMove ryu_moves[];\n"
-        "extern const u16 ryu_move_count;\n"
+        f"extern const RyuMove {stem}_moves[];\n"
+        f"extern const u16 {stem}_move_count;\n"
         "\n"
         "#endif\n"
     )
-    (ROOT / "genesis" / "src" / "ryu_moves.c").write_text(
-        "#include \"ryu_moves.h\"\n"
-        "#include \"ryu.h\"\n"
+    (ROOT / "genesis" / "src" / f"{stem}_moves.c").write_text(
+        f"#include \"{stem}_moves.h\"\n"
+        f"#include \"{stem}.h\"\n"
         "\n"
         + "".join(time_lines)
-        + "\nconst RyuMove ryu_moves[] = {\n"
+        + f"\nconst RyuMove {stem}_moves[] = {{\n"
         + "".join(table_lines)
         + "};\n"
-        "const u16 ryu_move_count = sizeof ryu_moves / sizeof ryu_moves[0];\n"
+        f"const u16 {stem}_move_count = sizeof {stem}_moves / sizeof {stem}_moves[0];\n"
     )
-    write_boxes(folder, loaded)
+    write_boxes(folder, loaded, stem)
 
 
 if __name__ == "__main__":
-    character = sys.argv[1] if len(sys.argv) > 1 else "RyuSSF2T"
-    states = sys.argv[2:] if len(sys.argv) > 2 else ["100"]
-    pack(character, states)
+    args = sys.argv[1:]
+    stem = "ryu"
+    if args and args[0] == "--stem":
+        stem = args[1]
+        args = args[2:]
+    character = args[0] if args else "RyuSSF2T"
+    states = args[1:] if len(args) > 1 else ["100"]
+    pack(character, states, stem)

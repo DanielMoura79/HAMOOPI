@@ -66,7 +66,7 @@ static void draw_side(u16 row, u16 slot, u16 locked) {
     VDP_drawText(line, 2, row);
 }
 
-void select_run(char *name_a, char *name_b) {
+void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b) {
     Sprite *face[ROSTER];
     u16 slot_a = 0;
     u16 slot_b = ROSTER - 1;
@@ -157,5 +157,7 @@ void select_run(char *name_a, char *name_b) {
 
     copy_name(name_a, roster_name[slot_a]);
     copy_name(name_b, roster_name[slot_b]);
+    *picked_a = slot_a;
+    *picked_b = slot_b;
     SPR_end();
 }

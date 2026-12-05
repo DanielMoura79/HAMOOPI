@@ -21,6 +21,7 @@
 #include "splash_end.h"
 #include "splash_win.h"
 #include "stage.h"
+#include "tpl.h"
 #include "../../src/modules/round.h"
 
 #define BAR_PX 120
@@ -551,6 +552,12 @@ static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_
 /* char.ini Info Name. Desktop draws it at (48, 25) and right-aligned at x 592. */
 static char picked_a[16];
 static char picked_b[16];
+static u16 picked_slot_a;
+static u16 picked_slot_b;
+
+static u8 picked_kind(u16 slot) {
+    return slot == 0 ? 0 : 1;
+}
 
 static void draw_one_name(const char *name, int from_right) {
     char shown[13];
@@ -589,15 +596,18 @@ int main(bool hard) {
     Sprite *marks[4];
     static const s16 pip_x[4] = { 2, 23, 297, 276 };
     u16 pip_i;
-    const RyuMove *idle = &ryu_moves[0];
-    const RyuMove *shot = &ryu_moves[0];
-    u16 move_i;
+    const RyuMove *idle_a;
+    const RyuMove *idle_b;
+    const RyuMove *shot;
+    u8 kind_a;
+    u8 kind_b;
+    u16 ball_pal;
     u16 bar_base;
     u16 joy1;
     u16 joy2;
 
     (void)hard;
-    select_run(picked_a, picked_b);
+    select_run(picked_a, picked_b, &picked_slot_a, &picked_slot_b);
 
     SYS_disableInts();
     VDP_init();
@@ -639,13 +649,20 @@ int main(bool hard) {
     round_mark = SPR_addSprite(&splash_round1, 96, 44, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
     SPR_setVisibility(round_mark, HIDDEN);
     round_shown = 1;
-    for (move_i = 0; move_i < ryu_move_count; move_i++) {
-        if (ryu_moves[move_i].state == 701) {
-            shot = &ryu_moves[move_i];
-        }
+    kind_a = picked_kind(picked_slot_a);
+    kind_b = picked_kind(picked_slot_b);
+    idle_a = fighter_move(kind_a, 100);
+    idle_b = fighter_move(kind_b, 100);
+    shot = fighter_move(1, 701);
+    /* The HUD stays on the Ryu palette. Char Template uses palette 3. */
+    PAL_setPalette(PAL2, fighter_move(1, 100)->sprite->palette->data, DMA);
+    if (kind_a == 0 || kind_b == 0) {
+        PAL_setPalette(PAL3, fighter_move(0, 100)->sprite->palette->data, DMA);
+        ball_pal = PAL2;
+    } else {
+        PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
+        ball_pal = PAL3;
     }
-    PAL_setPalette(PAL2, idle->sprite->palette->data, DMA);
-    PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
     PAL_getColors(0, fade_pal, 64);
     PAL_setColors(0, fade_black, 64, CPU);
     /* Win marks sit on the rings. Added first so both sit in front of the fight. */
@@ -671,8 +688,10 @@ int main(bool hard) {
     frame2 = SPR_addSprite(&bar_sp, 240, 200, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
     SPR_setHFlip(frame2, TRUE);
     /* Portraits. Desktop draws them at (5, 5) and (602, 5). */
-    SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_addSprite(kind_a == 0 ? &tpl_face : &portrait, 2, 2,
+                  TILE_ATTR(kind_a == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
+    face2 = SPR_addSprite(kind_b == 0 ? &tpl_face : &portrait, 301, 2,
+                          TILE_ATTR(kind_b == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
     SPR_setHFlip(face2, TRUE);
     /* Life-bar wings. Desktop draws spr_bg_bar centered at y 0. The clock owns the middle.
      * y 2 puts the slot around the row-1 fill. At y 0 the color hung below the frame. */
@@ -704,13 +723,15 @@ int main(bool hard) {
     k1 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     k2 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     hit_spark_init(k1, k2);
-    s1 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    s2 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
-    b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
+    s1 = SPR_addSprite(idle_a->sprite, 0, 0, TILE_ATTR(kind_a == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
+    s2 = SPR_addSprite(idle_b->sprite, 0, 0, TILE_ATTR(kind_b == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
+    b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(ball_pal, FALSE, FALSE, FALSE));
+    b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(ball_pal, FALSE, FALSE, FALSE));
     /* Added last so the shadows sit behind the fighters. */
     h1 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     h2 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+    p1.kind = kind_a;
+    p2.kind = kind_b;
     fighter_init(&p1, s1, b1, h1, (STAGE_W / 2) - 80, 1, SOUND_PCM_CH1);
     fighter_init(&p2, s2, b2, h2, (STAGE_W / 2) + 80, -1, SOUND_PCM_CH2);
     center_camera(&p1, &p2);

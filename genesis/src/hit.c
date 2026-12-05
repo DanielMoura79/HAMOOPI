@@ -65,7 +65,7 @@ static int strike(Fighter *attacker, int attacker_id, Fighter *defender, int def
     int hi;
     s16 feet_y;
 
-    local = ryu_box(attacker->state, (u8)attacker->frame);
+    local = fighter_box(attacker, attacker->state, (u8)attacker->frame);
     fill_box(&hit_local,
              local && local->hit_on,
              chbox_mark(attacker_id),
@@ -73,7 +73,7 @@ static int strike(Fighter *attacker, int attacker_id, Fighter *defender, int def
              local ? local->hy1 : 0,
              local ? local->hx2 : 0,
              local ? local->hy2 : 0);
-    local = ryu_box(defender->state, (u8)defender->frame);
+    local = fighter_box(defender, defender->state, (u8)defender->frame);
     fill_box(&hurt_local,
              local && local->hurt_on,
              chbox_mark(defender_id),
@@ -113,8 +113,8 @@ static int bodies_touch(Fighter *p1, Fighter *p2) {
     if (ko) {
         return 0;
     }
-    box_a = ryu_box(p1->state, (u8)p1->frame);
-    box_b = ryu_box(p2->state, (u8)p2->frame);
+    box_a = fighter_box(p1, p1->state, (u8)p1->frame);
+    box_b = fighter_box(p2, p2->state, (u8)p2->frame);
     fill_box(&local_a,
              box_a && box_a->hurt_on,
              CHBOX_MARK_P1,
@@ -206,7 +206,7 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     /* A KO holds the previous picture. The pose and the sample wait for hit_finish_ko. */
     play_or_hold_hit(attacker, tier, defender->energy == 0);
     spawn_at(attacker->x, (s16)(attacker->y_tenth / 10), attacker->lado,
-             ryu_box(attacker->state, (u8)attacker->frame), tier);
+             fighter_box(attacker, attacker->state, (u8)attacker->frame), tier);
     if (defender->energy != 0 && falling) {
         fighter_fall(defender);
     }
@@ -238,7 +238,7 @@ static int ball_touch(Fighter *attacker, Fighter *defender, int defender_id) {
              local ? local->hy1 : 0,
              local ? local->hx2 : 0,
              local ? local->hy2 : 0);
-    local = ryu_box(defender->state, (u8)defender->frame);
+    local = fighter_box(defender, defender->state, (u8)defender->frame);
     fill_box(&hurt_local,
              local && local->hurt_on,
              chbox_mark(defender_id),
