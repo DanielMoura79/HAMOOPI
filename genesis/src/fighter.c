@@ -20,6 +20,7 @@ static const u16 next_state[][2] = {
         {604, 300},
         {605, 320},
         {501, 100},
+        {504, 200},
         {552, 100},
         {606, 100},
         {607, 100},
@@ -296,6 +297,12 @@ void fighter_hurt(Fighter *fighter) {
         return;
     }
     if (fighter->state == 550 || fighter->state == 551 || fighter->state == 552) {
+        return;
+    }
+    /* Crouch, the low jab, the crouch turn, and a second hit stay low. */
+    if (fighter->state == 200 || fighter->state == 201 || fighter->state == 601
+        || fighter->state == 608 || fighter->state == 504) {
+        enter(fighter, 504);
         return;
     }
     enter(fighter, 501);
