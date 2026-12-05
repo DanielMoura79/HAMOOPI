@@ -1,0 +1,20 @@
+# WebAssembly build environment for HAMOOPI (Emscripten).
+# SDL3, SDL3_image, SDL3_mixer and SDL3_ttf are built from source by CMake.
+#
+# Build:
+#   docker build -f Dockerfile.wasm -t hamoopi-wasm .
+#   docker run --rm -v "$PWD":/src -w /src hamoopi-wasm
+#
+# Run (browsers refuse to load .wasm/.data from file://):
+#   python3 -m http.server -d build-wasm 8080
+#   open http://localhost:8080/HAMOOPI.html
+
+FROM emscripten/emsdk:latest
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends git cmake make && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+
+CMD ["bash", "-lc", "emcmake cmake -B build-wasm -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=Release && cmake --build build-wasm --parallel && ls -la build-wasm/HAMOOPI.html build-wasm/HAMOOPI.js build-wasm/HAMOOPI.wasm build-wasm/HAMOOPI.data"]
