@@ -53,7 +53,7 @@ void fighter_place(Fighter *fighter);
 /* 0 is not an attack. 1, 2 and 3 are light, medium and strong. */
 u16 fighter_attack_tier(u16 state);
 void fighter_play_hit(u16 tier, SoundPCMChannel channel);
-void fighter_hurt(Fighter *fighter, u16 tier);
+void fighter_hurt(Fighter *fighter, u16 tier, u16 attacker_state);
 void fighter_fall(Fighter *fighter);
 void fighter_ko(Fighter *fighter);
 void fighter_separate(Fighter *p1, Fighter *p2);

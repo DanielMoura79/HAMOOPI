@@ -44,6 +44,9 @@ static const u8 ryu_504_time[] = { 10 };
 static const u8 ryu_505_time[] = { 4, 8 };
 static const u8 ryu_506_time[] = { 5, 4, 8 };
 static const u8 ryu_507_time[] = { 5, 7, 255 };
+static const u8 ryu_511_time[] = { 8 };
+static const u8 ryu_512_time[] = { 6, 8 };
+static const u8 ryu_513_time[] = { 3, 4, 4, 9 };
 static const u8 ryu_550_time[] = { 5, 7, 255 };
 static const u8 ryu_551_time[] = { 4, 4 };
 static const u8 ryu_552_time[] = { 5, 4, 5, 5, 4 };
@@ -106,6 +109,9 @@ const RyuMove ryu_moves[] = {
     { 505, 2, 42, 66, 72, 0, 0, 0, ryu_505_time, &ryu_505 },
     { 506, 3, 44, 70, 80, 0, 0, 0, ryu_506_time, &ryu_506 },
     { 507, 3, 58, 108, 128, 0, 0, 0, ryu_507_time, &ryu_507 },
+    { 511, 1, 29, 85, 64, 0, 0, 0, ryu_511_time, &ryu_511 },
+    { 512, 2, 30, 85, 72, 0, 0, 0, ryu_512_time, &ryu_512 },
+    { 513, 4, 41, 90, 88, 0, 0, 0, ryu_513_time, &ryu_513 },
     { 550, 3, 58, 108, 128, 0, 0, 0, ryu_550_time, &ryu_550 },
     { 551, 2, 56, 48, 128, 0, 0, 0, ryu_551_time, &ryu_551 },
     { 552, 5, 47, 116, 96, 0, 0, 0, ryu_552_time, &ryu_552 },

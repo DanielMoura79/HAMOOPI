@@ -176,7 +176,7 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     } else if (falling) {
         fighter_fall(defender);
     } else {
-        fighter_hurt(defender, tier);
+        fighter_hurt(defender, tier, attacker->state);
     }
     defender->knock_hspeed = (s16)(knock * attacker->lado);
     defender->knock_armed = 1;
@@ -248,7 +248,7 @@ static void apply_ball(Fighter *attacker, Fighter *defender) {
     if (defender->energy == 0) {
         fighter_ko(defender);
     } else {
-        fighter_hurt(defender, tier);
+        fighter_hurt(defender, tier, 0);
     }
     defender->knock_hspeed = (s16)(knock * attacker->ball_lado);
     defender->knock_armed = 1;

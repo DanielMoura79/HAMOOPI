@@ -41,6 +41,9 @@ SPRITE ryu_504 "gfx/ryu_504.png" 9 9 NONE 0
 SPRITE ryu_505 "gfx/ryu_505.png" 9 9 NONE 0
 SPRITE ryu_506 "gfx/ryu_506.png" 10 9 NONE 0
 SPRITE ryu_507 "gfx/ryu_507.png" 16 14 NONE 0
+SPRITE ryu_511 "gfx/ryu_511.png" 8 11 NONE 0
+SPRITE ryu_512 "gfx/ryu_512.png" 9 11 NONE 0
+SPRITE ryu_513 "gfx/ryu_513.png" 11 12 NONE 0
 SPRITE ryu_550 "gfx/ryu_550.png" 16 14 NONE 0
 SPRITE ryu_551 "gfx/ryu_551.png" 16 6 NONE 0
 SPRITE ryu_552 "gfx/ryu_552.png" 12 15 NONE 0

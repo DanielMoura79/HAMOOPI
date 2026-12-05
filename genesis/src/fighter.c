@@ -23,6 +23,7 @@ static const u16 next_state[][2] = {
         {604, 300},
         {605, 320},
         {501, 100}, {502, 100}, {503, 100},
+        {511, 100}, {512, 100}, {513, 100},
         {504, 200}, {505, 200}, {506, 200},
         {552, 100},
         {606, 100},
@@ -725,10 +726,18 @@ void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado
     place_ball(fighter);
 }
 
-void fighter_hurt(Fighter *fighter, u16 tier) {
+static int low_strike(u16 state) {
+    return state == 200 || state == 601 || state == 608 || (state >= 201 && state <= 206);
+}
+
+void fighter_hurt(Fighter *fighter, u16 tier, u16 attacker_state) {
     int low = fighter->state == 200 || fighter->state == 601 || fighter->state == 608
         || (fighter->state >= 201 && fighter->state <= 206)
         || (fighter->state >= 504 && fighter->state <= 506);
+    int hurting = fighter->state == 501 || fighter->state == 502 || fighter->state == 503
+        || fighter->state == 511 || fighter->state == 512 || fighter->state == 513;
+    int overhead = air_attack(attacker_state) || low_strike(attacker_state)
+        || attacker_state == 300 || attacker_state == 310 || attacker_state == 320;
     /* A hit in the jump, including an air attack, tumbles. A second hit knocks down. */
     if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || air_attack(fighter->state)) {
         enter(fighter, 507);
@@ -751,6 +760,19 @@ void fighter_hurt(Fighter *fighter, u16 tier) {
     }
     if (low) {
         enter(fighter, 504);
+        return;
+    }
+    /* A crouching or jumping strike on a standing fighter uses 511, 512 and 513. */
+    if (overhead && !hurting) {
+        if (tier == 2) {
+            enter(fighter, 512);
+            return;
+        }
+        if (tier == 3) {
+            enter(fighter, 513);
+            return;
+        }
+        enter(fighter, 511);
         return;
     }
     if (tier == 2) {
