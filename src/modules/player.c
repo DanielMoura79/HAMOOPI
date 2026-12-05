@@ -569,8 +569,8 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
     P[ind].IndexAnim = IndexAnim;
     P[ind].QtdeFrames = QtdeFrames;
 
-    if (ind == 1) { Draw_CHBoxes_P1(); }
-    if (ind == 2) { Draw_CHBoxes_P2(); }
+    if (ind == 1) { draw_chboxes_p1(); }
+    if (ind == 2) { draw_chboxes_p2(); }
 
     char P1_Caminho[99];
     if (ind == 1) {
@@ -708,7 +708,7 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
 // DESENHA HIT e COLISION BOXES -----------------------------------------------
 ///////////////////////////////////////////////////////////////////////////////
 
-// Draw_CHBoxes_P1(), Draw_CHBoxes_P2(), Draw_CHBoxes_ED(), Checar_Colisao(), and Aplicar_HIT() moved to hamoopi_collision.c
+// draw_chboxes_p1(), draw_chboxes_p2(), draw_chboxes_editor(), check_collision(), and apply_hit() moved to hamoopi_collision.c
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // CRIA NOVA FIREBALL ---------------------------------------------------------------------------------------------------------------------------

@@ -30,10 +30,10 @@ void debug_print_chboxes(BITMAP *dest, FONT *font, int player,
                          int x, int y, int color, int align_right,
                          int show_hit, int hit_color, const char *hit_label);
 
-void Checar_Colisao();
-void Aplicar_HIT();
-void Draw_CHBoxes_P1();
-void Draw_CHBoxes_P2();
-void Draw_CHBoxes_ED();
+void check_collision();
+void apply_hit();
+void draw_chboxes_p1();
+void draw_chboxes_p2();
+void draw_chboxes_editor();
 
 #endif // HAMOOPI_COLLISION_H

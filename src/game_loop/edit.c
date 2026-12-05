@@ -170,7 +170,7 @@ void GameLoop_EditMode() {
         }
 
         ED_load_charini();
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
         ED_CarregarDados = 0;
     }
 
@@ -182,7 +182,7 @@ void GameLoop_EditMode() {
             ED_DrawBlueMode = 1;
             ED_DrawRedMode = 0;
             ED_bt_Null = 1;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
         if (key_Mouse_L_status == 1 && mouse_x > 60 && mouse_x < 110 && mouse_y > 60 && mouse_y < 110) //Draw Hit Box
         {
@@ -191,7 +191,7 @@ void GameLoop_EditMode() {
             ED_DrawRedMode = 1;
             ED_DrawBlueMode = 0;
             ED_bt_Null = 1;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
         if (key_Mouse_L_status == 1 && mouse_x > 115 && mouse_x < 165 && mouse_y > 60 && mouse_y < 110) //Bt Null
         {
@@ -409,7 +409,7 @@ void GameLoop_EditMode() {
         ED_IndexAnim = 0;
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (key_Mouse_L_status == 1 && mouse_x > 37 && mouse_x < 66 && mouse_y > 172 && mouse_y < 202) //Prev L
@@ -419,7 +419,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim < 0) { ED_IndexAnim = ED_TotalFrames; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
     if (key_Mouse_R_status == 1 && mouse_x > 37 && mouse_x < 66 && mouse_y > 172 && mouse_y < 202) //Prev R
     {
@@ -428,7 +428,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim < 0) { ED_IndexAnim = 0; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (key_Mouse_L_status == 1 && mouse_x > 70 && mouse_x < 100 && mouse_y > 168 && mouse_y < 198) //Pause/Play
@@ -443,7 +443,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim > ED_TotalFrames) { ED_IndexAnim = 0; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
     if (key_Mouse_R_status == 1 && mouse_x > 103 && mouse_x < 133 && mouse_y > 172 && mouse_y < 202) //Next R
     {
@@ -452,7 +452,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim > ED_TotalFrames) { ED_IndexAnim = ED_TotalFrames; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (key_Mouse_L_status == 1 && mouse_x > 135 && mouse_x < 165 && mouse_y > 172 && mouse_y < 202) //Next+
@@ -461,7 +461,7 @@ void GameLoop_EditMode() {
         ED_IndexAnim = ED_TotalFrames;
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (atualiza == 1) {
@@ -584,7 +584,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[1];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 1) {
@@ -592,7 +592,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[2];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 2) {
@@ -600,7 +600,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[3];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 3) {
@@ -608,7 +608,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[4];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 4) {
@@ -616,7 +616,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[5];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 5) {
@@ -624,7 +624,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[6];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 6) {
@@ -632,7 +632,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[7];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 7) {
@@ -640,7 +640,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[8];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 8) {
@@ -648,7 +648,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[9];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 9) {
@@ -656,7 +656,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[10];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 10) {
@@ -664,7 +664,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[11];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 11) {
@@ -672,7 +672,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[12];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 12) {
@@ -680,7 +680,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[13];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 13) {
@@ -688,7 +688,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[14];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 14) {
@@ -696,7 +696,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[15];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 15) {
@@ -704,7 +704,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[16];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 16) {
@@ -712,7 +712,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[17];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 17) {
@@ -720,7 +720,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[18];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 18) {
@@ -728,7 +728,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[19];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 19) {
@@ -736,7 +736,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[20];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 20) {
@@ -744,7 +744,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[21];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 21) {
@@ -752,7 +752,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[22];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 22) {
@@ -760,7 +760,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[23];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 23) {
@@ -768,7 +768,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[24];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 24) {
@@ -776,7 +776,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[25];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 25) {
@@ -784,7 +784,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[26];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 26) {
@@ -792,7 +792,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[27];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 27) {
@@ -800,7 +800,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[28];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 28) {
@@ -808,7 +808,7 @@ void GameLoop_EditMode() {
             ED_IndexAnim++;
             ED_FrameTime = ED_FrameTimes[29];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     //-ED-end of anim
@@ -816,7 +816,7 @@ void GameLoop_EditMode() {
         ED_IndexAnim = 0;
         ED_FrameTime = ED_FrameTimes[0];
         ED_StartFrame = Edtimer;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     } //-loop
 
     rectfill(bufferx, 0, 0, 320, 240, makecol(100,149,237));

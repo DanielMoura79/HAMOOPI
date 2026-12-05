@@ -52,9 +52,9 @@ static void advance_anim_frames(int player, int *atuador, int *hit_change) {
                 *current = times[anim + 1];
                 P[player].StartFrame = frame_count;
                 if (player == 1) {
-                    Draw_CHBoxes_P1();
+                    draw_chboxes_p1();
                 } else {
-                    Draw_CHBoxes_P2();
+                    draw_chboxes_p2();
                 }
                 if (strcmp(P[player].HitStack, "Multi") == 0) {
                     *hit_change = 1;
@@ -210,10 +210,10 @@ static void gameplay_update_round(void) {
             P[2].RoomLimit = 1;
             P[1].StartFrame = frame_count;
             PLAYER_STATE(1, 100, 0, P[1].TotalDeFramesMov[100]);
-            Draw_CHBoxes_P1();
+            draw_chboxes_p1();
             P[2].StartFrame = frame_count;
             PLAYER_STATE(2, 100, 0, P[2].TotalDeFramesMov[100]);
-            Draw_CHBoxes_P2();
+            draw_chboxes_p2();
         }
 
         /*reinicia a luta*/
@@ -249,10 +249,10 @@ static void gameplay_update_round(void) {
         P[2].RoomLimit = 1;
         P[1].StartFrame = frame_count;
         PLAYER_STATE(1, 100, 0, P[1].TotalDeFramesMov[100]);
-        Draw_CHBoxes_P1();
+        draw_chboxes_p1();
         P[2].StartFrame = frame_count;
         PLAYER_STATE(2, 100, 0, P[2].TotalDeFramesMov[100]);
-        Draw_CHBoxes_P2();
+        draw_chboxes_p2();
     }
 
 }
@@ -302,10 +302,10 @@ static void gameplay_system_keys(void) {
             P[2].RoomLimit = 1;
             P[1].StartFrame = frame_count;
             PLAYER_STATE(1, 100, 0, P[1].TotalDeFramesMov[100]);
-            Draw_CHBoxes_P1();
+            draw_chboxes_p1();
             P[2].StartFrame = frame_count;
             PLAYER_STATE(2, 100, 0, P[2].TotalDeFramesMov[100]);
-            Draw_CHBoxes_P2();
+            draw_chboxes_p2();
         }
         if (key[KEY_ALT] && key[KEY_F4]) { sair = 1; }
         if (key_F1_status == 1 && Draw_Debug == 0) { Draw_Debug = 1; } else if (key_F1_status == 1 && Draw_Debug == 1) {
@@ -368,8 +368,8 @@ static void gameplay_system_keys(void) {
 
 static void gameplay_resolve_hits(void) {
     /*COLISAO*/
-    Checar_Colisao();
-    Aplicar_HIT();
+    check_collision();
+    apply_hit();
 
     //controle dos especiais
     for (int ind = 1; ind <= 2; ind++) {
@@ -1599,9 +1599,9 @@ static void finish_finite_move(int player) {
         P[player].StartFrame = frame_count;
         PLAYER_STATE(player, dest, 0, P[player].TotalDeFramesMov[dest]);
         if (player == 1) {
-            Draw_CHBoxes_P1();
+            draw_chboxes_p1();
         } else {
-            Draw_CHBoxes_P2();
+            draw_chboxes_p2();
         }
         return;
     }
@@ -1635,9 +1635,9 @@ static void hold_last_frame(int player) {
             }
             PLAYER_STATE(owner, state, anim, P[player].TotalDeFramesMov[state]);
             if (player == 1) {
-                Draw_CHBoxes_P1();
+                draw_chboxes_p1();
             } else {
-                Draw_CHBoxes_P2();
+                draw_chboxes_p2();
             }
             break;
         }
@@ -1705,7 +1705,7 @@ static void gameplay_advance_animations(void) {
         P[1].IndexAnim = 0;
         P1_FrameTime = P1_FrameTimes[0];
         P[1].StartFrame = frame_count;
-        Draw_CHBoxes_P1();
+        draw_chboxes_p1();
     } //-loop
     /* Non-loop moves end by loading the next state. */
     finish_finite_move(1);
@@ -1760,7 +1760,7 @@ static void gameplay_advance_animations(void) {
         P[2].IndexAnim = 0;
         P2_FrameTime = P2_FrameTimes[0];
         P[2].StartFrame = frame_count;
-        Draw_CHBoxes_P2();
+        draw_chboxes_p2();
     } //-loop
     /* Non-loop moves end by loading the next state. */
     finish_finite_move(2);

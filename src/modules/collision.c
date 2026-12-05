@@ -10,15 +10,15 @@ static void format_state_chs(int player) {
     }
 }
 
-void Draw_CHBoxes_P1() {
+void draw_chboxes_p1() {
     format_state_chs(1);
 }
 
-void Draw_CHBoxes_P2() {
+void draw_chboxes_p2() {
     format_state_chs(2);
 }
 
-void Draw_CHBoxes_ED() {
+void draw_chboxes_editor() {
     ED_HitBox01x1 = -1;
     ED_HitBox01y1 = -1;
     ED_HitBox01x2 = -1;
@@ -288,7 +288,7 @@ static void place_hit_spark(int px, int py, int lado, const ChBox *local, int in
     *out_y = ((y1 - y2) / 2) + y2;
 }
 
-void Checar_Colisao() {
+void check_collision() {
     ChBox p1_hit[MAX_HITBOXES];
     ChBox p1_hurt[MAX_HURTBOXES];
     ChBox p2_hit[MAX_HITBOXES];
@@ -1328,7 +1328,7 @@ static void hit_apply_shake(void) {
     }
 }
 
-void Aplicar_HIT() {
+void apply_hit() {
     hit_read_posture();
     hit_set_pause_and_damage();
     hit_land_on_p1();

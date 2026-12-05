@@ -866,7 +866,7 @@ void ED_inicializar() {
     ED_My1 = -1;
     ED_Mx2 = -1;
     ED_My2 = -1;
-    Draw_CHBoxes_ED();
+    draw_chboxes_editor();
     ED_HitBox_tot = 0;
     ED_HurtBox_tot = 0;
     sprintf(ED_Name, "%s", P[1].Name);
