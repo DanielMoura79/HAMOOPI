@@ -130,6 +130,7 @@ static inline void ensure_scaled_portrait(BITMAP *dest256, BITMAP *src, BITMAP *
     if (*cached_src == src) {
         return;
     }
+    clear_to_color(dest256, makecol(255, 0, 255));
     stretch_blit(src, dest256, 0, 0, src->w, src->h, 0, 0, 256, 256);
     *cached_src = src;
 }
