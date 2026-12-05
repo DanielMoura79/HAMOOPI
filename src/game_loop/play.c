@@ -93,7 +93,7 @@ static void fill_move_frame_data(int player, int *startup, int *active, int *rec
     }
 }
 
-void GameLoop_GamePlayMode() {
+static void gameplay_update_round(void) {
     //inicio de round
     if (timer_rounds == 0) {
         desabilita_players = 1;
@@ -262,6 +262,9 @@ void GameLoop_GamePlayMode() {
         Draw_CHBoxes_P2();
     }
 
+}
+
+static void gameplay_system_keys(void) {
     /*TECLAS DE SISTEMA*/
     if (timermenus == 15) {
         if (key[KEY_ESC]) {
@@ -369,6 +372,9 @@ void GameLoop_GamePlayMode() {
     if (P[2].Energy < 0) { P[2].Energy = 0; }
     if (P[2].Energy > 1000) { P[2].Energy = 1000; }
 
+}
+
+static void gameplay_resolve_hits(void) {
     /*COLISAO*/
     Checar_Colisao();
     Aplicar_HIT();
@@ -391,7 +397,9 @@ void GameLoop_GamePlayMode() {
             P[ind].key_START_pressed == 1
         ) { P[ind].PodeTestarEspecial = 1; }
     }
+}
 
+static void gameplay_state_machine(void) {
     ///////////////////////////////////////////////////////////////////////////
     // MAQUINA DE ESTADOS - FSM -----------------------------------------[**05]
     ///////////////////////////////////////////////////////////////////////////
@@ -1834,7 +1842,9 @@ void GameLoop_GamePlayMode() {
             PlaySoundHitLvl3 = 0;
         }
     } //fim do for - FSM
+}
 
+static void gameplay_apply_motion(void) {
     ///////////////////////////////////////////////////////////////////////////
     // DIFS / APLICA ALTERACAO NOS PARAMETROS DOS PERSONAGENS -----------[**06]
     ///////////////////////////////////////////////////////////////////////////
@@ -1945,7 +1955,9 @@ void GameLoop_GamePlayMode() {
         P[2].Hspeed = 0;
         P[2].Vspeed = 0;
     }
+}
 
+static void gameplay_advance_animations(void) {
     ///////////////////////////////////////////////////////////////////////////
     // FUNCOES DE DESENHO -----------------------------------------------[**07]
     ///////////////////////////////////////////////////////////////////////////
@@ -2941,7 +2953,9 @@ void GameLoop_GamePlayMode() {
         }
     }
     //---
+}
 
+static void gameplay_draw_frame(void) {
     ///////////////////////////////////////////////////////////////////////////
     // DESENHA PERSONAGENS NA TELA --------------------------------------------
     ///////////////////////////////////////////////////////////////////////////
@@ -5201,4 +5215,14 @@ void GameLoop_GamePlayMode() {
     if (P[2].Round_Wins >= 1) { draw_sprite(LayerHUDa, spr_result_win, 640-5-40*1-1, 45); }
     if (P[2].Round_Wins >= 2) { draw_sprite(LayerHUDa, spr_result_win, 640-5-40*2-2, 45); }
     if (P[2].Round_Wins >= 3) { draw_sprite(LayerHUDa, spr_result_win, 640-5-40*3-3, 45); }
+}
+
+void GameLoop_GamePlayMode() {
+    gameplay_update_round();
+    gameplay_system_keys();
+    gameplay_resolve_hits();
+    gameplay_state_machine();
+    gameplay_apply_motion();
+    gameplay_advance_animations();
+    gameplay_draw_frame();
 }
