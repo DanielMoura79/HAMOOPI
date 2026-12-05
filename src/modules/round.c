@@ -1,5 +1,7 @@
 #include "round.h"
 
+#include "../core/constants.h"
+
 int round_wins_needed(int round_total) {
     if (round_total == 1) {
         return 1;
@@ -45,7 +47,7 @@ int round_point_winner(int energy_a, int energy_b) {
 }
 
 int round_point_is_perfect(int energy) {
-    return energy == 1000;
+    return energy == MAX_ENERGY;
 }
 
 int round_is_ko(int energy_a, int energy_b) {

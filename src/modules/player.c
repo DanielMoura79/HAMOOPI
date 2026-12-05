@@ -106,7 +106,7 @@ static void read_frame_times(int *dest, const char *section, const char *prefix)
     int frame;
     for (frame = 0; frame < 30; frame++) {
         sprintf(entry, "%sFrameTime_%02d", prefix, frame);
-        dest[frame] = get_config_int(section, entry, 6) - 1;
+        dest[frame] = get_config_int(section, entry, DEFAULT_FRAME_TIME) - 1;
     }
 }
 
@@ -595,12 +595,12 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
 
     //Altera a Energia
     P[ind].Energy += P[ind].EnergyChange;
-    if (P[ind].Energy > 1000) { P[ind].Energy = 1000; }
+    if (P[ind].Energy > MAX_ENERGY) { P[ind].Energy = MAX_ENERGY; }
     if (P[ind].Energy < 0) { P[ind].Energy = 0; }
 
     //Altera o Special
     P[ind].Special += P[ind].SpecialChange;
-    if (P[ind].Special > 1000) { P[ind].Special = 1000; }
+    if (P[ind].Special > MAX_SPECIAL) { P[ind].Special = MAX_SPECIAL; }
     if (P[ind].Special < 0) { P[ind].Special = 0; }
 
     //Mov Automatico ao andar
@@ -744,107 +744,107 @@ void New_Fireball(int Player) {
             //V1 = fraco, V2 = medio, V3 = forte
             if (ForcaDoGolpeP1 == 1) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", 6) - 1;
+                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", 6) - 1;
+                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", 6) - 1;
+                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", 6) - 1;
+                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", 6) - 1;
+                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", 6) - 1;
+                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", 6) - 1;
+                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", 6) - 1;
+                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", 6) - 1;
+                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", 6) - 1;
+                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", 6) - 1;
+                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
                 }
             }
             if (ForcaDoGolpeP1 == 2) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", 6) - 1;
+                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", 6) - 1;
+                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", 6) - 1;
+                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", 6) - 1;
+                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", 6) - 1;
+                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", 6) - 1;
+                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", 6) - 1;
+                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", 6) - 1;
+                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", 6) - 1;
+                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", 6) - 1;
+                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", 6) - 1;
+                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
                 }
             }
             if (ForcaDoGolpeP1 == 3) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", 6) - 1;
+                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", 6) - 1;
+                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", 6) - 1;
+                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", 6) - 1;
+                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", 6) - 1;
+                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", 6) - 1;
+                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", 6) - 1;
+                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", 6) - 1;
+                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", 6) - 1;
+                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", 6) - 1;
+                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", 6) - 1;
+                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
                 }
             }
             P1_Fireball_FrameTime = P1_Fireball_FrameTimes[0];
@@ -879,107 +879,107 @@ void New_Fireball(int Player) {
             //V1 = fraco, V2 = medio, V3 = forte
             if (ForcaDoGolpeP2 == 1) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", 6) - 1;
+                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", 6) - 1;
+                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", 6) - 1;
+                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", 6) - 1;
+                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", 6) - 1;
+                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", 6) - 1;
+                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", 6) - 1;
+                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", 6) - 1;
+                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", 6) - 1;
+                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", 6) - 1;
+                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", 6) - 1;
+                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
                 }
             }
             if (ForcaDoGolpeP2 == 2) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", 6) - 1;
+                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", 6) - 1;
+                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", 6) - 1;
+                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", 6) - 1;
+                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", 6) - 1;
+                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", 6) - 1;
+                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", 6) - 1;
+                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", 6) - 1;
+                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", 6) - 1;
+                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", 6) - 1;
+                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", 6) - 1;
+                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
                 }
             }
             if (ForcaDoGolpeP2 == 3) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", 6) - 1;
+                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", 6) - 1;
+                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", 6) - 1;
+                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", 6) - 1;
+                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", 6) - 1;
+                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", 6) - 1;
+                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", 6) - 1;
+                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", 6) - 1;
+                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", 6) - 1;
+                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", 6) - 1;
+                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", 6) - 1;
+                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
                 }
             }
             P2_Fireball_FrameTime = P2_Fireball_FrameTimes[0];

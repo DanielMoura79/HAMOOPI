@@ -110,7 +110,7 @@ float AnimIntroTimer = 0; //animacao de intro timer
 float AnimTransTimer = -1; //animacao de transicao timer
 int CtrlAnimIntro[16];
 int CtrlAnimTrans[30];
-float EndRoundSlowDown = 60;
+float EndRoundSlowDown = END_ROUND_SLOWDOWN_MAX;
 int EndRoundT = 500; //tempo de espera até reinciar os rounds
 int menu_op = 1;
 int options_op = 1;
@@ -1420,8 +1420,8 @@ int initialize_character_and_stage_lists() {
 
     //carrega a lista de personagens instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
-        char strtemp[9] = "";
-        sprintf(strtemp, "char%i", ind);
+        char strtemp[16];
+        snprintf(strtemp, sizeof strtemp, "char%i", ind);
         strcpy(Lista_de_Personagens_Instalados[ind], (char *)get_config_string("CHARS", strtemp, ""));
     }
 
@@ -1437,8 +1437,8 @@ int initialize_character_and_stage_lists() {
 
     //carrega a lista de Cenarios instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
-        char strtemp[9] = "";
-        sprintf(strtemp, "bg%i", ind);
+        char strtemp[16];
+        snprintf(strtemp, sizeof strtemp, "bg%i", ind);
         strcpy(Lista_de_Cenarios_Instalados[ind], (char *)get_config_string("BACKGROUNDS", strtemp, ""));
     }
     //atualiza a qtde de Cenarios instalados
@@ -1498,8 +1498,8 @@ int main() {
 
     //carrega a lista de Cenarios instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
-        char strtemp[9] = "";
-        sprintf(strtemp, "bg%i", ind);
+        char strtemp[16];
+        snprintf(strtemp, sizeof strtemp, "bg%i", ind);
         strcpy(Lista_de_Cenarios_Instalados[ind], (char *)get_config_string("BACKGROUNDS", strtemp, ""));
     }
     //abastece Atlas de cenario

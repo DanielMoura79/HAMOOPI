@@ -44,10 +44,10 @@ void GameLoop_TelaDeVersus() {
         RoundTotal = get_config_int("CONFIG", "rounds", 3);
         RoundTime = get_config_int("CONFIG", "time", 99);
         RoundTime = RoundTime * 60 + 59;
-        P[1].Energy = get_config_int("CONFIG", "P1_Energy", 1000);
-        P[2].Energy = get_config_int("CONFIG", "P2_Energy", 1000);
-        P[1].Special = get_config_int("CONFIG", "P1_Special", 1000);
-        P[2].Special = get_config_int("CONFIG", "P2_Special", 1000);
+        P[1].Energy = get_config_int("CONFIG", "P1_Energy", MAX_ENERGY);
+        P[2].Energy = get_config_int("CONFIG", "P2_Energy", MAX_ENERGY);
+        P[1].Special = get_config_int("CONFIG", "P1_Special", MAX_SPECIAL);
+        P[2].Special = get_config_int("CONFIG", "P2_Special", MAX_SPECIAL);
     }
 
     static BITMAP *p2_inv_src = NULL;

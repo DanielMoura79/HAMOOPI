@@ -32,7 +32,7 @@ static void gameplay_alias_hud(void) {
 /* Frame times are stored as ini value minus 1 when the state starts. */
 static int stored_frame_time(int player, int anim) {
     if (anim < 0 || anim > 29) {
-        return 6;
+        return DEFAULT_FRAME_TIME;
     }
     if (player == 1) {
         return P1_FrameTimes[anim] + 1;
@@ -139,11 +139,11 @@ static void gameplay_update_round(void) {
         zeraListaDeInputs();
     }
     //SlowDown no final do Round Apos o hit que causou o KO
-    if (EndRoundSlowDown < 60) {
+    if (EndRoundSlowDown < END_ROUND_SLOWDOWN_MAX) {
         if (EndRoundSlowDown == 1) { EndRoundSlowDown = 15; } //ajuste do valor definido na hora do hit. ref Mov 570
         if (timer_final_de_rounds <= 50) { EndRoundSlowDown += 0.2; }
         if (timer_final_de_rounds > 50) { EndRoundSlowDown += 1; }
-        if (EndRoundSlowDown > 60) { EndRoundSlowDown = 60; }
+        if (EndRoundSlowDown > END_ROUND_SLOWDOWN_MAX) { EndRoundSlowDown = END_ROUND_SLOWDOWN_MAX; }
         Ctrl_FPS = floor(EndRoundSlowDown);
         //install_int_ex(tempo, BPS_TO_TIMER(Ctrl_FPS));
     }
@@ -198,10 +198,10 @@ static void gameplay_update_round(void) {
             //define estado inicial
             P[1].Lado = 1;
             P[2].Lado = -1;
-            P[1].Energy = 1000;
-            P[2].Energy = 1000;
-            P[1].EnergyRedBar = 1000;
-            P[2].EnergyRedBar = 1000;
+            P[1].Energy = MAX_ENERGY;
+            P[2].Energy = MAX_ENERGY;
+            P[1].EnergyRedBar = MAX_ENERGY;
+            P[2].EnergyRedBar = MAX_ENERGY;
             P[1].Color = -1;
             P[2].Color = -1;
             P[1].Visible = 1;
@@ -237,10 +237,10 @@ static void gameplay_update_round(void) {
         //define estado inicial
         P[1].Lado = 1;
         P[2].Lado = -1;
-        P[1].Energy = 1000;
-        P[2].Energy = 1000;
-        P[1].EnergyRedBar = 1000;
-        P[2].EnergyRedBar = 1000;
+        P[1].Energy = MAX_ENERGY;
+        P[2].Energy = MAX_ENERGY;
+        P[1].EnergyRedBar = MAX_ENERGY;
+        P[2].EnergyRedBar = MAX_ENERGY;
         P[1].Color = -1;
         P[2].Color = -1;
         P[1].Visible = 1;
@@ -290,10 +290,10 @@ static void gameplay_system_keys(void) {
             //define estado inicial
             P[1].Lado = 1;
             P[2].Lado = -1;
-            P[1].Energy = 1000;
-            P[2].Energy = 1000;
-            P[1].EnergyRedBar = 1000;
-            P[2].EnergyRedBar = 1000;
+            P[1].Energy = MAX_ENERGY;
+            P[2].Energy = MAX_ENERGY;
+            P[1].EnergyRedBar = MAX_ENERGY;
+            P[2].EnergyRedBar = MAX_ENERGY;
             P[1].Color = -1;
             P[2].Color = -1;
             P[1].Visible = 1;
@@ -356,13 +356,13 @@ static void gameplay_system_keys(void) {
     }
 
     if (P[1].Special < 0) { P[1].Special = 0; }
-    if (P[1].Special > 1000) { P[1].Special = 1000; }
+    if (P[1].Special > MAX_SPECIAL) { P[1].Special = MAX_SPECIAL; }
     if (P[2].Special < 0) { P[2].Special = 0; }
-    if (P[2].Special > 1000) { P[2].Special = 1000; }
+    if (P[2].Special > MAX_SPECIAL) { P[2].Special = MAX_SPECIAL; }
     if (P[1].Energy < 0) { P[1].Energy = 0; }
-    if (P[1].Energy > 1000) { P[1].Energy = 1000; }
+    if (P[1].Energy > MAX_ENERGY) { P[1].Energy = MAX_ENERGY; }
     if (P[2].Energy < 0) { P[2].Energy = 0; }
-    if (P[2].Energy > 1000) { P[2].Energy = 1000; }
+    if (P[2].Energy > MAX_ENERGY) { P[2].Energy = MAX_ENERGY; }
 
 }
 
@@ -1827,14 +1827,14 @@ static void gameplay_advance_animations(void) {
             if (P[ind].TableAtlas[line].energy_change != -5555) {
                 P[ind].Energy += P[ind].TableAtlas[line].energy_change;
             }
-            if (P[ind].Energy > 1000) { P[ind].Energy = 1000; }
+            if (P[ind].Energy > MAX_ENERGY) { P[ind].Energy = MAX_ENERGY; }
             if (P[ind].Energy < 0) { P[ind].Energy = 0; }
 
             //Special Change//
             if (P[ind].TableAtlas[line].special_change != -5555) {
                 P[ind].Special += P[ind].TableAtlas[line].special_change;
             }
-            if (P[ind].Special > 1000) { P[ind].Special = 1000; }
+            if (P[ind].Special > MAX_SPECIAL) { P[ind].Special = MAX_SPECIAL; }
             if (P[ind].Special < 0) { P[ind].Special = 0; }
 
             //Visible//
@@ -3983,17 +3983,17 @@ static void gameplay_frame_overlay(void) {
     //energia — flipped bars are prepared once at asset load
 
     /*p1red*/
-    masked_blit(P1_energy_red_flip, LayerHUDa, P1_energy_red_flip->w-(P[1].EnergyRedBar*250)/1000, 0,
-                50+(P1_energy_red_flip->w-(P[1].EnergyRedBar*250)/1000), 0, P1_energy_red_flip->w,
+    masked_blit(P1_energy_red_flip, LayerHUDa, P1_energy_red_flip->w-(P[1].EnergyRedBar*250)/MAX_ENERGY, 0,
+                50+(P1_energy_red_flip->w-(P[1].EnergyRedBar*250)/MAX_ENERGY), 0, P1_energy_red_flip->w,
                 P1_energy_red_flip->h);
     /*p2red*/
-    masked_blit(spr_energy_red_bar_full, LayerHUDa, 0, 0, 320+20, 0, (P[2].EnergyRedBar*250)/1000,
+    masked_blit(spr_energy_red_bar_full, LayerHUDa, 0, 0, 320+20, 0, (P[2].EnergyRedBar*250)/MAX_ENERGY,
                 spr_energy_red_bar_full->h);
     /*p1*/
-    masked_blit(P1_energy_flip, LayerHUDa, P1_energy_flip->w-((((P[1].Energy*100)/1000)/100)*250), 0,
-                50+(P1_energy_flip->w-((((P[1].Energy*100)/1000)/100)*250)), 0, P1_energy_flip->w, P1_energy_flip->h);
+    masked_blit(P1_energy_flip, LayerHUDa, P1_energy_flip->w-((((P[1].Energy*100)/MAX_ENERGY)/100)*250), 0,
+                50+(P1_energy_flip->w-((((P[1].Energy*100)/MAX_ENERGY)/100)*250)), 0, P1_energy_flip->w, P1_energy_flip->h);
     /*p2*/
-    masked_blit(spr_energy_bar_full, LayerHUDa, 0, 0, 320+20, 0, (((P[2].Energy*100)/1000)/100)*250,
+    masked_blit(spr_energy_bar_full, LayerHUDa, 0, 0, 320+20, 0, (((P[2].Energy*100)/MAX_ENERGY)/100)*250,
                 spr_energy_bar_full->h);
 
     //Special
@@ -4002,7 +4002,7 @@ static void gameplay_frame_overlay(void) {
                  (P[1].Special*250)/2000, spr_bg_energy_bar_sp->h);
     /*p2*/
     stretch_blit(spr_bg_energy_bar_sp, LayerHUDa, 0, 0, spr_bg_energy_bar_sp->w, spr_bg_energy_bar_sp->h,
-                 360+(250-((P[2].Special*125)/1000)), 457, (P[2].Special*250)/2000, spr_bg_energy_bar_sp->h);
+                 360+(250-((P[2].Special*125)/MAX_SPECIAL)), 457, (P[2].Special*250)/2000, spr_bg_energy_bar_sp->h);
     //molduras barra de Special
     /*p1*/
     draw_sprite(LayerHUDa, spr_bg_bar_sp, 0, 440);
@@ -4117,7 +4117,7 @@ static void gameplay_frame_overlay(void) {
                 draw_sprite(LayerHUDa, spr_splash_draw, 170, 190); //draw
                 if (timer_final_de_rounds > 300) { timer_final_de_rounds = EndRoundT; }
             } //acelera o reinicio do round em caso de draw
-            if ((P[1].Energy == 1000 || P[2].Energy == 1000) && (P[1].Energy != P[2].Energy)) {
+            if ((P[1].Energy == MAX_ENERGY || P[2].Energy == MAX_ENERGY) && (P[1].Energy != P[2].Energy)) {
                 draw_sprite(LayerHUDa, spr_splash_perfect, 170, 100);
                 if (timer_final_de_rounds == 200) { play_sample(perfect, 255, 128, 1000, 0); }
             }

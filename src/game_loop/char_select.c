@@ -887,10 +887,10 @@ void GameLoop_SelectCharMode()
             P[2].State = 100; //define estado inicial
             P[1].Lado = 1;
             P[2].Lado = -1;
-            P[1].Energy = 1000;
-            P[2].Energy = 1000;
-            P[1].EnergyRedBar = 1000;
-            P[2].EnergyRedBar = 1000;
+            P[1].Energy = MAX_ENERGY;
+            P[2].Energy = MAX_ENERGY;
+            P[1].EnergyRedBar = MAX_ENERGY;
+            P[2].EnergyRedBar = MAX_ENERGY;
             P[1].Color = -1;
             P[2].Color = -1;
             P[1].Visible = 1;

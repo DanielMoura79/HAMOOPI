@@ -133,9 +133,15 @@
 #define HIT_PAUSE_HEAVY     45
 #define HIT_PAUSE_KO        500
 
-// Energia
-#define MAX_ENERGY          100
-#define MAX_SPECIAL         100
+// Energia e medidor especial. O valor cheio é 1000.
+#define MAX_ENERGY          1000
+#define MAX_SPECIAL         1000
+
+// Duração de quadro quando a chave não existe no ini.
+#define DEFAULT_FRAME_TIME  6
+
+// Teto do slowdown no fim do round. 60 encerra o efeito.
+#define END_ROUND_SLOWDOWN_MAX 60
 
 // ============================================================================
 // CONFIGURAÇÕES DE FADE
