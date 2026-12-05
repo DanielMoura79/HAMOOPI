@@ -29,6 +29,45 @@ static int wins_b;
 static int final_timer;
 static int match_over;
 static u16 intro_frame;
+/* EndRoundSlowDown, in tenths. 600 is full speed. A KO stores 10, which becomes 15. */
+#define SLOW_DONE 600
+#define SLOW_ARM 10
+#define SLOW_FLOOR 150
+static u16 slow_tenths = SLOW_DONE;
+static u16 pace_fps = 60;
+static u16 pace;
+
+/* Desktop sleeps 1000/Ctrl_FPS ms. Spread those logic frames across the 60 Hz blank. */
+static int logic_due(void) {
+    if (pace_fps >= 60) {
+        pace = 0;
+        return 1;
+    }
+    pace = (u16)(pace + pace_fps);
+    if (pace < 60) {
+        return 0;
+    }
+    pace = (u16)(pace - 60);
+    return 1;
+}
+
+static void slow_tick(int final_now) {
+    if (slow_tenths >= SLOW_DONE) {
+        return;
+    }
+    if (slow_tenths == SLOW_ARM) {
+        slow_tenths = SLOW_FLOOR;
+    }
+    if (final_now <= 50) {
+        slow_tenths = (u16)(slow_tenths + 2);
+    } else {
+        slow_tenths = (u16)(slow_tenths + 10);
+    }
+    if (slow_tenths > SLOW_DONE) {
+        slow_tenths = SLOW_DONE;
+    }
+    pace_fps = (u16)(slow_tenths / 10);
+}
 
 /* A KO or the round intro adds the frame back, so the later subtract leaves the clock still. */
 static void clock_tick(int hold) {
@@ -91,6 +130,9 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     time_up = 0;
     round_time = CLOCK_START;
     intro_frame = 0;
+    slow_tenths = SLOW_DONE;
+    pace_fps = 60;
+    pace = 0;
     hit_clear();
     hit_spark_clear();
     {
@@ -363,11 +405,21 @@ int main(bool hard) {
     SYS_enableInts();
 
     while (TRUE) {
+        if (!logic_due()) {
+            SPR_update();
+            SYS_doVBlankProcess();
+            continue;
+        }
+        slow_tick(final_timer);
         announce_tick();
         clock_tick(hit_ko() || intro_frame < INTRO_END);
         joy1 = JOY_readJoypad(JOY_1);
         joy2 = JOY_readJoypad(JOY_2);
         hit_resolve(&p1, &p2);
+        if (hit_ko() && slow_tenths >= SLOW_DONE) {
+            slow_tenths = SLOW_ARM;
+            pace = 0;
+        }
         if (hit_ko() || time_up || intro_frame < INTRO_END) {
             joy1 = 0;
             joy2 = 0;
