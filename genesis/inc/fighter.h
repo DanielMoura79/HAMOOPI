@@ -10,6 +10,7 @@
 
 typedef struct Fighter {
     Sprite *sprite;
+    Sprite *shadow;
     const RyuMove *move;
     u16 state;
     u16 frame;
@@ -20,6 +21,8 @@ typedef struct Fighter {
     s16 y_tenth;
     s16 hspeed;
     s16 v_tenth;
+    /* Desktop ConstanteY, in tenths. The shadow rises by this / 60. */
+    s16 constante_tenth;
     s16 energy;
     s16 red_energy;
     s16 red_sleep;
@@ -45,12 +48,16 @@ typedef struct Fighter {
     u16 ball_timer;
     u16 ball_tier;
     u8 special_tier;
+    u16 shadow_state;
+    u16 shadow_frame;
 } Fighter;
 
-void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado, SoundPCMChannel channel);
+void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow, s16 x, s8 lado, SoundPCMChannel channel);
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over);
 void fighter_set_camera(s16 cam);
 void fighter_place(Fighter *fighter);
+/* bitmap_flip mirrors the shadow art. The anchor still follows this fighter's lado. */
+void fighter_shadow_place(Fighter *fighter, int bitmap_flip);
 /* 0 is not an attack. 1, 2 and 3 are light, medium and strong. */
 u16 fighter_attack_tier(u16 state);
 void fighter_play_hit(u16 tier, SoundPCMChannel channel);

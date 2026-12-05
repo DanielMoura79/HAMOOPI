@@ -1,5 +1,6 @@
 #include "fighter.h"
 
+#include "shadow_moves.h"
 #include "stage.h"
 #include "../../src/modules/special_input.h"
 
@@ -76,6 +77,43 @@ void fighter_set_camera(s16 cam) {
 void fighter_place(Fighter *fighter) {
     place(fighter);
     place_ball(fighter);
+}
+
+/* The squashed frame sits on the floor. A jump lifts it by ConstanteY/6. */
+void fighter_shadow_place(Fighter *fighter, int bitmap_flip) {
+    const ShadowMove *sh = shadow_move(fighter->state);
+    int pos_flip;
+    s16 pivot;
+    s16 visual;
+    s16 lift;
+    if (!fighter->shadow || !sh || fighter->frame >= sh->frames) {
+        if (fighter->shadow) {
+            SPR_setVisibility(fighter->shadow, HIDDEN);
+        }
+        return;
+    }
+    if (fighter->shadow_state != fighter->state) {
+        SPR_setDefinition(fighter->shadow, sh->sprite);
+        fighter->shadow_state = fighter->state;
+        fighter->shadow_frame = 0xFFFF;
+    }
+    if (fighter->shadow_frame != fighter->frame) {
+        SPR_setAnimAndFrame(fighter->shadow, 0, fighter->frame);
+        fighter->shadow_frame = fighter->frame;
+    }
+    visual = sh->visual_h[fighter->frame];
+    /* 607 and 608 flip the body. The shadow follows lado, as play.c does. */
+    pos_flip = fighter->lado < 0;
+    pivot = (s16)sh->anchor_x;
+    if (pos_flip) {
+        pivot = (s16)sh->cell_w - pivot;
+    }
+    lift = (s16)(fighter->constante_tenth / 60);
+    SPR_setVisibility(fighter->shadow, VISIBLE);
+    SPR_setHFlip(fighter->shadow, bitmap_flip);
+    SPR_setPosition(fighter->shadow,
+                    fighter->x - pivot - camera_x,
+                    (s16)(FLOOR_Y - visual + lift));
 }
 
 static void enter(Fighter *fighter, u16 id) {
@@ -605,12 +643,15 @@ static void physics(Fighter *fighter) {
         }
     }
     if (fighter->v_tenth != 0) {
+        /* play.c adds Vspeed - Gravity while the body is in the air. */
+        fighter->constante_tenth = (s16)(fighter->constante_tenth + fighter->v_tenth - (s16)fighter->gravity);
         fighter->y_tenth = (s16)(fighter->y_tenth + fighter->v_tenth);
         if (fighter->y_tenth >= FLOOR_TENTH) {
             fighter->y_tenth = FLOOR_TENTH;
             fighter->hspeed = 0;
             fighter->v_tenth = 0;
             fighter->gravity = 0;
+            fighter->constante_tenth = 0;
         }
     }
     if (fighter->gravity != 0) {
@@ -680,10 +721,14 @@ static void follow_red(Fighter *fighter) {
     }
 }
 
-void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado, SoundPCMChannel channel) {
+void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow, s16 x, s8 lado, SoundPCMChannel channel) {
     int slot;
     fighter->sprite = sprite;
     fighter->ball = ball;
+    fighter->shadow = shadow;
+    fighter->shadow_state = 0;
+    fighter->shadow_frame = 0xFFFF;
+    fighter->constante_tenth = 0;
     fighter->x = x;
     fighter->y_tenth = FLOOR_TENTH;
     fighter->lado = lado;

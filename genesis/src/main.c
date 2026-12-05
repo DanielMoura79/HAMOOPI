@@ -4,6 +4,8 @@
 #include "hit.h"
 #include "hit_spark.h"
 #include "ryu_moves.h"
+#include "shadow.h"
+#include "shadow_pal.h"
 #include "spark.h"
 #include "spark_pal.h"
 #include "stage.h"
@@ -139,8 +141,8 @@ static void round_flow(Fighter *p1, Fighter *p2) {
         /* A new round refills energy. The special gauge stays where it was. */
         s16 special_a = p1->special;
         s16 special_b = p2->special;
-        fighter_init(p1, p1->sprite, p1->ball, (STAGE_W / 2) - 80, 1, p1->channel);
-        fighter_init(p2, p2->sprite, p2->ball, (STAGE_W / 2) + 80, -1, p2->channel);
+        fighter_init(p1, p1->sprite, p1->ball, p1->shadow, (STAGE_W / 2) - 80, 1, p1->channel);
+        fighter_init(p2, p2->sprite, p2->ball, p2->shadow, (STAGE_W / 2) + 80, -1, p2->channel);
         p1->special = special_a;
         p2->special = special_b;
     }
@@ -349,6 +351,8 @@ int main(bool hard) {
     Sprite *b2;
     Sprite *k1;
     Sprite *k2;
+    Sprite *h1;
+    Sprite *h2;
     const RyuMove *idle = &ryu_moves[0];
     const RyuMove *shot = &ryu_moves[0];
     u16 move_i;
@@ -372,6 +376,7 @@ int main(bool hard) {
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0xC02020));
     PAL_setColor(2, RGB24_TO_VDPCOLOR(0xF0D040));
     PAL_setColor(12, RGB24_TO_VDPCOLOR(0xB3D7FF));
+    PAL_setColor(SHADOW_COLOR_INDEX, RGB24_TO_VDPCOLOR(SHADOW_RGB));
     {
         u16 color_i;
         for (color_i = 0; color_i < SPARK_RGB_COUNT; color_i++) {
@@ -382,8 +387,8 @@ int main(bool hard) {
     load_solid(bar_base, 0x11111111);
     load_solid(bar_base + 1, 0x22222222);
     load_solid(bar_base + 2, 0xCCCCCCCC);
-    /* Default pool is 420 tiles. Two strong sparks are 141 tiles each. */
-    SPR_initEx(768);
+    /* Default pool is 420 tiles. Sparks, both fighters, and both shadows share it. */
+    SPR_initEx(1024);
     for (move_i = 0; move_i < ryu_move_count; move_i++) {
         if (ryu_moves[move_i].state == 701) {
             shot = &ryu_moves[move_i];
@@ -399,8 +404,11 @@ int main(bool hard) {
     s2 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
     b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
-    fighter_init(&p1, s1, b1, (STAGE_W / 2) - 80, 1, SOUND_PCM_CH1);
-    fighter_init(&p2, s2, b2, (STAGE_W / 2) + 80, -1, SOUND_PCM_CH2);
+    /* Added last so the shadows sit behind the fighters. */
+    h1 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+    h2 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+    fighter_init(&p1, s1, b1, h1, (STAGE_W / 2) - 80, 1, SOUND_PCM_CH1);
+    fighter_init(&p2, s2, b2, h2, (STAGE_W / 2) + 80, -1, SOUND_PCM_CH2);
     center_camera(&p1, &p2);
     SYS_enableInts();
 
@@ -445,6 +453,9 @@ int main(bool hard) {
                 VDP_setHorizontalScroll(BG_B, (s16)(-cam));
                 fighter_place(&p1);
                 fighter_place(&p2);
+                /* P2's shadow art follows P1's side. The anchor still uses P2's lado. */
+                fighter_shadow_place(&p1, p1.lado < 0);
+                fighter_shadow_place(&p2, p1.lado > 0);
                 hit_spark_place(cam);
             }
         }
