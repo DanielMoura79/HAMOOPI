@@ -4,6 +4,8 @@
 #include "fighter.h"
 
 void hit_resolve(Fighter *p1, Fighter *p2);
+/* rest(HitPauseKO) finishes before the KO pose. Call this on the frame after that hold. */
+void hit_finish_ko(Fighter *p1, Fighter *p2);
 void hit_clear(void);
 int hit_ko(void);
 int hit_winner(void);

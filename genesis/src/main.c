@@ -32,6 +32,11 @@ static int wins_b;
 static int final_timer;
 static int match_over;
 static u16 intro_frame;
+/* HitPauseKO is 500 ms. At 60 Hz that is 30 blanks before the KO pose. */
+#define KO_HOLD 30
+static u16 ko_hold;
+static u8 ko_held;
+static u8 ko_pose;
 /* FadeVelocidade is 10. 255 reaches 0 in 26 steps, and the first veil is about 1/26. */
 #define FADE_FRAMES 26
 static u16 fade_pal[64];
@@ -142,6 +147,9 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     pace = 0;
     hit_clear();
     hit_spark_clear();
+    ko_hold = 0;
+    ko_held = 0;
+    ko_pose = 0;
     {
         /* A new round refills energy. The special gauge stays where it was. */
         s16 special_a = p1->special;
@@ -429,6 +437,12 @@ int main(bool hard) {
     SYS_enableInts();
 
     while (TRUE) {
+        if (ko_hold > 0) {
+            ko_hold--;
+            SPR_update();
+            SYS_doVBlankProcess();
+            continue;
+        }
         if (!logic_due()) {
             SPR_update();
             SYS_doVBlankProcess();
@@ -440,6 +454,16 @@ int main(bool hard) {
         joy1 = JOY_readJoypad(JOY_1);
         joy2 = JOY_readJoypad(JOY_2);
         hit_resolve(&p1, &p2);
+        if (hit_ko() && !ko_held) {
+            ko_held = 1;
+            ko_pose = 1;
+            ko_hold = KO_HOLD;
+            continue;
+        }
+        if (ko_pose) {
+            hit_finish_ko(&p1, &p2);
+            ko_pose = 0;
+        }
         if (hit_ko() && slow_tenths >= SLOW_DONE) {
             slow_tenths = SLOW_ARM;
             pace = 0;

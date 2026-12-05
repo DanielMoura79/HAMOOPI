@@ -11,6 +11,24 @@ enum { LIGHT_DAMAGE = 50, MEDIUM_DAMAGE = 100, STRONG_DAMAGE = 150, LIGHT_PAUSE 
 static int ko;
 static int winner;
 static int perfect;
+static u8 ko_sound_wait;
+static u16 ko_sound_tier;
+static SoundPCMChannel ko_sound_channel;
+
+static SoundPCMChannel hit_channel(const Fighter *attacker) {
+    return attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4;
+}
+
+/* The hit sample is played from the draw, which is after rest(HitPauseKO). */
+static void play_or_hold_hit(const Fighter *attacker, u16 tier, int fatal) {
+    if (fatal) {
+        ko_sound_tier = tier;
+        ko_sound_channel = hit_channel(attacker);
+        ko_sound_wait = 1;
+        return;
+    }
+    fighter_play_hit(tier, hit_channel(attacker));
+}
 
 /* The desktop multiplies by 2 because a type 1 sprite is drawn doubled.
    This ROM draws the source pixels 1:1, so the ini box sits on the feet. */
@@ -185,14 +203,14 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     defender->hitpause = LIGHT_PAUSE;
     attacker->shaking = 0;
     defender->shaking = 1;
-    fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
+    /* A KO holds the previous picture. The pose and the sample wait for hit_finish_ko. */
+    play_or_hold_hit(attacker, tier, defender->energy == 0);
     spawn_at(attacker->x, (s16)(attacker->y_tenth / 10), attacker->lado,
              ryu_box(attacker->state, (u8)attacker->frame), tier);
-    if (defender->energy == 0) {
-        fighter_ko(defender);
-    } else if (falling) {
+    if (defender->energy != 0 && falling) {
         fighter_fall(defender);
-    } else {
+    }
+    if (defender->energy != 0 && !falling) {
         fighter_hurt(defender, tier, attacker->state);
     }
     defender->knock_hspeed = (s16)(knock * attacker->lado);
@@ -263,12 +281,10 @@ static void apply_ball(Fighter *attacker, Fighter *defender) {
     defender->hitpause = LIGHT_PAUSE;
     attacker->shaking = 0;
     defender->shaking = 1;
-    fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
+    play_or_hold_hit(attacker, tier, defender->energy == 0);
     spawn_at(attacker->ball_x, attacker->ball_y, attacker->ball_lado,
              ryu_box(701, (u8)attacker->ball_frame), tier);
-    if (defender->energy == 0) {
-        fighter_ko(defender);
-    } else {
+    if (defender->energy != 0) {
         fighter_hurt(defender, tier, 0);
     }
     defender->knock_hspeed = (s16)(knock * attacker->ball_lado);
@@ -298,10 +314,24 @@ void hit_resolve(Fighter *p1, Fighter *p2) {
     }
 }
 
+void hit_finish_ko(Fighter *p1, Fighter *p2) {
+    if (ko_sound_wait) {
+        fighter_play_hit(ko_sound_tier, ko_sound_channel);
+        ko_sound_wait = 0;
+    }
+    if (p1->energy <= 0 && p1->state != 570) {
+        fighter_ko(p1);
+    }
+    if (p2->energy <= 0 && p2->state != 570) {
+        fighter_ko(p2);
+    }
+}
+
 void hit_clear(void) {
     ko = 0;
     winner = 0;
     perfect = 0;
+    ko_sound_wait = 0;
 }
 
 int hit_ko(void) {
