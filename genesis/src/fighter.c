@@ -60,6 +60,12 @@ static void enter(Fighter *fighter, u16 id) {
     fighter->hspeed = fighter->move->hspeed;
     fighter->v_tenth = fighter->move->vspeed_tenth;
     fighter->gravity = fighter->move->gravity_tenth;
+    /* char.ini leaves 507 without speeds. player_state fills the air tumble. */
+    if (id == 507 && fighter->v_tenth == 0 && fighter->gravity == 0) {
+        fighter->v_tenth = -80;
+        fighter->gravity = 5;
+        fighter->hspeed = -4;
+    }
     if (fighter->lado < 0) {
         fighter->hspeed = (s16)(-fighter->hspeed);
     }
@@ -111,7 +117,7 @@ static void read_controls(Fighter *fighter, u16 joy) {
         && !(joy & BUTTON_LEFT)) {
         enter(fighter, 605);
     }
-    if ((fighter->state == 300 || fighter->state == 310 || fighter->state == 320)
+    if ((fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || fighter->state == 507)
         && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
         enter(fighter, 606);
     }
@@ -202,6 +208,8 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
     fighter->red_energy = FULL_ENERGY;
     fighter->red_sleep = 60;
     fighter->attack_live = 1;
+    fighter->knock_armed = 0;
+    fighter->knock_hspeed = 0;
     fighter->move = find_move(100);
     fighter->state = 100;
     fighter->frame = 0;
@@ -215,7 +223,9 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
 }
 
 void fighter_hurt(Fighter *fighter) {
-    if (fighter->y_tenth < FLOOR_TENTH) {
+    /* 300/310/320 are the jump states. A second hit restarts the same tumble. */
+    if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || fighter->state == 507) {
+        enter(fighter, 507);
         return;
     }
     enter(fighter, 501);
@@ -225,6 +235,11 @@ void fighter_update(Fighter *fighter, u16 joy) {
     follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;
+        /* Light knock is (int)1.8, which is 1, times the attacker's facing. */
+        if (fighter->hitpause == 1 && fighter->knock_armed) {
+            fighter->hspeed = fighter->knock_hspeed;
+            fighter->knock_armed = 0;
+        }
         return;
     }
     read_controls(fighter, joy);

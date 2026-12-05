@@ -117,6 +117,8 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
     fighter_hurt(defender);
+    defender->knock_hspeed = attacker->lado;
+    defender->knock_armed = 1;
 }
 
 void hit_resolve(Fighter *p1, Fighter *p2) {

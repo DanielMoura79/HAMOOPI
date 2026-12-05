@@ -22,7 +22,9 @@ typedef struct Fighter {
     s16 red_sleep;
     u16 gravity;
     u8 attack_live;
+    u8 knock_armed;
     s8 lado;
+    s16 knock_hspeed;
     SoundPCMChannel channel;
 } Fighter;
 
