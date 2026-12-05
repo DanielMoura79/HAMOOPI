@@ -1,8 +1,6 @@
 *.o
 build
-build-switch
-build-wasm
-build-desktop
+build-*
 .idea
 cmake-build-debug
 HAMOOPI
