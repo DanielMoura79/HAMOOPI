@@ -115,6 +115,35 @@ static void center_camera(Fighter *p1, Fighter *p2) {
     fighter_place(p2);
 }
 
+static u16 start_was;
+
+/* A new round refills energy. The special gauge stays where it was. */
+static void begin_round(Fighter *p1, Fighter *p2) {
+    s16 special_a = p1->special;
+    s16 special_b = p2->special;
+    final_timer = 0;
+    time_up = 0;
+    round_time = CLOCK_START;
+    intro_frame = 0;
+    slow_tenths = SLOW_DONE;
+    pace_fps = 60;
+    pace = 0;
+    hit_clear();
+    hit_spark_clear();
+    ko_hold = 0;
+    ko_held = 0;
+    ko_pose = 0;
+    fighter_init(p1, p1->sprite, p1->ball, p1->shadow, (STAGE_W / 2) - 80, 1, p1->channel);
+    fighter_init(p2, p2->sprite, p2->ball, p2->shadow, (STAGE_W / 2) + 80, -1, p2->channel);
+    p1->special = special_a;
+    p2->special = special_b;
+    center_camera(p1, p2);
+    VDP_clearText(15, 4, 12);
+    VDP_clearText(15, 6, 12);
+    VDP_clearText(15, 8, 12);
+    VDP_clearText(15, 10, 12);
+}
+
 /* The first end frame gives the round point. A draw skips ahead after 300 frames. */
 static void round_flow(Fighter *p1, Fighter *p2) {
     int ended = hit_ko() || time_up;
@@ -150,31 +179,35 @@ static void round_flow(Fighter *p1, Fighter *p2) {
         match_over = 1;
         return;
     }
-    final_timer = 0;
-    time_up = 0;
-    round_time = CLOCK_START;
-    intro_frame = 0;
-    slow_tenths = SLOW_DONE;
-    pace_fps = 60;
-    pace = 0;
-    hit_clear();
-    hit_spark_clear();
-    ko_hold = 0;
-    ko_held = 0;
-    ko_pose = 0;
-    {
-        /* A new round refills energy. The special gauge stays where it was. */
-        s16 special_a = p1->special;
-        s16 special_b = p2->special;
-        fighter_init(p1, p1->sprite, p1->ball, p1->shadow, (STAGE_W / 2) - 80, 1, p1->channel);
-        fighter_init(p2, p2->sprite, p2->ball, p2->shadow, (STAGE_W / 2) + 80, -1, p2->channel);
-        p1->special = special_a;
-        p2->special = special_b;
+    begin_round(p1, p2);
+}
+
+/* Char select stays on the desktop. Start begins another match from this result. */
+static void draw_match(Fighter *p1, Fighter *p2) {
+    u16 now = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
+    int edge = now && !start_was;
+    int winner = round_match_winner(wins_a, wins_b);
+    start_was = now;
+    if (!match_over) {
+        return;
     }
-    center_camera(p1, p2);
-    VDP_clearText(15, 4, 12);
-    VDP_clearText(15, 6, 12);
-    VDP_clearText(15, 8, 12);
+    if (winner == 1) {
+        VDP_drawText("P1 WINS", 16, 10);
+    }
+    if (winner == 2) {
+        VDP_drawText("P2 WINS", 16, 10);
+    }
+    if (winner == 0) {
+        VDP_drawText("DRAW", 18, 10);
+    }
+    if (!edge) {
+        return;
+    }
+    wins_a = 0;
+    wins_b = 0;
+    round_now = 1;
+    match_over = 0;
+    begin_round(p1, p2);
 }
 
 /* The splash bitmaps use thousands of colors. The words use the font. */
@@ -629,6 +662,7 @@ int main(bool hard) {
             }
         }
         round_flow(&p1, &p2);
+        draw_match(&p1, &p2);
         show_marks(marks);
         draw_bar(&p1, 3, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 0);
         draw_bar(&p2, 22, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 1);
