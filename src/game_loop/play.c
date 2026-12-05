@@ -1,5 +1,6 @@
 #include "play.h"
 #include "../modules/collision.h"
+#include "../modules/special_input.h"
 #include "../core/utils.h"
 
 void gameplay_release_hud_alias(void) {
@@ -454,39 +455,8 @@ static void gameplay_state_machine(void) {
         for (int indx = 0; indx <= 9; indx++) {
             if (P[ind].Lado == -1) {
                 for (int inds = 1; inds <= P[ind].Special_Inputs_Ord[indx][0]; inds++) {
-                    int a = 0;
-                    int b = 0;
-                    int c = 0;
-                    if (P[ind].Special_Inputs_Ord[indx][inds] == 1) {
-                        P[ind].Special_Inputs_Ord[indx][inds] = 3;
-                        a = 1;
-                    }
-                    if (P[ind].Special_Inputs_Ord[indx][inds] == 4) {
-                        P[ind].Special_Inputs_Ord[indx][inds] = 6;
-                        b = 1;
-                    }
-                    if (P[ind].Special_Inputs_Ord[indx][inds] == 7) {
-                        P[ind].Special_Inputs_Ord[indx][inds] = 9;
-                        c = 1;
-                    }
-                    if (a == 0) {
-                        if (P[ind].Special_Inputs_Ord[indx][inds] == 3) {
-                            P[ind].Special_Inputs_Ord[indx][inds] = 1;
-                            a = 1;
-                        }
-                    }
-                    if (b == 0) {
-                        if (P[ind].Special_Inputs_Ord[indx][inds] == 6) {
-                            P[ind].Special_Inputs_Ord[indx][inds] = 4;
-                            b = 1;
-                        }
-                    }
-                    if (c == 0) {
-                        if (P[ind].Special_Inputs_Ord[indx][inds] == 9) {
-                            P[ind].Special_Inputs_Ord[indx][inds] = 7;
-                            c = 1;
-                        }
-                    }
+                    P[ind].Special_Inputs_Ord[indx][inds] =
+                            special_input_mirror_step(P[ind].Special_Inputs_Ord[indx][inds]);
                 }
             }
         }
@@ -503,35 +473,12 @@ static void gameplay_state_machine(void) {
             ativa_especial = 0;
             for (int indx = 1; indx <= 16; indx++) {
                 if (P[ind].Special_Inputs_Ord[esp][0] >= indx) {
-                    //prepara os inputs dos botoes
-                    bta = -999;
-                    btb = -999;
-                    btc = -999;
-                    if (P[ind].Special_Inputs_Ord[esp][indx] >= -6 && P[ind].Special_Inputs_Ord[esp][indx] <= 1) {
-                        bta = P[ind].Special_Inputs_Ord[esp][indx];
-                        btb = bta;
-                        btc = bta;
+                    if (special_input_step_matches(P[ind].slot[indx], P[ind].bt_slot[indx],
+                                                   P[ind].Special_Inputs_Ord[esp][indx])) {
+                        ativa_especial++;
+                    } else {
+                        ativa_especial = 0;
                     }
-                    if (P[ind].Special_Inputs_Ord[esp][indx] == -7) {
-                        bta = -1;
-                        btb = -2;
-                        btc = -3;
-                    }
-                    if (P[ind].Special_Inputs_Ord[esp][indx] == -8) {
-                        bta = -4;
-                        btb = -5;
-                        btc = -6;
-                    }
-                    //teste de comparacao
-                    if (P[ind].slot[indx] != P[ind].Special_Inputs_Ord[esp][indx]) {
-                        if (P[ind].bt_slot[indx] * -1 != bta) {
-                            if (P[ind].bt_slot[indx] * -1 != btb) {
-                                if (P[ind].bt_slot[indx] * -1 != btc) {
-                                    ativa_especial = 0;
-                                } else { ativa_especial++; }
-                            } else { ativa_especial++; }
-                        } else { ativa_especial++; }
-                    } else { ativa_especial++; }
                     if (P[ind].Special_Inputs_Ord[esp][0] == ativa_especial) {
                         //força do golpe
                         if (ind == 1) {
