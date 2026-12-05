@@ -132,6 +132,9 @@ def pack():
         'WAV punch "../../data/sounds/attacklvl1.wav" PCM4\n'
         'WAV attack2 "../../data/sounds/attacklvl2.wav" PCM4\n'
         'WAV attack3 "../../data/sounds/attacklvl3.wav" PCM4\n'
+        'WAV hit1 "../../data/sounds/hitlvl1.wav" PCM4\n'
+        'WAV hit2 "../../data/sounds/hitlvl2.wav" PCM4\n'
+        'WAV hit3 "../../data/sounds/hitlvl3.wav" PCM4\n'
     )
     print(f"stage: {CROP_W}x{CROP_H}, {min(len(counts), 16)} colors, from {len(counts)}")
 

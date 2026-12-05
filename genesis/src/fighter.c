@@ -121,6 +121,18 @@ u16 fighter_attack_tier(u16 state) {
     return 0;
 }
 
+void fighter_play_hit(u16 tier, SoundPCMChannel channel) {
+    if (tier == 2) {
+        SND_PCM4_startPlay(hit2, sizeof(hit2), channel, FALSE);
+        return;
+    }
+    if (tier == 3) {
+        SND_PCM4_startPlay(hit3, sizeof(hit3), channel, FALSE);
+        return;
+    }
+    SND_PCM4_startPlay(hit1, sizeof(hit1), channel, FALSE);
+}
+
 static int standing_ready(const Fighter *fighter) {
     return fighter->state == 100 || fighter->state == 410 || fighter->state == 420 || fighter->state == 602;
 }

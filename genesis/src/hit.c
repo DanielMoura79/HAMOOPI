@@ -166,6 +166,7 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     attacker->attack_live = 0;
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
+    fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
     if (defender->energy == 0) {
         fighter_ko(defender);
     } else if (attacker->state == 206) {

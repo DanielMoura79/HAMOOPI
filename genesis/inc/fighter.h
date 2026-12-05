@@ -32,6 +32,7 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x);
 /* 0 is not an attack. 1, 2 and 3 are light, medium and strong. */
 u16 fighter_attack_tier(u16 state);
+void fighter_play_hit(u16 tier, SoundPCMChannel channel);
 void fighter_hurt(Fighter *fighter, u16 tier);
 void fighter_fall(Fighter *fighter);
 void fighter_ko(Fighter *fighter);
