@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crop Background1 into a 16-color Genesis image and declare the jab sample."""
+"""Crop Background1 into a 16-color Genesis image and declare the fight samples."""
 
 import struct
 import zlib
@@ -9,9 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "data" / "backgrounds" / "Background1" / "000_00.png"
 OUT_PNG = ROOT / "genesis" / "res" / "gfx" / "stage.png"
 OUT_RES = ROOT / "genesis" / "res" / "stage.res"
-CROP_X = 240
+# 512 pixels is one 64-tile plane. The crop keeps the old 320-pixel view in the middle.
+CROP_X = 144
 CROP_Y = 36
-CROP_W = 320
+CROP_W = 512
 CROP_H = 224
 
 

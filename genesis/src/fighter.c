@@ -10,7 +10,8 @@ enum { FULL_ENERGY = 1000 };
 #define FLOOR_Y 168
 #define FLOOR_TENTH (FLOOR_Y * 10)
 #define MARGIN_X 30
-#define SCREEN_W 320
+
+static s16 camera_x;
 
 static const u16 next_state[][2] = {
         {101, 100}, {102, 100}, {103, 100}, {104, 100}, {105, 100}, {106, 100},
@@ -52,6 +53,8 @@ static u16 state_after(u16 id) {
     return id;
 }
 
+static void place_ball(Fighter *fighter);
+
 static void place(Fighter *fighter) {
     /* 607 and 608 play facing the old way. Lado is already the new side. */
     int flip = (fighter->state == 607 || fighter->state == 608) ? fighter->lado > 0 : fighter->lado < 0;
@@ -61,8 +64,17 @@ static void place(Fighter *fighter) {
     }
     SPR_setHFlip(fighter->sprite, flip);
     SPR_setPosition(fighter->sprite,
-                    fighter->x - pivot,
+                    fighter->x - pivot - camera_x,
                     (s16)(fighter->y_tenth / 10) - (s16)fighter->move->anchor_y);
+}
+
+void fighter_set_camera(s16 cam) {
+    camera_x = cam;
+}
+
+void fighter_place(Fighter *fighter) {
+    place(fighter);
+    place_ball(fighter);
 }
 
 static void enter(Fighter *fighter, u16 id) {
@@ -327,7 +339,7 @@ static void place_ball(Fighter *fighter) {
     SPR_setVisibility(fighter->ball, VISIBLE);
     SPR_setHFlip(fighter->ball, flip);
     SPR_setAnimAndFrame(fighter->ball, 0, fighter->ball_frame);
-    SPR_setPosition(fighter->ball, fighter->ball_x - pivot, fighter->ball_y - (s16)shot->anchor_y);
+    SPR_setPosition(fighter->ball, fighter->ball_x - pivot - camera_x, fighter->ball_y - (s16)shot->anchor_y);
 }
 
 static void projectile(Fighter *fighter) {
@@ -340,7 +352,7 @@ static void projectile(Fighter *fighter) {
     }
     if (fighter->ball_on == 2) {
         fighter->ball_x = (s16)(fighter->ball_x + (fighter->ball_hspeed * fighter->ball_lado));
-        if (fighter->ball_x < -300 || fighter->ball_x > SCREEN_W + 300) {
+        if (fighter->ball_x < -300 || fighter->ball_x > STAGE_W + 300) {
             fighter->ball_on = 0;
         }
         if (fighter->ball_on == 2 && fighter->ball_timer >= shot->time[fighter->ball_frame]) {
@@ -531,8 +543,8 @@ static void physics(Fighter *fighter) {
         if (fighter->x < MARGIN_X) {
             fighter->x = MARGIN_X;
         }
-        if (fighter->x > SCREEN_W - MARGIN_X) {
-            fighter->x = (s16)(SCREEN_W - MARGIN_X);
+        if (fighter->x > STAGE_W - MARGIN_X) {
+            fighter->x = (s16)(STAGE_W - MARGIN_X);
         }
     }
     if (fighter->v_tenth != 0) {
@@ -712,9 +724,9 @@ void fighter_separate(Fighter *p1, Fighter *p2) {
             p1->x = MARGIN_X;
             p2->x = (s16)(p2->x + 1);
         }
-        if (p2->x >= SCREEN_W - MARGIN_X) {
+        if (p2->x >= STAGE_W - MARGIN_X) {
             p1->x = (s16)(p1->x - 1);
-            p2->x = SCREEN_W - MARGIN_X;
+            p2->x = (s16)(STAGE_W - MARGIN_X);
         }
     }
     if (p1->x > p2->x) {
@@ -724,9 +736,9 @@ void fighter_separate(Fighter *p1, Fighter *p2) {
             p2->x = MARGIN_X;
             p1->x = (s16)(p1->x + 1);
         }
-        if (p1->x >= SCREEN_W - MARGIN_X) {
+        if (p1->x >= STAGE_W - MARGIN_X) {
             p2->x = (s16)(p2->x - 1);
-            p1->x = SCREEN_W - MARGIN_X;
+            p1->x = (s16)(STAGE_W - MARGIN_X);
         }
     }
 }

@@ -153,6 +153,7 @@ int main(bool hard) {
     VDP_init();
     VDP_setScreenWidth320();
     VDP_setScreenHeight224();
+    VDP_setPlaneSize(64, 32, TRUE);
     VDP_setTextPlane(BG_A);
     VDP_setTextPalette(PAL0);
     VDP_setBackgroundColor(0);
@@ -176,8 +177,12 @@ int main(bool hard) {
     s2 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
     b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
-    fighter_init(&p1, s1, b1, 80, 1, SOUND_PCM_CH1);
-    fighter_init(&p2, s2, b2, 240, -1, SOUND_PCM_CH2);
+    fighter_init(&p1, s1, b1, (STAGE_W / 2) - 80, 1, SOUND_PCM_CH1);
+    fighter_init(&p2, s2, b2, (STAGE_W / 2) + 80, -1, SOUND_PCM_CH2);
+    fighter_set_camera((STAGE_W - SCREEN_W) / 2);
+    VDP_setHorizontalScroll(BG_B, (s16)(-((STAGE_W - SCREEN_W) / 2)));
+    fighter_place(&p1);
+    fighter_place(&p2);
     SYS_enableInts();
 
     while (TRUE) {
@@ -196,6 +201,21 @@ int main(bool hard) {
             int round_over = hit_ko() || time_up;
             fighter_update(&p1, joy1, mid, x2, p2.state, p2.energy, round_over);
             fighter_update(&p2, joy2, mid, x1, p1.state, p1.energy, round_over);
+            {
+                s16 cam;
+                mid = (s16)((p1.x + p2.x) / 2);
+                cam = (s16)(mid - (SCREEN_W / 2));
+                if (cam < 0) {
+                    cam = 0;
+                }
+                if (cam > STAGE_W - SCREEN_W) {
+                    cam = (s16)(STAGE_W - SCREEN_W);
+                }
+                fighter_set_camera(cam);
+                VDP_setHorizontalScroll(BG_B, (s16)(-cam));
+                fighter_place(&p1);
+                fighter_place(&p2);
+            }
         }
         draw_bar(&p1, 1, bar_base, bar_base + 1);
         draw_bar(&p2, 24, bar_base, bar_base + 1);
