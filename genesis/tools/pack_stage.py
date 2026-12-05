@@ -130,6 +130,8 @@ def pack():
     OUT_RES.write_text(
         'IMAGE stage "gfx/stage.png" NONE\n'
         'WAV punch "../../data/sounds/attacklvl1.wav" PCM4\n'
+        'WAV attack2 "../../data/sounds/attacklvl2.wav" PCM4\n'
+        'WAV attack3 "../../data/sounds/attacklvl3.wav" PCM4\n'
     )
     print(f"stage: {CROP_W}x{CROP_H}, {min(len(counts), 16)} colors, from {len(counts)}")
 

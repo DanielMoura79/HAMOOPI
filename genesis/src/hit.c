@@ -4,8 +4,8 @@
 #include "modules/collision.h"
 #include "ryu_boxes.h"
 
-/* Light punch tier used when ChangeDamage is 0. Pause matches HIT_PAUSE_LIGHT. */
-enum { LIGHT_DAMAGE = 50, LIGHT_PAUSE = 15 };
+/* Tiers used when ChangeDamage is 0. Pause matches HIT_PAUSE_LIGHT for all three. */
+enum { LIGHT_DAMAGE = 50, MEDIUM_DAMAGE = 100, STRONG_DAMAGE = 150, LIGHT_PAUSE = 15 };
 
 static int ko;
 static int winner;
@@ -143,12 +143,23 @@ static void award(Fighter *p1, Fighter *p2) {
 }
 
 static void apply_strike(Fighter *attacker, Fighter *defender) {
-    /* 550/551/552 have no standing or air momento, so a jab does not connect. */
-    if (!attacker->attack_live || ko
-        || defender->state == 550 || defender->state == 551 || defender->state == 552) {
+    u16 tier = fighter_attack_tier(attacker->state);
+    s16 damage = LIGHT_DAMAGE;
+    s16 knock = 1;
+    int down = defender->state == 550 || defender->state == 551 || defender->state == 552;
+    /* 550/551/552 have no momento, so a normal does not connect. 206 is HitType Fall. */
+    if (!attacker->attack_live || ko || (down && attacker->state != 206)) {
         return;
     }
-    defender->energy = (s16)(defender->energy - LIGHT_DAMAGE);
+    if (tier == 2) {
+        damage = MEDIUM_DAMAGE;
+        knock = 2;
+    }
+    if (tier == 3) {
+        damage = STRONG_DAMAGE;
+        knock = 2;
+    }
+    defender->energy = (s16)(defender->energy - damage);
     if (defender->energy < 0) {
         defender->energy = 0;
     }
@@ -157,10 +168,12 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     defender->hitpause = LIGHT_PAUSE;
     if (defender->energy == 0) {
         fighter_ko(defender);
+    } else if (attacker->state == 206) {
+        fighter_fall(defender);
     } else {
-        fighter_hurt(defender);
+        fighter_hurt(defender, tier);
     }
-    defender->knock_hspeed = attacker->lado;
+    defender->knock_hspeed = (s16)(knock * attacker->lado);
     defender->knock_armed = 1;
 }
 

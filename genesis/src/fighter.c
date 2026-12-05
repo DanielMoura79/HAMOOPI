@@ -12,15 +12,16 @@ enum { FULL_ENERGY = 1000 };
 #define SCREEN_W 320
 
 static const u16 next_state[][2] = {
-        {101, 100},
-        {201, 200},
+        {101, 100}, {102, 100}, {103, 100}, {104, 100}, {105, 100}, {106, 100},
+        {151, 100}, {152, 100}, {154, 100}, {155, 100}, {156, 100},
+        {201, 200}, {202, 200}, {203, 200}, {204, 200}, {205, 200}, {206, 200},
         {601, 200},
         {602, 100},
         {603, 310},
         {604, 300},
         {605, 320},
-        {501, 100},
-        {504, 200},
+        {501, 100}, {502, 100}, {503, 100},
+        {504, 200}, {505, 200}, {506, 200},
         {552, 100},
         {606, 100},
         {607, 100},
@@ -96,22 +97,98 @@ static void enter(Fighter *fighter, u16 id) {
     SPR_setDefinition(fighter->sprite, fighter->move->sprite);
     SPR_setAnimAndFrame(fighter->sprite, 0, 0);
     place(fighter);
-    if (id == 101 || id == 201) {
+    if (fighter_attack_tier(id) == 1) {
         SND_PCM4_startPlay(punch, sizeof(punch), fighter->channel, FALSE);
+    }
+    if (fighter_attack_tier(id) == 2) {
+        SND_PCM4_startPlay(attack2, sizeof(attack2), fighter->channel, FALSE);
+    }
+    if (fighter_attack_tier(id) == 3) {
+        SND_PCM4_startPlay(attack3, sizeof(attack3), fighter->channel, FALSE);
     }
 }
 
-static void read_controls(Fighter *fighter, u16 joy, s16 mid) {
+u16 fighter_attack_tier(u16 state) {
+    if (state == 101 || state == 104 || state == 151 || state == 154 || state == 201 || state == 204) {
+        return 1;
+    }
+    if (state == 102 || state == 105 || state == 152 || state == 155 || state == 202 || state == 205) {
+        return 2;
+    }
+    if (state == 103 || state == 106 || state == 156 || state == 203 || state == 206) {
+        return 3;
+    }
+    return 0;
+}
+
+static int standing_ready(const Fighter *fighter) {
+    return fighter->state == 100 || fighter->state == 410 || fighter->state == 420 || fighter->state == 602;
+}
+
+static int crouching_ready(const Fighter *fighter) {
+    return fighter->state == 200 || fighter->state == 601;
+}
+
+static void read_controls(Fighter *fighter, u16 joy, s16 mid, s16 other_x) {
     u16 pressed = joy & (u16)~fighter->previous;
     u16 released = fighter->previous & (u16)~joy;
+    s16 gap = (s16)(fighter->x - other_x);
     fighter->previous = joy;
+    if (gap < 0) {
+        gap = (s16)(-gap);
+    }
 
-    if ((fighter->state == 100 || fighter->state == 410 || fighter->state == 420 || fighter->state == 101)
-        && (pressed & BUTTON_A)) {
+    /* Farther than 60 uses the long normal. Closer uses the short one. 153 adds a 16th color. */
+    if ((standing_ready(fighter) || fighter->state == 101) && (pressed & BUTTON_A) && gap >= 60) {
         enter(fighter, 101);
     }
-    if ((fighter->state == 200 || fighter->state == 601) && (pressed & BUTTON_A)) {
+    if (standing_ready(fighter) && (pressed & BUTTON_A) && gap < 60) {
+        enter(fighter, 151);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_B) && gap >= 60) {
+        enter(fighter, 102);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_B) && gap < 60) {
+        enter(fighter, 152);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_C)) {
+        enter(fighter, 103);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_X) && gap >= 60) {
+        enter(fighter, 104);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_X) && gap < 60) {
+        enter(fighter, 154);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_Y) && gap >= 60) {
+        enter(fighter, 105);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_Y) && gap < 60) {
+        enter(fighter, 155);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_Z) && gap >= 60) {
+        enter(fighter, 106);
+    }
+    if (standing_ready(fighter) && (pressed & BUTTON_Z) && gap < 60) {
+        enter(fighter, 156);
+    }
+    if (crouching_ready(fighter) && (pressed & BUTTON_A)) {
         enter(fighter, 201);
+    }
+    if (crouching_ready(fighter) && (pressed & BUTTON_B)) {
+        enter(fighter, 202);
+    }
+    if (crouching_ready(fighter) && (pressed & BUTTON_C)) {
+        enter(fighter, 203);
+    }
+    if (crouching_ready(fighter) && (pressed & BUTTON_X)) {
+        enter(fighter, 204);
+    }
+    if (crouching_ready(fighter) && (pressed & BUTTON_Y)) {
+        enter(fighter, 205);
+    }
+    if (crouching_ready(fighter) && (pressed & BUTTON_Z)) {
+        enter(fighter, 206);
     }
     if (fighter->state == 100 && fighter->lado == 1 && (joy & BUTTON_LEFT)) {
         enter(fighter, 410);
@@ -286,7 +363,10 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
     place(fighter);
 }
 
-void fighter_hurt(Fighter *fighter) {
+void fighter_hurt(Fighter *fighter, u16 tier) {
+    int low = fighter->state == 200 || fighter->state == 601 || fighter->state == 608
+        || (fighter->state >= 201 && fighter->state <= 206)
+        || (fighter->state >= 504 && fighter->state <= 506);
     /* 300/310/320 are the jump states. A hit during 507 knocks them down. */
     if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320) {
         enter(fighter, 507);
@@ -299,13 +379,31 @@ void fighter_hurt(Fighter *fighter) {
     if (fighter->state == 550 || fighter->state == 551 || fighter->state == 552) {
         return;
     }
-    /* Crouch, the low jab, the crouch turn, and a second hit stay low. */
-    if (fighter->state == 200 || fighter->state == 201 || fighter->state == 601
-        || fighter->state == 608 || fighter->state == 504) {
+    if (low && tier == 2) {
+        enter(fighter, 505);
+        return;
+    }
+    if (low && tier == 3) {
+        enter(fighter, 506);
+        return;
+    }
+    if (low) {
         enter(fighter, 504);
         return;
     }
+    if (tier == 2) {
+        enter(fighter, 502);
+        return;
+    }
+    if (tier == 3) {
+        enter(fighter, 503);
+        return;
+    }
     enter(fighter, 501);
+}
+
+void fighter_fall(Fighter *fighter) {
+    enter(fighter, 550);
 }
 
 void fighter_ko(Fighter *fighter) {
@@ -340,7 +438,7 @@ void fighter_separate(Fighter *p1, Fighter *p2) {
     }
 }
 
-void fighter_update(Fighter *fighter, u16 joy, s16 mid) {
+void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x) {
     follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;
@@ -352,7 +450,7 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid) {
         place(fighter);
         return;
     }
-    read_controls(fighter, joy, mid);
+    read_controls(fighter, joy, mid, other_x);
     physics(fighter);
     if (fighter->timer >= fighter->move->time[fighter->frame]) {
         step_anim(fighter);

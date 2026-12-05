@@ -1,2 +1,4 @@
 IMAGE stage "gfx/stage.png" NONE
 WAV punch "../../data/sounds/attacklvl1.wav" PCM4
+WAV attack2 "../../data/sounds/attacklvl2.wav" PCM4
+WAV attack3 "../../data/sounds/attacklvl3.wav" PCM4

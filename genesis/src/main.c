@@ -124,9 +124,11 @@ int main(bool hard) {
             joy2 = 0;
         }
         {
-            s16 mid = (s16)((p1.x + p2.x) / 2);
-            fighter_update(&p1, joy1, mid);
-            fighter_update(&p2, joy2, mid);
+            s16 x1 = p1.x;
+            s16 x2 = p2.x;
+            s16 mid = (s16)((x1 + x2) / 2);
+            fighter_update(&p1, joy1, mid, x2);
+            fighter_update(&p2, joy2, mid, x1);
         }
         draw_bar(&p1, 1, bar_base, bar_base + 1);
         draw_bar(&p2, 24, bar_base, bar_base + 1);
