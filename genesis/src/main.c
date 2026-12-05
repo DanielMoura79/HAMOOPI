@@ -554,6 +554,7 @@ static char picked_a[16];
 static char picked_b[16];
 static u16 picked_slot_a;
 static u16 picked_slot_b;
+static u16 picked_stage;
 
 static u8 picked_kind(u16 slot) {
     return slot == 0 ? 0 : 1;
@@ -605,9 +606,10 @@ int main(bool hard) {
     u16 bar_base;
     u16 joy1;
     u16 joy2;
+    const Image *chosen;
 
     (void)hard;
-    select_run(picked_a, picked_b, &picked_slot_a, &picked_slot_b);
+    select_run(picked_a, picked_b, &picked_slot_a, &picked_slot_b, &picked_stage);
 
     SYS_disableInts();
     VDP_init();
@@ -618,7 +620,14 @@ int main(bool hard) {
     VDP_setTextPalette(PAL0);
     VDP_setBackgroundColor(0);
     Z80_loadDriver(Z80_DRIVER_PCM4, TRUE);
-    VDP_drawImageEx(BG_B, &stage, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, TRUE, FALSE);
+    chosen = &stage;
+    if (picked_stage == 1) {
+        chosen = &stage_bg2;
+    }
+    if (picked_stage == 2) {
+        chosen = &stage_guile;
+    }
+    VDP_drawImageEx(BG_B, chosen, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, TRUE, FALSE);
     VDP_setBackgroundColor(16);
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0xC02020));
     PAL_setColor(2, RGB24_TO_VDPCOLOR(0xF0D040));
@@ -632,7 +641,7 @@ int main(bool hard) {
             PAL_setColor((u16)(SPARK_COLOR_BASE + color_i), RGB24_TO_VDPCOLOR(spark_rgb[color_i]));
         }
     }
-    bar_base = TILE_USER_INDEX + stage.tileset->numTile;
+    bar_base = TILE_USER_INDEX + chosen->tileset->numTile;
     load_solid(bar_base, 0x11111111);
     load_solid(bar_base + 1, 0x22222222);
     load_solid(bar_base + 2, 0xCCCCCCCC);

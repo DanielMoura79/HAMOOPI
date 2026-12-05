@@ -26,6 +26,13 @@ static const s16 slot_x[ROSTER] = { 32, 64, 96 };
 static const SpriteDefinition *const roster_art[ROSTER] = {
     &select_mini1, &select_mini2, &select_mini3
 };
+/* SETUP.ini order. Desktop starts on bg1 and does not wrap. */
+#define STAGE_COUNT 3
+static const char *const stage_name[STAGE_COUNT] = {
+    "Background1",
+    "Background2",
+    "GuileHD",
+};
 static const u16 roster_pal[ROSTER] = { PAL1, PAL2, PAL3 };
 
 static u16 confirm_buttons(u16 joy) {
@@ -66,7 +73,27 @@ static void draw_side(u16 row, u16 slot, u16 locked) {
     VDP_drawText(line, 2, row);
 }
 
-void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b) {
+static void draw_stages(u16 slot) {
+    u16 i;
+    VDP_clearText(0, 1, 40);
+    VDP_drawText("Escolha o Cenario", 11, 1);
+    for (i = 0; i < STAGE_COUNT; i++) {
+        char line[20];
+        u16 n = 0;
+        const char *name = stage_name[i];
+        line[0] = i == slot ? '>' : ' ';
+        line[1] = ' ';
+        while (name[n] != 0 && n < 16) {
+            line[2 + n] = name[n];
+            n++;
+        }
+        line[2 + n] = 0;
+        VDP_clearText(2, (u16)(10 + 2 * i), 20);
+        VDP_drawText(line, 2, (u16)(10 + 2 * i));
+    }
+}
+
+void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *stage) {
     Sprite *face[ROSTER];
     u16 slot_a = 0;
     u16 slot_b = ROSTER - 1;
@@ -76,6 +103,12 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b) {
     u16 prev_b = 0;
     u16 ready = 0;
     u16 hold = 0;
+    u16 stage_slot = 0;
+    u16 stage_on = 0;
+    u16 stage_ready = 0;
+    u16 stage_lock = 0;
+    u16 stage_hold = 0;
+    u16 prev_stage = 0;
     u16 i;
 
     VDP_init();
@@ -145,9 +178,36 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b) {
             draw_mark(MARK_P2_ROW, slot_b, lock_b ? "OK" : "P2");
             draw_side(NAME_P1_ROW, slot_a, lock_a);
             draw_side(NAME_P2_ROW, slot_b, lock_b);
-        } else {
+        } else if (!stage_on) {
             hold++;
             if (hold >= SELECT_HOLD) {
+                stage_on = 1;
+                prev_stage = (u16)(joy_a | joy_b);
+                draw_stages(stage_slot);
+            }
+        } else if (stage_ready < SELECT_READY) {
+            stage_ready++;
+            prev_stage = (u16)(joy_a | joy_b);
+        } else if (!stage_lock) {
+            u16 joy = (u16)(joy_a | joy_b);
+            u16 edge = joy & (u16)~prev_stage;
+            prev_stage = joy;
+            if ((edge & BUTTON_RIGHT) && stage_slot + 1 < STAGE_COUNT) {
+                stage_slot++;
+                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH1, FALSE);
+            }
+            if ((edge & BUTTON_LEFT) && stage_slot > 0) {
+                stage_slot--;
+                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH1, FALSE);
+            }
+            if (confirm_buttons(edge)) {
+                stage_lock = 1;
+                SND_PCM4_startPlay(choice, sizeof(choice), SOUND_PCM_CH1, FALSE);
+            }
+            draw_stages(stage_slot);
+        } else {
+            stage_hold++;
+            if (stage_hold >= SELECT_HOLD) {
                 break;
             }
         }
@@ -159,5 +219,6 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b) {
     copy_name(name_b, roster_name[slot_b]);
     *picked_a = slot_a;
     *picked_b = slot_b;
+    *stage = stage_slot;
     SPR_end();
 }
