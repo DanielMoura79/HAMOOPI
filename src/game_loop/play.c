@@ -1883,7 +1883,7 @@ static void gameplay_advance_animations(void) {
     //---
 }
 
-static void gameplay_draw_frame(void) {
+static void gameplay_frame_camera(void) {
     ///////////////////////////////////////////////////////////////////////////
     // DESENHA PERSONAGENS NA TELA --------------------------------------------
     ///////////////////////////////////////////////////////////////////////////
@@ -2001,7 +2001,13 @@ static void gameplay_draw_frame(void) {
     } else {
         blit_opaque(bg_test_2x, bufferx, cam_x, cam_y, 0, 0, cam_w, cam_h);
     }
+}
 
+static void gameplay_frame_world(void) {
+    const int cam_x = Present_Cam_x;
+    const int cam_y = Present_Cam_y;
+    const int cam_w = Present_Cam_w;
+    const int cam_h = Present_Cam_h;
     int ShakeTemp1 = ShakeDist;
     int ShakeTemp2 = ShakeDist;
     if (P2HitPause == 0) { ShakeTemp1 = 0; }
@@ -2598,7 +2604,9 @@ static void gameplay_draw_frame(void) {
         gameplay_release_hud_alias();
         stretch_blit(bufferx, LayerHUDa, 0, 0, cam_w, cam_h, 0, 0, LayerHUDa->w, LayerHUDa->h);
     }
+}
 
+static void gameplay_frame_overlay(void) {
     /////////////////////////////////////////////////////////////////////////////
     // DEBUG --------------------------------------------------------------[**08]
     /////////////////////////////////////////////////////////////////////////////
@@ -4143,6 +4151,12 @@ static void gameplay_draw_frame(void) {
     if (P[2].Round_Wins >= 1) { draw_sprite(LayerHUDa, spr_result_win, 640-5-40*1-1, 45); }
     if (P[2].Round_Wins >= 2) { draw_sprite(LayerHUDa, spr_result_win, 640-5-40*2-2, 45); }
     if (P[2].Round_Wins >= 3) { draw_sprite(LayerHUDa, spr_result_win, 640-5-40*3-3, 45); }
+}
+
+static void gameplay_draw_frame(void) {
+    gameplay_frame_camera();
+    gameplay_frame_world();
+    gameplay_frame_overlay();
 }
 
 void GameLoop_GamePlayMode() {
