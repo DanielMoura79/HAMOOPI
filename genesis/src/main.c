@@ -17,6 +17,7 @@
 #include "spark_pal.h"
 #include "splash_fight.h"
 #include "splash_round.h"
+#include "splash_end.h"
 #include "splash_win.h"
 #include "stage.h"
 #include "../../src/modules/round.h"
@@ -53,6 +54,7 @@ static Sprite *splash;
 static Sprite *round_mark;
 static u16 round_shown;
 static u16 result_shown;
+static u16 banner_shown;
 /* HitPauseKO is 500 ms. At 60 Hz that is 30 blanks before the KO pose. */
 #define KO_HOLD 30
 static u16 ko_hold;
@@ -230,6 +232,7 @@ static void show_round_mark(void) {
         SPR_setPosition(round_mark, 96, 44);
         round_shown = which;
         result_shown = 0;
+        banner_shown = 0;
     }
     SPR_setVisibility(round_mark, VISIBLE);
 }
@@ -246,8 +249,35 @@ static void show_result(int winner) {
         SPR_setPosition(round_mark, 80, 100);
         result_shown = which;
         round_shown = 0;
+        banner_shown = 0;
     }
     SPR_setVisibility(round_mark, VISIBLE);
+}
+
+/* KO is frames 30..179. PERFECT is frames 200..379. The ROUND sprite holds one at a time. */
+static void show_banner(const SpriteDefinition *def, s16 x, s16 y, u16 id) {
+    if (banner_shown != id) {
+        sprite_set_definition(round_mark, def);
+        SPR_setPosition(round_mark, x, y);
+        banner_shown = id;
+        round_shown = 0;
+        result_shown = 0;
+    }
+    SPR_setVisibility(round_mark, VISIBLE);
+}
+
+static void show_finish(Fighter *p1, Fighter *p2) {
+    int perfect = p1->energy != p2->energy &&
+        (round_point_is_perfect(p1->energy) || round_point_is_perfect(p2->energy));
+    if (hit_ko() && final_timer >= 30 && final_timer < 180) {
+        /* Desktop draws the 300x100 KO at (170, 120). The 128x56 cell sits on that center. */
+        show_banner(&splash_ko, 96, 57, 1);
+        return;
+    }
+    if (final_timer >= 200 && final_timer < 380 && perfect) {
+        /* Desktop draws the 300x100 PERFECT at (170, 100). The 160x24 cell sits on that center. */
+        show_banner(&splash_perfect, 80, 63, 2);
+    }
 }
 
 static void announce_tick(void) {
@@ -324,12 +354,6 @@ static void draw_time_result(s16 energy_a, s16 energy_b) {
     }
     if (winner == 0) {
         VDP_drawText("DRAW", 18, 6);
-    }
-    if (winner == 1 && round_point_is_perfect(energy_a)) {
-        VDP_drawText("PERFECT", 16, 8);
-    }
-    if (winner == 2 && round_point_is_perfect(energy_b)) {
-        VDP_drawText("PERFECT", 16, 8);
     }
 }
 
@@ -741,21 +765,11 @@ int main(bool hard) {
         draw_announce();
         if (match_over) {
             show_result(round_match_winner(wins_a, wins_b));
+        } else {
+            show_finish(&p1, &p2);
         }
         draw_special(&p1, 2, (u16)(bar_base + 2), 1, special_a);
         draw_special(&p2, 31, (u16)(bar_base + 2), 0, special_b);
-        if (hit_ko() && hit_winner() == 1) {
-            VDP_drawText("P1 KO", 15, 4);
-        }
-        if (hit_ko() && hit_winner() == 2) {
-            VDP_drawText("P2 KO", 15, 4);
-        }
-        if (hit_ko() && hit_winner() == 0) {
-            VDP_drawText("DRAW", 16, 4);
-        }
-        if (hit_perfect()) {
-            VDP_drawText("PERFECT", 16, 6);
-        }
         if (time_up && !hit_ko()) {
             draw_time_result(p1.energy, p2.energy);
         }
