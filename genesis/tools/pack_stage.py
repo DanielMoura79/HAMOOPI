@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Crop Background1 into a 16-color Genesis image and declare the jab sample."""
+
+import struct
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "data" / "backgrounds" / "Background1" / "000_00.png"
+OUT_PNG = ROOT / "genesis" / "res" / "gfx" / "stage.png"
+OUT_RES = ROOT / "genesis" / "res" / "stage.res"
+CROP_X = 240
+CROP_Y = 36
+CROP_W = 320
+CROP_H = 224
+
+
+def paeth(a, b, c):
+    estimate = a + b - c
+    da, db, dc = abs(estimate - a), abs(estimate - b), abs(estimate - c)
+    if da <= db and da <= dc:
+        return a
+    if db <= dc:
+        return b
+    return c
+
+
+def load_indexed(path):
+    data = Path(path).read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit(f"{path} is not a PNG")
+    pos = 8
+    width = height = bit_depth = color_type = None
+    palette = b""
+    idat = b""
+    while pos < len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        tag = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if tag == b"IHDR":
+            width, height, bit_depth, color_type = struct.unpack(">IIBB", chunk[:10])
+        elif tag == b"PLTE":
+            palette = chunk
+        elif tag == b"IDAT":
+            idat += chunk
+        elif tag == b"IEND":
+            break
+    if color_type != 3 or bit_depth != 8:
+        raise SystemExit(f"{path} must be an 8-bit indexed PNG")
+    raw = zlib.decompress(idat)
+    rows = []
+    index = 0
+    previous = bytearray(width)
+    for _y in range(height):
+        filt = raw[index]
+        index += 1
+        row = bytearray(raw[index:index + width])
+        index += width
+        if filt == 1:
+            for x in range(width):
+                row[x] = (row[x] + (row[x - 1] if x else 0)) & 255
+        elif filt == 2:
+            for x in range(width):
+                row[x] = (row[x] + previous[x]) & 255
+        elif filt == 3:
+            for x in range(width):
+                left = row[x - 1] if x else 0
+                row[x] = (row[x] + ((left + previous[x]) // 2)) & 255
+        elif filt == 4:
+            for x in range(width):
+                left = row[x - 1] if x else 0
+                up_left = previous[x - 1] if x else 0
+                row[x] = (row[x] + paeth(left, previous[x], up_left)) & 255
+        elif filt != 0:
+            raise SystemExit(f"unsupported PNG filter {filt}")
+        rows.append(row)
+        previous = row
+    colors = [tuple(palette[i:i + 3]) for i in range(0, len(palette), 3)]
+    return width, height, rows, colors
+
+
+def write_indexed(path, width, height, indices, palette):
+    raw = bytearray()
+    for y in range(height):
+        raw.append(0)
+        raw.extend(indices[y * width:(y + 1) * width])
+
+    def chunk(tag, payload):
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 3, 0, 0, 0)
+    plte = b"".join(bytes(color) for color in palette)
+    png = b"\x89PNG\r\n\x1a\n"
+    png += chunk(b"IHDR", ihdr)
+    png += chunk(b"PLTE", plte)
+    png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+    png += chunk(b"IEND", b"")
+    path.write_bytes(png)
+
+
+def nearest(color, palette):
+    best = 0
+    best_distance = 1 << 30
+    for index, entry in enumerate(palette):
+        distance = (color[0] - entry[0]) ** 2 + (color[1] - entry[1]) ** 2 + (color[2] - entry[2]) ** 2
+        if distance < best_distance:
+            best = index
+            best_distance = distance
+    return best
+
+
+def pack():
+    width, height, rows, colors = load_indexed(SOURCE)
+    if CROP_X + CROP_W > width or CROP_Y + CROP_H > height:
+        raise SystemExit("stage crop does not fit the source image")
+    counts = {}
+    pixels = []
+    for y in range(CROP_Y, CROP_Y + CROP_H):
+        for x in range(CROP_X, CROP_X + CROP_W):
+            color = colors[rows[y][x]]
+            pixels.append(color)
+            counts[color] = counts.get(color, 0) + 1
+    palette = sorted(counts, key=counts.get, reverse=True)[:16]
+    while len(palette) < 16:
+        palette.append((0, 0, 0))
+    indices = [nearest(color, palette) for color in pixels]
+    OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
+    write_indexed(OUT_PNG, CROP_W, CROP_H, indices, palette)
+    OUT_RES.write_text(
+        'IMAGE stage "gfx/stage.png" NONE\n'
+        'WAV punch "../../data/sounds/attacklvl1.wav" PCM4\n'
+    )
+    print(f"stage: {CROP_W}x{CROP_H}, {min(len(counts), 16)} colors, from {len(counts)}")
+
+
+if __name__ == "__main__":
+    pack()

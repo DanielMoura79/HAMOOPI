@@ -3,6 +3,10 @@
 #include "fighter.h"
 #include "hit.h"
 #include "ryu_moves.h"
+#include "stage.h"
+
+#define BAR_PX 120
+#define BAR_TILES (BAR_PX / 8)
 
 static char mark(u16 joy, u16 button) {
     return (joy & button) ? '*' : '-';
@@ -24,6 +28,51 @@ static void draw_pad(const char *name, u16 joy, u16 row) {
     VDP_drawText(line, 2, row);
 }
 
+static void load_solid(u16 index, u32 pixel) {
+    u32 tile[8];
+    u16 row;
+    for (row = 0; row < 8; row++) {
+        tile[row] = pixel;
+    }
+    VDP_loadTileData(tile, index, 1, CPU);
+}
+
+static u16 bar_width(s16 value) {
+    u16 width;
+    if (value <= 0) {
+        return 0;
+    }
+    width = (u16)((((value * 100) / 1000) / 100) * BAR_PX);
+    if (width > BAR_PX) {
+        width = BAR_PX;
+    }
+    return width / 8;
+}
+
+static u16 red_width(s16 value) {
+    u16 width;
+    if (value <= 0) {
+        return 0;
+    }
+    width = (u16)((value * BAR_PX) / 1000);
+    if (width > BAR_PX) {
+        width = BAR_PX;
+    }
+    return width / 8;
+}
+
+static void draw_bar(const Fighter *fighter, u16 column, u16 red_tile, u16 front_tile) {
+    u16 red = red_width(fighter->red_energy);
+    u16 front = bar_width(fighter->energy);
+    VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), column, 0, BAR_TILES, 1);
+    if (red > 0) {
+        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, red_tile), column, 0, red, 1);
+    }
+    if (front > 0) {
+        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, front_tile), column, 0, front, 1);
+    }
+}
+
 static void draw_energy(const char *name, s16 energy, u16 column) {
     char line[16];
 
@@ -37,6 +86,7 @@ int main(bool hard) {
     Sprite *s1;
     Sprite *s2;
     const RyuMove *idle = &ryu_moves[0];
+    u16 bar_base;
     u16 joy1;
     u16 joy2;
 
@@ -49,12 +99,20 @@ int main(bool hard) {
     VDP_setTextPlane(BG_A);
     VDP_setTextPalette(PAL0);
     VDP_setBackgroundColor(0);
+    Z80_loadDriver(Z80_DRIVER_PCM4, TRUE);
+    VDP_drawImageEx(BG_B, &stage, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, TRUE, FALSE);
+    VDP_setBackgroundColor(16);
+    PAL_setColor(1, RGB24_TO_VDPCOLOR(0xC02020));
+    PAL_setColor(2, RGB24_TO_VDPCOLOR(0xF0D040));
+    bar_base = TILE_USER_INDEX + stage.tileset->numTile;
+    load_solid(bar_base, 0x11111111);
+    load_solid(bar_base + 1, 0x22222222);
     SPR_init();
     PAL_setPalette(PAL2, idle->sprite->palette->data, DMA);
     s1 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     s2 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    fighter_init(&p1, s1, 80, 1);
-    fighter_init(&p2, s2, 240, -1);
+    fighter_init(&p1, s1, 80, 1, SOUND_PCM_CH1);
+    fighter_init(&p2, s2, 240, -1, SOUND_PCM_CH2);
     SYS_enableInts();
 
     while (TRUE) {
@@ -67,6 +125,8 @@ int main(bool hard) {
         }
         fighter_update(&p1, joy1);
         fighter_update(&p2, joy2);
+        draw_bar(&p1, 1, bar_base, bar_base + 1);
+        draw_bar(&p2, 24, bar_base, bar_base + 1);
         draw_energy("P1", p1.energy, 2);
         draw_energy("P2", p2.energy, 24);
         if (hit_ko() && hit_winner() == 1) {

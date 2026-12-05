@@ -18,12 +18,15 @@ typedef struct Fighter {
     s16 hspeed;
     s16 v_tenth;
     s16 energy;
+    s16 red_energy;
+    s16 red_sleep;
     u16 gravity;
     u8 attack_live;
     s8 lado;
+    SoundPCMChannel channel;
 } Fighter;
 
-void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado);
+void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChannel channel);
 void fighter_update(Fighter *fighter, u16 joy);
 
 #endif

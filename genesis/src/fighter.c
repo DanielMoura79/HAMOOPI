@@ -1,5 +1,7 @@
 #include "fighter.h"
 
+#include "stage.h"
+
 /* Same full bar as MAX_ENERGY in src/core/constants.h. */
 enum { FULL_ENERGY = 1000 };
 
@@ -63,6 +65,9 @@ static void enter(Fighter *fighter, u16 id) {
     SPR_setDefinition(fighter->sprite, fighter->move->sprite);
     SPR_setAnimAndFrame(fighter->sprite, 0, 0);
     place(fighter);
+    if (id == 101) {
+        SND_PCM4_startPlay(punch, sizeof(punch), fighter->channel, FALSE);
+    }
 }
 
 static void read_controls(Fighter *fighter, u16 joy) {
@@ -169,14 +174,32 @@ static void step_anim(Fighter *fighter) {
     SPR_setFrame(fighter->sprite, 0);
 }
 
-void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado) {
+static void follow_red(Fighter *fighter) {
+    if (fighter->red_energy == fighter->energy) {
+        fighter->red_sleep = 60;
+    }
+    if (fighter->red_energy != fighter->energy) {
+        fighter->red_sleep--;
+        if (fighter->red_sleep < 0) {
+            fighter->red_sleep = 0;
+        }
+    }
+    if (fighter->red_energy != fighter->energy && fighter->red_sleep == 0) {
+        fighter->red_energy = (s16)(fighter->red_energy - 5);
+    }
+}
+
+void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChannel channel) {
     fighter->sprite = sprite;
     fighter->x = x;
     fighter->y_tenth = FLOOR_TENTH;
     fighter->lado = lado;
+    fighter->channel = channel;
     fighter->previous = 0;
     fighter->hitpause = 0;
     fighter->energy = FULL_ENERGY;
+    fighter->red_energy = FULL_ENERGY;
+    fighter->red_sleep = 60;
     fighter->attack_live = 1;
     fighter->move = find_move(100);
     fighter->state = 100;
@@ -191,6 +214,7 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado) {
 }
 
 void fighter_update(Fighter *fighter, u16 joy) {
+    follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;
         return;
