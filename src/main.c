@@ -899,7 +899,7 @@ int create_render_buffers() {
     CREATE_BITMAP_CHECKED(LayerHUDa, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     CREATE_BITMAP_CHECKED(LayerHUDb, WindowResX, WindowResY);
 
-    /* Defer SprAtlas surfaces until LOAD_PLAYERS — preallocating 501*2*480*480
+    /* Defer SprAtlas surfaces until load_players — preallocating 501*2*480*480
      * ARGB buffers is ~900MB and OOMs Nintendo Switch (and wastes desktop RAM). */
     for (int ind = 0; ind < MAX_SPRITE_ATLAS; ind++) {
         P[1].SprAtlas[ind] = NULL;

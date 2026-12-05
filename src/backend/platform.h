@@ -192,7 +192,7 @@ void platform_present_stage(PlatformBitmap *bg,
 /* Call when bg_test_2x pixels change (stage select). */
 void platform_invalidate_stage_texture(void);
 
-/* Call when SprAtlas / fighter surfaces are rebuilt (LOAD_PLAYERS). */
+/* Call when SprAtlas / fighter surfaces are rebuilt (load_players). */
 void platform_invalidate_sprite_textures(void);
 
 /* 0 if stage GPU path failed and software compose should be used. */

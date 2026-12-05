@@ -38,7 +38,7 @@ void GameLoop_TelaDeVersus() {
         scene = SCENE_GAMEPLAY;
         RoundAtual = 1;
         zeraListaDeInputs();
-        LOAD_PLAYERS();
+        load_players();
         //carrega dados
         set_config_file("SETUP.ini");
         RoundTotal = get_config_int("CONFIG", "rounds", 3);

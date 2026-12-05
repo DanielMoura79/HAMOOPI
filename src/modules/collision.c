@@ -519,8 +519,8 @@ static void hit_read_posture(void) {
         P[1].State == 413 || P[1].State == 416 ||
         P[1].State == 423 || P[1].State == 426) { ForcaDoGolpeP1 = 3; }
 
-    if (colisaoxP2 == 1 && AHitP1 == 1)New_HitBox(Qtde_HitBox + 1);
-    if (colisaoxP1 == 1 && AHitP2 == 1)New_HitBox(Qtde_HitBox + 1);
+    if (colisaoxP2 == 1 && AHitP1 == 1)new_hitbox(Qtde_HitBox + 1);
+    if (colisaoxP1 == 1 && AHitP2 == 1)new_hitbox(Qtde_HitBox + 1);
 
     if (
         P[1].State == 100 ||
@@ -722,7 +722,7 @@ static void hit_land_on_p1(void) {
         if (strcmp(P[2].HitType_string, "Fall") == 0 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P1HitPause = HitPause3; //teste
             P2HitPause = HitPause3;
             if (ForcaDoGolpeP2 == 1) { P[1].Energy -= P2_DMG1; }
@@ -733,7 +733,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 1 && MomentoDoP2 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 511, 0, P[1].TotalDeFramesMov[511]);
+            player_state(1, 511, 0, P[1].TotalDeFramesMov[511]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -741,7 +741,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 1 && MomentoDoP2 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 512, 0, P[1].TotalDeFramesMov[512]);
+            player_state(1, 512, 0, P[1].TotalDeFramesMov[512]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -749,7 +749,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 1 && MomentoDoP2 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 513, 0, P[1].TotalDeFramesMov[513]);
+            player_state(1, 513, 0, P[1].TotalDeFramesMov[513]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -757,7 +757,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 1 && MomentoDoP2 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 511, 0, P[1].TotalDeFramesMov[511]);
+            player_state(1, 511, 0, P[1].TotalDeFramesMov[511]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -765,7 +765,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 1 && MomentoDoP2 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 512, 0, P[1].TotalDeFramesMov[512]);
+            player_state(1, 512, 0, P[1].TotalDeFramesMov[512]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -773,7 +773,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 1 && MomentoDoP2 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 513, 0, P[1].TotalDeFramesMov[513]);
+            player_state(1, 513, 0, P[1].TotalDeFramesMov[513]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -781,7 +781,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 501, 0, P[1].TotalDeFramesMov[501]);
+            player_state(1, 501, 0, P[1].TotalDeFramesMov[501]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -789,7 +789,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 502, 0, P[1].TotalDeFramesMov[502]);
+            player_state(1, 502, 0, P[1].TotalDeFramesMov[502]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -797,7 +797,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 503, 0, P[1].TotalDeFramesMov[503]);
+            player_state(1, 503, 0, P[1].TotalDeFramesMov[503]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -805,7 +805,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 504, 0, P[1].TotalDeFramesMov[504]);
+            player_state(1, 504, 0, P[1].TotalDeFramesMov[504]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -813,7 +813,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 505, 0, P[1].TotalDeFramesMov[505]);
+            player_state(1, 505, 0, P[1].TotalDeFramesMov[505]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -821,7 +821,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 506, 0, P[1].TotalDeFramesMov[506]);
+            player_state(1, 506, 0, P[1].TotalDeFramesMov[506]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -830,7 +830,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 507, 0, P[1].TotalDeFramesMov[507]);
+            player_state(1, 507, 0, P[1].TotalDeFramesMov[507]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -838,7 +838,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 507, 0, P[1].TotalDeFramesMov[507]);
+            player_state(1, 507, 0, P[1].TotalDeFramesMov[507]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -846,7 +846,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 507, 0, P[1].TotalDeFramesMov[507]);
+            player_state(1, 507, 0, P[1].TotalDeFramesMov[507]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -855,7 +855,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 51 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 501, 0, P[1].TotalDeFramesMov[501]);
+            player_state(1, 501, 0, P[1].TotalDeFramesMov[501]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -863,7 +863,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 51 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 502, 0, P[1].TotalDeFramesMov[502]);
+            player_state(1, 502, 0, P[1].TotalDeFramesMov[502]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -871,7 +871,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 51 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 503, 0, P[1].TotalDeFramesMov[503]);
+            player_state(1, 503, 0, P[1].TotalDeFramesMov[503]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -879,7 +879,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 51 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 501, 0, P[1].TotalDeFramesMov[501]);
+            player_state(1, 501, 0, P[1].TotalDeFramesMov[501]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -887,7 +887,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 51 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 502, 0, P[1].TotalDeFramesMov[502]);
+            player_state(1, 502, 0, P[1].TotalDeFramesMov[502]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -895,7 +895,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 51 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 503, 0, P[1].TotalDeFramesMov[503]);
+            player_state(1, 503, 0, P[1].TotalDeFramesMov[503]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -903,7 +903,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 52 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 504, 0, P[1].TotalDeFramesMov[504]);
+            player_state(1, 504, 0, P[1].TotalDeFramesMov[504]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -911,7 +911,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 52 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 505, 0, P[1].TotalDeFramesMov[505]);
+            player_state(1, 505, 0, P[1].TotalDeFramesMov[505]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -919,7 +919,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 52 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 506, 0, P[1].TotalDeFramesMov[506]);
+            player_state(1, 506, 0, P[1].TotalDeFramesMov[506]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -927,7 +927,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 53 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -935,7 +935,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 53 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -943,7 +943,7 @@ static void hit_land_on_p1(void) {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 53 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -973,7 +973,7 @@ static void hit_land_on_p1(void) {
             EndRoundSlowDown = 1;
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 570, 0, P[1].TotalDeFramesMov[570]);
+            player_state(1, 570, 0, P[1].TotalDeFramesMov[570]);
             P2HitPause = HitPause3;
             P[1].Energy = 0;
             P2HitOn = P[2].IndexAnim;
@@ -1025,7 +1025,7 @@ static void hit_land_on_p2(void) {
         if (strcmp(P[1].HitType_string, "Fall") == 0 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P2HitPause = HitPause3; //teste
             P1HitPause = HitPause3;
             if (ForcaDoGolpeP1 == 1) { P[2].Energy -= P1_DMG1; }
@@ -1036,7 +1036,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 1 && MomentoDoP1 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 511, 0, P[2].TotalDeFramesMov[511]);
+            player_state(2, 511, 0, P[2].TotalDeFramesMov[511]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1044,7 +1044,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 1 && MomentoDoP1 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 512, 0, P[2].TotalDeFramesMov[512]);
+            player_state(2, 512, 0, P[2].TotalDeFramesMov[512]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1052,7 +1052,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 1 && MomentoDoP1 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 513, 0, P[2].TotalDeFramesMov[513]);
+            player_state(2, 513, 0, P[2].TotalDeFramesMov[513]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1060,7 +1060,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 1 && MomentoDoP1 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 511, 0, P[2].TotalDeFramesMov[511]);
+            player_state(2, 511, 0, P[2].TotalDeFramesMov[511]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1068,7 +1068,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 1 && MomentoDoP1 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 512, 0, P[2].TotalDeFramesMov[512]);
+            player_state(2, 512, 0, P[2].TotalDeFramesMov[512]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1076,7 +1076,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 1 && MomentoDoP1 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 513, 0, P[2].TotalDeFramesMov[513]);
+            player_state(2, 513, 0, P[2].TotalDeFramesMov[513]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1084,7 +1084,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 501, 0, P[2].TotalDeFramesMov[501]);
+            player_state(2, 501, 0, P[2].TotalDeFramesMov[501]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1092,7 +1092,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 502, 0, P[2].TotalDeFramesMov[502]);
+            player_state(2, 502, 0, P[2].TotalDeFramesMov[502]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1100,7 +1100,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 503, 0, P[2].TotalDeFramesMov[503]);
+            player_state(2, 503, 0, P[2].TotalDeFramesMov[503]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1108,7 +1108,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 504, 0, P[2].TotalDeFramesMov[504]);
+            player_state(2, 504, 0, P[2].TotalDeFramesMov[504]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1116,7 +1116,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 505, 0, P[2].TotalDeFramesMov[505]);
+            player_state(2, 505, 0, P[2].TotalDeFramesMov[505]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1124,7 +1124,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 506, 0, P[2].TotalDeFramesMov[506]);
+            player_state(2, 506, 0, P[2].TotalDeFramesMov[506]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1133,7 +1133,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 507, 0, P[2].TotalDeFramesMov[507]);
+            player_state(2, 507, 0, P[2].TotalDeFramesMov[507]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1141,7 +1141,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 507, 0, P[2].TotalDeFramesMov[507]);
+            player_state(2, 507, 0, P[2].TotalDeFramesMov[507]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1149,7 +1149,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 507, 0, P[2].TotalDeFramesMov[507]);
+            player_state(2, 507, 0, P[2].TotalDeFramesMov[507]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1158,7 +1158,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 51 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 501, 0, P[2].TotalDeFramesMov[501]);
+            player_state(2, 501, 0, P[2].TotalDeFramesMov[501]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1166,7 +1166,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 51 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 502, 0, P[2].TotalDeFramesMov[502]);
+            player_state(2, 502, 0, P[2].TotalDeFramesMov[502]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1174,7 +1174,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 51 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 503, 0, P[2].TotalDeFramesMov[503]);
+            player_state(2, 503, 0, P[2].TotalDeFramesMov[503]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1182,7 +1182,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 51 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 501, 0, P[2].TotalDeFramesMov[501]);
+            player_state(2, 501, 0, P[2].TotalDeFramesMov[501]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1190,7 +1190,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 51 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 502, 0, P[2].TotalDeFramesMov[502]);
+            player_state(2, 502, 0, P[2].TotalDeFramesMov[502]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1198,7 +1198,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 51 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 503, 0, P[2].TotalDeFramesMov[503]);
+            player_state(2, 503, 0, P[2].TotalDeFramesMov[503]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1206,7 +1206,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 52 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 504, 0, P[2].TotalDeFramesMov[504]);
+            player_state(2, 504, 0, P[2].TotalDeFramesMov[504]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1214,7 +1214,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 52 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 505, 0, P[2].TotalDeFramesMov[505]);
+            player_state(2, 505, 0, P[2].TotalDeFramesMov[505]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1222,7 +1222,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 52 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 506, 0, P[2].TotalDeFramesMov[506]);
+            player_state(2, 506, 0, P[2].TotalDeFramesMov[506]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1230,7 +1230,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 53 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -1238,7 +1238,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 53 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -1246,7 +1246,7 @@ static void hit_land_on_p2(void) {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 53 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -1276,7 +1276,7 @@ static void hit_land_on_p2(void) {
             EndRoundSlowDown = 1;
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 570, 0, P[2].TotalDeFramesMov[570]);
+            player_state(2, 570, 0, P[2].TotalDeFramesMov[570]);
             P1HitPause = HitPause3;
             P[2].Energy = 0;
             P1HitOn = P[2].IndexAnim;

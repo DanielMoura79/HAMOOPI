@@ -209,10 +209,10 @@ static void gameplay_update_round(void) {
             P[1].RoomLimit = 1;
             P[2].RoomLimit = 1;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 100, 0, P[1].TotalDeFramesMov[100]);
+            player_state(1, 100, 0, P[1].TotalDeFramesMov[100]);
             draw_chboxes_p1();
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 100, 0, P[2].TotalDeFramesMov[100]);
+            player_state(2, 100, 0, P[2].TotalDeFramesMov[100]);
             draw_chboxes_p2();
         }
 
@@ -248,10 +248,10 @@ static void gameplay_update_round(void) {
         P[1].RoomLimit = 1;
         P[2].RoomLimit = 1;
         P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 100, 0, P[1].TotalDeFramesMov[100]);
+        player_state(1, 100, 0, P[1].TotalDeFramesMov[100]);
         draw_chboxes_p1();
         P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 100, 0, P[2].TotalDeFramesMov[100]);
+        player_state(2, 100, 0, P[2].TotalDeFramesMov[100]);
         draw_chboxes_p2();
     }
 
@@ -301,10 +301,10 @@ static void gameplay_system_keys(void) {
             P[1].RoomLimit = 1;
             P[2].RoomLimit = 1;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 100, 0, P[1].TotalDeFramesMov[100]);
+            player_state(1, 100, 0, P[1].TotalDeFramesMov[100]);
             draw_chboxes_p1();
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 100, 0, P[2].TotalDeFramesMov[100]);
+            player_state(2, 100, 0, P[2].TotalDeFramesMov[100]);
             draw_chboxes_p2();
         }
         if (key[KEY_ALT] && key[KEY_F4]) { sair = 1; }
@@ -395,14 +395,14 @@ static void gameplay_resolve_hits(void) {
 static void enter_attack(int player, int state, SAMPLE *sound) {
     P[player].StartFrame = frame_count;
     P[player].MovStartFrame = P[player].StartFrame;
-    PLAYER_STATE(player, state, 0, P[player].TotalDeFramesMov[state]);
+    player_state(player, state, 0, P[player].TotalDeFramesMov[state]);
     play_sample(sound, 255, 128, 1000, 0);
 }
 
 /* Stamp the frame clock and enter the state. The move-start clock stays as it was. */
 static void enter_state(int player, int state) {
     P[player].StartFrame = frame_count;
-    PLAYER_STATE(player, state, 0, P[player].TotalDeFramesMov[state]);
+    player_state(player, state, 0, P[player].TotalDeFramesMov[state]);
 }
 
 static void gameplay_state_machine(void) {
@@ -619,10 +619,10 @@ static void gameplay_state_machine(void) {
             P[ind].QtdeMagias = 0;
             P[ind].StartFrame = frame_count;
             P[ind].MovStartFrame = P[ind].StartFrame;
-            PLAYER_STATE(ind, AtivadorDeMagiaNumeroDoEspecial, 0,
+            player_state(ind, AtivadorDeMagiaNumeroDoEspecial, 0,
                          P[ind].TotalDeFramesMov[AtivadorDeMagiaNumeroDoEspecial]);
             Fireball[ind].StartFrame = frame_count;
-            New_Fireball(ind);
+            new_fireball(ind);
 
             //som da magia
             for (int iii = 700; iii <= 890; iii += 10) {
@@ -1366,7 +1366,7 @@ static void gameplay_state_machine(void) {
             int set = 0;
             if (P[ind].TotalDeFramesMov[602] > -1) { set = 602; } else { set = 100; }
             P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            player_state(ind, set, 0, P[ind].TotalDeFramesMov[set]);
         }
         /*100 Parado*/
         if (P[ind].State == 410
@@ -1597,7 +1597,7 @@ static void finish_finite_move(int player) {
         }
         dest = next_state[i][1];
         P[player].StartFrame = frame_count;
-        PLAYER_STATE(player, dest, 0, P[player].TotalDeFramesMov[dest]);
+        player_state(player, dest, 0, P[player].TotalDeFramesMov[dest]);
         if (player == 1) {
             draw_chboxes_p1();
         } else {
@@ -1633,7 +1633,7 @@ static void hold_last_frame(int player) {
                 owner = 1;
                 anim = 0;
             }
-            PLAYER_STATE(owner, state, anim, P[player].TotalDeFramesMov[state]);
+            player_state(owner, state, anim, P[player].TotalDeFramesMov[state]);
             if (player == 1) {
                 draw_chboxes_p1();
             } else {
@@ -1859,7 +1859,7 @@ static void gameplay_advance_animations(void) {
                 int set = P[ind].TableAtlas[line].change_state;
                 P[ind].StartFrame = frame_count;
                 P[ind].MovStartFrame = P[ind].StartFrame;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                player_state(ind, set, 0, P[ind].TotalDeFramesMov[set]);
             }
 
             //Freeze// nao implementado

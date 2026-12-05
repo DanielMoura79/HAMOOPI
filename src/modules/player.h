@@ -6,11 +6,11 @@
 #include "../core/globals.h"
 
 // Player state management functions
-void LOAD_PLAYERS();
-void PLAYER_STATE(int Player, int State, int AnimIndex, int QtdeFrames);
-void AddTableAtlas(int PlayerInd, int State, int AnimIndex, int TotImg);
+void load_players();
+void player_state(int Player, int State, int AnimIndex, int QtdeFrames);
+void add_table_atlas(int PlayerInd, int State, int AnimIndex, int TotImg);
 int FindAtlasLine(int player, int state, int anim);
-void New_Fireball(int Player);
-void New_HitBox(int Qtde_HitBoxes);
+void new_fireball(int Player);
+void new_hitbox(int Qtde_HitBoxes);
 
 #endif // HAMOOPI_PLAYER_H

@@ -62,7 +62,7 @@ static void load_chbox_cache_for_player(int ind) {
 }
 
 /* One row of char.ini, plus the special.ini overlay for states >= 700.
-   PLAYER_STATE used to re-read both files on every state change. */
+   player_state used to re-read both files on every state change. */
 typedef struct CachedMove {
     int x_align, y_align;
     int x_align_set, y_align_set;
@@ -282,7 +282,7 @@ static void apply_special_move(int ind) {
     if (forca == 3) { P[ind].ChangeDamage = m ? m->sp_variant_damage[2] : 0; }
 }
 
-void LOAD_PLAYERS() {
+void load_players() {
     //conta as imagens dos players, abastece o total de frames de cada movimento
     char txt[50] = "";
     platform_invalidate_sprite_textures();
@@ -474,7 +474,7 @@ void LOAD_PLAYERS() {
                     P[indPlayer].AtlasIndex[indState - CHAR_STATE_MIN][indAnim] =
                             (short)P[indPlayer].TotalDeImagensUtilizadas;
 
-                    AddTableAtlas(indPlayer, indState, indAnim, P[indPlayer].TotalDeImagensUtilizadas);
+                    add_table_atlas(indPlayer, indState, indAnim, P[indPlayer].TotalDeImagensUtilizadas);
                 } else { indAnim = 29; }
             }
             if (indState == 100) { P[indPlayer].QtdeFrames = P[indPlayer].TotalDeFramesMov[100]; }
@@ -509,8 +509,8 @@ void LOAD_PLAYERS() {
         load_chbox_cache_for_player(indPlayer);
         load_move_cache(indPlayer);
 
-        if (indPlayer == 1) { PLAYER_STATE(1, 100, 0, P[indPlayer].QtdeFrames); }
-        if (indPlayer == 2) { PLAYER_STATE(2, 100, 0, P[indPlayer].QtdeFrames); }
+        if (indPlayer == 1) { player_state(1, 100, 0, P[indPlayer].QtdeFrames); }
+        if (indPlayer == 2) { player_state(2, 100, 0, P[indPlayer].QtdeFrames); }
 
         destroy_bitmap(P1_Pallete);
         destroy_bitmap(P2_Pallete);
@@ -555,10 +555,10 @@ void LOAD_PLAYERS() {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// STATES sao funcoes muito importantes para o jogo, PLAYER_STATE() ---------------------------------------------------------------------------[**12]
+// STATES sao funcoes muito importantes para o jogo, player_state() ---------------------------------------------------------------------------[**12]
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
+void player_state(int Player, int State, int IndexAnim, int QtdeFrames) {
     //for(int ind=1;ind<=2;ind++){
 
     int ind = Player;
@@ -714,7 +714,7 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
 // CRIA NOVA FIREBALL ---------------------------------------------------------------------------------------------------------------------------
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void New_Fireball(int Player) {
+void new_fireball(int Player) {
     char P1_Caminho[99];
     char P2_Caminho[99];
     char P1_Caminho_sp[99];
@@ -1020,7 +1020,7 @@ void New_Fireball(int Player) {
 // CRIA NOVO HITSPARK ---------------------------------------------------------------------------------------------------------------------------
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void New_HitBox(int Qtde_HitBoxes) {
+void new_hitbox(int Qtde_HitBoxes) {
     //if ( colisaoxP2==1 ){
     Qtde_HitBox++;
 
@@ -1081,7 +1081,7 @@ void New_HitBox(int Qtde_HitBoxes) {
 // ADITIVO TABLE ATLAS --------------------------------------------------------------------------------------------------------------------------
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void AddTableAtlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
+void add_table_atlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
     int line = TotImg;
     int ind = PlayerInd;
     P[ind].State = State;
