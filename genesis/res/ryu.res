@@ -1,1 +1,11 @@
-SPRITE ryu_idle "gfx/ryu_100.png" 8 12 NONE
+SPRITE ryu_100 "gfx/ryu_100.png" 8 12 NONE 0
+SPRITE ryu_101 "gfx/ryu_101.png" 12 12 NONE 0
+SPRITE ryu_300 "gfx/ryu_300.png" 8 14 NONE 0
+SPRITE ryu_310 "gfx/ryu_310.png" 16 14 NONE 0
+SPRITE ryu_320 "gfx/ryu_320.png" 16 14 NONE 0
+SPRITE ryu_410 "gfx/ryu_410.png" 8 12 NONE 0
+SPRITE ryu_420 "gfx/ryu_420.png" 9 12 NONE 0
+SPRITE ryu_603 "gfx/ryu_603.png" 7 11 NONE 0
+SPRITE ryu_604 "gfx/ryu_604.png" 7 11 NONE 0
+SPRITE ryu_605 "gfx/ryu_605.png" 7 11 NONE 0
+SPRITE ryu_606 "gfx/ryu_606.png" 7 11 NONE 0

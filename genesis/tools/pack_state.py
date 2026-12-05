@@ -127,14 +127,15 @@ def write_indexed(path, width, height, indices, palette):
     path.write_bytes(png)
 
 
-def pack(char_name, state):
-    folder = CHARS / char_name
+def tenth(text):
+    if text is None or text == "":
+        return 0
+    return int(round(float(text) * 10))
+
+
+def load_state(folder, state):
     ini = parse_section(folder / "char.ini", state)
-    x_align = int(ini["XAlign"])
-    y_align = int(ini["YAlign"])
     frames = []
-    colors = []
-    seen = set()
     index = 0
     while True:
         path = folder / f"{state}_{index:02d}.png"
@@ -144,40 +145,52 @@ def pack(char_name, state):
         pixels = []
         for row in rows:
             for x in range(width):
-                pixel = tuple(row[x * 4:x * 4 + 4])
-                if opaque(pixel):
-                    rgb = pixel[:3]
-                    if rgb not in seen:
-                        seen.add(rgb)
-                        colors.append(rgb)
-                pixels.append(pixel)
+                pixels.append(tuple(row[x * 4:x * 4 + 4]))
         frames.append((width, height, pixels))
         index += 1
     if not frames:
-        raise SystemExit(f"no frames for {char_name} state {state}")
-    if len(colors) > 15:
-        raise SystemExit(f"{char_name} state {state} uses {len(colors)} colors; the Genesis palette holds 15")
-    palette = [(0, 0, 0)] + colors
-    while len(palette) < 16:
-        palette.append((0, 0, 0))
-    color_index = {rgb: i + 1 for i, rgb in enumerate(colors)}
+        raise SystemExit(f"no frames for state {state}")
+    times = []
+    for frame_i in range(len(frames)):
+        times.append(int(ini.get(f"FrameTime_{frame_i:02d}", "4")))
+    return {
+        "state": state,
+        "ini": ini,
+        "frames": frames,
+        "times": times,
+        "x_align": int(ini["XAlign"]),
+        "y_align": int(ini["YAlign"]),
+        "hspeed": int(float(ini.get("Hspeed", "0"))),
+        "vspeed_tenth": tenth(ini.get("Vspeed")),
+        "gravity_tenth": tenth(ini.get("Gravity")),
+    }
 
+
+def cell_box(state):
     max_left = max_right = max_up = max_down = 0
-    for width, height, _pixels in frames:
+    x_align = state["x_align"]
+    y_align = state["y_align"]
+    for width, height, _pixels in state["frames"]:
         max_left = max(max_left, x_align)
         max_right = max(max_right, width - x_align)
         max_up = max(max_up, y_align)
         max_down = max(max_down, height - y_align)
-    cell_w = ((max_left + max_right + 7) // 8) * 8
-    cell_h = ((max_up + max_down + 7) // 8) * 8
-    anchor_x = max_left
-    anchor_y = max_up
+    return {
+        "cell_w": ((max_left + max_right + 7) // 8) * 8,
+        "cell_h": ((max_up + max_down + 7) // 8) * 8,
+        "anchor_x": max_left,
+        "anchor_y": max_up,
+    }
 
-    sheet_w = cell_w * len(frames)
+
+def paint(state, box, color_index):
+    cell_w = box["cell_w"]
+    cell_h = box["cell_h"]
+    sheet_w = cell_w * len(state["frames"])
     sheet = bytearray(sheet_w * cell_h)
-    for frame_i, (width, height, pixels) in enumerate(frames):
-        origin_x = anchor_x - x_align
-        origin_y = anchor_y - y_align
+    origin_x = box["anchor_x"] - state["x_align"]
+    origin_y = box["anchor_y"] - state["y_align"]
+    for frame_i, (width, height, pixels) in enumerate(state["frames"]):
         base_x = frame_i * cell_w
         for y in range(height):
             for x in range(width):
@@ -187,40 +200,102 @@ def pack(char_name, state):
                 dx = base_x + origin_x + x
                 dy = origin_y + y
                 sheet[dy * sheet_w + dx] = color_index[pixel[:3]]
+    return sheet_w, sheet
+
+
+def pack(char_name, states):
+    folder = CHARS / char_name
+    loaded = [load_state(folder, state) for state in states]
+    colors = []
+    seen = set()
+    for state in loaded:
+        for _width, _height, pixels in state["frames"]:
+            for pixel in pixels:
+                if not opaque(pixel):
+                    continue
+                rgb = pixel[:3]
+                if rgb not in seen:
+                    seen.add(rgb)
+                    colors.append(rgb)
+    if len(colors) > 15:
+        raise SystemExit(f"{char_name} uses {len(colors)} colors; the Genesis palette holds 15")
+    palette = [(0, 0, 0)] + colors
+    while len(palette) < 16:
+        palette.append((0, 0, 0))
+    color_index = {rgb: i + 1 for i, rgb in enumerate(colors)}
 
     gfx = OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
     OUT_INC.mkdir(parents=True, exist_ok=True)
-    sheet_name = f"ryu_{state}.png"
-    write_indexed(gfx / sheet_name, sheet_w, cell_h, sheet, palette)
+    (ROOT / "genesis" / "src").mkdir(parents=True, exist_ok=True)
 
-    tiles_w = cell_w // 8
-    tiles_h = cell_h // 8
-    (OUT_RES / "ryu.res").write_text(
-        f'SPRITE ryu_idle "gfx/{sheet_name}" {tiles_w} {tiles_h} NONE\n'
-    )
+    res_lines = []
+    time_lines = []
+    table_lines = []
+    for state in loaded:
+        box = cell_box(state)
+        sheet_w, sheet = paint(state, box, color_index)
+        name = f"ryu_{state['state']}"
+        write_indexed(gfx / f"{name}.png", sheet_w, box["cell_h"], sheet, palette)
+        tiles_w = box["cell_w"] // 8
+        tiles_h = box["cell_h"] // 8
+        res_lines.append(f'SPRITE {name} "gfx/{name}.png" {tiles_w} {tiles_h} NONE 0\n')
+        time_list = ", ".join(str(value) for value in state["times"])
+        time_lines.append(f"static const u8 {name}_time[] = {{ {time_list} }};\n")
+        table_lines.append(
+            "    {{ {state}, {frames}, {anchor_x}, {anchor_y}, {hspeed}, {vspeed}, {gravity}, {name}_time, &{name} }},\n".format(
+                state=state["state"],
+                frames=len(state["frames"]),
+                anchor_x=box["anchor_x"],
+                anchor_y=box["anchor_y"],
+                hspeed=state["hspeed"],
+                vspeed=state["vspeed_tenth"],
+                gravity=state["gravity_tenth"],
+                name=name,
+            )
+        )
+        print(f"{char_name} {state['state']}: {len(state['frames'])} frames, {box['cell_w']}x{box['cell_h']}, {len(colors)} colors")
 
-    times = []
-    for frame_i in range(len(frames)):
-        key = f"FrameTime_{frame_i:02d}"
-        times.append(int(ini.get(key, "4")))
-    time_list = ", ".join(str(value) for value in times)
-    symbol = f"ryu_{state}"
-    (OUT_INC / f"{symbol}.h").write_text(
-        f"#ifndef {symbol.upper()}_H\n"
-        f"#define {symbol.upper()}_H\n"
-        f"#define {symbol.upper()}_FRAMES {len(frames)}\n"
-        f"#define {symbol.upper()}_CELL_W {cell_w}\n"
-        f"#define {symbol.upper()}_CELL_H {cell_h}\n"
-        f"#define {symbol.upper()}_ANCHOR_X {anchor_x}\n"
-        f"#define {symbol.upper()}_ANCHOR_Y {anchor_y}\n"
-        f"static const unsigned char {symbol}_time[{symbol.upper()}_FRAMES] = {{ {time_list} }};\n"
-        f"#endif\n"
+    (OUT_RES / "ryu.res").write_text("".join(res_lines))
+    stale = OUT_INC / "ryu_100.h"
+    if stale.exists():
+        stale.unlink()
+    (OUT_INC / "ryu_moves.h").write_text(
+        "#ifndef RYU_MOVES_H\n"
+        "#define RYU_MOVES_H\n"
+        "\n"
+        "#include <genesis.h>\n"
+        "\n"
+        "typedef struct {\n"
+        "    u16 state;\n"
+        "    u8 frames;\n"
+        "    u16 anchor_x;\n"
+        "    u16 anchor_y;\n"
+        "    s16 hspeed;\n"
+        "    s16 vspeed_tenth;\n"
+        "    u16 gravity_tenth;\n"
+        "    const u8 *time;\n"
+        "    const SpriteDefinition *sprite;\n"
+        "} RyuMove;\n"
+        "\n"
+        "extern const RyuMove ryu_moves[];\n"
+        "extern const u16 ryu_move_count;\n"
+        "\n"
+        "#endif\n"
     )
-    print(f"{char_name} {state}: {len(frames)} frames, {cell_w}x{cell_h}, {len(colors)} colors")
+    (ROOT / "genesis" / "src" / "ryu_moves.c").write_text(
+        "#include \"ryu_moves.h\"\n"
+        "#include \"ryu.h\"\n"
+        "\n"
+        + "".join(time_lines)
+        + "\nconst RyuMove ryu_moves[] = {\n"
+        + "".join(table_lines)
+        + "};\n"
+        "const u16 ryu_move_count = sizeof ryu_moves / sizeof ryu_moves[0];\n"
+    )
 
 
 if __name__ == "__main__":
     character = sys.argv[1] if len(sys.argv) > 1 else "RyuSSF2T"
-    state = sys.argv[2] if len(sys.argv) > 2 else "100"
-    pack(character, state)
+    states = sys.argv[2:] if len(sys.argv) > 2 else ["100"]
+    pack(character, states)

@@ -1,0 +1,29 @@
+#include "ryu_moves.h"
+#include "ryu.h"
+
+static const u8 ryu_100_time[] = { 4, 4, 4, 4, 4, 4 };
+static const u8 ryu_101_time[] = { 2, 3, 3 };
+static const u8 ryu_300_time[] = { 6, 6, 4, 6, 255, 255 };
+static const u8 ryu_310_time[] = { 15, 3, 3, 3, 3, 99 };
+static const u8 ryu_320_time[] = { 13, 5, 3, 3, 3, 5, 99 };
+static const u8 ryu_410_time[] = { 4, 4, 4, 4, 4, 4 };
+static const u8 ryu_420_time[] = { 4, 4, 4, 4, 4, 4 };
+static const u8 ryu_603_time[] = { 4 };
+static const u8 ryu_604_time[] = { 4 };
+static const u8 ryu_605_time[] = { 4 };
+static const u8 ryu_606_time[] = { 6 };
+
+const RyuMove ryu_moves[] = {
+    { 100, 6, 30, 93, 0, 0, 0, ryu_100_time, &ryu_100 },
+    { 101, 3, 28, 91, 0, 0, 0, ryu_101_time, &ryu_101 },
+    { 300, 6, 31, 110, 0, -120, 6, ryu_300_time, &ryu_300 },
+    { 310, 6, 60, 107, -3, -120, 6, ryu_310_time, &ryu_310 },
+    { 320, 7, 60, 110, 3, -120, 6, ryu_320_time, &ryu_320 },
+    { 410, 6, 32, 92, -2, 0, 0, ryu_410_time, &ryu_410 },
+    { 420, 6, 35, 92, 2, 0, 0, ryu_420_time, &ryu_420 },
+    { 603, 1, 28, 85, 0, 0, 0, ryu_603_time, &ryu_603 },
+    { 604, 1, 28, 85, 0, 0, 0, ryu_604_time, &ryu_604 },
+    { 605, 1, 28, 85, 0, 0, 0, ryu_605_time, &ryu_605 },
+    { 606, 1, 28, 85, 0, 0, 0, ryu_606_time, &ryu_606 },
+};
+const u16 ryu_move_count = sizeof ryu_moves / sizeof ryu_moves[0];

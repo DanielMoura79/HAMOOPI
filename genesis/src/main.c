@@ -1,7 +1,7 @@
 #include <genesis.h>
 
-#include "ryu.h"
-#include "ryu_100.h"
+#include "fighter.h"
+#include "ryu_moves.h"
 
 static char mark(u16 joy, u16 button) {
     return (joy & button) ? '*' : '-';
@@ -25,10 +25,8 @@ static void draw_pad(const char *name, u16 joy, u16 row) {
 
 int main(bool hard) {
     Sprite *ryu;
-    u16 frame = 0;
-    u16 timer = 0;
-    const s16 sprite_x = 160 - RYU_100_ANCHOR_X;
-    const s16 sprite_y = 168 - RYU_100_ANCHOR_Y;
+    char line[16];
+    const RyuMove *idle = &ryu_moves[0];
 
     (void)hard;
 
@@ -40,26 +38,21 @@ int main(bool hard) {
     VDP_setTextPalette(PAL0);
     VDP_setBackgroundColor(0);
     SPR_init();
-    PAL_setPalette(PAL2, ryu_idle.palette->data, DMA);
-    ryu = SPR_addSprite(&ryu_idle, sprite_x, sprite_y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    SPR_setAnim(ryu, 0);
-    SPR_setFrame(ryu, 0);
+    PAL_setPalette(PAL2, idle->sprite->palette->data, DMA);
+    ryu = SPR_addSprite(idle->sprite,
+                        160 - (s16)idle->anchor_x,
+                        168 - (s16)idle->anchor_y,
+                        TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    fighter_init(ryu);
     SYS_enableInts();
 
-    VDP_drawText("RYU IDLE", 15, 2);
-
     while (TRUE) {
-        draw_pad("P1", JOY_readJoypad(JOY_1), 24);
+        u16 joy = JOY_readJoypad(JOY_1);
+        fighter_update(joy);
+        sprintf(line, "P1 %03d", fighter_state());
+        VDP_drawText(line, 2, 2);
+        draw_pad("P1", joy, 24);
         draw_pad("P2", JOY_readJoypad(JOY_2), 26);
-        timer++;
-        if (timer >= ryu_100_time[frame]) {
-            timer = 0;
-            frame++;
-            if (frame >= RYU_100_FRAMES) {
-                frame = 0;
-            }
-            SPR_setFrame(ryu, frame);
-        }
         SPR_update();
         SYS_doVBlankProcess();
     }

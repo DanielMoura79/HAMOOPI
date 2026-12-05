@@ -7,7 +7,7 @@ ROOT := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 .PHONY: compile pack clean
 
 pack:
-	python3 "$(ROOT)/tools/pack_state.py" RyuSSF2T 100
+	python3 "$(ROOT)/tools/pack_state.py" RyuSSF2T 100 101 300 310 320 410 420 603 604 605 606
 
 compile: pack
 	docker run --rm --user $(UID):$(GID) -v "$(ROOT)":/workdir -w /workdir $(DOCKER_IMAGE)
