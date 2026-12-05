@@ -181,8 +181,9 @@ int main(bool hard) {
             s16 x1 = p1.x;
             s16 x2 = p2.x;
             s16 mid = (s16)((x1 + x2) / 2);
-            fighter_update(&p1, joy1, mid, x2);
-            fighter_update(&p2, joy2, mid, x1);
+            int round_over = hit_ko() || time_up;
+            fighter_update(&p1, joy1, mid, x2, p2.state, p2.energy, round_over);
+            fighter_update(&p2, joy2, mid, x1, p1.state, p1.energy, round_over);
         }
         draw_bar(&p1, 1, bar_base, bar_base + 1);
         draw_bar(&p2, 24, bar_base, bar_base + 1);

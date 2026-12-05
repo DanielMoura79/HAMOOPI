@@ -44,6 +44,8 @@ static const u8 ryu_605_time[] = { 4 };
 static const u8 ryu_606_time[] = { 6 };
 static const u8 ryu_607_time[] = { 2, 2, 2 };
 static const u8 ryu_608_time[] = { 2, 2, 2 };
+static const u8 ryu_611_time[] = { 6, 4, 4, 4, 4, 4, 4, 255 };
+static const u8 ryu_616_time[] = { 6, 255 };
 
 const RyuMove ryu_moves[] = {
     { 100, 6, 30, 93, 64, 0, 0, 0, ryu_100_time, &ryu_100 },
@@ -89,5 +91,7 @@ const RyuMove ryu_moves[] = {
     { 606, 1, 28, 85, 56, 0, 0, 0, ryu_606_time, &ryu_606 },
     { 607, 3, 29, 98, 64, 0, 0, 0, ryu_607_time, &ryu_607 },
     { 608, 3, 28, 61, 56, 0, 0, 0, ryu_608_time, &ryu_608 },
+    { 611, 8, 25, 97, 56, 0, 0, 0, ryu_611_time, &ryu_611 },
+    { 616, 2, 29, 97, 64, 0, 0, 0, ryu_616_time, &ryu_616 },
 };
 const u16 ryu_move_count = sizeof ryu_moves / sizeof ryu_moves[0];

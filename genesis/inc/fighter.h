@@ -29,7 +29,7 @@ typedef struct Fighter {
 } Fighter;
 
 void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChannel channel);
-void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x);
+void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over);
 /* 0 is not an attack. 1, 2 and 3 are light, medium and strong. */
 u16 fighter_attack_tier(u16 state);
 void fighter_play_hit(u16 tier, SoundPCMChannel channel);

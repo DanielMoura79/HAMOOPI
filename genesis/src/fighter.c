@@ -288,6 +288,30 @@ static void read_controls(Fighter *fighter, u16 joy, s16 mid, s16 other_x) {
     }
 }
 
+/* 611 plays when the other fighter is idle or already in the time-over pose. */
+static int other_posed(u16 state) {
+    return state == 100 || state == 572 || state == 616 || state == 617 || state == 618;
+}
+
+/* 616 is the time-over loss. Air, knockdown and KO stay in those states. */
+static int time_loss_blocked(u16 state) {
+    return state == 616 || state == 570 || state == 571 || state == 572
+        || state == 550 || state == 551 || state == 552
+        || state == 300 || state == 310 || state == 320;
+}
+
+static void round_end(Fighter *fighter, u16 other_state, s16 other_energy, int round_over) {
+    if (!round_over) {
+        return;
+    }
+    if (fighter->state == 100 && fighter->energy >= other_energy && other_posed(other_state)) {
+        enter(fighter, 611);
+    }
+    if (!time_loss_blocked(fighter->state) && fighter->energy > 0 && fighter->energy <= other_energy) {
+        enter(fighter, 616);
+    }
+}
+
 static void physics(Fighter *fighter) {
     if (fighter->hspeed != 0) {
         fighter->x = (s16)(fighter->x + fighter->hspeed);
@@ -450,7 +474,7 @@ void fighter_separate(Fighter *p1, Fighter *p2) {
     }
 }
 
-void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x) {
+void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over) {
     follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;
@@ -459,12 +483,15 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x) {
             fighter->hspeed = fighter->knock_hspeed;
             fighter->knock_armed = 0;
         }
+        round_end(fighter, other_state, other_energy, round_over);
         place(fighter);
         return;
     }
     read_controls(fighter, joy, mid, other_x);
+    round_end(fighter, other_state, other_energy, round_over);
     physics(fighter);
-    if (fighter->timer >= fighter->move->time[fighter->frame]) {
+    /* 255 holds the frame. 611 and 616 end on it, and 200 is a single frame of 255. */
+    if (fighter->move->time[fighter->frame] < 255 && fighter->timer >= fighter->move->time[fighter->frame]) {
         step_anim(fighter);
     }
     place(fighter);
