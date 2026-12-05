@@ -470,7 +470,7 @@ void debug_print_chboxes(BITMAP *dest, FONT *font, int player,
 }
 
 //Aplicar HIT
-void Aplicar_HIT() {
+static void hit_read_posture(void) {
     ///HIT!!!
 
     MomentoDoP1 = 0;
@@ -646,7 +646,9 @@ void Aplicar_HIT() {
 
     if (P[2].State == 250) { MomentoDoP2 = 9; } //Defesa Abaixado
     if (P[2].State == 450) { MomentoDoP2 = 9; } //Defesa em Pe
+}
 
+static void hit_set_pause_and_damage(void) {
     //importante!
     //HitPause Padrao
     HitPause1 = 15;
@@ -671,7 +673,9 @@ void Aplicar_HIT() {
         P2_DMG2 = P[2].ChangeDamage;
         P2_DMG3 = P[2].ChangeDamage;
     }
+}
 
+static void hit_land_on_p1(void) {
     char P1_Caminho[99];
     char P2_Caminho[99];
 
@@ -975,9 +979,11 @@ void Aplicar_HIT() {
             P2HitOn = P[2].IndexAnim;
         }
     }
+}
 
+static void hit_land_on_p2(void) {
     //P1 HitType
-    line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
+    int line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
     if (line < 0) {
         line = 0;
     }
@@ -1276,7 +1282,9 @@ void Aplicar_HIT() {
             P1HitOn = P[2].IndexAnim;
         }
     }
+}
 
+static void hit_apply_shake(void) {
     //Chacoalha os personagens após o Hit, e os desloca
     if (P1HitPause > 0 || P2HitPause > 0) {
         ShakeDist = ShakeDist * -1;
@@ -1318,4 +1326,12 @@ void Aplicar_HIT() {
             }
         }
     }
+}
+
+void Aplicar_HIT() {
+    hit_read_posture();
+    hit_set_pause_and_damage();
+    hit_land_on_p1();
+    hit_land_on_p2();
+    hit_apply_shake();
 }
