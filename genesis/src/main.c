@@ -32,6 +32,10 @@ static int wins_b;
 static int final_timer;
 static int match_over;
 static u16 intro_frame;
+/* FadeVelocidade is 10. 255 reaches 0 in 26 steps, and the first veil is about 1/26. */
+#define FADE_FRAMES 26
+static u16 fade_pal[64];
+static const u16 fade_black[64] = { 0 };
 /* EndRoundSlowDown, in tenths. 600 is full speed. A KO stores 10, which becomes 15. */
 #define SLOW_DONE 600
 #define SLOW_ARM 10
@@ -155,6 +159,10 @@ static void round_flow(Fighter *p1, Fighter *p2) {
 
 /* The splash bitmaps use thousands of colors. The words use the font. */
 static void announce_tick(void) {
+    /* play.c arms the black veil when timer_rounds is 0, then the same frame starts clearing it. */
+    if (intro_frame == 0) {
+        PAL_fadeIn(0, 63, fade_pal, FADE_FRAMES, TRUE);
+    }
     if (intro_frame < INTRO_END) {
         intro_frame++;
     }
@@ -398,6 +406,8 @@ int main(bool hard) {
     }
     PAL_setPalette(PAL2, idle->sprite->palette->data, DMA);
     PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
+    PAL_getColors(0, fade_pal, 64);
+    PAL_setColors(0, fade_black, 64, CPU);
     /* Added first so the portraits sit in front of the fight. Desktop draws them at (5, 5) and (602, 5). */
     SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
