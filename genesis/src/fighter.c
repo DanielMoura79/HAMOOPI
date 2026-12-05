@@ -1,25 +1,13 @@
 #include "fighter.h"
 
-#include "ryu_moves.h"
+/* Same full bar as MAX_ENERGY in src/core/constants.h. */
+enum { FULL_ENERGY = 1000 };
 
 /* Feet stay on this row. Speeds from char.ini: pixels, or tenths of a pixel. */
 #define FLOOR_Y 168
 #define FLOOR_TENTH (FLOOR_Y * 10)
 #define MARGIN_X 30
 #define SCREEN_W 320
-
-static Sprite *sprite;
-static const RyuMove *move;
-static u16 state;
-static u16 frame;
-static u16 timer;
-static u16 previous;
-static s16 x;
-static s16 y_tenth;
-static s16 hspeed;
-static s16 v_tenth;
-static u16 gravity;
-static s8 lado;
 
 static const u16 next_state[][2] = {
         {101, 100},
@@ -50,154 +38,168 @@ static u16 state_after(u16 id) {
     return id;
 }
 
-static void place(void) {
-    SPR_setHFlip(sprite, lado < 0);
-    SPR_setPosition(sprite,
-                    x - (s16)move->anchor_x,
-                    (s16)(y_tenth / 10) - (s16)move->anchor_y);
+static void place(Fighter *fighter) {
+    s16 pivot = (s16)fighter->move->anchor_x;
+    if (fighter->lado < 0) {
+        pivot = (s16)fighter->move->cell_w - pivot;
+    }
+    SPR_setHFlip(fighter->sprite, fighter->lado < 0);
+    SPR_setPosition(fighter->sprite,
+                    fighter->x - pivot,
+                    (s16)(fighter->y_tenth / 10) - (s16)fighter->move->anchor_y);
 }
 
-static void enter(u16 id) {
-    move = find_move(id);
-    state = id;
-    frame = 0;
-    timer = 0;
-    hspeed = move->hspeed;
-    v_tenth = move->vspeed_tenth;
-    gravity = move->gravity_tenth;
-    if (lado < 0) {
-        hspeed = (s16)(-hspeed);
+static void enter(Fighter *fighter, u16 id) {
+    fighter->move = find_move(id);
+    fighter->state = id;
+    fighter->frame = 0;
+    fighter->timer = 0;
+    fighter->hspeed = fighter->move->hspeed;
+    fighter->v_tenth = fighter->move->vspeed_tenth;
+    fighter->gravity = fighter->move->gravity_tenth;
+    if (fighter->lado < 0) {
+        fighter->hspeed = (s16)(-fighter->hspeed);
     }
-    SPR_setDefinition(sprite, move->sprite);
-    SPR_setAnimAndFrame(sprite, 0, 0);
-    place();
+    SPR_setDefinition(fighter->sprite, fighter->move->sprite);
+    SPR_setAnimAndFrame(fighter->sprite, 0, 0);
+    place(fighter);
 }
 
-static void read_controls(u16 joy) {
-    u16 pressed = joy & (u16)~previous;
-    u16 released = previous & (u16)~joy;
-    previous = joy;
+static void read_controls(Fighter *fighter, u16 joy) {
+    u16 pressed = joy & (u16)~fighter->previous;
+    u16 released = fighter->previous & (u16)~joy;
+    fighter->previous = joy;
 
-    if ((state == 100 || state == 410 || state == 420 || state == 101) && (pressed & BUTTON_A)) {
-        enter(101);
+    if ((fighter->state == 100 || fighter->state == 410 || fighter->state == 420 || fighter->state == 101)
+        && (pressed & BUTTON_A)) {
+        enter(fighter, 101);
     }
-    if (state == 100 && lado == 1 && (joy & BUTTON_LEFT)) {
-        enter(410);
+    if (fighter->state == 100 && fighter->lado == 1 && (joy & BUTTON_LEFT)) {
+        enter(fighter, 410);
     }
-    if (state == 100 && lado == -1 && (joy & BUTTON_RIGHT)) {
-        enter(410);
+    if (fighter->state == 100 && fighter->lado == -1 && (joy & BUTTON_RIGHT)) {
+        enter(fighter, 410);
     }
-    if (state == 100 && lado == 1 && (joy & BUTTON_RIGHT)) {
-        enter(420);
+    if (fighter->state == 100 && fighter->lado == 1 && (joy & BUTTON_RIGHT)) {
+        enter(fighter, 420);
     }
-    if (state == 100 && lado == -1 && (joy & BUTTON_LEFT)) {
-        enter(420);
+    if (fighter->state == 100 && fighter->lado == -1 && (joy & BUTTON_LEFT)) {
+        enter(fighter, 420);
     }
-    if (state == 410 && lado == 1 && (joy & BUTTON_UP) && (joy & BUTTON_LEFT) && !(joy & BUTTON_RIGHT)) {
-        enter(603);
+    if (fighter->state == 410 && fighter->lado == 1 && (joy & BUTTON_UP) && (joy & BUTTON_LEFT)
+        && !(joy & BUTTON_RIGHT)) {
+        enter(fighter, 603);
     }
-    if (state == 410 && lado == -1 && (joy & BUTTON_UP) && (joy & BUTTON_RIGHT) && !(joy & BUTTON_LEFT)) {
-        enter(603);
+    if (fighter->state == 410 && fighter->lado == -1 && (joy & BUTTON_UP) && (joy & BUTTON_RIGHT)
+        && !(joy & BUTTON_LEFT)) {
+        enter(fighter, 603);
     }
-    if (state == 100 && (joy & BUTTON_UP) && !(joy & BUTTON_LEFT) && !(joy & BUTTON_RIGHT)) {
-        enter(604);
+    if (fighter->state == 100 && (joy & BUTTON_UP) && !(joy & BUTTON_LEFT) && !(joy & BUTTON_RIGHT)) {
+        enter(fighter, 604);
     }
-    if (state == 420 && lado == -1 && (joy & BUTTON_UP) && (joy & BUTTON_LEFT) && !(joy & BUTTON_RIGHT)) {
-        enter(605);
+    if (fighter->state == 420 && fighter->lado == -1 && (joy & BUTTON_UP) && (joy & BUTTON_LEFT)
+        && !(joy & BUTTON_RIGHT)) {
+        enter(fighter, 605);
     }
-    if (state == 420 && lado == 1 && (joy & BUTTON_UP) && (joy & BUTTON_RIGHT) && !(joy & BUTTON_LEFT)) {
-        enter(605);
+    if (fighter->state == 420 && fighter->lado == 1 && (joy & BUTTON_UP) && (joy & BUTTON_RIGHT)
+        && !(joy & BUTTON_LEFT)) {
+        enter(fighter, 605);
     }
-    if ((state == 300 || state == 310 || state == 320) && y_tenth >= FLOOR_TENTH && v_tenth >= 0) {
-        enter(606);
+    if ((fighter->state == 300 || fighter->state == 310 || fighter->state == 320)
+        && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
+        enter(fighter, 606);
     }
-    if (state == 410 && lado == 1 && (released & BUTTON_LEFT)) {
-        enter(100);
+    if (fighter->state == 410 && fighter->lado == 1 && (released & BUTTON_LEFT)) {
+        enter(fighter, 100);
     }
-    if (state == 410 && lado == -1 && (released & BUTTON_RIGHT)) {
-        enter(100);
+    if (fighter->state == 410 && fighter->lado == -1 && (released & BUTTON_RIGHT)) {
+        enter(fighter, 100);
     }
-    if (state == 420 && lado == 1 && (released & BUTTON_RIGHT)) {
-        enter(100);
+    if (fighter->state == 420 && fighter->lado == 1 && (released & BUTTON_RIGHT)) {
+        enter(fighter, 100);
     }
-    if (state == 420 && lado == -1 && (released & BUTTON_LEFT)) {
-        enter(100);
+    if (fighter->state == 420 && fighter->lado == -1 && (released & BUTTON_LEFT)) {
+        enter(fighter, 100);
     }
 }
 
-static void physics(void) {
-    if (hspeed != 0) {
-        x = (s16)(x + hspeed);
-        if (x < MARGIN_X) {
-            x = MARGIN_X;
+static void physics(Fighter *fighter) {
+    if (fighter->hspeed != 0) {
+        fighter->x = (s16)(fighter->x + fighter->hspeed);
+        if (fighter->x < MARGIN_X) {
+            fighter->x = MARGIN_X;
         }
-        if (x > SCREEN_W - MARGIN_X) {
-            x = (s16)(SCREEN_W - MARGIN_X);
+        if (fighter->x > SCREEN_W - MARGIN_X) {
+            fighter->x = (s16)(SCREEN_W - MARGIN_X);
         }
     }
-    if (v_tenth != 0) {
-        y_tenth = (s16)(y_tenth + v_tenth);
-        if (y_tenth >= FLOOR_TENTH) {
-            y_tenth = FLOOR_TENTH;
-            hspeed = 0;
-            v_tenth = 0;
-            gravity = 0;
+    if (fighter->v_tenth != 0) {
+        fighter->y_tenth = (s16)(fighter->y_tenth + fighter->v_tenth);
+        if (fighter->y_tenth >= FLOOR_TENTH) {
+            fighter->y_tenth = FLOOR_TENTH;
+            fighter->hspeed = 0;
+            fighter->v_tenth = 0;
+            fighter->gravity = 0;
         }
     }
-    if (gravity != 0) {
-        v_tenth = (s16)(v_tenth + (s16)gravity);
+    if (fighter->gravity != 0) {
+        fighter->v_tenth = (s16)(fighter->v_tenth + (s16)fighter->gravity);
     }
-    if (state == 100) {
-        hspeed = 0;
-        v_tenth = 0;
+    if (fighter->state == 100) {
+        fighter->hspeed = 0;
+        fighter->v_tenth = 0;
     }
 }
 
-static void step_anim(void) {
+static void step_anim(Fighter *fighter) {
     u16 dest;
-    timer = 0;
-    frame++;
-    if (frame < move->frames) {
-        SPR_setFrame(sprite, frame);
+    fighter->attack_live = 1;
+    fighter->timer = 0;
+    fighter->frame++;
+    if (fighter->frame < fighter->move->frames) {
+        SPR_setFrame(fighter->sprite, fighter->frame);
         return;
     }
-    dest = state_after(state);
-    if (dest != state) {
-        enter(dest);
+    dest = state_after(fighter->state);
+    if (dest != fighter->state) {
+        enter(fighter, dest);
         return;
     }
-    frame = 0;
-    SPR_setFrame(sprite, 0);
+    fighter->frame = 0;
+    SPR_setFrame(fighter->sprite, 0);
 }
 
-void fighter_init(Sprite *ryu) {
-    sprite = ryu;
-    x = 160;
-    y_tenth = FLOOR_TENTH;
-    lado = 1;
-    previous = 0;
-    move = find_move(100);
-    state = 100;
-    frame = 0;
-    timer = 0;
-    hspeed = 0;
-    v_tenth = 0;
-    gravity = 0;
-    SPR_setDefinition(sprite, move->sprite);
-    SPR_setAnimAndFrame(sprite, 0, 0);
-    place();
+void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado) {
+    fighter->sprite = sprite;
+    fighter->x = x;
+    fighter->y_tenth = FLOOR_TENTH;
+    fighter->lado = lado;
+    fighter->previous = 0;
+    fighter->hitpause = 0;
+    fighter->energy = FULL_ENERGY;
+    fighter->attack_live = 1;
+    fighter->move = find_move(100);
+    fighter->state = 100;
+    fighter->frame = 0;
+    fighter->timer = 0;
+    fighter->hspeed = 0;
+    fighter->v_tenth = 0;
+    fighter->gravity = 0;
+    SPR_setDefinition(fighter->sprite, fighter->move->sprite);
+    SPR_setAnimAndFrame(fighter->sprite, 0, 0);
+    place(fighter);
 }
 
-void fighter_update(u16 joy) {
-    read_controls(joy);
-    physics();
-    if (timer >= move->time[frame]) {
-        step_anim();
+void fighter_update(Fighter *fighter, u16 joy) {
+    if (fighter->hitpause > 0) {
+        fighter->hitpause--;
+        return;
     }
-    place();
-    timer++;
-}
-
-u16 fighter_state(void) {
-    return state;
+    read_controls(fighter, joy);
+    physics(fighter);
+    if (fighter->timer >= fighter->move->time[fighter->frame]) {
+        step_anim(fighter);
+    }
+    place(fighter);
+    fighter->timer++;
 }

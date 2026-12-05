@@ -203,6 +203,97 @@ def paint(state, box, color_index):
     return sheet_w, sheet
 
 
+def parse_chbox(path):
+    sections = {}
+    current = None
+    if not path.exists():
+        return sections
+    for line in path.read_text(errors="replace").splitlines():
+        line = line.split(";", 1)[0].strip()
+        if not line:
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            current = line[1:-1]
+            sections[current] = {}
+            continue
+        if current and "=" in line:
+            key, value = line.split("=", 1)
+            sections[current][key.strip()] = int(float(value.strip()))
+    return sections
+
+
+def box_fields(section, prefix):
+    keys = [prefix + "x1", prefix + "y1", prefix + "x2", prefix + "y2"]
+    if not all(key in section for key in keys):
+        return None
+    return [section[key] for key in keys]
+
+
+def write_boxes(folder, loaded):
+    sections = parse_chbox(folder / "chbox.ini")
+    rows = []
+    for state in loaded:
+        for frame_i in range(len(state["frames"])):
+            section = sections.get(f"{state['state']}_{frame_i:02d}", {})
+            hit = box_fields(section, "HitBox01")
+            hurt = box_fields(section, "HurtBox01")
+            hit_vals = hit if hit else [0, 0, 0, 0]
+            hurt_vals = hurt if hurt else [0, 0, 0, 0]
+            rows.append(
+                "    {{ {state}, {frame}, {hit_on}, {hurt_on}, {hx1}, {hy1}, {hx2}, {hy2}, {ux1}, {uy1}, {ux2}, {uy2} }},\n".format(
+                    state=state["state"],
+                    frame=frame_i,
+                    hit_on=1 if hit else 0,
+                    hurt_on=1 if hurt else 0,
+                    hx1=hit_vals[0], hy1=hit_vals[1], hx2=hit_vals[2], hy2=hit_vals[3],
+                    ux1=hurt_vals[0], uy1=hurt_vals[1], ux2=hurt_vals[2], uy2=hurt_vals[3],
+                )
+            )
+    (OUT_INC / "ryu_boxes.h").write_text(
+        "#ifndef RYU_BOXES_H\n"
+        "#define RYU_BOXES_H\n"
+        "\n"
+        "#include <genesis.h>\n"
+        "\n"
+        "typedef struct {\n"
+        "    u16 state;\n"
+        "    u8 frame;\n"
+        "    u8 hit_on;\n"
+        "    u8 hurt_on;\n"
+        "    s16 hx1;\n"
+        "    s16 hy1;\n"
+        "    s16 hx2;\n"
+        "    s16 hy2;\n"
+        "    s16 ux1;\n"
+        "    s16 uy1;\n"
+        "    s16 ux2;\n"
+        "    s16 uy2;\n"
+        "} RyuBox;\n"
+        "\n"
+        "const RyuBox *ryu_box(u16 state, u8 frame);\n"
+        "\n"
+        "#endif\n"
+    )
+    (ROOT / "genesis" / "src" / "ryu_boxes.c").write_text(
+        "#include \"ryu_boxes.h\"\n"
+        "\n"
+        "static const RyuBox ryu_boxes[] = {\n"
+        + "".join(rows)
+        + "};\n"
+        "\n"
+        "const RyuBox *ryu_box(u16 state, u8 frame) {\n"
+        "    u16 i;\n"
+        "    u16 count = sizeof ryu_boxes / sizeof ryu_boxes[0];\n"
+        "    for (i = 0; i < count; i++) {\n"
+        "        if (ryu_boxes[i].state == state && ryu_boxes[i].frame == frame) {\n"
+        "            return &ryu_boxes[i];\n"
+        "        }\n"
+        "    }\n"
+        "    return 0;\n"
+        "}\n"
+    )
+
+
 def pack(char_name, states):
     folder = CHARS / char_name
     loaded = [load_state(folder, state) for state in states]
@@ -243,11 +334,12 @@ def pack(char_name, states):
         time_list = ", ".join(str(value) for value in state["times"])
         time_lines.append(f"static const u8 {name}_time[] = {{ {time_list} }};\n")
         table_lines.append(
-            "    {{ {state}, {frames}, {anchor_x}, {anchor_y}, {hspeed}, {vspeed}, {gravity}, {name}_time, &{name} }},\n".format(
+            "    {{ {state}, {frames}, {anchor_x}, {anchor_y}, {cell_w}, {hspeed}, {vspeed}, {gravity}, {name}_time, &{name} }},\n".format(
                 state=state["state"],
                 frames=len(state["frames"]),
                 anchor_x=box["anchor_x"],
                 anchor_y=box["anchor_y"],
+                cell_w=box["cell_w"],
                 hspeed=state["hspeed"],
                 vspeed=state["vspeed_tenth"],
                 gravity=state["gravity_tenth"],
@@ -271,6 +363,7 @@ def pack(char_name, states):
         "    u8 frames;\n"
         "    u16 anchor_x;\n"
         "    u16 anchor_y;\n"
+        "    u16 cell_w;\n"
         "    s16 hspeed;\n"
         "    s16 vspeed_tenth;\n"
         "    u16 gravity_tenth;\n"
@@ -293,6 +386,7 @@ def pack(char_name, states):
         + "};\n"
         "const u16 ryu_move_count = sizeof ryu_moves / sizeof ryu_moves[0];\n"
     )
+    write_boxes(folder, loaded)
 
 
 if __name__ == "__main__":

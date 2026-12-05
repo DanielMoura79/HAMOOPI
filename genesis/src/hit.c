@@ -1,0 +1,141 @@
+#include "hit.h"
+
+#include "../../src/modules/round.h"
+#include "modules/collision.h"
+#include "ryu_boxes.h"
+
+/* Light punch tier used when ChangeDamage is 0. Pause matches HIT_PAUSE_LIGHT. */
+enum { LIGHT_DAMAGE = 50, LIGHT_PAUSE = 15 };
+
+static int ko;
+static int winner;
+static int perfect;
+
+/* The desktop multiplies by 2 because a type 1 sprite is drawn doubled.
+   This ROM draws the source pixels 1:1, so the ini box sits on the feet. */
+static ChBox box_world(s16 px, s16 py, s8 lado, const ChBox *local) {
+    ChBox world;
+    world.x1 = px + (lado * local->x1);
+    world.x2 = px + (lado * local->x2);
+    world.y1 = py + local->y1;
+    world.y2 = py + local->y2;
+    return world;
+}
+
+static void fill_box(ChBox *box, int present, int mark, s16 x1, s16 y1, s16 x2, s16 y2) {
+    if (!present) {
+        box->x1 = mark;
+        box->y1 = mark;
+        box->x2 = mark;
+        box->y2 = mark;
+        return;
+    }
+    box->x1 = x1;
+    box->y1 = y1;
+    box->x2 = x2;
+    box->y2 = y2;
+}
+
+static int strike(Fighter *attacker, int attacker_id, Fighter *defender, int defender_id) {
+    const RyuBox *local;
+    ChBox hit_local;
+    ChBox hurt_local;
+    ChBox hit;
+    ChBox hurt;
+    int hit_count;
+    int hi;
+    s16 feet_y;
+
+    local = ryu_box(attacker->state, (u8)attacker->frame);
+    fill_box(&hit_local,
+             local && local->hit_on,
+             chbox_mark(attacker_id),
+             local ? local->hx1 : 0,
+             local ? local->hy1 : 0,
+             local ? local->hx2 : 0,
+             local ? local->hy2 : 0);
+    local = ryu_box(defender->state, (u8)defender->frame);
+    fill_box(&hurt_local,
+             local && local->hurt_on,
+             chbox_mark(defender_id),
+             local ? local->ux1 : 0,
+             local ? local->uy1 : 0,
+             local ? local->ux2 : 0,
+             local ? local->uy2 : 0);
+
+    hit_count = chbox_count_present(&hit_local, 1, chbox_mark(attacker_id));
+    feet_y = (s16)(defender->y_tenth / 10);
+    for (hi = 0; hi < hit_count; hi++) {
+        if (!chbox_usable(&hit_local, CHBOX_MARK_P2)) {
+            continue;
+        }
+        hit = box_world(attacker->x, (s16)(attacker->y_tenth / 10), attacker->lado, &hit_local);
+        chbox_order_x(&hit, 1);
+        if (!chbox_usable(&hurt_local, CHBOX_MARK_P1)) {
+            continue;
+        }
+        hurt = box_world(defender->x, feet_y, defender->lado, &hurt_local);
+        chbox_order_x(&hurt, 1);
+        if (chbox_overlap(&hurt, &hit)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void award(Fighter *p1, Fighter *p2) {
+    int wins_a = 0;
+    int wins_b = 0;
+    if (ko || !round_is_ko(p1->energy, p2->energy)) {
+        return;
+    }
+    ko = 1;
+    winner = round_point_winner(p1->energy, p2->energy);
+    if (winner == 1) {
+        wins_a = 1;
+    }
+    if (winner == 2) {
+        wins_b = 1;
+    }
+    if (round_match_is_over(1, 1, wins_a, wins_b) && winner == 1) {
+        perfect = round_point_is_perfect(p1->energy);
+    }
+    if (round_match_is_over(1, 1, wins_a, wins_b) && winner == 2) {
+        perfect = round_point_is_perfect(p2->energy);
+    }
+}
+
+static void apply_strike(Fighter *attacker, Fighter *defender) {
+    if (!attacker->attack_live || ko) {
+        return;
+    }
+    defender->energy = (s16)(defender->energy - LIGHT_DAMAGE);
+    if (defender->energy < 0) {
+        defender->energy = 0;
+    }
+    attacker->attack_live = 0;
+    attacker->hitpause = LIGHT_PAUSE;
+    defender->hitpause = LIGHT_PAUSE;
+}
+
+void hit_resolve(Fighter *p1, Fighter *p2) {
+    if (strike(p1, 1, p2, 2)) {
+        apply_strike(p1, p2);
+    }
+    if (strike(p2, 2, p1, 1)) {
+        apply_strike(p2, p1);
+    }
+    award(p1, p2);
+}
+
+int hit_ko(void) {
+    return ko;
+}
+
+int hit_winner(void) {
+    return winner;
+}
+
+int hit_perfect(void) {
+    return perfect;
+}

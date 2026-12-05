@@ -3,8 +3,27 @@
 
 #include <genesis.h>
 
-void fighter_init(Sprite *sprite);
-void fighter_update(u16 joy);
-u16 fighter_state(void);
+#include "ryu_moves.h"
+
+typedef struct Fighter {
+    Sprite *sprite;
+    const RyuMove *move;
+    u16 state;
+    u16 frame;
+    u16 timer;
+    u16 previous;
+    u16 hitpause;
+    s16 x;
+    s16 y_tenth;
+    s16 hspeed;
+    s16 v_tenth;
+    s16 energy;
+    u16 gravity;
+    u8 attack_live;
+    s8 lado;
+} Fighter;
+
+void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado);
+void fighter_update(Fighter *fighter, u16 joy);
 
 #endif
