@@ -7,8 +7,10 @@
 /* Same full bar as MAX_ENERGY in src/core/constants.h. */
 enum { FULL_ENERGY = 1000 };
 
-/* Feet stay on this row. Speeds from char.ini: pixels, or tenths of a pixel. */
-#define FLOOR_Y 168
+/* Feet stay on this row. Speeds from char.ini: pixels, or tenths of a pixel.
+ * Desktop AlturaPiso is the stage height minus 20. Background1 is 260 rows
+ * and the crop starts at row 36, so that floor is screen y 204. */
+#define FLOOR_Y 204
 #define FLOOR_TENTH (FLOOR_Y * 10)
 #define MARGIN_X 30
 
