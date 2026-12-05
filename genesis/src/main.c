@@ -1,5 +1,6 @@
 #include <genesis.h>
 
+#include "bar_sp.h"
 #include "clock.h"
 #include "fighter.h"
 #include "hit.h"
@@ -16,6 +17,8 @@
 
 #define BAR_PX 120
 #define BAR_TILES (BAR_PX / 8)
+/* The special frame's hollow sits on this row, at the bottom of the 224-tall screen. */
+#define SPECIAL_ROW 26
 /* play.c stores 99*60+59. The draw subtracts one frame, and 60 snaps to 0. */
 #define CLOCK_START (99 * 60 + 59)
 /* SETUP.ini default is 3 rounds. EndRoundT waits 500 frames before the next one. */
@@ -348,9 +351,9 @@ static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_
     u16 tiles = special_width(fighter->special);
     u16 start = from_left ? origin : (u16)(origin + span - tiles);
 
-    VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), origin, 3, span, 1);
+    VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), origin, SPECIAL_ROW, span, 1);
     if (tiles > 0) {
-        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, tile), start, 3, tiles, 1);
+        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, tile), start, SPECIAL_ROW, tiles, 1);
     }
     SPR_setFrame(digit, (s16)special_stock(fighter->special));
 }
@@ -374,6 +377,7 @@ int main(bool hard) {
     Sprite *h1;
     Sprite *h2;
     Sprite *face2;
+    Sprite *frame2;
     Sprite *marks[4];
     static const s16 pip_x[4] = { 2, 23, 297, 276 };
     u16 pip_i;
@@ -435,12 +439,15 @@ int main(bool hard) {
     clock_ones = SPR_addSprite(&clock, 155, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_setAnim(clock_tens, 0);
     SPR_setAnim(clock_ones, 0);
-    /* Special stocks. Desktop draws spr_num at (10, 449) and (614, 449).
-       Row 3 is the bar. The 24px digit sits on the open side of each fill. */
-    special_a = SPR_addSprite(&clock, 64, 24, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    special_b = SPR_addSprite(&clock, 232, 24, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    /* Special stocks sit on the frame knobs. Desktop draws spr_num at (10, 449) and (614, 449). */
+    special_a = SPR_addSprite(&clock, 5, 204, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+    special_b = SPR_addSprite(&clock, 307, 204, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
     SPR_setAnim(special_a, 0);
     SPR_setAnim(special_b, 0);
+    /* Special frame. Desktop draws spr_bg_bar_sp at (0, 440) and the flip at (480, 440). */
+    SPR_addSprite(&bar_sp, 0, 200, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+    frame2 = SPR_addSprite(&bar_sp, 240, 200, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+    SPR_setHFlip(frame2, TRUE);
     /* Portraits. Desktop draws them at (5, 5) and (602, 5). */
     SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
@@ -533,8 +540,8 @@ int main(bool hard) {
         draw_announce();
         draw_energy("P1", p1.energy, 3);
         draw_energy("P2", p2.energy, 24);
-        draw_special(&p1, 1, (u16)(bar_base + 2), 1, special_a);
-        draw_special(&p2, 32, (u16)(bar_base + 2), 0, special_b);
+        draw_special(&p1, 2, (u16)(bar_base + 2), 1, special_a);
+        draw_special(&p2, 31, (u16)(bar_base + 2), 0, special_b);
         if (hit_ko() && hit_winner() == 1) {
             VDP_drawText("P1 KO", 15, 4);
         }
@@ -551,7 +558,7 @@ int main(bool hard) {
             draw_time_result(p1.energy, p2.energy);
         }
         draw_pad("P1", JOY_readJoypad(JOY_1), 24);
-        draw_pad("P2", JOY_readJoypad(JOY_2), 26);
+        draw_pad("P2", JOY_readJoypad(JOY_2), 23);
         SPR_update();
         SYS_doVBlankProcess();
     }
