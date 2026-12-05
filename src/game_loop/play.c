@@ -391,6 +391,20 @@ static void gameplay_resolve_hits(void) {
     }
 }
 
+/* Stamp the frame clock, remember this as the move start, enter the state, and play its sample. */
+static void enter_attack(int player, int state, SAMPLE *sound) {
+    P[player].StartFrame = frame_count;
+    P[player].MovStartFrame = P[player].StartFrame;
+    PLAYER_STATE(player, state, 0, P[player].TotalDeFramesMov[state]);
+    play_sample(sound, 255, 128, 1000, 0);
+}
+
+/* Stamp the frame clock and enter the state. The move-start clock stays as it was. */
+static void enter_state(int player, int state) {
+    P[player].StartFrame = frame_count;
+    PLAYER_STATE(player, state, 0, P[player].TotalDeFramesMov[state]);
+}
+
 static void gameplay_state_machine(void) {
     ///////////////////////////////////////////////////////////////////////////
     // MAQUINA DE ESTADOS - FSM -----------------------------------------[**05]
@@ -631,85 +645,53 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_BT1_pressed == 1)
             && (abs(P[1].x - P[2].x) >= 60)
             && (P[ind].TotalDeFramesMov[101] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 101;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 101, attacklvl1);
         }
         /*102 Soco Medio em Pe*/
         if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
             && (P[ind].key_BT2_pressed == 1)
             && (abs(P[1].x - P[2].x) >= 60)
             && (P[ind].TotalDeFramesMov[102] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 102;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 102, attacklvl2);
         }
         /*103 Soco Forte em Pe*/
         if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
             && (P[ind].key_BT3_pressed == 1)
             && (abs(P[1].x - P[2].x) >= 60)
             && (P[ind].TotalDeFramesMov[103] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 103;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 103, attacklvl3);
         }
         /*104 Chute Fraco em Pe*/
         if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
             && (P[ind].key_BT4_pressed == 1)
             && (abs(P[1].x - P[2].x) >= 60)
             && (P[ind].TotalDeFramesMov[104] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 104;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 104, attacklvl1);
         }
         /*105 Chute Medio em Pe*/
         if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
             && (P[ind].key_BT5_pressed == 1)
             && (abs(P[1].x - P[2].x) >= 60)
             && (P[ind].TotalDeFramesMov[105] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 105;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 105, attacklvl2);
         }
         /*106 Chute Forte em Pe*/
         if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
             && (P[ind].key_BT6_pressed == 1)
             && (abs(P[1].x - P[2].x) >= 60)
             && (P[ind].TotalDeFramesMov[106] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 106;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 106, attacklvl3);
         }
         /*151 Soco Fraco em Pe (PERTO)*/
         if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
             && (P[ind].key_BT1_pressed == 1)
             && (abs(P[1].x - P[2].x) < 60)) {
             if (P[ind].TotalDeFramesMov[151] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 151;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl1, 255, 128, 1000, 0);
+                enter_attack(ind, 151, attacklvl1);
             }
             if (P[ind].TotalDeFramesMov[151] == -1
                 && P[ind].TotalDeFramesMov[101] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 101;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl1, 255, 128, 1000, 0);
+                enter_attack(ind, 101, attacklvl1);
             }
         }
         /*152 Soco Medio em Pe (PERTO)*/
@@ -717,19 +699,11 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_BT2_pressed == 1)
             && (abs(P[1].x - P[2].x) < 60)) {
             if (P[ind].TotalDeFramesMov[152] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 152;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl2, 255, 128, 1000, 0);
+                enter_attack(ind, 152, attacklvl2);
             }
             if (P[ind].TotalDeFramesMov[152] == -1
                 && P[ind].TotalDeFramesMov[102] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 102;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl2, 255, 128, 1000, 0);
+                enter_attack(ind, 102, attacklvl2);
             }
         }
         /*153 Soco Forte em Pe (PERTO)*/
@@ -737,19 +711,11 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_BT3_pressed == 1)
             && (abs(P[1].x - P[2].x) < 60)) {
             if (P[ind].TotalDeFramesMov[153] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 153;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl3, 255, 128, 1000, 0);
+                enter_attack(ind, 153, attacklvl3);
             }
             if (P[ind].TotalDeFramesMov[153] == -1
                 && P[ind].TotalDeFramesMov[103] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 103;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl3, 255, 128, 1000, 0);
+                enter_attack(ind, 103, attacklvl3);
             }
         }
         /*154 Chute Fraco em Pe (PERTO)*/
@@ -757,19 +723,11 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_BT4_pressed == 1)
             && (abs(P[1].x - P[2].x) < 60)) {
             if (P[ind].TotalDeFramesMov[154] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 154;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl1, 255, 128, 1000, 0);
+                enter_attack(ind, 154, attacklvl1);
             }
             if (P[ind].TotalDeFramesMov[154] == -1
                 && P[ind].TotalDeFramesMov[104] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 104;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl1, 255, 128, 1000, 0);
+                enter_attack(ind, 104, attacklvl1);
             }
         }
         /*155 Chute Medio em Pe (PERTO)*/
@@ -777,19 +735,11 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_BT5_pressed == 1)
             && (abs(P[1].x - P[2].x) < 60)) {
             if (P[ind].TotalDeFramesMov[155] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 155;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl2, 255, 128, 1000, 0);
+                enter_attack(ind, 155, attacklvl2);
             }
             if (P[ind].TotalDeFramesMov[155] == -1
                 && P[ind].TotalDeFramesMov[105] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 105;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl2, 255, 128, 1000, 0);
+                enter_attack(ind, 105, attacklvl2);
             }
         }
         /*156 Chute Forte em Pe (PERTO)*/
@@ -797,19 +747,11 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_BT6_pressed == 1)
             && (abs(P[1].x - P[2].x) < 60)) {
             if (P[ind].TotalDeFramesMov[156] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 156;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl3, 255, 128, 1000, 0);
+                enter_attack(ind, 156, attacklvl3);
             }
             if (P[ind].TotalDeFramesMov[156] == -1
                 && P[ind].TotalDeFramesMov[106] > -1) {
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                int set = 106;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-                play_sample(attacklvl3, 255, 128, 1000, 0);
+                enter_attack(ind, 106, attacklvl3);
             }
         }
         /*211 Soco Fraco Abaixado + Tras*/
@@ -818,11 +760,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT1_pressed == 1
             && (P[ind].TotalDeFramesMov[211] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 211;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 211, attacklvl1);
         }
         /*211 Soco Fraco Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -830,11 +768,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT1_pressed == 1
             && (P[ind].TotalDeFramesMov[211] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 211;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 211, attacklvl1);
         }
         /*212 Soco Medio Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -842,11 +776,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT2_pressed == 1
             && (P[ind].TotalDeFramesMov[212] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 212;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 212, attacklvl2);
         }
         /*212 Soco Medio Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -854,11 +784,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT2_pressed == 1
             && (P[ind].TotalDeFramesMov[212] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 212;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 212, attacklvl2);
         }
         /*213 Soco Forte Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -866,11 +792,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT3_pressed == 1
             && (P[ind].TotalDeFramesMov[213] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 213;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 213, attacklvl3);
         }
         /*213 Soco Forte Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -878,11 +800,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT3_pressed == 1
             && (P[ind].TotalDeFramesMov[213] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 213;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 213, attacklvl3);
         }
         /*214 Chute Fraco Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -890,11 +808,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT4_pressed == 1
             && (P[ind].TotalDeFramesMov[214] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 214;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 214, attacklvl1);
         }
         /*214 Chute Fraco Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -902,11 +816,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT4_pressed == 1
             && (P[ind].TotalDeFramesMov[214] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 214;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 214, attacklvl1);
         }
         /*215 Chute Medio Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -914,11 +824,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT5_pressed == 1
             && (P[ind].TotalDeFramesMov[215] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 215;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 215, attacklvl2);
         }
         /*215 Chute Medio Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -926,11 +832,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT5_pressed == 1
             && (P[ind].TotalDeFramesMov[215] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 215;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 215, attacklvl2);
         }
         /*216 Chute Forte Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -938,11 +840,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT6_pressed == 1
             && (P[ind].TotalDeFramesMov[216] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 216;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 216, attacklvl3);
         }
         /*216 Chute Forte Abaixado + Tras*/
         if ((P[ind].State == 200 || P[ind].State == 210)
@@ -950,11 +848,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT6_pressed == 1
             && (P[ind].TotalDeFramesMov[216] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 216;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 216, attacklvl3);
         }
         /*221 Soco Fraco Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -962,11 +856,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT1_pressed == 1
             && (P[ind].TotalDeFramesMov[221] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 221;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 221, attacklvl1);
         }
         /*221 Soco Fraco Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -974,22 +864,14 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT1_pressed == 1
             && (P[ind].TotalDeFramesMov[221] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 221;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 221, attacklvl1);
         }
         /*222 Soco Medio Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
             && P[ind].Lado == 1
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT2_pressed == 1 && (P[ind].TotalDeFramesMov[222] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 222;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 222, attacklvl2);
         }
         /*222 Soco Medio Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -997,11 +879,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT2_pressed == 1
             && (P[ind].TotalDeFramesMov[222] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 222;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 222, attacklvl2);
         }
         /*223 Soco Forte Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -1009,11 +887,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT3_pressed == 1
             && (P[ind].TotalDeFramesMov[223] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 223;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 223, attacklvl3);
         }
         /*223 Soco Forte Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -1021,11 +895,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT3_pressed == 1
             && (P[ind].TotalDeFramesMov[223] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 223;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 223, attacklvl3);
         }
         /*224 Chute Fraco Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -1033,11 +903,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT4_pressed == 1
             && (P[ind].TotalDeFramesMov[224] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 224;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 224, attacklvl1);
         }
         /*224 Chute Fraco Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -1045,22 +911,14 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT4_pressed == 1
             && (P[ind].TotalDeFramesMov[224] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 224;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 224, attacklvl1);
         }
         /*225 Chute Medio Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
             && P[ind].Lado == 1
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT5_pressed == 1 && (P[ind].TotalDeFramesMov[225] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 225;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 225, attacklvl2);
         }
         /*225 Chute Medio Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -1068,11 +926,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT5_pressed == 1
             && (P[ind].TotalDeFramesMov[225] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 225;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 225, attacklvl2);
         }
         /*226 Chute Forte Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -1080,11 +934,7 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && P[ind].key_BT6_pressed == 1
             && (P[ind].TotalDeFramesMov[226] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 226;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 226, attacklvl3);
         }
         /*226 Chute Forte Abaixado + Frente*/
         if ((P[ind].State == 200 || P[ind].State == 220)
@@ -1092,221 +942,159 @@ static void gameplay_state_machine(void) {
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && P[ind].key_BT6_pressed == 1
             && (P[ind].TotalDeFramesMov[226] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 226;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 226, attacklvl3);
         }
         /*201 Soco Fraco Abaixado*/
         if ((P[ind].State == 200 || P[ind].State == 601)
             && P[ind].key_BT1_pressed == 1
             && (P[ind].TotalDeFramesMov[201] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 201;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 201, attacklvl1);
         }
         /*202 Soco Medio Abaixado*/
         if ((P[ind].State == 200 || P[ind].State == 601)
             && P[ind].key_BT2_pressed == 1
             && (P[ind].TotalDeFramesMov[202] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 202;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 202, attacklvl2);
         }
         /*203 Soco Forte Abaixado*/
         if ((P[ind].State == 200 || P[ind].State == 601)
             && P[ind].key_BT3_pressed == 1
             && (P[ind].TotalDeFramesMov[203] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 203;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 203, attacklvl3);
         }
         /*204 Chute Fraco Abaixado*/
         if ((P[ind].State == 200 || P[ind].State == 601)
             && P[ind].key_BT4_pressed == 1
             && (P[ind].TotalDeFramesMov[204] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 204;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 204, attacklvl1);
         }
         /*205 Chute Medio Abaixado*/
         if ((P[ind].State == 200 || P[ind].State == 601)
             && P[ind].key_BT5_pressed == 1
             && (P[ind].TotalDeFramesMov[205] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 205;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 205, attacklvl2);
         }
         /*206 Chute Forte Abaixado*/
         if ((P[ind].State == 200 || P[ind].State == 601)
             && P[ind].key_BT6_pressed == 1
             && (P[ind].TotalDeFramesMov[206] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 206;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 206, attacklvl3);
         }
         /*210 Baixo e Tras*/
         if (P[ind].State == 200
             && P[ind].Lado == 1
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && (P[ind].TotalDeFramesMov[210] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 210;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 210);
         }
         /*210 Baixo e Tras*/
         if (P[ind].State == 200
             && P[ind].Lado == -1
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && (P[ind].TotalDeFramesMov[210] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 210;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 210);
         }
         /*220 Baixo e Frente*/
         if (P[ind].State == 200
             && P[ind].Lado == 1
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && (P[ind].TotalDeFramesMov[220] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 220;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 220);
         }
         /*220 Baixo e Frente*/
         if (P[ind].State == 200
             && P[ind].Lado == -1
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && (P[ind].TotalDeFramesMov[220] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 220;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 220);
         }
         /*410 Andando para Tras*/
         if (P[ind].State == 100
             && P[ind].Lado == 1
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && (P[ind].TotalDeFramesMov[410] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 410;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 410);
         }
         /*410 Andando para Tras*/
         if (P[ind].State == 100
             && P[ind].Lado == -1
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && (P[ind].TotalDeFramesMov[410] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 410;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 410);
         }
         /*420 Andando para Frente*/
         if (P[ind].State == 100
             && P[ind].Lado == 1
             && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
             && (P[ind].TotalDeFramesMov[420] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 420;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 420);
         }
         /*420 Andando para Frente*/
         if (P[ind].State == 100
             && P[ind].Lado == -1
             && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
             && (P[ind].TotalDeFramesMov[420] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 420;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 420);
         }
         /*507 End Reversao Aerea 507->606*/
         if (P[ind].State == 507
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[606] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 606;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 606);
         }
         /*507 End Reversao Aerea 507->100*/
         if (P[ind].State == 507
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[100] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 100;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 100);
         }
         /*551 End Queda*/
         if (P[ind].State == 550
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[550] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 551;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 551);
         }
         /*552 End Queda continuacao*/
         if (P[ind].State == 551
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[551] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 552;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 552);
         }
         /*571 End Queda p/ KO*/
         if (P[ind].State == 570
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[570] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 571;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 571);
         }
         /*572 End Queda p/ KO continuacao*/
         if (P[ind].State == 571
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[571] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 572;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 572);
         }
         /*601 Abaixando*/
         if (P[ind].State == 100
             && (P[ind].key_DOWN_pressed == 1 || P[ind].key_DOWN_hold == 1)
             && (P[ind].TotalDeFramesMov[601] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 601;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 601);
         }
         /*601 Abaixando*/
         if (P[ind].State == 410
             && (P[ind].key_DOWN_pressed == 1 || P[ind].key_DOWN_hold == 1)
             && (P[ind].TotalDeFramesMov[601] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 601;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 601);
         }
         /*601 Abaixando*/
         if (P[ind].State == 420
             && (P[ind].key_DOWN_pressed == 1 || P[ind].key_DOWN_hold == 1)
             && (P[ind].TotalDeFramesMov[601] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 601;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 601);
         }
         /*601/608 Abaixando/Virando de Lado abaixado*/
         if (P[ind].State == 606 && P[ind].key_DOWN_status > 0) {
@@ -1314,41 +1102,31 @@ static void gameplay_state_machine(void) {
             if (a == 1 && P[ind].Lado == 1 && P[ind].x < MeioDaTela && (P[ind].TotalDeFramesMov[601] > -1)) {
                 a = 0;
                 AHitP1 = 1;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 601;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 601);
             }
             if (a == 1 && P[ind].Lado == 1 && P[ind].x > MeioDaTela && (P[ind].TotalDeFramesMov[608] > -1)) {
                 a = 0;
                 AHitP1 = 1;
                 P[ind].Lado = -1;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 608;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 608);
             }
             if (a == 1 && P[ind].Lado == -1 && P[ind].x > MeioDaTela && (P[ind].TotalDeFramesMov[601] > -1)) {
                 a = 0;
                 AHitP1 = 1;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 601;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 601);
             }
             if (a == 1 && P[ind].Lado == -1 && P[ind].x < MeioDaTela && (P[ind].TotalDeFramesMov[608] > -1)) {
                 a = 0;
                 AHitP1 = 1;
                 P[ind].Lado = 1;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 608;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 608);
             }
         }
         /*602 Levantando*/
         if (P[ind].State == 200
             && (P[ind].key_DOWN_released == 1 || P[ind].key_DOWN_hold == 0)
             && (P[ind].TotalDeFramesMov[602] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 602;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 602);
         }
         /*603 Intro Pulo Tras*/
         if (P[ind].State == 410
@@ -1357,9 +1135,7 @@ static void gameplay_state_machine(void) {
             && P[ind].key_LEFT_status > 0
             && P[ind].key_RIGHT_status == 0
             && (P[ind].TotalDeFramesMov[603] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 603;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 603);
         }
         /*603 Intro Pulo Tras*/
         if (P[ind].State == 410
@@ -1368,9 +1144,7 @@ static void gameplay_state_machine(void) {
             && P[ind].key_LEFT_status == 0
             && P[ind].key_RIGHT_status > 0
             && (P[ind].TotalDeFramesMov[603] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 603;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 603);
         }
         /*604 Intro Pulo Neutro*/
         if (P[ind].State == 100
@@ -1378,9 +1152,7 @@ static void gameplay_state_machine(void) {
             && P[ind].key_LEFT_status == 0
             && P[ind].key_RIGHT_status == 0
             && (P[ind].TotalDeFramesMov[604] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 604;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 604);
         }
         /*605 Intro Pulo Frente*/
         if (P[ind].State == 420
@@ -1389,9 +1161,7 @@ static void gameplay_state_machine(void) {
             && P[ind].key_LEFT_status > 0
             && P[ind].key_RIGHT_status == 0
             && (P[ind].TotalDeFramesMov[605] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 605;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 605);
         }
         /*605 Intro Pulo Frente*/
         if (P[ind].State == 420
@@ -1400,9 +1170,7 @@ static void gameplay_state_machine(void) {
             && P[ind].key_LEFT_status == 0
             && P[ind].key_RIGHT_status > 0
             && (P[ind].TotalDeFramesMov[605] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 605;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 605);
         }
         /*606 End Pulo*/
         if ((P[ind].State == 300
@@ -1411,9 +1179,7 @@ static void gameplay_state_machine(void) {
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[606] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 606;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 606);
         }
         /*606 End Pulo*/
         if ((P[ind].State == 310
@@ -1422,9 +1188,7 @@ static void gameplay_state_machine(void) {
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[606] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 606;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 606);
         }
         /*606 End Pulo*/
         if ((P[ind].State == 320
@@ -1433,129 +1197,79 @@ static void gameplay_state_machine(void) {
             && P[ind].y == AlturaPiso
             && P[ind].Vspeed >= 0
             && (P[ind].TotalDeFramesMov[606] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 606;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 606);
         }
         /*301 Pulo Neutro + Soco Fraco*/
         if (P[ind].State == 300
             && P[ind].key_BT1_status == 1
             && (P[ind].TotalDeFramesMov[301] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 301;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 301, attacklvl1);
         }
         /*302 Pulo Neutro + Soco Medio*/
         if (P[ind].State == 300
             && P[ind].key_BT2_status == 1
             && (P[ind].TotalDeFramesMov[302] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 302;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 302, attacklvl2);
         }
         /*303 Pulo Neutro + Soco Forte*/
         if (P[ind].State == 300
             && P[ind].key_BT3_status == 1
             && (P[ind].TotalDeFramesMov[303] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 303;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 303, attacklvl3);
         }
         /*304 Pulo Neutro + Chute Fraco*/
         if (P[ind].State == 300
             && P[ind].key_BT4_status == 1
             && (P[ind].TotalDeFramesMov[304] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 304;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 304, attacklvl1);
         }
         /*305 Pulo Neutro + Chute Medio*/
         if (P[ind].State == 300
             && P[ind].key_BT5_status == 1
             && (P[ind].TotalDeFramesMov[305] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 305;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 305, attacklvl2);
         }
         /*306 Pulo Neutro + Chute Forte*/
         if (P[ind].State == 300
             && P[ind].key_BT6_status == 1
             && (P[ind].TotalDeFramesMov[306] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 306;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 306, attacklvl3);
         }
         /*321 Pulo Frente + Soco Fraco*/
         if ((P[ind].State == 310 || P[ind].State == 320)
             && P[ind].key_BT1_status == 1
             && (P[ind].TotalDeFramesMov[321] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 321;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 321, attacklvl1);
         }
         /*322 Pulo Frente + Soco Medio*/
         if ((P[ind].State == 310 || P[ind].State == 320)
             && P[ind].key_BT2_status == 1
             && (P[ind].TotalDeFramesMov[322] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 322;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 322, attacklvl2);
         }
         /*323 Pulo Frente + Soco Forte*/
         if ((P[ind].State == 310 || P[ind].State == 320)
             && P[ind].key_BT3_status == 1
             && (P[ind].TotalDeFramesMov[323] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 323;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 323, attacklvl3);
         }
         /*324 Pulo Frente + Chute Fraco*/
         if ((P[ind].State == 310 || P[ind].State == 320)
             && P[ind].key_BT4_status == 1
             && (P[ind].TotalDeFramesMov[324] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 324;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl1, 255, 128, 1000, 0);
+            enter_attack(ind, 324, attacklvl1);
         }
         /*325 Pulo Frente + Chute Medio*/
         if ((P[ind].State == 310 || P[ind].State == 320)
             && P[ind].key_BT5_status == 1
             && (P[ind].TotalDeFramesMov[325] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 325;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl2, 255, 128, 1000, 0);
+            enter_attack(ind, 325, attacklvl2);
         }
         /*326 Pulo Frente + Chute Forte*/
         if ((P[ind].State == 310 || P[ind].State == 320)
             && P[ind].key_BT6_status == 1
             && (P[ind].TotalDeFramesMov[326] > -1)) {
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            int set = 326;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            play_sample(attacklvl3, 255, 128, 1000, 0);
+            enter_attack(ind, 326, attacklvl3);
         }
         /*607 Virando de Lado em Pe*/
         if (P[ind].State == 100
@@ -1563,9 +1277,7 @@ static void gameplay_state_machine(void) {
                 && P[ind].Lado == 1)
             && (P[ind].TotalDeFramesMov[607] > -1)) {
             P[ind].Lado = -1;
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 607;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 607);
         }
         /*607 Virando de Lado em Pe*/
         if (P[ind].State == 100
@@ -1573,9 +1285,7 @@ static void gameplay_state_machine(void) {
                 && P[ind].Lado == -1)
             && (P[ind].TotalDeFramesMov[607] > -1)) {
             P[ind].Lado = 1;
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 607;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 607);
         }
         /*607 Virando de Lado em Pe*/
         if (P[ind].State == 420
@@ -1583,9 +1293,7 @@ static void gameplay_state_machine(void) {
             && P[ind].x > MeioDaTela
             && (P[ind].TotalDeFramesMov[607] > -1)) {
             P[ind].Lado = -1;
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 607;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 607);
         }
         /*607 Virando de Lado em Pe*/
         if (P[ind].State == 420
@@ -1593,9 +1301,7 @@ static void gameplay_state_machine(void) {
             && P[ind].x < MeioDaTela
             && (P[ind].TotalDeFramesMov[607] > -1)) {
             P[ind].Lado = 1;
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 607;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 607);
         }
         /*608 Virando de Lado Abaixado*/
         if (P[ind].State == 200
@@ -1603,9 +1309,7 @@ static void gameplay_state_machine(void) {
                 && P[ind].Lado == 1)
             && (P[ind].TotalDeFramesMov[608] > -1)) {
             P[ind].Lado = -1;
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 608;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 608);
         }
         /*608 Virando de Lado Abaixado*/
         if (P[ind].State == 200
@@ -1613,9 +1317,7 @@ static void gameplay_state_machine(void) {
                 && P[ind].Lado == -1)
             && (P[ind].TotalDeFramesMov[608] > -1)) {
             P[ind].Lado = 1;
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 608;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 608);
         }
         /*608 Virando de Lado Abaixado*/
         if (P[ind].State == 220
@@ -1623,52 +1325,40 @@ static void gameplay_state_machine(void) {
             && P[ind].x > MeioDaTela
             && (P[ind].TotalDeFramesMov[608] > -1)) {
             P[ind].Lado = -1;
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 608;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 608);
         }
         /*608 Virando de Lado Abaixado*/
         if (P[ind].State == 220
             && P[ind].Lado == -1
             && P[ind].x < MeioDaTela
             && (P[ind].TotalDeFramesMov[608] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 608;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 608);
         }
         /*210 Abaixado Andando para Tras*/
         if (P[ind].State == 210
             && P[ind].key_LEFT_released == 1
             && (P[ind].TotalDeFramesMov[200] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 200;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 200);
         }
         /*210 Abaixado Andando para Tras*/
         if (P[ind].State == 210
             && P[ind].key_RIGHT_released == 1
             && P[ind].Lado == -1
             && (P[ind].TotalDeFramesMov[200] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 200;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 200);
         }
         /*220 Abaixado Andando para Frente*/
         if (P[ind].State == 220
             && P[ind].key_RIGHT_released == 1
             && (P[ind].TotalDeFramesMov[200] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 200;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 200);
         }
         /*220 Abaixado Andando para Frente*/
         if (P[ind].State == 220
             && P[ind].key_LEFT_released == 1
             && P[ind].Lado == -1
             && (P[ind].TotalDeFramesMov[200] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 200;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 200);
         }
         /*210;220 Stop*/
         if ((P[ind].State == 210 || P[ind].State == 220)
@@ -1682,35 +1372,27 @@ static void gameplay_state_machine(void) {
         if (P[ind].State == 410
             && P[ind].key_LEFT_released == 1
             && (P[ind].TotalDeFramesMov[100] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 100;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 100);
         }
         /*100 Parado*/
         if (P[ind].State == 410
             && P[ind].key_RIGHT_released == 1
             && P[ind].Lado == -1
             && (P[ind].TotalDeFramesMov[100] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 100;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 100);
         }
         /*100 Parado*/
         if (P[ind].State == 420
             && P[ind].key_RIGHT_released == 1
             && (P[ind].TotalDeFramesMov[100] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 100;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 100);
         }
         /*100 Parado*/
         if (P[ind].State == 420
             && P[ind].key_LEFT_released == 1
             && P[ind].Lado == -1
             && (P[ind].TotalDeFramesMov[100] > -1)) {
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            int set = 100;
-            PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+            enter_state(ind, 100);
         }
         /*611 Ganhou por KO ou Time Over*/
         if (
@@ -1722,15 +1404,11 @@ static void gameplay_state_machine(void) {
                 || P[other].State == 618 || P[other].State == 100)) {
             if (P[ind].TotalDeFramesMov[611] > -1) {
                 P[ind].Hspeed = 0;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 611;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 611);
             }
             if (P[ind].TotalDeFramesMov[611] == -1) {
                 P[ind].Hspeed = 0;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 100;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 100);
             }
         }
         /*616 Perdeu por Time Over*/
@@ -1754,15 +1432,11 @@ static void gameplay_state_machine(void) {
             && P[ind].Energy > 0) {
             if (P[ind].TotalDeFramesMov[616] > -1) {
                 P[ind].Hspeed = 0;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 616;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 616);
             }
             if (P[ind].TotalDeFramesMov[616] == -1) {
                 P[ind].Hspeed = 0;
-                P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-                int set = 100;
-                PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
+                enter_state(ind, 100);
             }
         }
 
