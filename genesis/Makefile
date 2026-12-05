@@ -31,6 +31,7 @@ pack:
 	python3 "$(ROOT)/tools/pack_round.py"
 	python3 "$(ROOT)/tools/pack_win.py"
 	python3 "$(ROOT)/tools/pack_end.py"
+	python3 "$(ROOT)/tools/pack_select.py"
 
 compile: pack
 	docker run --rm --user $(UID):$(GID) -v "$(REPO)":/workdir -w /workdir/genesis $(DOCKER_IMAGE)

@@ -12,6 +12,7 @@
 #include "portrait.h"
 #include "ryu_moves.h"
 #include "shadow.h"
+#include "select.h"
 #include "shadow_pal.h"
 #include "spark.h"
 #include "spark_pal.h"
@@ -197,7 +198,7 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     begin_round(p1, p2);
 }
 
-/* Char select stays on the desktop. Start begins another match from this result. */
+/* Start begins another match from this result. The chosen names stay. */
 static void draw_match(Fighter *p1, Fighter *p2) {
     u16 now = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
     int edge = now && !start_was;
@@ -548,10 +549,28 @@ static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_
 }
 
 /* char.ini Info Name. Desktop draws it at (48, 25) and right-aligned at x 592. */
+static char picked_a[16];
+static char picked_b[16];
+
+static void draw_one_name(const char *name, int from_right) {
+    char shown[13];
+    u16 n = 0;
+    u16 column = 3;
+    while (name[n] != 0 && n < 12) {
+        shown[n] = name[n];
+        n++;
+    }
+    shown[n] = 0;
+    /* Twelve letters end at x 296, just before the portrait at x 301. */
+    if (from_right) {
+        column = (u16)(37 - n);
+    }
+    VDP_drawText(shown, column, NAME_ROW);
+}
+
 static void draw_names(void) {
-    VDP_drawText("RyuSSF2T", 3, NAME_ROW);
-    /* Nine letters end at x 296, just before the portrait at x 301. */
-    VDP_drawText("RyuSSF2T", 28, NAME_ROW);
+    draw_one_name(picked_a, 0);
+    draw_one_name(picked_b, 1);
 }
 
 int main(bool hard) {
@@ -578,6 +597,7 @@ int main(bool hard) {
     u16 joy2;
 
     (void)hard;
+    select_run(picked_a, picked_b);
 
     SYS_disableInts();
     VDP_init();
