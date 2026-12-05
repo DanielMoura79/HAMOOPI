@@ -1,4 +1,5 @@
 #include "player.h"
+#include "collision.h"
 
 int FindAtlasLine(int player, int state, int anim) {
     if (player < 1 || player > 2) {

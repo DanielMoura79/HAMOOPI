@@ -4,7 +4,6 @@
 #include "../backend/platform_compat.h"
 #include "../core/types.h"
 #include "../core/globals.h"
-#include "../modules/player.h"
 
 /* Caixa local do sprite. P1 grava ausência como -5555, P2 como +5555. */
 typedef struct ChBox {

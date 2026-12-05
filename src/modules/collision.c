@@ -1,4 +1,5 @@
 #include "collision.h"
+#include "player.h"
 
 static void format_state_chs(int player) {
     if (P[player].IndexAnim < 10) {

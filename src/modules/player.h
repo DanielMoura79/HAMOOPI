@@ -4,7 +4,6 @@
 #include "../backend/platform_compat.h"
 #include "../core/types.h"
 #include "../core/globals.h"
-#include "../modules/collision.h"
 
 // Player state management functions
 void LOAD_PLAYERS();

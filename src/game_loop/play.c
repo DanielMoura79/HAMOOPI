@@ -1,4 +1,5 @@
 #include "play.h"
+#include "../modules/collision.h"
 #include "../core/utils.h"
 
 void gameplay_release_hud_alias(void) {
