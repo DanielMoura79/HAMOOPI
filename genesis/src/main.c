@@ -1,6 +1,7 @@
 #include <genesis.h>
 
 #include "bar_sp.h"
+#include "hud_bar.h"
 #include "clock.h"
 #include "fighter.h"
 #include "hit.h"
@@ -452,6 +453,9 @@ int main(bool hard) {
     SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_setHFlip(face2, TRUE);
+    /* Life-bar wings. Desktop draws spr_bg_bar centered at y 0. The clock owns the middle. */
+    SPR_addSprite(&hud_bar_l, 22, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_addSprite(&hud_bar_r, 185, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     /* Sparks are next, still in front of the fighters. */
     k1 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     k2 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
