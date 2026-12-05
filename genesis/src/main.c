@@ -4,9 +4,62 @@
 #include "hit.h"
 #include "ryu_moves.h"
 #include "stage.h"
+#include "../../src/modules/round.h"
 
 #define BAR_PX 120
 #define BAR_TILES (BAR_PX / 8)
+/* play.c stores 99*60+59. The draw subtracts one frame, and 60 snaps to 0. */
+#define CLOCK_START (99 * 60 + 59)
+
+static s16 round_time = CLOCK_START;
+static int time_up;
+
+/* A KO already on screen adds the frame back, so the later subtract leaves the clock still. */
+static void clock_tick(int ko_now) {
+    if (ko_now) {
+        round_time++;
+    } else if (round_time == 60) {
+        round_time = 0;
+    }
+    if (round_time == 0) {
+        time_up = 1;
+    }
+    if (round_time > 0) {
+        round_time--;
+    }
+}
+
+static void draw_clock(void) {
+    char line[3];
+    int shown = round_time / 60;
+    int tens = shown / 10;
+
+    line[0] = (char)('0' + tens);
+    line[1] = (char)('0' + (shown - tens * 10));
+    line[2] = 0;
+    VDP_drawText(line, 19, 0);
+}
+
+static void draw_time_result(s16 energy_a, s16 energy_b) {
+    int winner = round_point_winner(energy_a, energy_b);
+
+    VDP_drawText("TIME", 18, 4);
+    if (winner == 1) {
+        VDP_drawText("P1 WIN", 17, 6);
+    }
+    if (winner == 2) {
+        VDP_drawText("P2 WIN", 17, 6);
+    }
+    if (winner == 0) {
+        VDP_drawText("DRAW", 18, 6);
+    }
+    if (winner == 1 && round_point_is_perfect(energy_a)) {
+        VDP_drawText("PERFECT", 16, 8);
+    }
+    if (winner == 2 && round_point_is_perfect(energy_b)) {
+        VDP_drawText("PERFECT", 16, 8);
+    }
+}
 
 static char mark(u16 joy, u16 button) {
     return (joy & button) ? '*' : '-';
@@ -116,10 +169,11 @@ int main(bool hard) {
     SYS_enableInts();
 
     while (TRUE) {
+        clock_tick(hit_ko());
         joy1 = JOY_readJoypad(JOY_1);
         joy2 = JOY_readJoypad(JOY_2);
         hit_resolve(&p1, &p2);
-        if (hit_ko()) {
+        if (hit_ko() || time_up) {
             joy1 = 0;
             joy2 = 0;
         }
@@ -132,6 +186,7 @@ int main(bool hard) {
         }
         draw_bar(&p1, 1, bar_base, bar_base + 1);
         draw_bar(&p2, 24, bar_base, bar_base + 1);
+        draw_clock();
         draw_energy("P1", p1.energy, 2);
         draw_energy("P2", p2.energy, 24);
         if (hit_ko() && hit_winner() == 1) {
@@ -145,6 +200,9 @@ int main(bool hard) {
         }
         if (hit_perfect()) {
             VDP_drawText("PERFECT", 16, 6);
+        }
+        if (time_up && !hit_ko()) {
+            draw_time_result(p1.energy, p2.energy);
         }
         draw_pad("P1", JOY_readJoypad(JOY_1), 24);
         draw_pad("P2", JOY_readJoypad(JOY_2), 26);
