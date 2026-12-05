@@ -3474,17 +3474,17 @@ static void gameplay_frame_overlay(void) {
         textprintf_centre_ex(LayerHUDa, font_debug, 320, 85, makecol(255, 255, 000), -1, "FPS[%d] [%d]", Ctrl_FPS,
                              frame_count);
         textprintf_right_ex(LayerHUDa, font_debug, 311, 436, makecol(000, 000, 000), -1,
-                            "[P1] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[1].x, P[1].y, abs(P[1].Vspeed),
-                            abs(P[1].Hspeed), abs(P[1].Gravity), P[1].TempoPulo); //P1
+                            "[P1] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[1].x, P[1].y, abs((int)P[1].Vspeed),
+                            abs((int)P[1].Hspeed), abs((int)P[1].Gravity), P[1].TempoPulo); //P1
         textprintf_right_ex(LayerHUDa, font_debug, 310, 435, makecol(255, 255, 255), -1,
-                            "[P1] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[1].x, P[1].y, abs(P[1].Vspeed),
-                            abs(P[1].Hspeed), abs(P[1].Gravity), P[1].TempoPulo); //P1
+                            "[P1] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[1].x, P[1].y, abs((int)P[1].Vspeed),
+                            abs((int)P[1].Hspeed), abs((int)P[1].Gravity), P[1].TempoPulo); //P1
         textprintf_ex(LayerHUDa, font_debug, 331, 436, makecol(000, 000, 000), -1,
-                      "[P2] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[2].x, P[2].y, abs(P[2].Vspeed), abs(P[2].Hspeed),
-                      abs(P[2].Gravity), P[2].TempoPulo); //P2
+                      "[P2] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[2].x, P[2].y, abs((int)P[2].Vspeed), abs((int)P[2].Hspeed),
+                      abs((int)P[2].Gravity), P[2].TempoPulo); //P2
         textprintf_ex(LayerHUDa, font_debug, 330, 435, makecol(255, 255, 255), -1,
-                      "[P2] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[2].x, P[2].y, abs(P[2].Vspeed), abs(P[2].Hspeed),
-                      abs(P[2].Gravity), P[2].TempoPulo); //P2
+                      "[P2] x:%i y:%i Vsp:%i Hsp:%i G.:%i TP:%i", P[2].x, P[2].y, abs((int)P[2].Vspeed), abs((int)P[2].Hspeed),
+                      abs((int)P[2].Gravity), P[2].TempoPulo); //P2
 
         //-status do -P1- sombra
         if (P[1].IndexAnim >= 10 && P[1].TotalFrames >= 10 && (frame_count - P[1].StartFrame >= 10) && P1_FrameTime >= 10) {
@@ -4027,7 +4027,7 @@ static void gameplay_frame_overlay(void) {
     float RelogioTimer = RoundTime / 60 / 10;
     int RelogioTimerParteInteira;
     int RelogioTimerParteDecimal;
-    RelogioTimerParteInteira = abs(RelogioTimer);
+    RelogioTimerParteInteira = abs((int)RelogioTimer);
     RelogioTimerParteDecimal = ((RoundTime / 60) - (RelogioTimerParteInteira * 10));
     //desenha os digitos
     for (int ind = 0; ind <= 9; ind++) {

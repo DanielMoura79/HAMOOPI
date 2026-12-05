@@ -1288,9 +1288,9 @@ static void hit_apply_shake(void) {
     //Chacoalha os personagens após o Hit, e os desloca
     if (P1HitPause > 0 || P2HitPause > 0) {
         ShakeDist = ShakeDist * -1;
-        int AcelFraca = 1.8;
-        int AcelMedia = 2.0;
-        int AcelForte = 2.2;
+        int AcelFraca = (int)1.8;
+        int AcelMedia = (int)2.0;
+        int AcelForte = (int)2.2;
         if (P1HitPause > 0) {
             P1HitPause--;
             if (P1HitPause == 1) {

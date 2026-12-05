@@ -650,14 +650,14 @@ void player_state(int Player, int State, int IndexAnim, int QtdeFrames) {
     }
 
     //Mov Automatico ao cair por KO
-    if ((P[ind].State == 570)) {
+    if (P[ind].State == 570) {
         P[ind].Vspeed = -6;
         P[ind].Gravity = 0.3;
         P[ind].Hspeed = -2;
     }
 
     //Mov Automatico ao cair2 por KO
-    if ((P[ind].State == 571)) {
+    if (P[ind].State == 571) {
         P[ind].Vspeed = -1;
         P[ind].Gravity = 0.1;
         P[ind].Hspeed = -1;
