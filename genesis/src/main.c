@@ -123,8 +123,11 @@ int main(bool hard) {
             joy1 = 0;
             joy2 = 0;
         }
-        fighter_update(&p1, joy1);
-        fighter_update(&p2, joy2);
+        {
+            s16 mid = (s16)((p1.x + p2.x) / 2);
+            fighter_update(&p1, joy1, mid);
+            fighter_update(&p2, joy2, mid);
+        }
         draw_bar(&p1, 1, bar_base, bar_base + 1);
         draw_bar(&p2, 24, bar_base, bar_base + 1);
         draw_energy("P1", p1.energy, 2);

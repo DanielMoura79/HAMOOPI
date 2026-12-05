@@ -19,6 +19,7 @@ static const u16 next_state[][2] = {
         {501, 100},
         {552, 100},
         {606, 100},
+        {607, 100},
 };
 
 static const RyuMove *find_move(u16 id) {
@@ -43,11 +44,13 @@ static u16 state_after(u16 id) {
 }
 
 static void place(Fighter *fighter) {
+    /* 607 plays facing the old way. Lado is already the new side. */
+    int flip = fighter->state == 607 ? fighter->lado > 0 : fighter->lado < 0;
     s16 pivot = (s16)fighter->move->anchor_x;
-    if (fighter->lado < 0) {
+    if (flip) {
         pivot = (s16)fighter->move->cell_w - pivot;
     }
-    SPR_setHFlip(fighter->sprite, fighter->lado < 0);
+    SPR_setHFlip(fighter->sprite, flip);
     SPR_setPosition(fighter->sprite,
                     fighter->x - pivot,
                     (s16)(fighter->y_tenth / 10) - (s16)fighter->move->anchor_y);
@@ -93,7 +96,7 @@ static void enter(Fighter *fighter, u16 id) {
     }
 }
 
-static void read_controls(Fighter *fighter, u16 joy) {
+static void read_controls(Fighter *fighter, u16 joy, s16 mid) {
     u16 pressed = joy & (u16)~fighter->previous;
     u16 released = fighter->previous & (u16)~joy;
     fighter->previous = joy;
@@ -154,6 +157,15 @@ static void read_controls(Fighter *fighter, u16 joy) {
     }
     if (fighter->state == 420 && fighter->lado == -1 && (released & BUTTON_LEFT)) {
         enter(fighter, 100);
+    }
+    /* Midpoint of the two fighters. Crossing it while idle or walking forward turns. */
+    if ((fighter->state == 100 || fighter->state == 420) && fighter->lado == 1 && fighter->x > mid) {
+        fighter->lado = -1;
+        enter(fighter, 607);
+    }
+    if ((fighter->state == 100 || fighter->state == 420) && fighter->lado == -1 && fighter->x < mid) {
+        fighter->lado = 1;
+        enter(fighter, 607);
     }
 }
 
@@ -264,7 +276,7 @@ void fighter_ko(Fighter *fighter) {
     enter(fighter, 570);
 }
 
-void fighter_update(Fighter *fighter, u16 joy) {
+void fighter_update(Fighter *fighter, u16 joy, s16 mid) {
     follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;
@@ -275,7 +287,7 @@ void fighter_update(Fighter *fighter, u16 joy) {
         }
         return;
     }
-    read_controls(fighter, joy);
+    read_controls(fighter, joy, mid);
     physics(fighter);
     if (fighter->timer >= fighter->move->time[fighter->frame]) {
         step_anim(fighter);
