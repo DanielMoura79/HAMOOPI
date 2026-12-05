@@ -17,9 +17,8 @@ void GameLoop_IntroMode() {
             FadeCtr = 255;
             FadeIN = 0;
             FadeOUT = 1;
-            IntroMode = 0;
             IntroTimer = 0;
-            DonationScreen = 1;
+            scene = SCENE_DONATION;
         }
     }
 
@@ -29,9 +28,8 @@ void GameLoop_IntroMode() {
     }
     if (IntroTimer >= 300) {
         timermenus = 0;
-        IntroMode = 0;
         IntroTimer = 0;
-        DonationScreen = 1;
+        scene = SCENE_DONATION;
     }
     draw_sprite(bufferx, GAME_intro, 0, 0);
 }

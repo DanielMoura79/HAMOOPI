@@ -64,8 +64,8 @@ char versao[45] = "HAMOOPI v.002A";
 int sair = 0;
 void sair_allegro() { sair = 1; }
 // Frame timing variables for SDL3
-Uint64 frame_start_time = 0;
-Uint64 frame_count = 0;  // Global frame counter replacing timer
+uint64_t frame_start_time = 0;
+uint64_t frame_count = 0;
 float delay = 0;
 int Horas = 0;
 int Minutos = 0;
@@ -104,25 +104,19 @@ int p1_start, p2_start;
 int op_sound_volume = DEFAULT_SOUND_VOLUME;
 int op_sfx_volume = DEFAULT_SFX_VOLUME;
 char IDIOMA[3];
-int IntroMode = 1;
+GameScene scene = SCENE_INTRO;
 int IntroTimer = 0;
 float AnimIntroTimer = 0; //animacao de intro timer
 float AnimTransTimer = -1; //animacao de transicao timer
 int CtrlAnimIntro[16];
 int CtrlAnimTrans[30];
-float EndRoundSlowDown = 60;
+float EndRoundSlowDown = END_ROUND_SLOWDOWN_MAX;
 int EndRoundT = 500; //tempo de espera até reinciar os rounds
-int DonationScreen = 0;
-int ApresentacaoMode = 0;
 int menu_op = 1;
-int OptionsMode = 0;
 int options_op = 1;
 int op_desenhar_sombras = 1;
 int op_ShowFrameData = 0;
-int GamePlayMode = 0;
-int TelaDeVersus = 0;
 int TelaDeVersusTimer = 0;
-int SelectCharMode = 0;
 int SelectCharP1ID = 0;
 int SelectCharP2ID = 0;
 char ChoiceP1[50];
@@ -131,10 +125,9 @@ char ChoiceBG[50];
 int NumPersonagensEscolhidos = 0;
 char P1BIGDisplaystring[40] = "";
 char P2BIGDisplaystring[40] = "";
-char P1_Pallete_string[40] = "";
-char P2_Pallete_string[40] = "";
+char p1_palette_path[40] = "";
+char p2_palette_path[40] = "";
 int SelectCharTimerAnim = 0;
-int EditMode = 0;
 int EditModeTime = 0;
 int Draw_Debug = 0;
 int Draw_Input = 0;
@@ -147,7 +140,6 @@ float FadeVelocidade = 10;
 //modo historia e versus
 int ModoHistoria = 0;
 int difficulty = 3;
-int ModoMapa = 0;
 int ModoMapaTimerAnim = 0;
 int Qtde_HitBox = 0;
 char Lista_de_Personagens_Instalados[9][50];
@@ -163,7 +155,7 @@ int MapCenterY;
 int MapPosX;
 int MapPosY;
 
-int desabilita_players = 0;
+int players_disabled = 0;
 unsigned int HitPauseKO = 500;
 int key_Mouse_L_pressed, key_Mouse_L_hold, key_Mouse_L_released, key_Mouse_L_status;
 int key_Mouse_R_pressed, key_Mouse_R_hold, key_Mouse_R_released, key_Mouse_R_status;
@@ -200,197 +192,16 @@ int RoundTotal = 0;
 int RoundAtual = 1;
 int timer_rounds = 0; //utilizado para controlar animacoes dos rounds
 int timer_final_de_rounds = 0;
-int P1_FrameTime_00 = 0;
-int P1_FrameTime_01 = 0;
-int P1_FrameTime_02 = 0;
-int P1_FrameTime_03 = 0;
-int P1_FrameTime_04 = 0;
-int P1_FrameTime_05 = 0;
-int P1_FrameTime_06 = 0;
-int P1_FrameTime_07 = 0;
-int P1_FrameTime_08 = 0;
-int P1_FrameTime_09 = 0;
-int P1_FrameTime_10 = 0;
-int P1_FrameTime_11 = 0;
-int P1_FrameTime_12 = 0;
-int P1_FrameTime_13 = 0;
-int P1_FrameTime_14 = 0;
-int P1_FrameTime_15 = 0;
-int P1_FrameTime_16 = 0;
-int P1_FrameTime_17 = 0;
-int P1_FrameTime_18 = 0;
-int P1_FrameTime_19 = 0;
-int P1_FrameTime_20 = 0;
-int P1_FrameTime_21 = 0;
-int P1_FrameTime_22 = 0;
-int P1_FrameTime_23 = 0;
-int P1_FrameTime_24 = 0;
-int P1_FrameTime_25 = 0;
-int P1_FrameTime_26 = 0;
-int P1_FrameTime_27 = 0;
-int P1_FrameTime_28 = 0;
-int P1_FrameTime_29 = 0;
+int P1_FrameTimes[30] = {0};
 int P1_FrameTime = 0;
-int ED_FrameTime_00 = 0;
-int ED_FrameTime_01 = 0;
-int ED_FrameTime_02 = 0;
-int ED_FrameTime_03 = 0;
-int ED_FrameTime_04 = 0;
-int ED_FrameTime_05 = 0;
-int ED_FrameTime_06 = 0;
-int ED_FrameTime_07 = 0;
-int ED_FrameTime_08 = 0;
-int ED_FrameTime_09 = 0;
-int ED_FrameTime_10 = 0;
-int ED_FrameTime_11 = 0;
-int ED_FrameTime_12 = 0;
-int ED_FrameTime_13 = 0;
-int ED_FrameTime_14 = 0;
-int ED_FrameTime_15 = 0;
-int ED_FrameTime_16 = 0;
-int ED_FrameTime_17 = 0;
-int ED_FrameTime_18 = 0;
-int ED_FrameTime_19 = 0;
-int ED_FrameTime_20 = 0;
-int ED_FrameTime_21 = 0;
-int ED_FrameTime_22 = 0;
-int ED_FrameTime_23 = 0;
-int ED_FrameTime_24 = 0;
-int ED_FrameTime_25 = 0;
-int ED_FrameTime_26 = 0;
-int ED_FrameTime_27 = 0;
-int ED_FrameTime_28 = 0;
-int ED_FrameTime_29 = 0;
+int ED_FrameTimes[30] = {0};
 int ED_FrameTime = 0;
-int P2_FrameTime_00 = 0;
-int P2_FrameTime_01 = 0;
-int P2_FrameTime_02 = 0;
-int P2_FrameTime_03 = 0;
-int P2_FrameTime_04 = 0;
-int P2_FrameTime_05 = 0;
-int P2_FrameTime_06 = 0;
-int P2_FrameTime_07 = 0;
-int P2_FrameTime_08 = 0;
-int P2_FrameTime_09 = 0;
-int P2_FrameTime_10 = 0;
-int P2_FrameTime_11 = 0;
-int P2_FrameTime_12 = 0;
-int P2_FrameTime_13 = 0;
-int P2_FrameTime_14 = 0;
-int P2_FrameTime_15 = 0;
-int P2_FrameTime_16 = 0;
-int P2_FrameTime_17 = 0;
-int P2_FrameTime_18 = 0;
-int P2_FrameTime_19 = 0;
-int P2_FrameTime_20 = 0;
-int P2_FrameTime_21 = 0;
-int P2_FrameTime_22 = 0;
-int P2_FrameTime_23 = 0;
-int P2_FrameTime_24 = 0;
-int P2_FrameTime_25 = 0;
-int P2_FrameTime_26 = 0;
-int P2_FrameTime_27 = 0;
-int P2_FrameTime_28 = 0;
-int P2_FrameTime_29 = 0;
+int P2_FrameTimes[30] = {0};
 int P2_FrameTime = 0;
-int P1_Fireball_FrameTime_00 = 0;
-int P1_Fireball_FrameTime_01 = 0;
-int P1_Fireball_FrameTime_02 = 0;
-int P1_Fireball_FrameTime_03 = 0;
-int P1_Fireball_FrameTime_04 = 0;
-int P1_Fireball_FrameTime_05 = 0;
-int P1_Fireball_FrameTime_06 = 0;
-int P1_Fireball_FrameTime_07 = 0;
-int P1_Fireball_FrameTime_08 = 0;
-int P1_Fireball_FrameTime_09 = 0;
-int P1_Fireball_FrameTime_10 = 0;
+int P1_Fireball_FrameTimes[11] = {0};
 int P1_Fireball_FrameTime = 0;
-int P2_Fireball_FrameTime_00 = 0;
-int P2_Fireball_FrameTime_01 = 0;
-int P2_Fireball_FrameTime_02 = 0;
-int P2_Fireball_FrameTime_03 = 0;
-int P2_Fireball_FrameTime_04 = 0;
-int P2_Fireball_FrameTime_05 = 0;
-int P2_Fireball_FrameTime_06 = 0;
-int P2_Fireball_FrameTime_07 = 0;
-int P2_Fireball_FrameTime_08 = 0;
-int P2_Fireball_FrameTime_09 = 0;
-int P2_Fireball_FrameTime_10 = 0;
+int P2_Fireball_FrameTimes[11] = {0};
 int P2_Fireball_FrameTime = 0;
-int P1_HurtBox01x1 = 0;
-int P1_HurtBox01y1 = 0;
-int P1_HurtBox01x2 = 0;
-int P1_HurtBox01y2 = 0;
-int P1_HurtBox02x1 = 0;
-int P1_HurtBox02y1 = 0;
-int P1_HurtBox02x2 = 0;
-int P1_HurtBox02y2 = 0;
-int P1_HurtBox03x1 = 0;
-int P1_HurtBox03y1 = 0;
-int P1_HurtBox03x2 = 0;
-int P1_HurtBox03y2 = 0;
-int P1_HurtBox04x1 = 0;
-int P1_HurtBox04y1 = 0;
-int P1_HurtBox04x2 = 0;
-int P1_HurtBox04y2 = 0;
-int P1_HurtBox05x1 = 0;
-int P1_HurtBox05y1 = 0;
-int P1_HurtBox05x2 = 0;
-int P1_HurtBox05y2 = 0;
-int P1_HurtBox06x1 = 0;
-int P1_HurtBox06y1 = 0;
-int P1_HurtBox06x2 = 0;
-int P1_HurtBox06y2 = 0;
-int P1_HurtBox07x1 = 0;
-int P1_HurtBox07y1 = 0;
-int P1_HurtBox07x2 = 0;
-int P1_HurtBox07y2 = 0;
-int P1_HurtBox08x1 = 0;
-int P1_HurtBox08y1 = 0;
-int P1_HurtBox08x2 = 0;
-int P1_HurtBox08y2 = 0;
-int P1_HurtBox09x1 = 0;
-int P1_HurtBox09y1 = 0;
-int P1_HurtBox09x2 = 0;
-int P1_HurtBox09y2 = 0;
-int P1_HitBox01x1 = 0;
-int P1_HitBox01y1 = 0;
-int P1_HitBox01x2 = 0;
-int P1_HitBox01y2 = 0;
-int P1_HitBox02x1 = 0;
-int P1_HitBox02y1 = 0;
-int P1_HitBox02x2 = 0;
-int P1_HitBox02y2 = 0;
-int P1_HitBox03x1 = 0;
-int P1_HitBox03y1 = 0;
-int P1_HitBox03x2 = 0;
-int P1_HitBox03y2 = 0;
-int P1_HitBox04x1 = 0;
-int P1_HitBox04y1 = 0;
-int P1_HitBox04x2 = 0;
-int P1_HitBox04y2 = 0;
-int P1_HitBox05x1 = 0;
-int P1_HitBox05y1 = 0;
-int P1_HitBox05x2 = 0;
-int P1_HitBox05y2 = 0;
-int P1_HitBox06x1 = 0;
-int P1_HitBox06y1 = 0;
-int P1_HitBox06x2 = 0;
-int P1_HitBox06y2 = 0;
-int P1_HitBox07x1 = 0;
-int P1_HitBox07y1 = 0;
-int P1_HitBox07x2 = 0;
-int P1_HitBox07y2 = 0;
-int P1_HitBox08x1 = 0;
-int P1_HitBox08y1 = 0;
-int P1_HitBox08x2 = 0;
-int P1_HitBox08y2 = 0;
-int P1_HitBox09x1 = 0;
-int P1_HitBox09y1 = 0;
-int P1_HitBox09x2 = 0;
-int P1_HitBox09y2 = 0;
-int P1_HurtBox_tot = 0;
-int P1_HitBox_tot = 0;
 int P1_Fireball_HurtBox01x1 = 0;
 int P1_Fireball_HurtBox01y1 = 0;
 int P1_Fireball_HurtBox01x2 = 0;
@@ -399,80 +210,6 @@ int P2_Fireball_HurtBox01x1 = 0;
 int P2_Fireball_HurtBox01y1 = 0;
 int P2_Fireball_HurtBox01x2 = 0;
 int P2_Fireball_HurtBox01y2 = 0;
-int P2_HurtBox01x1 = 0;
-int P2_HurtBox01y1 = 0;
-int P2_HurtBox01x2 = 0;
-int P2_HurtBox01y2 = 0;
-int P2_HurtBox02x1 = 0;
-int P2_HurtBox02y1 = 0;
-int P2_HurtBox02x2 = 0;
-int P2_HurtBox02y2 = 0;
-int P2_HurtBox03x1 = 0;
-int P2_HurtBox03y1 = 0;
-int P2_HurtBox03x2 = 0;
-int P2_HurtBox03y2 = 0;
-int P2_HurtBox04x1 = 0;
-int P2_HurtBox04y1 = 0;
-int P2_HurtBox04x2 = 0;
-int P2_HurtBox04y2 = 0;
-int P2_HurtBox05x1 = 0;
-int P2_HurtBox05y1 = 0;
-int P2_HurtBox05x2 = 0;
-int P2_HurtBox05y2 = 0;
-int P2_HurtBox06x1 = 0;
-int P2_HurtBox06y1 = 0;
-int P2_HurtBox06x2 = 0;
-int P2_HurtBox06y2 = 0;
-int P2_HurtBox07x1 = 0;
-int P2_HurtBox07y1 = 0;
-int P2_HurtBox07x2 = 0;
-int P2_HurtBox07y2 = 0;
-int P2_HurtBox08x1 = 0;
-int P2_HurtBox08y1 = 0;
-int P2_HurtBox08x2 = 0;
-int P2_HurtBox08y2 = 0;
-int P2_HurtBox09x1 = 0;
-int P2_HurtBox09y1 = 0;
-int P2_HurtBox09x2 = 0;
-int P2_HurtBox09y2 = 0;
-int P2_HitBox01x1 = 0;
-int P2_HitBox01y1 = 0;
-int P2_HitBox01x2 = 0;
-int P2_HitBox01y2 = 0;
-int P2_HitBox02x1 = 0;
-int P2_HitBox02y1 = 0;
-int P2_HitBox02x2 = 0;
-int P2_HitBox02y2 = 0;
-int P2_HitBox03x1 = 0;
-int P2_HitBox03y1 = 0;
-int P2_HitBox03x2 = 0;
-int P2_HitBox03y2 = 0;
-int P2_HitBox04x1 = 0;
-int P2_HitBox04y1 = 0;
-int P2_HitBox04x2 = 0;
-int P2_HitBox04y2 = 0;
-int P2_HitBox05x1 = 0;
-int P2_HitBox05y1 = 0;
-int P2_HitBox05x2 = 0;
-int P2_HitBox05y2 = 0;
-int P2_HitBox06x1 = 0;
-int P2_HitBox06y1 = 0;
-int P2_HitBox06x2 = 0;
-int P2_HitBox06y2 = 0;
-int P2_HitBox07x1 = 0;
-int P2_HitBox07y1 = 0;
-int P2_HitBox07x2 = 0;
-int P2_HitBox07y2 = 0;
-int P2_HitBox08x1 = 0;
-int P2_HitBox08y1 = 0;
-int P2_HitBox08x2 = 0;
-int P2_HitBox08y2 = 0;
-int P2_HitBox09x1 = 0;
-int P2_HitBox09y1 = 0;
-int P2_HitBox09x2 = 0;
-int P2_HitBox09y2 = 0;
-int P2_HurtBox_tot = 0;
-int P2_HitBox_tot = 0;
 int P1_Fireball_HitBox01x1 = 0;
 int P1_Fireball_HitBox01y1 = 0;
 int P1_Fireball_HitBox01x2 = 0;
@@ -485,12 +222,12 @@ int P1_Hit_x = 0;
 int P1_Hit_y = 0;
 int P2_Hit_x = 0;
 int P2_Hit_y = 0;
-int colisaoxP1 = 0;
+int hit_on_p1 = 0;
 int alturadohitp2 = 0;
-int colisaoxP2 = 0;
+int hit_on_p2 = 0;
 int alturadohitp1 = 0;
-int colisaoxP1Fireball = 0;
-int colisaoxP2Fireball = 0;
+int fireball_hit_on_p1 = 0;
+int fireball_hit_on_p2 = 0;
 int temp1x, temp1y, temp2x, temp2y; //usado para corrigir os HBoxes
 int HitPause1 = 15;
 int HitPause2 = 15;
@@ -817,8 +554,8 @@ BITMAP *P2_Spr_Aux = NULL;
 BITMAP *ED_Spr_Aux = NULL;
 BITMAP *HitSparkspr = NULL;
 BITMAP *HitSpark_Aux = NULL;
-BITMAP *P1_Pallete = NULL;
-BITMAP *P2_Pallete = NULL;
+BITMAP *p1_palette = NULL;
+BITMAP *p2_palette = NULL;
 
 //musicas e efeitos
 SAMPLE *intro = NULL;
@@ -1162,7 +899,7 @@ int create_render_buffers() {
     CREATE_BITMAP_CHECKED(LayerHUDa, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);
     CREATE_BITMAP_CHECKED(LayerHUDb, WindowResX, WindowResY);
 
-    /* Defer SprAtlas surfaces until LOAD_PLAYERS — preallocating 501*2*480*480
+    /* Defer SprAtlas surfaces until load_players — preallocating 501*2*480*480
      * ARGB buffers is ~900MB and OOMs Nintendo Switch (and wastes desktop RAM). */
     for (int ind = 0; ind < MAX_SPRITE_ATLAS; ind++) {
         P[1].SprAtlas[ind] = NULL;
@@ -1186,13 +923,13 @@ int create_render_buffers() {
     CREATE_BITMAP_CHECKED(ED_Spr_Aux, SPRITE_SIZE, SPRITE_SIZE);
     CREATE_BITMAP_CHECKED(HitSparkspr, 260, 260);
     CREATE_BITMAP_CHECKED(HitSpark_Aux, 130, 130);
-    CREATE_BITMAP_CHECKED(P1_Pallete, 32, 10);
-    CREATE_BITMAP_CHECKED(P2_Pallete, 32, 10);
+    CREATE_BITMAP_CHECKED(p1_palette, 32, 10);
+    CREATE_BITMAP_CHECKED(p2_palette, 32, 10);
     
     clear_to_color(HitSparkspr, COLOR_TRANSPARENT);
     clear_to_color(HitSpark_Aux, COLOR_TRANSPARENT);
-    clear_to_color(P1_Pallete, COLOR_TRANSPARENT);
-    clear_to_color(P2_Pallete, COLOR_TRANSPARENT);
+    clear_to_color(p1_palette, COLOR_TRANSPARENT);
+    clear_to_color(p2_palette, COLOR_TRANSPARENT);
     
     return 0;
 }
@@ -1683,8 +1420,8 @@ int initialize_character_and_stage_lists() {
 
     //carrega a lista de personagens instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
-        char strtemp[9] = "";
-        sprintf(strtemp, "char%i", ind);
+        char strtemp[16];
+        snprintf(strtemp, sizeof strtemp, "char%i", ind);
         strcpy(Lista_de_Personagens_Instalados[ind], (char *)get_config_string("CHARS", strtemp, ""));
     }
 
@@ -1700,8 +1437,8 @@ int initialize_character_and_stage_lists() {
 
     //carrega a lista de Cenarios instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
-        char strtemp[9] = "";
-        sprintf(strtemp, "bg%i", ind);
+        char strtemp[16];
+        snprintf(strtemp, sizeof strtemp, "bg%i", ind);
         strcpy(Lista_de_Cenarios_Instalados[ind], (char *)get_config_string("BACKGROUNDS", strtemp, ""));
     }
     //atualiza a qtde de Cenarios instalados
@@ -1761,8 +1498,8 @@ int main() {
 
     //carrega a lista de Cenarios instalados
     for (int ind = 1; ind <= MAX_CHARACTERS; ind++) {
-        char strtemp[9] = "";
-        sprintf(strtemp, "bg%i", ind);
+        char strtemp[16];
+        snprintf(strtemp, sizeof strtemp, "bg%i", ind);
         strcpy(Lista_de_Cenarios_Instalados[ind], (char *)get_config_string("BACKGROUNDS", strtemp, ""));
     }
     //abastece Atlas de cenario
@@ -1799,11 +1536,11 @@ int main() {
     /////////////////////////////////////////////////////////////////////////////
 
     // Initialize frame timing for 60 FPS
-    frame_start_time = SDL_GetTicks();
+    frame_start_time = platform_get_ticks();
 
     while (sair == 0 && platform_host_should_continue()) {
         // Start of frame timing (only used when software FPS limit is active)
-        Uint64 frame_begin = platform_host_software_fps_limit() ? SDL_GetTicks() : 0;
+        uint64_t frame_begin = platform_host_software_fps_limit() ? platform_get_ticks() : 0;
         
         check_keys_P1();
         check_keys_P2(); //verifica teclas key_press, key_hold, key_released
@@ -1835,41 +1572,41 @@ int main() {
         }
         set_volume(op_sfx_volume, op_sound_volume); //volume //set_volume(int digi_volume, int midi_volume);
 
-        if (IntroMode == 1) {
+        if (scene == SCENE_INTRO) {
             GameLoop_IntroMode();
         }
 
-        if (DonationScreen == 1) {
+        if (scene == SCENE_DONATION) {
             GameLoop_DonationScreen();
         }
 
-        if (ApresentacaoMode == 1) {
+        if (scene == SCENE_PRESENTATION) {
             GameLoop_ApresentacaoMode();
         }
 
-        if (OptionsMode == 1) {
+        if (scene == SCENE_OPTIONS) {
             GameLoop_OptionsMode();
         }
 
-        if (SelectCharMode == 1) {
+        if (scene == SCENE_SELECT_CHAR) {
             GameLoop_SelectCharMode();
         }
 
-        if (ModoMapa == 1) {
+        if (scene == SCENE_STAGE) {
             GameLoop_ModoMapa();
         }
 
-        if (TelaDeVersus == 1) {
+        if (scene == SCENE_VERSUS) {
             GameLoop_TelaDeVersus();
         }
 
-        if (GamePlayMode == 1) {
+        if (scene == SCENE_GAMEPLAY) {
             GameLoop_GamePlayMode();
         }
 
-        if (EditMode == 1) {
+        if (scene == SCENE_EDIT) {
             GameLoop_EditMode();
-        } //fim if (EditMode==1)
+        }
 
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         // FINALIZACOES ------------------------------------------------------------------------------------------------------------------------------ [**10] //
@@ -1905,7 +1642,7 @@ int main() {
         }
 
         //efeito animação de Introducao (AnimIntro)
-        if (ApresentacaoMode == 1) {
+        if (scene == SCENE_PRESENTATION) {
             if (AnimIntroTimer != -1) {
                 for (int ind = 0; ind < 16; ind++) {
                     if (ind == floor(AnimIntroTimer)) {
@@ -1950,7 +1687,7 @@ int main() {
         //////////////////////////////
         // Present logical frame (GPU scales to window)
         //////////////////////////////
-        if (GamePlayMode == 0) {
+        if (scene != SCENE_GAMEPLAY) {
             present_bitmap(bufferx);
         } else if (Present_UseGpuStage) {
             present_stage(bg_test_2x, Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h,
@@ -1963,11 +1700,11 @@ int main() {
         // Frame timing - maintain target FPS based on Ctrl_FPS
         // Skip software limiter when the host already vsyncs (Switch).
         if (platform_host_software_fps_limit()) {
-            Uint64 frame_end = SDL_GetTicks();
-            Uint64 frame_time = frame_end - frame_begin;
-            Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
+            uint64_t frame_end = platform_get_ticks();
+            uint64_t frame_time = frame_end - frame_begin;
+            uint64_t target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
             if (frame_time < target_frame_time) {
-                SDL_Delay(target_frame_time - frame_time);
+                platform_rest((int)(target_frame_time - frame_time));
             }
         }
 

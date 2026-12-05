@@ -9,7 +9,7 @@
 // These structures depend on BITMAP type from platform_compat.h which provides
 // platform-independent type definitions. The BITMAP type is mapped to:
 // - Allegro 4: BITMAP (native Allegro type, directly available)
-// - SDL3: struct PlatformBitmap wrapping SDL_Surface
+// - SDL3: struct PlatformBitmap wrapping the backend pixel buffer
 // - Other: Forward declared struct for future implementations
 //
 // This header is designed to be included via hamoopi_core.h after platform_compat.h
@@ -46,6 +46,31 @@ struct FireballsDEF {
     int TotalFrames;
 };
 
+/* One loaded sprite. Speeds stay int: the ini float is truncated on the way in. */
+struct AtlasFrame {
+    int state;
+    int anim;
+    int image;
+    int frame_time;
+    int x_align;
+    int y_align;
+    int x;
+    int y;
+    int vspeed;
+    int hspeed;
+    int gravity;
+    int friction;
+    int energy_change;
+    int special_change;
+    int visible;
+    int room_limit;
+    int hit_type;
+    int change_state;
+    int freeze;
+    int color;
+    int hit_stack;
+};
+
 struct PlayerDEF {
     BITMAP *Spr;
     char Name[50];
@@ -53,51 +78,11 @@ struct PlayerDEF {
     int Prioridade;
     int TotalDeImagensUtilizadas;
     BITMAP *SprAtlas[501];
-    int TableAtlas[501][51];
+    struct AtlasFrame TableAtlas[MAX_SPRITE_ATLAS];
     /* O(1) lookup: AtlasIndex[state - CHAR_STATE_MIN][anim] -> atlas row, -1 = missing */
     short AtlasIndex[CHAR_STATE_COUNT][MAX_ANIM_FRAMES];
     /* Hit/Hurt boxes parallel to atlas rows: [row][0..8 hit | 9..17 hurt][x1,y1,x2,y2] */
     int ChBoxCache[501][CHBOX_SLOT_COUNT][HITBOX_COORDS];
-    /*--------------------
-        Valores do TableAtlas (Parcialmente implementado)
-        [0][ 0] State
-        [0][ 1] Anim
-        [0][ 2] TotalDeImagensUtilizadas; numero desta imagem no total de imagens do char
-        [0][ 3] Frame_Time
-        [0][ 4] XAlign
-        [0][ 5] YAlign
-        [0][ 6] x
-        [0][ 7] y
-        [0][ 8] VSpeed
-        [0][ 9] HSpeed
-        [0][10] Gravity
-        [0][11] Friction
-        [0][12] EnergyChange
-        [0][13] SpecialChange
-        [0][14] Visible
-        [0][15] RoomLimit
-        [0][16] HitType
-        [0][17] ChangeState
-        [0][18] Freeze
-        [0][19] Color
-        [0][20] HitStack
-        ...
-        [0][] other_x
-        [0][] other_y
-        [0][] other_VSpeed
-        [0][] other_HSpeed
-        [0][] other_Gravity
-        [0][] other_Friction
-        [0][] other_EnergyChange
-        [0][] other_SpecialChange
-        [0][] other_Visible
-        [0][] other_RoomLimit
-        [0][] other_HitType
-        [0][] other_ChangeState
-        [0][] other_Freeze
-        [0][] other_Color
-        [0][] other_HitStack
-    --------------------*/
     int Special_Inputs_c[10][17]; //comandos direcionais
     int Special_Inputs_b[10][17]; //botoes
     int Special_Inputs[10][17]; //input combinado (dir+bt)

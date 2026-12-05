@@ -1,86 +1,24 @@
 #include "collision.h"
+#include "player.h"
+#include "round.h"
 
-static void apply_chbox_globals_from_cache(int player, int line, int sentinel,
-                                           int *hit_tot, int *hurt_tot,
-                                           int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS]) {
-    *hit_tot = 0;
-    *hurt_tot = 0;
-    for (int b = 0; b < CHBOX_SLOT_COUNT; b++) {
-        for (int c = 0; c < HITBOX_COORDS; c++) {
-            int v = (line >= 0) ? P[player].ChBoxCache[line][b][c] : sentinel;
-            *boxes[b][c] = v;
-        }
-        if (b < MAX_HITBOXES) {
-            if (*boxes[b][0] != sentinel) {
-                (*hit_tot)++;
-            }
-        } else {
-            if (*boxes[b][0] != sentinel) {
-                (*hurt_tot)++;
-            }
-        }
+static void format_state_chs(int player) {
+    if (P[player].IndexAnim < 10) {
+        sprintf(P[player].State_chs, "%i_0%i", P[player].State, P[player].IndexAnim);
+    } else {
+        sprintf(P[player].State_chs, "%i_%i", P[player].State, P[player].IndexAnim);
     }
 }
 
-void Draw_CHBoxes_P1() {
-    if (P[1].IndexAnim < 10) { sprintf(P[1].State_chs, "%i_0%i", P[1].State, P[1].IndexAnim); }
-    if (P[1].IndexAnim >= 10) { sprintf(P[1].State_chs, "%i_%i", P[1].State, P[1].IndexAnim); }
-
-    int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS] = {
-        {&P1_HitBox01x1, &P1_HitBox01y1, &P1_HitBox01x2, &P1_HitBox01y2},
-        {&P1_HitBox02x1, &P1_HitBox02y1, &P1_HitBox02x2, &P1_HitBox02y2},
-        {&P1_HitBox03x1, &P1_HitBox03y1, &P1_HitBox03x2, &P1_HitBox03y2},
-        {&P1_HitBox04x1, &P1_HitBox04y1, &P1_HitBox04x2, &P1_HitBox04y2},
-        {&P1_HitBox05x1, &P1_HitBox05y1, &P1_HitBox05x2, &P1_HitBox05y2},
-        {&P1_HitBox06x1, &P1_HitBox06y1, &P1_HitBox06x2, &P1_HitBox06y2},
-        {&P1_HitBox07x1, &P1_HitBox07y1, &P1_HitBox07x2, &P1_HitBox07y2},
-        {&P1_HitBox08x1, &P1_HitBox08y1, &P1_HitBox08x2, &P1_HitBox08y2},
-        {&P1_HitBox09x1, &P1_HitBox09y1, &P1_HitBox09x2, &P1_HitBox09y2},
-        {&P1_HurtBox01x1, &P1_HurtBox01y1, &P1_HurtBox01x2, &P1_HurtBox01y2},
-        {&P1_HurtBox02x1, &P1_HurtBox02y1, &P1_HurtBox02x2, &P1_HurtBox02y2},
-        {&P1_HurtBox03x1, &P1_HurtBox03y1, &P1_HurtBox03x2, &P1_HurtBox03y2},
-        {&P1_HurtBox04x1, &P1_HurtBox04y1, &P1_HurtBox04x2, &P1_HurtBox04y2},
-        {&P1_HurtBox05x1, &P1_HurtBox05y1, &P1_HurtBox05x2, &P1_HurtBox05y2},
-        {&P1_HurtBox06x1, &P1_HurtBox06y1, &P1_HurtBox06x2, &P1_HurtBox06y2},
-        {&P1_HurtBox07x1, &P1_HurtBox07y1, &P1_HurtBox07x2, &P1_HurtBox07y2},
-        {&P1_HurtBox08x1, &P1_HurtBox08y1, &P1_HurtBox08x2, &P1_HurtBox08y2},
-        {&P1_HurtBox09x1, &P1_HurtBox09y1, &P1_HurtBox09x2, &P1_HurtBox09y2},
-    };
-
-    int line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
-    apply_chbox_globals_from_cache(1, line, -5555, &P1_HitBox_tot, &P1_HurtBox_tot, boxes);
+void draw_chboxes_p1() {
+    format_state_chs(1);
 }
 
-void Draw_CHBoxes_P2() {
-    if (P[2].IndexAnim < 10) { sprintf(P[2].State_chs, "%i_0%i", P[2].State, P[2].IndexAnim); }
-    if (P[2].IndexAnim >= 10) { sprintf(P[2].State_chs, "%i_%i", P[2].State, P[2].IndexAnim); }
-
-    int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS] = {
-        {&P2_HitBox01x1, &P2_HitBox01y1, &P2_HitBox01x2, &P2_HitBox01y2},
-        {&P2_HitBox02x1, &P2_HitBox02y1, &P2_HitBox02x2, &P2_HitBox02y2},
-        {&P2_HitBox03x1, &P2_HitBox03y1, &P2_HitBox03x2, &P2_HitBox03y2},
-        {&P2_HitBox04x1, &P2_HitBox04y1, &P2_HitBox04x2, &P2_HitBox04y2},
-        {&P2_HitBox05x1, &P2_HitBox05y1, &P2_HitBox05x2, &P2_HitBox05y2},
-        {&P2_HitBox06x1, &P2_HitBox06y1, &P2_HitBox06x2, &P2_HitBox06y2},
-        {&P2_HitBox07x1, &P2_HitBox07y1, &P2_HitBox07x2, &P2_HitBox07y2},
-        {&P2_HitBox08x1, &P2_HitBox08y1, &P2_HitBox08x2, &P2_HitBox08y2},
-        {&P2_HitBox09x1, &P2_HitBox09y1, &P2_HitBox09x2, &P2_HitBox09y2},
-        {&P2_HurtBox01x1, &P2_HurtBox01y1, &P2_HurtBox01x2, &P2_HurtBox01y2},
-        {&P2_HurtBox02x1, &P2_HurtBox02y1, &P2_HurtBox02x2, &P2_HurtBox02y2},
-        {&P2_HurtBox03x1, &P2_HurtBox03y1, &P2_HurtBox03x2, &P2_HurtBox03y2},
-        {&P2_HurtBox04x1, &P2_HurtBox04y1, &P2_HurtBox04x2, &P2_HurtBox04y2},
-        {&P2_HurtBox05x1, &P2_HurtBox05y1, &P2_HurtBox05x2, &P2_HurtBox05y2},
-        {&P2_HurtBox06x1, &P2_HurtBox06y1, &P2_HurtBox06x2, &P2_HurtBox06y2},
-        {&P2_HurtBox07x1, &P2_HurtBox07y1, &P2_HurtBox07x2, &P2_HurtBox07y2},
-        {&P2_HurtBox08x1, &P2_HurtBox08y1, &P2_HurtBox08x2, &P2_HurtBox08y2},
-        {&P2_HurtBox09x1, &P2_HurtBox09y1, &P2_HurtBox09x2, &P2_HurtBox09y2},
-    };
-
-    int line = FindAtlasLine(2, P[2].State, P[2].IndexAnim);
-    apply_chbox_globals_from_cache(2, line, +5555, &P2_HitBox_tot, &P2_HurtBox_tot, boxes);
+void draw_chboxes_p2() {
+    format_state_chs(2);
 }
 
-void Draw_CHBoxes_ED() {
+void draw_chboxes_editor() {
     ED_HitBox01x1 = -1;
     ED_HitBox01y1 = -1;
     ED_HitBox01x2 = -1;
@@ -259,4520 +197,280 @@ void Draw_CHBoxes_ED() {
 // CHECAR COLISAO -------------------------------------------------------[**04]
 ///////////////////////////////////////////////////////////////////////////////
 
-void Checar_Colisao() {
-    //INICIALIZACAO DE VARIAVEIS
-    colisaoxP1 = 0;
+static ChBox chbox_make(int x1, int y1, int x2, int y2) {
+    ChBox box;
+    box.x1 = x1;
+    box.y1 = y1;
+    box.x2 = x2;
+    box.y2 = y2;
+    return box;
+}
+
+ChBox chbox_world(int px, int py, int lado, const ChBox *local) {
+    ChBox world;
+    world.x1 = (px * 2) + (lado * local->x1) * 2;
+    world.x2 = (px * 2) + (lado * local->x2) * 2;
+    world.y1 = AlturaPiso + (py * 2) + local->y1 * 2;
+    world.y2 = AlturaPiso + (py * 2) + local->y2 * 2;
+    return world;
+}
+
+static void chbox_read_slot(int player, int line, int slot, int mark, ChBox *out) {
+    if (line < 0) {
+        *out = chbox_make(mark, mark, mark, mark);
+        return;
+    }
+    out->x1 = P[player].ChBoxCache[line][slot][0];
+    out->y1 = P[player].ChBoxCache[line][slot][1];
+    out->x2 = P[player].ChBoxCache[line][slot][2];
+    out->y2 = P[player].ChBoxCache[line][slot][3];
+}
+
+void chbox_load_current(int player, ChBox hit[MAX_HITBOXES], ChBox hurt[MAX_HURTBOXES]) {
+    int mark = chbox_mark(player);
+    int line = FindAtlasLine(player, P[player].State, P[player].IndexAnim);
+    for (int b = 0; b < MAX_HITBOXES; b++) {
+        chbox_read_slot(player, line, b, mark, &hit[b]);
+    }
+    for (int b = 0; b < MAX_HURTBOXES; b++) {
+        chbox_read_slot(player, line, MAX_HITBOXES + b, mark, &hurt[b]);
+    }
+}
+
+/*
+ * Testa as primeiras hit_count hitboxes do atacante contra as hurtboxes do defensor.
+ * hit_index recebe o índice 1-based da hitbox que acertou (o antigo alturadohit).
+ * hit_mark e hurt_mark repetem os literais do código desenrolado, inclusive o par
+ * trocado do segundo passe (hitboxes de P1 comparadas com +5555).
+ */
+static void test_attack(const ChBox *hits, int hit_count, int hit_mark,
+                        int ax, int ay, int alado,
+                        const ChBox *hurts, int hurt_mark,
+                        int dx, int dy, int dlado,
+                        int *hit_flag, int *hit_index) {
+    int limit = hit_count;
+    if (limit > MAX_HITBOXES) {
+        limit = MAX_HITBOXES;
+    }
+    if (limit < 0) {
+        limit = 0;
+    }
+
+    for (int hi = 0; hi < limit && *hit_flag == 0; hi++) {
+        ChBox hit;
+        if (!chbox_usable(&hits[hi], hit_mark)) {
+            continue;
+        }
+        hit = chbox_world(ax, ay, alado, &hits[hi]);
+        chbox_order_x(&hit, 1);
+
+        for (int ui = 0; ui < MAX_HURTBOXES && *hit_flag == 0; ui++) {
+            ChBox hurt;
+            if (!chbox_usable(&hurts[ui], hurt_mark)) {
+                continue;
+            }
+            hurt = chbox_world(dx, dy, dlado, &hurts[ui]);
+            chbox_order_x(&hurt, 1);
+            if (chbox_overlap(&hurt, &hit)) {
+                *hit_flag = 1;
+                *hit_index = hi + 1;
+            }
+        }
+    }
+}
+
+static void place_hit_spark(int px, int py, int lado, const ChBox *local, int index_1based,
+                            int *out_x, int *out_y) {
+    const ChBox *box = &local[index_1based - 1];
+    int y1 = (py * 2) + box->y1 * 2;
+    int y2 = (py * 2) + box->y2 * 2;
+    *out_x = (px * 2) + (lado * box->x2) * 2;
+    *out_y = ((y1 - y2) / 2) + y2;
+}
+
+void check_collision() {
+    ChBox p1_hit[MAX_HITBOXES];
+    ChBox p1_hurt[MAX_HURTBOXES];
+    ChBox p2_hit[MAX_HITBOXES];
+    ChBox p2_hurt[MAX_HURTBOXES];
+    ChBox p1_body;
+    ChBox p2_body;
+
+    hit_on_p1 = 0;
     alturadohitp1 = 0;
-    colisaoxP2 = 0;
+    hit_on_p2 = 0;
     alturadohitp2 = 0;
-    int P1hb_HurtBox01x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox01x1) * 2;
-    int P1hb_HurtBox01x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox01x2) * 2;
-    int P1hb_HurtBox01y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox01y1 * 2);
-    int P1hb_HurtBox01y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox01y2 * 2);
-    int P1hb_HurtBox02x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox02x1) * 2;
-    int P1hb_HurtBox02x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox02x2) * 2;
-    int P1hb_HurtBox02y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox02y1 * 2);
-    int P1hb_HurtBox02y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox02y2 * 2);
-    int P1hb_HurtBox03x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox03x1) * 2;
-    int P1hb_HurtBox03x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox03x2) * 2;
-    int P1hb_HurtBox03y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox03y1 * 2);
-    int P1hb_HurtBox03y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox03y2 * 2);
-    int P1hb_HurtBox04x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox04x1) * 2;
-    int P1hb_HurtBox04x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox04x2) * 2;
-    int P1hb_HurtBox04y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox04y1 * 2);
-    int P1hb_HurtBox04y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox04y2 * 2);
-    int P1hb_HurtBox05x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox05x1) * 2;
-    int P1hb_HurtBox05x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox05x2) * 2;
-    int P1hb_HurtBox05y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox05y1 * 2);
-    int P1hb_HurtBox05y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox05y2 * 2);
-    int P1hb_HurtBox06x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox06x1) * 2;
-    int P1hb_HurtBox06x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox06x2) * 2;
-    int P1hb_HurtBox06y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox06y1 * 2);
-    int P1hb_HurtBox06y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox06y2 * 2);
-    int P1hb_HurtBox07x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox07x1) * 2;
-    int P1hb_HurtBox07x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox07x2) * 2;
-    int P1hb_HurtBox07y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox07y1 * 2);
-    int P1hb_HurtBox07y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox07y2 * 2);
-    int P1hb_HurtBox08x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox08x1) * 2;
-    int P1hb_HurtBox08x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox08x2) * 2;
-    int P1hb_HurtBox08y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox08y1 * 2);
-    int P1hb_HurtBox08y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox08y2 * 2);
-    int P1hb_HurtBox09x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox09x1) * 2;
-    int P1hb_HurtBox09x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox09x2) * 2;
-    int P1hb_HurtBox09y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox09y1 * 2);
-    int P1hb_HurtBox09y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox09y2 * 2);
-    int P1hb_HitBox01x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox01x1) * 2;
-    int P1hb_HitBox01x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox01x2) * 2;
-    int P1hb_HitBox01y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox01y1 * 2);
-    int P1hb_HitBox01y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox01y2 * 2);
-    int P1hb_HitBox02x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox02x1) * 2;
-    int P1hb_HitBox02x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox02x2) * 2;
-    int P1hb_HitBox02y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox02y1 * 2);
-    int P1hb_HitBox02y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox02y2 * 2);
-    int P1hb_HitBox03x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox03x1) * 2;
-    int P1hb_HitBox03x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox03x2) * 2;
-    int P1hb_HitBox03y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox03y1 * 2);
-    int P1hb_HitBox03y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox03y2 * 2);
-    int P1hb_HitBox04x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox04x1) * 2;
-    int P1hb_HitBox04x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox04x2) * 2;
-    int P1hb_HitBox04y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox04y1 * 2);
-    int P1hb_HitBox04y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox04y2 * 2);
-    int P1hb_HitBox05x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox05x1) * 2;
-    int P1hb_HitBox05x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox05x2) * 2;
-    int P1hb_HitBox05y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox05y1 * 2);
-    int P1hb_HitBox05y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox05y2 * 2);
-    int P1hb_HitBox06x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox06x1) * 2;
-    int P1hb_HitBox06x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox06x2) * 2;
-    int P1hb_HitBox06y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox06y1 * 2);
-    int P1hb_HitBox06y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox06y2 * 2);
-    int P1hb_HitBox07x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox07x1) * 2;
-    int P1hb_HitBox07x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox07x2) * 2;
-    int P1hb_HitBox07y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox07y1 * 2);
-    int P1hb_HitBox07y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox07y2 * 2);
-    int P1hb_HitBox08x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox08x1) * 2;
-    int P1hb_HitBox08x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox08x2) * 2;
-    int P1hb_HitBox08y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox08y1 * 2);
-    int P1hb_HitBox08y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox08y2 * 2);
-    int P1hb_HitBox09x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox09x1) * 2;
-    int P1hb_HitBox09x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HitBox09x2) * 2;
-    int P1hb_HitBox09y1 = (AlturaPiso + (P[1].y * 2) + P1_HitBox09y1 * 2);
-    int P1hb_HitBox09y2 = (AlturaPiso + (P[1].y * 2) + P1_HitBox09y2 * 2);
 
-    int P2hb_HurtBox01x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox01x1) * 2;
-    int P2hb_HurtBox01x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox01x2) * 2;
-    int P2hb_HurtBox01y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox01y1 * 2);
-    int P2hb_HurtBox01y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox01y2 * 2);
-    int P2hb_HurtBox02x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox02x1) * 2;
-    int P2hb_HurtBox02x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox02x2) * 2;
-    int P2hb_HurtBox02y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox02y1 * 2);
-    int P2hb_HurtBox02y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox02y2 * 2);
-    int P2hb_HurtBox03x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox03x1) * 2;
-    int P2hb_HurtBox03x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox03x2) * 2;
-    int P2hb_HurtBox03y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox03y1 * 2);
-    int P2hb_HurtBox03y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox03y2 * 2);
-    int P2hb_HurtBox04x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox04x1) * 2;
-    int P2hb_HurtBox04x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox04x2) * 2;
-    int P2hb_HurtBox04y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox04y1 * 2);
-    int P2hb_HurtBox04y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox04y2 * 2);
-    int P2hb_HurtBox05x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox05x1) * 2;
-    int P2hb_HurtBox05x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox05x2) * 2;
-    int P2hb_HurtBox05y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox05y1 * 2);
-    int P2hb_HurtBox05y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox05y2 * 2);
-    int P2hb_HurtBox06x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox06x1) * 2;
-    int P2hb_HurtBox06x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox06x2) * 2;
-    int P2hb_HurtBox06y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox06y1 * 2);
-    int P2hb_HurtBox06y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox06y2 * 2);
-    int P2hb_HurtBox07x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox07x1) * 2;
-    int P2hb_HurtBox07x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox07x2) * 2;
-    int P2hb_HurtBox07y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox07y1 * 2);
-    int P2hb_HurtBox07y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox07y2 * 2);
-    int P2hb_HurtBox08x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox08x1) * 2;
-    int P2hb_HurtBox08x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox08x2) * 2;
-    int P2hb_HurtBox08y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox08y1 * 2);
-    int P2hb_HurtBox08y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox08y2 * 2);
-    int P2hb_HurtBox09x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox09x1) * 2;
-    int P2hb_HurtBox09x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox09x2) * 2;
-    int P2hb_HurtBox09y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox09y1 * 2);
-    int P2hb_HurtBox09y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox09y2 * 2);
-    int P2hb_HitBox01x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox01x1) * 2;
-    int P2hb_HitBox01x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox01x2) * 2;
-    int P2hb_HitBox01y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox01y1 * 2);
-    int P2hb_HitBox01y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox01y2 * 2);
-    int P2hb_HitBox02x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox02x1) * 2;
-    int P2hb_HitBox02x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox02x2) * 2;
-    int P2hb_HitBox02y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox02y1 * 2);
-    int P2hb_HitBox02y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox02y2 * 2);
-    int P2hb_HitBox03x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox03x1) * 2;
-    int P2hb_HitBox03x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox03x2) * 2;
-    int P2hb_HitBox03y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox03y1 * 2);
-    int P2hb_HitBox03y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox03y2 * 2);
-    int P2hb_HitBox04x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox04x1) * 2;
-    int P2hb_HitBox04x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox04x2) * 2;
-    int P2hb_HitBox04y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox04y1 * 2);
-    int P2hb_HitBox04y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox04y2 * 2);
-    int P2hb_HitBox05x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox05x1) * 2;
-    int P2hb_HitBox05x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox05x2) * 2;
-    int P2hb_HitBox05y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox05y1 * 2);
-    int P2hb_HitBox05y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox05y2 * 2);
-    int P2hb_HitBox06x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox06x1) * 2;
-    int P2hb_HitBox06x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox06x2) * 2;
-    int P2hb_HitBox06y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox06y1 * 2);
-    int P2hb_HitBox06y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox06y2 * 2);
-    int P2hb_HitBox07x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox07x1) * 2;
-    int P2hb_HitBox07x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox07x2) * 2;
-    int P2hb_HitBox07y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox07y1 * 2);
-    int P2hb_HitBox07y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox07y2 * 2);
-    int P2hb_HitBox08x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox08x1) * 2;
-    int P2hb_HitBox08x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox08x2) * 2;
-    int P2hb_HitBox08y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox08y1 * 2);
-    int P2hb_HitBox08y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox08y2 * 2);
-    int P2hb_HitBox09x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox09x1) * 2;
-    int P2hb_HitBox09x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HitBox09x2) * 2;
-    int P2hb_HitBox09y1 = (AlturaPiso + (P[2].y * 2) + P2_HitBox09y1 * 2);
-    int P2hb_HitBox09y2 = (AlturaPiso + (P[2].y * 2) + P2_HitBox09y2 * 2);
+    int p1_hit_tot;
+    int p2_hit_tot;
 
-    //Checar Contato Fisico//
-    //preparacao dos hurt boxes
-    temp1x = P2hb_HurtBox01x1;
-    temp1y = P2hb_HurtBox01y1;
-    temp2x = P2hb_HurtBox01x2;
-    temp2y = P2hb_HurtBox01y2;
-    if (temp1x <= temp2x) {
-        P2hb_HurtBox01x1 = temp1x;
-        P2hb_HurtBox01x2 = temp2x;
-    } else {
-        P2hb_HurtBox01x1 = temp2x;
-        P2hb_HurtBox01x2 = temp1x;
+    chbox_load_current(1, p1_hit, p1_hurt);
+    chbox_load_current(2, p2_hit, p2_hurt);
+    p1_hit_tot = chbox_count_present(p1_hit, MAX_HITBOXES, CHBOX_MARK_P1);
+    p2_hit_tot = chbox_count_present(p2_hit, MAX_HITBOXES, CHBOX_MARK_P2);
+
+    /* Contato físico: só a hurtbox 01 de cada lado, sem prender X em zero. */
+    p2_body = chbox_world(P[2].x, P[2].y, P[2].Lado, &p2_hurt[0]);
+    chbox_order_x(&p2_body, 0);
+    p1_body = chbox_world(P[1].x, P[1].y, P[1].Lado, &p1_hurt[0]);
+    chbox_order_x(&p1_body, 0);
+    if (chbox_usable(&p2_hurt[0], CHBOX_MARK_P2) && chbox_usable(&p1_hurt[0], CHBOX_MARK_P1)) {
+        contatofisico = chbox_overlap(&p1_body, &p2_body) ? 1 : 0;
     }
-    temp1x = P1hb_HurtBox01x1;
-    temp1y = P1hb_HurtBox01y1;
-    temp2x = P1hb_HurtBox01x2;
-    temp2y = P1hb_HurtBox01y2;
-    if (temp1x <= temp2x) {
-        P1hb_HurtBox01x1 = temp1x;
-        P1hb_HurtBox01x2 = temp2x;
-    } else {
-        P1hb_HurtBox01x1 = temp2x;
-        P1hb_HurtBox01x2 = temp1x;
+    if (round_is_ko(P[1].Energy, P[2].Energy)) {
+        contatofisico = 0;
     }
-    //calcula colisao entre 2 HurtBoxes
-    if (
-        P2_HurtBox01x1 != +5555 && P2_HurtBox01y1 != +5555 && P2_HurtBox01x2 != +5555 && P2_HurtBox01y2 != +5555 &&
-        P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 && P1_HurtBox01y2 != -5555) {
-        if (
-            (P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HurtBox01x1) &&
-            (P1hb_HurtBox01x1 < P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1)) &&
-            (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HurtBox01y1) &&
-            (P1hb_HurtBox01y1 < P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1))) {
-            contatofisico = 1;
-        } else {
-            contatofisico = 0;
-        }
+    if (p1_hurt[0].x1 == CHBOX_MARK_P1) {
+        contatofisico = 0;
     }
-    if (P[1].Energy == 0 || P[2].Energy == 0) { contatofisico = 0; }
-    if (P1_HurtBox01x1 == -5555) { contatofisico = 0; }
-    if (P2_HurtBox01x1 == 5555) { contatofisico = 0; }
-
-    // Nota sobre os testes de colisao
-    // Esse codigo a seguir testa TODAS as 9 caixas de hurt contra TODAS as 9 caixas de hit
-    // 9 * 9 = 81 repeticoes do codigo!
-    // Desculpem por isso...
-    // Me ajudem a otimizar? Valeu! :)
-
-    ///Checar Colisao contra P1//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    if (P2_HitBox_tot >= 1) {
-        //1//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox01x1;
-        temp1y = P2hb_HitBox01y1;
-        temp2x = P2hb_HitBox01x2;
-        temp2y = P2hb_HitBox01y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox01x1 = temp1x;
-            P2hb_HitBox01x2 = temp2x;
-        } else {
-            P2hb_HitBox01x1 = temp2x;
-            P2hb_HitBox01x2 = temp1x;
-        }
-        if (P2hb_HitBox01x1 < 0) { P2hb_HitBox01x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox01x1 != +5555 && P2_HitBox01y1 != +5555 && P2_HitBox01x2 != +5555 &&
-            P2_HitBox01y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox01x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox01y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 1;
-            } else { colisaoxP1 = 0; }
-        }
+    if (p2_hurt[0].x1 == CHBOX_MARK_P2) {
+        contatofisico = 0;
     }
 
-    if (P2_HitBox_tot >= 2) {
-        //2//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox02x1;
-        temp1y = P2hb_HitBox02y1;
-        temp2x = P2hb_HitBox02x2;
-        temp2y = P2hb_HitBox02y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox02x1 = temp1x;
-            P2hb_HitBox02x2 = temp2x;
-        } else {
-            P2hb_HitBox02x1 = temp2x;
-            P2hb_HitBox02x2 = temp1x;
-        }
-        if (P2hb_HitBox02x1 < 0) { P2hb_HitBox02x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox02x1 != +5555 && P2_HitBox02y1 != +5555 && P2_HitBox02x2 != +5555 &&
-            P2_HitBox02y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox02x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox02x1 + (P2hb_HitBox02x2 - P2hb_HitBox02x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox02y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox02y1 + (P2hb_HitBox02y2 - P2hb_HitBox02y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 2;
-            } else { colisaoxP1 = 0; }
-        }
-    }
+    /* Golpe de P2 em P1. A altura gravada é o índice da hitbox, não da hurtbox. */
+    test_attack(p2_hit, p2_hit_tot, CHBOX_MARK_P2,
+                P[2].x, P[2].y, P[2].Lado,
+                p1_hurt, CHBOX_MARK_P1,
+                P[1].x, P[1].y, P[1].Lado,
+                &hit_on_p1, &alturadohitp2);
 
-    if (P2_HitBox_tot >= 3) {
-        //3//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox03x1;
-        temp1y = P2hb_HitBox03y1;
-        temp2x = P2hb_HitBox03x2;
-        temp2y = P2hb_HitBox03y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox03x1 = temp1x;
-            P2hb_HitBox03x2 = temp2x;
-        } else {
-            P2hb_HitBox03x1 = temp2x;
-            P2hb_HitBox03x2 = temp1x;
-        }
-        if (P2hb_HitBox03x1 < 0) { P2hb_HitBox03x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox03x1 != +5555 && P2_HitBox03y1 != +5555 && P2_HitBox03x2 != +5555 &&
-            P2_HitBox03y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox03x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox03x1 + (P2hb_HitBox03x2 - P2hb_HitBox03x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox03y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox03y1 + (P2hb_HitBox03y2 - P2hb_HitBox03y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 3;
-            } else { colisaoxP1 = 0; }
-        }
-    }
+    /* Golpe de P1 em P2. As marcas repetem o código antigo (+5555 na hit, -5555 na hurt). */
+    test_attack(p1_hit, p1_hit_tot, CHBOX_MARK_P2,
+                P[1].x, P[1].y, P[1].Lado,
+                p2_hurt, CHBOX_MARK_P1,
+                P[2].x, P[2].y, P[2].Lado,
+                &hit_on_p2, &alturadohitp1);
 
-    if (P2_HitBox_tot >= 4) {
-        //4//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox04x1;
-        temp1y = P2hb_HitBox04y1;
-        temp2x = P2hb_HitBox04x2;
-        temp2y = P2hb_HitBox04y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox04x1 = temp1x;
-            P2hb_HitBox04x2 = temp2x;
-        } else {
-            P2hb_HitBox04x1 = temp2x;
-            P2hb_HitBox04x2 = temp1x;
-        }
-        if (P2hb_HitBox04x1 < 0) { P2hb_HitBox04x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox04x1 != +5555 && P2_HitBox04y1 != +5555 && P2_HitBox04x2 != +5555 &&
-            P2_HitBox04y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox04x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox04x1 + (P2hb_HitBox04x2 - P2hb_HitBox04x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox04y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox04y1 + (P2hb_HitBox04y2 - P2hb_HitBox04y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 4;
-            } else { colisaoxP1 = 0; }
-        }
-    }
-
-    if (P2_HitBox_tot >= 5) {
-        //5//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox05x1;
-        temp1y = P2hb_HitBox05y1;
-        temp2x = P2hb_HitBox05x2;
-        temp2y = P2hb_HitBox05y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox05x1 = temp1x;
-            P2hb_HitBox05x2 = temp2x;
-        } else {
-            P2hb_HitBox05x1 = temp2x;
-            P2hb_HitBox05x2 = temp1x;
-        }
-        if (P2hb_HitBox05x1 < 0) { P2hb_HitBox05x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox05x1 != +5555 && P2_HitBox05y1 != +5555 && P2_HitBox05x2 != +5555 &&
-            P2_HitBox05y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox05x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox05x1 + (P2hb_HitBox05x2 - P2hb_HitBox05x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox05y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox05y1 + (P2hb_HitBox05y2 - P2hb_HitBox05y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 5;
-            } else { colisaoxP1 = 0; }
-        }
-    }
-
-    if (P2_HitBox_tot >= 6) {
-        //6//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox06x1;
-        temp1y = P2hb_HitBox06y1;
-        temp2x = P2hb_HitBox06x2;
-        temp2y = P2hb_HitBox06y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox06x1 = temp1x;
-            P2hb_HitBox06x2 = temp2x;
-        } else {
-            P2hb_HitBox06x1 = temp2x;
-            P2hb_HitBox06x2 = temp1x;
-        }
-        if (P2hb_HitBox06x1 < 0) { P2hb_HitBox06x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox06x1 != +5555 && P2_HitBox06y1 != +5555 && P2_HitBox06x2 != +5555 &&
-            P2_HitBox06y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox06x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox06x1 + (P2hb_HitBox06x2 - P2hb_HitBox06x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox06y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox06y1 + (P2hb_HitBox06y2 - P2hb_HitBox06y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 6;
-            } else { colisaoxP1 = 0; }
-        }
-    }
-
-    if (P2_HitBox_tot >= 7) {
-        //7//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox07x1;
-        temp1y = P2hb_HitBox07y1;
-        temp2x = P2hb_HitBox07x2;
-        temp2y = P2hb_HitBox07y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox07x1 = temp1x;
-            P2hb_HitBox07x2 = temp2x;
-        } else {
-            P2hb_HitBox07x1 = temp2x;
-            P2hb_HitBox07x2 = temp1x;
-        }
-        if (P2hb_HitBox07x1 < 0) { P2hb_HitBox07x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox07x1 != +5555 && P2_HitBox07y1 != +5555 && P2_HitBox07x2 != +5555 &&
-            P2_HitBox07y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox07x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox07x1 + (P2hb_HitBox07x2 - P2hb_HitBox07x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox07y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox07y1 + (P2hb_HitBox07y2 - P2hb_HitBox07y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 7;
-            } else { colisaoxP1 = 0; }
-        }
-    }
-
-    if (P2_HitBox_tot >= 8) {
-        //8//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox08x1;
-        temp1y = P2hb_HitBox08y1;
-        temp2x = P2hb_HitBox08x2;
-        temp2y = P2hb_HitBox08y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox08x1 = temp1x;
-            P2hb_HitBox08x2 = temp2x;
-        } else {
-            P2hb_HitBox08x1 = temp2x;
-            P2hb_HitBox08x2 = temp1x;
-        }
-        if (P2hb_HitBox08x1 < 0) { P2hb_HitBox08x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox08x1 != +5555 && P2_HitBox08y1 != +5555 && P2_HitBox08x2 != +5555 &&
-            P2_HitBox08y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox08x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox08x1 + (P2hb_HitBox08x2 - P2hb_HitBox08x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox08y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox08y1 + (P2hb_HitBox08y2 - P2hb_HitBox08y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 8;
-            } else { colisaoxP1 = 0; }
-        }
-    }
-
-    if (P2_HitBox_tot >= 9) {
-        //9//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P2hb_HitBox09x1;
-        temp1y = P2hb_HitBox09y1;
-        temp2x = P2hb_HitBox09x2;
-        temp2y = P2hb_HitBox09y2;
-        if (temp1x <= temp2x) {
-            P2hb_HitBox09x1 = temp1x;
-            P2hb_HitBox09x2 = temp2x;
-        } else {
-            P2hb_HitBox09x1 = temp2x;
-            P2hb_HitBox09x2 = temp1x;
-        }
-        if (P2hb_HitBox09x1 < 0) { P2hb_HitBox09x1 = 0; }
-        //x1
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555 && P1_HurtBox01x2 != -5555 &&
-            P1_HurtBox01y2 != -5555) {
-            temp1x = P1hb_HurtBox01x1;
-            temp1y = P1hb_HurtBox01y1;
-            temp2x = P1hb_HurtBox01x2;
-            temp2y = P1hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox01x1 = temp1x;
-                P1hb_HurtBox01x2 = temp2x;
-            } else {
-                P1hb_HurtBox01x1 = temp2x;
-                P1hb_HurtBox01x2 = temp1x;
-            }
-            if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-            if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox01x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox01y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x2
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox02x1 != -5555 && P1_HurtBox02y1 != -5555 && P1_HurtBox02x2 != -5555 &&
-            P1_HurtBox02y2 != -5555) {
-            temp1x = P1hb_HurtBox02x1;
-            temp1y = P1hb_HurtBox02y1;
-            temp2x = P1hb_HurtBox02x2;
-            temp2y = P1hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox02x1 = temp1x;
-                P1hb_HurtBox02x2 = temp2x;
-            } else {
-                P1hb_HurtBox02x1 = temp2x;
-                P1hb_HurtBox02x2 = temp1x;
-            }
-            if (P1hb_HurtBox02x1 < 0) { P1hb_HurtBox02x1 = 0; }
-            if ((P1hb_HurtBox02x1 + (P1hb_HurtBox02x2 - P1hb_HurtBox02x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox02x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox02y1 + (P1hb_HurtBox02y2 - P1hb_HurtBox02y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox02y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x3
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox03x1 != -5555 && P1_HurtBox03y1 != -5555 && P1_HurtBox03x2 != -5555 &&
-            P1_HurtBox03y2 != -5555) {
-            temp1x = P1hb_HurtBox03x1;
-            temp1y = P1hb_HurtBox03y1;
-            temp2x = P1hb_HurtBox03x2;
-            temp2y = P1hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox03x1 = temp1x;
-                P1hb_HurtBox03x2 = temp2x;
-            } else {
-                P1hb_HurtBox03x1 = temp2x;
-                P1hb_HurtBox03x2 = temp1x;
-            }
-            if (P1hb_HurtBox03x1 < 0) { P1hb_HurtBox03x1 = 0; }
-            if ((P1hb_HurtBox03x1 + (P1hb_HurtBox03x2 - P1hb_HurtBox03x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox03x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox03y1 + (P1hb_HurtBox03y2 - P1hb_HurtBox03y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox03y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x4
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox04x1 != -5555 && P1_HurtBox04y1 != -5555 && P1_HurtBox04x2 != -5555 &&
-            P1_HurtBox04y2 != -5555) {
-            temp1x = P1hb_HurtBox04x1;
-            temp1y = P1hb_HurtBox04y1;
-            temp2x = P1hb_HurtBox04x2;
-            temp2y = P1hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox04x1 = temp1x;
-                P1hb_HurtBox04x2 = temp2x;
-            } else {
-                P1hb_HurtBox04x1 = temp2x;
-                P1hb_HurtBox04x2 = temp1x;
-            }
-            if (P1hb_HurtBox04x1 < 0) { P1hb_HurtBox04x1 = 0; }
-            if ((P1hb_HurtBox04x1 + (P1hb_HurtBox04x2 - P1hb_HurtBox04x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox04x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox04y1 + (P1hb_HurtBox04y2 - P1hb_HurtBox04y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox04y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x5
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox05x1 != -5555 && P1_HurtBox05y1 != -5555 && P1_HurtBox05x2 != -5555 &&
-            P1_HurtBox05y2 != -5555) {
-            temp1x = P1hb_HurtBox05x1;
-            temp1y = P1hb_HurtBox05y1;
-            temp2x = P1hb_HurtBox05x2;
-            temp2y = P1hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox05x1 = temp1x;
-                P1hb_HurtBox05x2 = temp2x;
-            } else {
-                P1hb_HurtBox05x1 = temp2x;
-                P1hb_HurtBox05x2 = temp1x;
-            }
-            if (P1hb_HurtBox05x1 < 0) { P1hb_HurtBox05x1 = 0; }
-            if ((P1hb_HurtBox05x1 + (P1hb_HurtBox05x2 - P1hb_HurtBox05x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox05x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox05y1 + (P1hb_HurtBox05y2 - P1hb_HurtBox05y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox05y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x6
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox06x1 != -5555 && P1_HurtBox06y1 != -5555 && P1_HurtBox06x2 != -5555 &&
-            P1_HurtBox06y2 != -5555) {
-            temp1x = P1hb_HurtBox06x1;
-            temp1y = P1hb_HurtBox06y1;
-            temp2x = P1hb_HurtBox06x2;
-            temp2y = P1hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox06x1 = temp1x;
-                P1hb_HurtBox06x2 = temp2x;
-            } else {
-                P1hb_HurtBox06x1 = temp2x;
-                P1hb_HurtBox06x2 = temp1x;
-            }
-            if (P1hb_HurtBox06x1 < 0) { P1hb_HurtBox06x1 = 0; }
-            if ((P1hb_HurtBox06x1 + (P1hb_HurtBox06x2 - P1hb_HurtBox06x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox06x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox06y1 + (P1hb_HurtBox06y2 - P1hb_HurtBox06y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox06y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x7
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox07x1 != -5555 && P1_HurtBox07y1 != -5555 && P1_HurtBox07x2 != -5555 &&
-            P1_HurtBox07y2 != -5555) {
-            temp1x = P1hb_HurtBox07x1;
-            temp1y = P1hb_HurtBox07y1;
-            temp2x = P1hb_HurtBox07x2;
-            temp2y = P1hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox07x1 = temp1x;
-                P1hb_HurtBox07x2 = temp2x;
-            } else {
-                P1hb_HurtBox07x1 = temp2x;
-                P1hb_HurtBox07x2 = temp1x;
-            }
-            if (P1hb_HurtBox07x1 < 0) { P1hb_HurtBox07x1 = 0; }
-            if ((P1hb_HurtBox07x1 + (P1hb_HurtBox07x2 - P1hb_HurtBox07x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox07x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox07y1 + (P1hb_HurtBox07y2 - P1hb_HurtBox07y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox07y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x8
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox08x1 != -5555 && P1_HurtBox08y1 != -5555 && P1_HurtBox08x2 != -5555 &&
-            P1_HurtBox08y2 != -5555) {
-            temp1x = P1hb_HurtBox08x1;
-            temp1y = P1hb_HurtBox08y1;
-            temp2x = P1hb_HurtBox08x2;
-            temp2y = P1hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox08x1 = temp1x;
-                P1hb_HurtBox08x2 = temp2x;
-            } else {
-                P1hb_HurtBox08x1 = temp2x;
-                P1hb_HurtBox08x2 = temp1x;
-            }
-            if (P1hb_HurtBox08x1 < 0) { P1hb_HurtBox08x1 = 0; }
-            if ((P1hb_HurtBox08x1 + (P1hb_HurtBox08x2 - P1hb_HurtBox08x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox08x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox08y1 + (P1hb_HurtBox08y2 - P1hb_HurtBox08y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox08y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-        //x9
-        if (colisaoxP1 == 0 && P2_HitBox09x1 != +5555 && P2_HitBox09y1 != +5555 && P2_HitBox09x2 != +5555 &&
-            P2_HitBox09y2 != +5555 && P1_HurtBox09x1 != -5555 && P1_HurtBox09y1 != -5555 && P1_HurtBox09x2 != -5555 &&
-            P1_HurtBox09y2 != -5555) {
-            temp1x = P1hb_HurtBox09x1;
-            temp1y = P1hb_HurtBox09y1;
-            temp2x = P1hb_HurtBox09x2;
-            temp2y = P1hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P1hb_HurtBox09x1 = temp1x;
-                P1hb_HurtBox09x2 = temp2x;
-            } else {
-                P1hb_HurtBox09x1 = temp2x;
-                P1hb_HurtBox09x2 = temp1x;
-            }
-            if (P1hb_HurtBox09x1 < 0) { P1hb_HurtBox09x1 = 0; }
-            if ((P1hb_HurtBox09x1 + (P1hb_HurtBox09x2 - P1hb_HurtBox09x1) > P2hb_HitBox09x1) && (
-                    P1hb_HurtBox09x1 < P2hb_HitBox09x1 + (P2hb_HitBox09x2 - P2hb_HitBox09x1)) &&
-                (P1hb_HurtBox09y1 + (P1hb_HurtBox09y2 - P1hb_HurtBox09y1) > P2hb_HitBox09y1) && (
-                    P1hb_HurtBox09y1 < P2hb_HitBox09y1 + (P2hb_HitBox09y2 - P2hb_HitBox09y1))) {
-                colisaoxP1 = 1;
-                alturadohitp2 = 9;
-            } else { colisaoxP1 = 0; }
-        }
-    }
-
-    ///Checar Colisao contra P2//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    if (P1_HitBox_tot >= 1) {
-        //1//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox01x1;
-        temp1y = P1hb_HitBox01y1;
-        temp2x = P1hb_HitBox01x2;
-        temp2y = P1hb_HitBox01y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox01x1 = temp1x;
-            P1hb_HitBox01x2 = temp2x;
-        } else {
-            P1hb_HitBox01x1 = temp2x;
-            P1hb_HitBox01x2 = temp1x;
-        }
-        if (P1hb_HitBox01x1 < 0) { P1hb_HitBox01x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox01x1 != +5555 && P1_HitBox01y1 != +5555 && P1_HitBox01x2 != +5555 &&
-            P1_HitBox01y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox01x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox01y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 1;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 2) {
-        //2//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox02x1;
-        temp1y = P1hb_HitBox02y1;
-        temp2x = P1hb_HitBox02x2;
-        temp2y = P1hb_HitBox02y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox02x1 = temp1x;
-            P1hb_HitBox02x2 = temp2x;
-        } else {
-            P1hb_HitBox02x1 = temp2x;
-            P1hb_HitBox02x2 = temp1x;
-        }
-        if (P1hb_HitBox02x1 < 0) { P1hb_HitBox02x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox02x1 != +5555 && P1_HitBox02y1 != +5555 && P1_HitBox02x2 != +5555 &&
-            P1_HitBox02y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox02x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox02x1 + (P1hb_HitBox02x2 - P1hb_HitBox02x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox02y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox02y1 + (P1hb_HitBox02y2 - P1hb_HitBox02y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 2;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 3) {
-        //3//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox03x1;
-        temp1y = P1hb_HitBox03y1;
-        temp2x = P1hb_HitBox03x2;
-        temp2y = P1hb_HitBox03y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox03x1 = temp1x;
-            P1hb_HitBox03x2 = temp2x;
-        } else {
-            P1hb_HitBox03x1 = temp2x;
-            P1hb_HitBox03x2 = temp1x;
-        }
-        if (P1hb_HitBox03x1 < 0) { P1hb_HitBox03x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox03x1 != +5555 && P1_HitBox03y1 != +5555 && P1_HitBox03x2 != +5555 &&
-            P1_HitBox03y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox03x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox03x1 + (P1hb_HitBox03x2 - P1hb_HitBox03x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox03y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox03y1 + (P1hb_HitBox03y2 - P1hb_HitBox03y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 3;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 4) {
-        //4//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox04x1;
-        temp1y = P1hb_HitBox04y1;
-        temp2x = P1hb_HitBox04x2;
-        temp2y = P1hb_HitBox04y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox04x1 = temp1x;
-            P1hb_HitBox04x2 = temp2x;
-        } else {
-            P1hb_HitBox04x1 = temp2x;
-            P1hb_HitBox04x2 = temp1x;
-        }
-        if (P1hb_HitBox04x1 < 0) { P1hb_HitBox04x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox04x1 != +5555 && P1_HitBox04y1 != +5555 && P1_HitBox04x2 != +5555 &&
-            P1_HitBox04y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox04x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox04x1 + (P1hb_HitBox04x2 - P1hb_HitBox04x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox04y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox04y1 + (P1hb_HitBox04y2 - P1hb_HitBox04y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 4;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 5) {
-        //5//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox05x1;
-        temp1y = P1hb_HitBox05y1;
-        temp2x = P1hb_HitBox05x2;
-        temp2y = P1hb_HitBox05y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox05x1 = temp1x;
-            P1hb_HitBox05x2 = temp2x;
-        } else {
-            P1hb_HitBox05x1 = temp2x;
-            P1hb_HitBox05x2 = temp1x;
-        }
-        if (P1hb_HitBox05x1 < 0) { P1hb_HitBox05x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox05x1 != +5555 && P1_HitBox05y1 != +5555 && P1_HitBox05x2 != +5555 &&
-            P1_HitBox05y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox05x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox05x1 + (P1hb_HitBox05x2 - P1hb_HitBox05x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox05y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox05y1 + (P1hb_HitBox05y2 - P1hb_HitBox05y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 5;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 6) {
-        //6//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox06x1;
-        temp1y = P1hb_HitBox06y1;
-        temp2x = P1hb_HitBox06x2;
-        temp2y = P1hb_HitBox06y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox06x1 = temp1x;
-            P1hb_HitBox06x2 = temp2x;
-        } else {
-            P1hb_HitBox06x1 = temp2x;
-            P1hb_HitBox06x2 = temp1x;
-        }
-        if (P1hb_HitBox06x1 < 0) { P1hb_HitBox06x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox06x1 != +5555 && P1_HitBox06y1 != +5555 && P1_HitBox06x2 != +5555 &&
-            P1_HitBox06y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox06x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox06x1 + (P1hb_HitBox06x2 - P1hb_HitBox06x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox06y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox06y1 + (P1hb_HitBox06y2 - P1hb_HitBox06y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 6;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 7) {
-        //7//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox07x1;
-        temp1y = P1hb_HitBox07y1;
-        temp2x = P1hb_HitBox07x2;
-        temp2y = P1hb_HitBox07y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox07x1 = temp1x;
-            P1hb_HitBox07x2 = temp2x;
-        } else {
-            P1hb_HitBox07x1 = temp2x;
-            P1hb_HitBox07x2 = temp1x;
-        }
-        if (P1hb_HitBox07x1 < 0) { P1hb_HitBox07x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox07x1 != +5555 && P1_HitBox07y1 != +5555 && P1_HitBox07x2 != +5555 &&
-            P1_HitBox07y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox07x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox07x1 + (P1hb_HitBox07x2 - P1hb_HitBox07x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox07y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox07y1 + (P1hb_HitBox07y2 - P1hb_HitBox07y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 7;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 8) {
-        //8//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox08x1;
-        temp1y = P1hb_HitBox08y1;
-        temp2x = P1hb_HitBox08x2;
-        temp2y = P1hb_HitBox08y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox08x1 = temp1x;
-            P1hb_HitBox08x2 = temp2x;
-        } else {
-            P1hb_HitBox08x1 = temp2x;
-            P1hb_HitBox08x2 = temp1x;
-        }
-        if (P1hb_HitBox08x1 < 0) { P1hb_HitBox08x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox08x1 != +5555 && P1_HitBox08y1 != +5555 && P1_HitBox08x2 != +5555 &&
-            P1_HitBox08y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox08x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox08x1 + (P1hb_HitBox08x2 - P1hb_HitBox08x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox08y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox08y1 + (P1hb_HitBox08y2 - P1hb_HitBox08y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 8;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    if (P1_HitBox_tot >= 9) {
-        //9//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        temp1x = P1hb_HitBox09x1;
-        temp1y = P1hb_HitBox09y1;
-        temp2x = P1hb_HitBox09x2;
-        temp2y = P1hb_HitBox09y2;
-        if (temp1x <= temp2x) {
-            P1hb_HitBox09x1 = temp1x;
-            P1hb_HitBox09x2 = temp2x;
-        } else {
-            P1hb_HitBox09x1 = temp2x;
-            P1hb_HitBox09x2 = temp1x;
-        }
-        if (P1hb_HitBox09x1 < 0) { P1hb_HitBox09x1 = 0; }
-        //x1
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555 && P2_HurtBox01x2 != -5555 &&
-            P2_HurtBox01y2 != -5555) {
-            temp1x = P2hb_HurtBox01x1;
-            temp1y = P2hb_HurtBox01y1;
-            temp2x = P2hb_HurtBox01x2;
-            temp2y = P2hb_HurtBox01y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox01x1 = temp1x;
-                P2hb_HurtBox01x2 = temp2x;
-            } else {
-                P2hb_HurtBox01x1 = temp2x;
-                P2hb_HurtBox01x2 = temp1x;
-            }
-            if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-            if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox01x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox01y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x2
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox02x1 != -5555 && P2_HurtBox02y1 != -5555 && P2_HurtBox02x2 != -5555 &&
-            P2_HurtBox02y2 != -5555) {
-            temp1x = P2hb_HurtBox02x1;
-            temp1y = P2hb_HurtBox02y1;
-            temp2x = P2hb_HurtBox02x2;
-            temp2y = P2hb_HurtBox02y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox02x1 = temp1x;
-                P2hb_HurtBox02x2 = temp2x;
-            } else {
-                P2hb_HurtBox02x1 = temp2x;
-                P2hb_HurtBox02x2 = temp1x;
-            }
-            if (P2hb_HurtBox02x1 < 0) { P2hb_HurtBox02x1 = 0; }
-            if ((P2hb_HurtBox02x1 + (P2hb_HurtBox02x2 - P2hb_HurtBox02x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox02x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox02y1 + (P2hb_HurtBox02y2 - P2hb_HurtBox02y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox02y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x3
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox03x1 != -5555 && P2_HurtBox03y1 != -5555 && P2_HurtBox03x2 != -5555 &&
-            P2_HurtBox03y2 != -5555) {
-            temp1x = P2hb_HurtBox03x1;
-            temp1y = P2hb_HurtBox03y1;
-            temp2x = P2hb_HurtBox03x2;
-            temp2y = P2hb_HurtBox03y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox03x1 = temp1x;
-                P2hb_HurtBox03x2 = temp2x;
-            } else {
-                P2hb_HurtBox03x1 = temp2x;
-                P2hb_HurtBox03x2 = temp1x;
-            }
-            if (P2hb_HurtBox03x1 < 0) { P2hb_HurtBox03x1 = 0; }
-            if ((P2hb_HurtBox03x1 + (P2hb_HurtBox03x2 - P2hb_HurtBox03x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox03x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox03y1 + (P2hb_HurtBox03y2 - P2hb_HurtBox03y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox03y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x4
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox04x1 != -5555 && P2_HurtBox04y1 != -5555 && P2_HurtBox04x2 != -5555 &&
-            P2_HurtBox04y2 != -5555) {
-            temp1x = P2hb_HurtBox04x1;
-            temp1y = P2hb_HurtBox04y1;
-            temp2x = P2hb_HurtBox04x2;
-            temp2y = P2hb_HurtBox04y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox04x1 = temp1x;
-                P2hb_HurtBox04x2 = temp2x;
-            } else {
-                P2hb_HurtBox04x1 = temp2x;
-                P2hb_HurtBox04x2 = temp1x;
-            }
-            if (P2hb_HurtBox04x1 < 0) { P2hb_HurtBox04x1 = 0; }
-            if ((P2hb_HurtBox04x1 + (P2hb_HurtBox04x2 - P2hb_HurtBox04x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox04x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox04y1 + (P2hb_HurtBox04y2 - P2hb_HurtBox04y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox04y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x5
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox05x1 != -5555 && P2_HurtBox05y1 != -5555 && P2_HurtBox05x2 != -5555 &&
-            P2_HurtBox05y2 != -5555) {
-            temp1x = P2hb_HurtBox05x1;
-            temp1y = P2hb_HurtBox05y1;
-            temp2x = P2hb_HurtBox05x2;
-            temp2y = P2hb_HurtBox05y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox05x1 = temp1x;
-                P2hb_HurtBox05x2 = temp2x;
-            } else {
-                P2hb_HurtBox05x1 = temp2x;
-                P2hb_HurtBox05x2 = temp1x;
-            }
-            if (P2hb_HurtBox05x1 < 0) { P2hb_HurtBox05x1 = 0; }
-            if ((P2hb_HurtBox05x1 + (P2hb_HurtBox05x2 - P2hb_HurtBox05x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox05x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox05y1 + (P2hb_HurtBox05y2 - P2hb_HurtBox05y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox05y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x6
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox06x1 != -5555 && P2_HurtBox06y1 != -5555 && P2_HurtBox06x2 != -5555 &&
-            P2_HurtBox06y2 != -5555) {
-            temp1x = P2hb_HurtBox06x1;
-            temp1y = P2hb_HurtBox06y1;
-            temp2x = P2hb_HurtBox06x2;
-            temp2y = P2hb_HurtBox06y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox06x1 = temp1x;
-                P2hb_HurtBox06x2 = temp2x;
-            } else {
-                P2hb_HurtBox06x1 = temp2x;
-                P2hb_HurtBox06x2 = temp1x;
-            }
-            if (P2hb_HurtBox06x1 < 0) { P2hb_HurtBox06x1 = 0; }
-            if ((P2hb_HurtBox06x1 + (P2hb_HurtBox06x2 - P2hb_HurtBox06x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox06x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox06y1 + (P2hb_HurtBox06y2 - P2hb_HurtBox06y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox06y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x7
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox07x1 != -5555 && P2_HurtBox07y1 != -5555 && P2_HurtBox07x2 != -5555 &&
-            P2_HurtBox07y2 != -5555) {
-            temp1x = P2hb_HurtBox07x1;
-            temp1y = P2hb_HurtBox07y1;
-            temp2x = P2hb_HurtBox07x2;
-            temp2y = P2hb_HurtBox07y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox07x1 = temp1x;
-                P2hb_HurtBox07x2 = temp2x;
-            } else {
-                P2hb_HurtBox07x1 = temp2x;
-                P2hb_HurtBox07x2 = temp1x;
-            }
-            if (P2hb_HurtBox07x1 < 0) { P2hb_HurtBox07x1 = 0; }
-            if ((P2hb_HurtBox07x1 + (P2hb_HurtBox07x2 - P2hb_HurtBox07x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox07x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox07y1 + (P2hb_HurtBox07y2 - P2hb_HurtBox07y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox07y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x8
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox08x1 != -5555 && P2_HurtBox08y1 != -5555 && P2_HurtBox08x2 != -5555 &&
-            P2_HurtBox08y2 != -5555) {
-            temp1x = P2hb_HurtBox08x1;
-            temp1y = P2hb_HurtBox08y1;
-            temp2x = P2hb_HurtBox08x2;
-            temp2y = P2hb_HurtBox08y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox08x1 = temp1x;
-                P2hb_HurtBox08x2 = temp2x;
-            } else {
-                P2hb_HurtBox08x1 = temp2x;
-                P2hb_HurtBox08x2 = temp1x;
-            }
-            if (P2hb_HurtBox08x1 < 0) { P2hb_HurtBox08x1 = 0; }
-            if ((P2hb_HurtBox08x1 + (P2hb_HurtBox08x2 - P2hb_HurtBox08x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox08x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox08y1 + (P2hb_HurtBox08y2 - P2hb_HurtBox08y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox08y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-        //x9
-        if (colisaoxP2 == 0 && P1_HitBox09x1 != +5555 && P1_HitBox09y1 != +5555 && P1_HitBox09x2 != +5555 &&
-            P1_HitBox09y2 != +5555 && P2_HurtBox09x1 != -5555 && P2_HurtBox09y1 != -5555 && P2_HurtBox09x2 != -5555 &&
-            P2_HurtBox09y2 != -5555) {
-            temp1x = P2hb_HurtBox09x1;
-            temp1y = P2hb_HurtBox09y1;
-            temp2x = P2hb_HurtBox09x2;
-            temp2y = P2hb_HurtBox09y2;
-            if (temp1x <= temp2x) {
-                P2hb_HurtBox09x1 = temp1x;
-                P2hb_HurtBox09x2 = temp2x;
-            } else {
-                P2hb_HurtBox09x1 = temp2x;
-                P2hb_HurtBox09x2 = temp1x;
-            }
-            if (P2hb_HurtBox09x1 < 0) { P2hb_HurtBox09x1 = 0; }
-            if ((P2hb_HurtBox09x1 + (P2hb_HurtBox09x2 - P2hb_HurtBox09x1) > P1hb_HitBox09x1) && (
-                    P2hb_HurtBox09x1 < P1hb_HitBox09x1 + (P1hb_HitBox09x2 - P1hb_HitBox09x1)) &&
-                (P2hb_HurtBox09y1 + (P2hb_HurtBox09y2 - P2hb_HurtBox09y1) > P1hb_HitBox09y1) && (
-                    P2hb_HurtBox09y1 < P1hb_HitBox09y1 + (P1hb_HitBox09y2 - P1hb_HitBox09y1))) {
-                colisaoxP2 = 1;
-                alturadohitp1 = 9;
-            } else { colisaoxP2 = 0; }
-        }
-    }
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // HIT! houve colisao, o golpe acertou ----------------------------------------------------------------------------------------------------------
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    //aumenta barra de Special
-    if (colisaoxP1 == 1 && AHitP2 == 1) {
+    if (hit_on_p1 == 1 && AHitP2 == 1) {
         P[2].Special += P[2].SpecialChange;
         P[1].EnergyRedBarSleep = 60;
     }
-    if (colisaoxP2 == 1 && AHitP1 == 1) {
+    if (hit_on_p2 == 1 && AHitP1 == 1) {
         P[1].Special += P[1].SpecialChange;
         P[2].EnergyRedBarSleep = 60;
     }
 
-    //Calcula x e y dos hits
-    if (colisaoxP1 == 1) {
-        if (alturadohitp2 == 1) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox01x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox01y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox01y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 2) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox02x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox02y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox02y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 3) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox03x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox03y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox03y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 4) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox04x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox04y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox04y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 5) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox05x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox05y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox05y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 6) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox06x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox06y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox06y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 7) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox07x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox07y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox07y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 8) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox08x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox08y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox08y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp2 == 9) {
-            P2_Hit_x = (P[2].x * 2) + (P[2].Lado * P2_HitBox09x2) * 2;
-            int y1 = ((P[2].y * 2) + P2_HitBox09y1 * 2);
-            int y2 = ((P[2].y * 2) + P2_HitBox09y2 * 2);
-            P2_Hit_y = ((y1 - y2) / 2) + y2;
-        }
+    if (hit_on_p1 == 1 && alturadohitp2 >= 1 && alturadohitp2 <= MAX_HITBOXES) {
+        place_hit_spark(P[2].x, P[2].y, P[2].Lado, p2_hit, alturadohitp2, &P2_Hit_x, &P2_Hit_y);
     }
-    if (colisaoxP2 == 1) {
-        if (alturadohitp1 == 1) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox01x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox01y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox01y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
+    if (hit_on_p2 == 1 && alturadohitp1 >= 1 && alturadohitp1 <= MAX_HITBOXES) {
+        place_hit_spark(P[1].x, P[1].y, P[1].Lado, p1_hit, alturadohitp1, &P1_Hit_x, &P1_Hit_y);
+    }
+}
+
+
+static void chbox_screen(int px, int py, int lado, int cam_x, int cam_y, const ChBox *local,
+                         int *sx1, int *sy1, int *sx2, int *sy2) {
+    *sx1 = (px * 2) - cam_x + (lado * local->x1) * 2;
+    *sx2 = (px * 2) - cam_x + (lado * local->x2) * 2;
+    *sy1 = (py * 2) - cam_y + local->y1 * 2;
+    *sy2 = (py * 2) - cam_y + local->y2 * 2;
+}
+
+static void paint_box(BITMAP *dest, int x1, int y1, int x2, int y2, int color, int filled) {
+    if (filled) {
+        rectfill(dest, x1, y1, x2, y2, color);
+    } else {
+        rect(dest, x1, y1, x2, y2, color);
+    }
+}
+
+void draw_player_chboxes(BITMAP *dest, int player, int cam_x, int cam_y, int filled) {
+    ChBox hit[MAX_HITBOXES];
+    ChBox hurt[MAX_HURTBOXES];
+    int mark = chbox_mark(player);
+    int color_hurt = makecol(0, 0, 255);
+    int color_hit = makecol(255, 0, 0);
+
+    chbox_load_current(player, hit, hurt);
+    for (int i = 0; i < MAX_HURTBOXES; i++) {
+        int x1, y1, x2, y2;
+        if (hurt[i].x1 == mark) {
+            continue;
         }
-        if (alturadohitp1 == 2) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox02x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox02y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox02y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
+        chbox_screen(P[player].x, P[player].y, P[player].Lado, cam_x, cam_y, &hurt[i], &x1, &y1, &x2, &y2);
+        paint_box(dest, x1, y1, x2, y2, color_hurt, filled);
+    }
+    for (int i = 0; i < MAX_HITBOXES; i++) {
+        int x1, y1, x2, y2;
+        if (hit[i].x1 == mark) {
+            continue;
         }
-        if (alturadohitp1 == 3) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox03x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox03y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox03y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp1 == 4) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox04x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox04y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox04y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp1 == 5) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox05x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox05y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox05y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp1 == 6) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox06x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox06y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox06y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp1 == 7) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox07x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox07y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox07y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp1 == 8) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox08x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox08y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox08y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
-        }
-        if (alturadohitp1 == 9) {
-            P1_Hit_x = (P[1].x * 2) + (P[1].Lado * P1_HitBox09x2) * 2;
-            int y1 = ((P[1].y * 2) + P1_HitBox09y1 * 2);
-            int y2 = ((P[1].y * 2) + P1_HitBox09y2 * 2);
-            P1_Hit_y = ((y1 - y2) / 2) + y2;
-        }
+        chbox_screen(P[player].x, P[player].y, P[player].Lado, cam_x, cam_y, &hit[i], &x1, &y1, &x2, &y2);
+        paint_box(dest, x1, y1, x2, y2, color_hit, filled);
+    }
+}
+
+static void debug_box_text(BITMAP *dest, FONT *font, int align_right, int x, int y, int color,
+                           const char *text) {
+    if (align_right) {
+        textprintf_right_ex(dest, font, x, y, color, -1, "%s", text);
+    } else {
+        textprintf_ex(dest, font, x, y, color, -1, "%s", text);
+    }
+}
+
+static void debug_box_coords(BITMAP *dest, FONT *font, int align_right, int x, int y, int color,
+                             const char *label, int index, const ChBox *box) {
+    if (align_right) {
+        textprintf_right_ex(dest, font, x, y, color, -1, "%s%i: %i,%i,%i,%i",
+                            label, index, box->x1, box->y1, box->x2, box->y2);
+    } else {
+        textprintf_ex(dest, font, x, y, color, -1, "%s%i: %i,%i,%i,%i",
+                      label, index, box->x1, box->y1, box->x2, box->y2);
+    }
+}
+
+void debug_print_chboxes(BITMAP *dest, FONT *font, int player,
+                         int x, int y, int color, int align_right,
+                         int show_hit, int hit_color, const char *hit_label) {
+    ChBox hit[MAX_HITBOXES];
+    ChBox hurt[MAX_HURTBOXES];
+    int mark = chbox_mark(player);
+    int hurt_tot;
+    int hit_tot;
+
+    chbox_load_current(player, hit, hurt);
+    hurt_tot = chbox_count_present(hurt, MAX_HURTBOXES, mark);
+    hit_tot = chbox_count_present(hit, MAX_HITBOXES, mark);
+
+    if (align_right) {
+        textprintf_right_ex(dest, font, x, y + 10, color, -1, "HurtBox Total: %i", hurt_tot);
+        textprintf_right_ex(dest, font, x, y + 20, color, -1, "HitBox Total: %i", hit_tot);
+    } else {
+        textprintf_ex(dest, font, x, y + 10, color, -1, "HurtBox Total: %i", hurt_tot);
+        textprintf_ex(dest, font, x, y + 20, color, -1, "HitBox Total: %i", hit_tot);
     }
 
-    //if P1_HurtBoxNum==0 { colisaoxP1=0; }
-    //if P2_HitBoxNum==0 { colisaoxP1=0; }
+    for (int i = 0; i < MAX_HURTBOXES; i++) {
+        int line_y = y + (3 + i) * 10;
+        if (hurt[i].x1 != mark) {
+            debug_box_coords(dest, font, align_right, x, line_y, color, "HurtBox", i + 1, &hurt[i]);
+        } else {
+            debug_box_text(dest, font, align_right, x, line_y, color, "----");
+        }
+    }
+    for (int i = 0; i < MAX_HITBOXES; i++) {
+        int line_y = y + (12 + i) * 10;
+        if (hit[i].x1 != mark) {
+            if (align_right) {
+                textprintf_right_ex(dest, font, x, line_y, color, -1, "HitBox%i.: %i,%i,%i,%i",
+                                    i + 1, hit[i].x1, hit[i].y1, hit[i].x2, hit[i].y2);
+            } else {
+                textprintf_ex(dest, font, x, line_y, color, -1, "HitBox%i.: %i,%i,%i,%i",
+                              i + 1, hit[i].x1, hit[i].y1, hit[i].x2, hit[i].y2);
+            }
+        } else {
+            debug_box_text(dest, font, align_right, x, line_y, color, "----");
+        }
+    }
+    if (show_hit && hit_label) {
+        debug_box_text(dest, font, align_right, x, y + 21 * 10, hit_color, hit_label);
+    }
 }
 
 //Aplicar HIT
-void Aplicar_HIT() {
+static void hit_read_posture(void) {
     ///HIT!!!
 
     MomentoDoP1 = 0;
@@ -4821,8 +519,8 @@ void Aplicar_HIT() {
         P[1].State == 413 || P[1].State == 416 ||
         P[1].State == 423 || P[1].State == 426) { ForcaDoGolpeP1 = 3; }
 
-    if (colisaoxP2 == 1 && AHitP1 == 1)New_HitBox(Qtde_HitBox + 1);
-    if (colisaoxP1 == 1 && AHitP2 == 1)New_HitBox(Qtde_HitBox + 1);
+    if (hit_on_p2 == 1 && AHitP1 == 1)new_hitbox(Qtde_HitBox + 1);
+    if (hit_on_p1 == 1 && AHitP2 == 1)new_hitbox(Qtde_HitBox + 1);
 
     if (
         P[1].State == 100 ||
@@ -4948,7 +646,9 @@ void Aplicar_HIT() {
 
     if (P[2].State == 250) { MomentoDoP2 = 9; } //Defesa Abaixado
     if (P[2].State == 450) { MomentoDoP2 = 9; } //Defesa em Pe
+}
 
+static void hit_set_pause_and_damage(void) {
     //importante!
     //HitPause Padrao
     HitPause1 = 15;
@@ -4973,7 +673,9 @@ void Aplicar_HIT() {
         P2_DMG2 = P[2].ChangeDamage;
         P2_DMG3 = P[2].ChangeDamage;
     }
+}
 
+static void hit_land_on_p1(void) {
     char P1_Caminho[99];
     char P2_Caminho[99];
 
@@ -4982,14 +684,14 @@ void Aplicar_HIT() {
     if (line < 0) {
         line = 0;
     }
-    if (P[2].TableAtlas[line][16] == 1) { strcpy(P[2].HitType_string, "Normal"); }
-    if (P[2].TableAtlas[line][16] == 2) { strcpy(P[2].HitType_string, "Fall"); }
-    if (P[2].TableAtlas[line][20] == 1) { strcpy(P[2].HitStack_string, "Single"); }
-    if (P[2].TableAtlas[line][20] == 2) { strcpy(P[2].HitStack_string, "Multi"); }
+    if (P[2].TableAtlas[line].hit_type == 1) { strcpy(P[2].HitType_string, "Normal"); }
+    if (P[2].TableAtlas[line].hit_type == 2) { strcpy(P[2].HitType_string, "Fall"); }
+    if (P[2].TableAtlas[line].hit_stack == 1) { strcpy(P[2].HitStack_string, "Single"); }
+    if (P[2].TableAtlas[line].hit_stack == 2) { strcpy(P[2].HitStack_string, "Multi"); }
 
-    if (colisaoxP1 == 1 || colisaoxP1Fireball == 1) {
+    if (hit_on_p1 == 1 || fireball_hit_on_p1 == 1) {
         //colisao contra P1 de uma fireball lançada pelo P2
-        if (colisaoxP1Fireball == 1) {
+        if (fireball_hit_on_p1 == 1) {
             if (P[2].TotalDeFramesMov[702] > -1) {
                 Fireball[2].State = 702;
                 char P2_Caminho[99];
@@ -5002,13 +704,13 @@ void Aplicar_HIT() {
                 Fireball[2].IndexAnim = 0; //dan
                 Fireball[2].VSpeed = 0;
                 Fireball[2].HSpeed = 0;
-                colisaoxP1Fireball = 0;
+                fireball_hit_on_p1 = 0;
                 P2_Fireball_HitBox01x1 = +5555;
                 P2_Fireball_HitBox01y1 = +5555;
                 P2_Fireball_HitBox01x2 = +5555;
                 P2_Fireball_HitBox01y2 = +5555;
             } else {
-                colisaoxP1Fireball = 0;
+                fireball_hit_on_p1 = 0;
                 Fireball[2].Ativa = 0;
                 Fireball[2].x = -999;
                 Fireball[2].y = -999;
@@ -5020,7 +722,7 @@ void Aplicar_HIT() {
         if (strcmp(P[2].HitType_string, "Fall") == 0 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P1HitPause = HitPause3; //teste
             P2HitPause = HitPause3;
             if (ForcaDoGolpeP2 == 1) { P[1].Energy -= P2_DMG1; }
@@ -5031,7 +733,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 1 && MomentoDoP2 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 511, 0, P[1].TotalDeFramesMov[511]);
+            player_state(1, 511, 0, P[1].TotalDeFramesMov[511]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5039,7 +741,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 1 && MomentoDoP2 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 512, 0, P[1].TotalDeFramesMov[512]);
+            player_state(1, 512, 0, P[1].TotalDeFramesMov[512]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5047,7 +749,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 1 && MomentoDoP2 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 513, 0, P[1].TotalDeFramesMov[513]);
+            player_state(1, 513, 0, P[1].TotalDeFramesMov[513]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5055,7 +757,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 1 && MomentoDoP2 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 511, 0, P[1].TotalDeFramesMov[511]);
+            player_state(1, 511, 0, P[1].TotalDeFramesMov[511]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5063,7 +765,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 1 && MomentoDoP2 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 512, 0, P[1].TotalDeFramesMov[512]);
+            player_state(1, 512, 0, P[1].TotalDeFramesMov[512]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5071,7 +773,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 1 && MomentoDoP2 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 513, 0, P[1].TotalDeFramesMov[513]);
+            player_state(1, 513, 0, P[1].TotalDeFramesMov[513]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5079,7 +781,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 501, 0, P[1].TotalDeFramesMov[501]);
+            player_state(1, 501, 0, P[1].TotalDeFramesMov[501]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5087,7 +789,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 502, 0, P[1].TotalDeFramesMov[502]);
+            player_state(1, 502, 0, P[1].TotalDeFramesMov[502]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5095,7 +797,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 503, 0, P[1].TotalDeFramesMov[503]);
+            player_state(1, 503, 0, P[1].TotalDeFramesMov[503]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5103,7 +805,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 504, 0, P[1].TotalDeFramesMov[504]);
+            player_state(1, 504, 0, P[1].TotalDeFramesMov[504]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5111,7 +813,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 505, 0, P[1].TotalDeFramesMov[505]);
+            player_state(1, 505, 0, P[1].TotalDeFramesMov[505]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5119,7 +821,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 2 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 506, 0, P[1].TotalDeFramesMov[506]);
+            player_state(1, 506, 0, P[1].TotalDeFramesMov[506]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5128,7 +830,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 507, 0, P[1].TotalDeFramesMov[507]);
+            player_state(1, 507, 0, P[1].TotalDeFramesMov[507]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5136,7 +838,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 507, 0, P[1].TotalDeFramesMov[507]);
+            player_state(1, 507, 0, P[1].TotalDeFramesMov[507]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5144,7 +846,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 3 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 507, 0, P[1].TotalDeFramesMov[507]);
+            player_state(1, 507, 0, P[1].TotalDeFramesMov[507]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5153,7 +855,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 51 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 501, 0, P[1].TotalDeFramesMov[501]);
+            player_state(1, 501, 0, P[1].TotalDeFramesMov[501]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5161,7 +863,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 51 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 502, 0, P[1].TotalDeFramesMov[502]);
+            player_state(1, 502, 0, P[1].TotalDeFramesMov[502]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5169,7 +871,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 51 && MomentoDoP1 == 1 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 503, 0, P[1].TotalDeFramesMov[503]);
+            player_state(1, 503, 0, P[1].TotalDeFramesMov[503]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5177,7 +879,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 51 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 501, 0, P[1].TotalDeFramesMov[501]);
+            player_state(1, 501, 0, P[1].TotalDeFramesMov[501]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5185,7 +887,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 51 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 502, 0, P[1].TotalDeFramesMov[502]);
+            player_state(1, 502, 0, P[1].TotalDeFramesMov[502]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5193,7 +895,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 51 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 503, 0, P[1].TotalDeFramesMov[503]);
+            player_state(1, 503, 0, P[1].TotalDeFramesMov[503]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5201,7 +903,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 52 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 504, 0, P[1].TotalDeFramesMov[504]);
+            player_state(1, 504, 0, P[1].TotalDeFramesMov[504]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5209,7 +911,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 52 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 505, 0, P[1].TotalDeFramesMov[505]);
+            player_state(1, 505, 0, P[1].TotalDeFramesMov[505]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5217,7 +919,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 52 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 506, 0, P[1].TotalDeFramesMov[506]);
+            player_state(1, 506, 0, P[1].TotalDeFramesMov[506]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5225,7 +927,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 1 && MomentoDoP1 == 53 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P2HitPause = HitPause1;
             P[1].Energy -= P2_DMG1;
             P2HitOn = P[2].IndexAnim;
@@ -5233,7 +935,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 2 && MomentoDoP1 == 53 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P2HitPause = HitPause2;
             P[1].Energy -= P2_DMG2;
             P2HitOn = P[2].IndexAnim;
@@ -5241,7 +943,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP2 == 3 && MomentoDoP1 == 53 && AHitP2 == 1) {
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 550, 0, P[1].TotalDeFramesMov[550]);
+            player_state(1, 550, 0, P[1].TotalDeFramesMov[550]);
             P2HitPause = HitPause3;
             P[1].Energy -= P2_DMG3;
             P2HitOn = P[2].IndexAnim;
@@ -5271,26 +973,28 @@ void Aplicar_HIT() {
             EndRoundSlowDown = 1;
             AHitP2 = 0;
             P[1].StartFrame = frame_count;
-            PLAYER_STATE(1, 570, 0, P[1].TotalDeFramesMov[570]);
+            player_state(1, 570, 0, P[1].TotalDeFramesMov[570]);
             P2HitPause = HitPause3;
             P[1].Energy = 0;
             P2HitOn = P[2].IndexAnim;
         }
     }
+}
 
+static void hit_land_on_p2(void) {
     //P1 HitType
-    line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
+    int line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
     if (line < 0) {
         line = 0;
     }
-    if (P[1].TableAtlas[line][16] == 1) { strcpy(P[1].HitType_string, "Normal"); }
-    if (P[1].TableAtlas[line][16] == 2) { strcpy(P[1].HitType_string, "Fall"); }
-    if (P[1].TableAtlas[line][20] == 1) { strcpy(P[1].HitStack_string, "Single"); }
-    if (P[1].TableAtlas[line][20] == 2) { strcpy(P[1].HitStack_string, "Multi"); }
+    if (P[1].TableAtlas[line].hit_type == 1) { strcpy(P[1].HitType_string, "Normal"); }
+    if (P[1].TableAtlas[line].hit_type == 2) { strcpy(P[1].HitType_string, "Fall"); }
+    if (P[1].TableAtlas[line].hit_stack == 1) { strcpy(P[1].HitStack_string, "Single"); }
+    if (P[1].TableAtlas[line].hit_stack == 2) { strcpy(P[1].HitStack_string, "Multi"); }
 
-    if (colisaoxP2 == 1 || colisaoxP2Fireball == 1) {
+    if (hit_on_p2 == 1 || fireball_hit_on_p2 == 1) {
         //colisao contra P2 de uma fireball lançada pelo P1
-        if (colisaoxP2Fireball == 1) {
+        if (fireball_hit_on_p2 == 1) {
             if (P[1].TotalDeFramesMov[702] > -1) {
                 Fireball[1].State = 702;
                 char P1_Caminho[99];
@@ -5303,13 +1007,13 @@ void Aplicar_HIT() {
                 Fireball[1].IndexAnim = 0; //dan
                 Fireball[1].VSpeed = 0;
                 Fireball[1].HSpeed = 0;
-                colisaoxP2Fireball = 0;
+                fireball_hit_on_p2 = 0;
                 P1_Fireball_HitBox01x1 = -5555;
                 P1_Fireball_HitBox01y1 = -5555;
                 P1_Fireball_HitBox01x2 = -5555;
                 P1_Fireball_HitBox01y2 = -5555;
             } else {
-                colisaoxP2Fireball = 0;
+                fireball_hit_on_p2 = 0;
                 Fireball[1].Ativa = 0;
                 Fireball[1].x = -999;
                 Fireball[1].y = -999;
@@ -5321,7 +1025,7 @@ void Aplicar_HIT() {
         if (strcmp(P[1].HitType_string, "Fall") == 0 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P2HitPause = HitPause3; //teste
             P1HitPause = HitPause3;
             if (ForcaDoGolpeP1 == 1) { P[2].Energy -= P1_DMG1; }
@@ -5332,7 +1036,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 1 && MomentoDoP1 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 511, 0, P[2].TotalDeFramesMov[511]);
+            player_state(2, 511, 0, P[2].TotalDeFramesMov[511]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5340,7 +1044,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 1 && MomentoDoP1 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 512, 0, P[2].TotalDeFramesMov[512]);
+            player_state(2, 512, 0, P[2].TotalDeFramesMov[512]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5348,7 +1052,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 1 && MomentoDoP1 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 513, 0, P[2].TotalDeFramesMov[513]);
+            player_state(2, 513, 0, P[2].TotalDeFramesMov[513]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5356,7 +1060,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 1 && MomentoDoP1 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 511, 0, P[2].TotalDeFramesMov[511]);
+            player_state(2, 511, 0, P[2].TotalDeFramesMov[511]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5364,7 +1068,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 1 && MomentoDoP1 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 512, 0, P[2].TotalDeFramesMov[512]);
+            player_state(2, 512, 0, P[2].TotalDeFramesMov[512]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5372,7 +1076,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 1 && MomentoDoP1 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 513, 0, P[2].TotalDeFramesMov[513]);
+            player_state(2, 513, 0, P[2].TotalDeFramesMov[513]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5380,7 +1084,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 501, 0, P[2].TotalDeFramesMov[501]);
+            player_state(2, 501, 0, P[2].TotalDeFramesMov[501]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5388,7 +1092,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 502, 0, P[2].TotalDeFramesMov[502]);
+            player_state(2, 502, 0, P[2].TotalDeFramesMov[502]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5396,7 +1100,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 503, 0, P[2].TotalDeFramesMov[503]);
+            player_state(2, 503, 0, P[2].TotalDeFramesMov[503]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5404,7 +1108,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 504, 0, P[2].TotalDeFramesMov[504]);
+            player_state(2, 504, 0, P[2].TotalDeFramesMov[504]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5412,7 +1116,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 505, 0, P[2].TotalDeFramesMov[505]);
+            player_state(2, 505, 0, P[2].TotalDeFramesMov[505]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5420,7 +1124,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 2 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 506, 0, P[2].TotalDeFramesMov[506]);
+            player_state(2, 506, 0, P[2].TotalDeFramesMov[506]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5429,7 +1133,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 507, 0, P[2].TotalDeFramesMov[507]);
+            player_state(2, 507, 0, P[2].TotalDeFramesMov[507]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5437,7 +1141,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 507, 0, P[2].TotalDeFramesMov[507]);
+            player_state(2, 507, 0, P[2].TotalDeFramesMov[507]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5445,7 +1149,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 3 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 507, 0, P[2].TotalDeFramesMov[507]);
+            player_state(2, 507, 0, P[2].TotalDeFramesMov[507]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5454,7 +1158,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 51 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 501, 0, P[2].TotalDeFramesMov[501]);
+            player_state(2, 501, 0, P[2].TotalDeFramesMov[501]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5462,7 +1166,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 51 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 502, 0, P[2].TotalDeFramesMov[502]);
+            player_state(2, 502, 0, P[2].TotalDeFramesMov[502]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5470,7 +1174,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 51 && MomentoDoP2 == 1 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 503, 0, P[2].TotalDeFramesMov[503]);
+            player_state(2, 503, 0, P[2].TotalDeFramesMov[503]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5478,7 +1182,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 51 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 501, 0, P[2].TotalDeFramesMov[501]);
+            player_state(2, 501, 0, P[2].TotalDeFramesMov[501]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5486,7 +1190,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 51 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 502, 0, P[2].TotalDeFramesMov[502]);
+            player_state(2, 502, 0, P[2].TotalDeFramesMov[502]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5494,7 +1198,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 51 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 503, 0, P[2].TotalDeFramesMov[503]);
+            player_state(2, 503, 0, P[2].TotalDeFramesMov[503]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5502,7 +1206,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 52 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 504, 0, P[2].TotalDeFramesMov[504]);
+            player_state(2, 504, 0, P[2].TotalDeFramesMov[504]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5510,7 +1214,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 52 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 505, 0, P[2].TotalDeFramesMov[505]);
+            player_state(2, 505, 0, P[2].TotalDeFramesMov[505]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5518,7 +1222,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 52 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 506, 0, P[2].TotalDeFramesMov[506]);
+            player_state(2, 506, 0, P[2].TotalDeFramesMov[506]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5526,7 +1230,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 1 && MomentoDoP2 == 53 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P1HitPause = HitPause1;
             P[2].Energy -= P1_DMG1;
             P1HitOn = P[2].IndexAnim;
@@ -5534,7 +1238,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 2 && MomentoDoP2 == 53 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P1HitPause = HitPause2;
             P[2].Energy -= P1_DMG2;
             P1HitOn = P[2].IndexAnim;
@@ -5542,7 +1246,7 @@ void Aplicar_HIT() {
         if (ForcaDoGolpeP1 == 3 && MomentoDoP2 == 53 && AHitP1 == 1) {
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 550, 0, P[2].TotalDeFramesMov[550]);
+            player_state(2, 550, 0, P[2].TotalDeFramesMov[550]);
             P1HitPause = HitPause3;
             P[2].Energy -= P1_DMG3;
             P1HitOn = P[2].IndexAnim;
@@ -5572,19 +1276,21 @@ void Aplicar_HIT() {
             EndRoundSlowDown = 1;
             AHitP1 = 0;
             P[2].StartFrame = frame_count;
-            PLAYER_STATE(2, 570, 0, P[2].TotalDeFramesMov[570]);
+            player_state(2, 570, 0, P[2].TotalDeFramesMov[570]);
             P1HitPause = HitPause3;
             P[2].Energy = 0;
             P1HitOn = P[2].IndexAnim;
         }
     }
+}
 
+static void hit_apply_shake(void) {
     //Chacoalha os personagens após o Hit, e os desloca
     if (P1HitPause > 0 || P2HitPause > 0) {
         ShakeDist = ShakeDist * -1;
-        int AcelFraca = 1.8;
-        int AcelMedia = 2.0;
-        int AcelForte = 2.2;
+        int AcelFraca = (int)1.8;
+        int AcelMedia = (int)2.0;
+        int AcelForte = (int)2.2;
         if (P1HitPause > 0) {
             P1HitPause--;
             if (P1HitPause == 1) {
@@ -5620,4 +1326,12 @@ void Aplicar_HIT() {
             }
         }
     }
+}
+
+void apply_hit() {
+    hit_read_posture();
+    hit_set_pause_and_damage();
+    hit_land_on_p1();
+    hit_land_on_p2();
+    hit_apply_shake();
 }

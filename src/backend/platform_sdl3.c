@@ -2,6 +2,10 @@
 
 #include "platform.h"
 #include "platform_host.h"
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_mixer/SDL_mixer.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <stdarg.h>
 #include <string.h>
 #include <stdint.h>
@@ -2073,6 +2077,26 @@ int platform_getb(PlatformColor color) {
 
 void platform_rest(int milliseconds) {
     SDL_Delay(milliseconds);
+}
+
+uint64_t platform_get_ticks(void) {
+    return SDL_GetTicks();
+}
+
+void platform_bitmap_storage_size(const PlatformBitmap *bitmap, int *w, int *h) {
+    int storage_w = 0;
+    int storage_h = 0;
+    if (bitmap && bitmap->surface) {
+        const SDL_Surface *surf = (const SDL_Surface *)bitmap->surface;
+        storage_w = surf->w;
+        storage_h = surf->h;
+    }
+    if (w) {
+        *w = storage_w;
+    }
+    if (h) {
+        *h = storage_h;
+    }
 }
 
 void platform_drawing_mode(int mode, void *pattern, int x_anchor, int y_anchor) {

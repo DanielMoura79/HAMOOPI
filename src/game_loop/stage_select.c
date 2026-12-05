@@ -7,8 +7,7 @@ void GameLoop_ModoMapa() {
         play_sample(back, 255, 128, 1000, 0);
         timermenus = 0;
         menu_op = 1;
-        ModoMapa = 0;
-        SelectCharMode = 1;
+        scene = SCENE_SELECT_CHAR;
         ModoHistoria = 1;
         strcpy(ChoiceP1, "");
         strcpy(ChoiceP2, "-P2CPU-");
@@ -23,11 +22,13 @@ void GameLoop_ModoMapa() {
     /* Load P2 portrait only when the name changes (was every frame). */
     static char cached_p2_name[50] = "";
     static BITMAP *p2_inv_src = NULL;
+    static BITMAP *p2_2x_src = NULL;
     if (timermenus == 0 || strcmp(cached_p2_name, P[2].Name) != 0) {
         safe_copy_name(cached_p2_name, P[2].Name, sizeof(cached_p2_name));
         snprintf(P2BIGDisplaystring, sizeof(P2BIGDisplaystring), "data/chars/%s/000_00.png", P[2].Name);
         load_bitmap_into(P2BIGDisplay, P2BIGDisplaystring, "data/system/000_00.png");
         p2_inv_src = NULL;
+        p2_2x_src = NULL;
         ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
     }
 
@@ -108,13 +109,12 @@ void GameLoop_ModoMapa() {
 
     //P1
     static BITMAP *p1_2x_src = NULL;
-    static BITMAP *p2_2x_src = NULL;
-    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, &p1_2x_src);
+    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, P1BIGDisplay, &p1_2x_src);
     draw_sprite(bufferx, P1BIGDisplay2x, 5, 140);
     //P2
     if (strcmp(ChoiceP2, "-P2CPU-") != 0) {
         ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
-        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, &p2_2x_src);
+        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, P2BIGDisplay, &p2_2x_src);
         draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     }
 }

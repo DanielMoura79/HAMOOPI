@@ -6,14 +6,10 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-
-#include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
-#include <SDL3_mixer/SDL_mixer.h>
-#include <SDL3_ttf/SDL_ttf.h>
+#include <stdint.h>
 
 struct PlatformBitmap {
-    void *surface;  // SDL_Surface*
+    void *surface;  /* backend pixel buffer; logical w/h may be smaller */
     int w, h;       // Exposed for Allegro compatibility
 };
 
@@ -196,7 +192,7 @@ void platform_present_stage(PlatformBitmap *bg,
 /* Call when bg_test_2x pixels change (stage select). */
 void platform_invalidate_stage_texture(void);
 
-/* Call when SprAtlas / fighter surfaces are rebuilt (LOAD_PLAYERS). */
+/* Call when SprAtlas / fighter surfaces are rebuilt (load_players). */
 void platform_invalidate_sprite_textures(void);
 
 /* 0 if stage GPU path failed and software compose should be used. */
@@ -387,6 +383,12 @@ void platform_set_config_int(const char *section, const char *key, int value);
 
 // Set config string
 void platform_set_config_string(const char *section, const char *key, const char *value);
+
+/* Milliseconds since the platform started. */
+uint64_t platform_get_ticks(void);
+
+/* Allocated pixel size. Logical w/h can be smaller than this. */
+void platform_bitmap_storage_size(const PlatformBitmap *bitmap, int *w, int *h);
 
 // ============================================================================
 // UTILITY MACROS

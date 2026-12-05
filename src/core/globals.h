@@ -2,11 +2,25 @@
 #define HAMOOPI_GLOBALS_H
 
 #include "types.h"
-#include <SDL3/SDL.h>
+#include <stdint.h>
 #include <string.h>
 
 // Global variable declarations for HAMOOPI game engine
 // These are defined in HAMOOPI.c and accessible to all modules
+
+/* One screen is active. The main loop checks these in order, so a change
+   to a later screen still runs in the same frame. */
+typedef enum GameScene {
+    SCENE_INTRO = 0,
+    SCENE_DONATION,
+    SCENE_PRESENTATION,
+    SCENE_OPTIONS,
+    SCENE_SELECT_CHAR,
+    SCENE_STAGE,
+    SCENE_VERSUS,
+    SCENE_GAMEPLAY,
+    SCENE_EDIT
+} GameScene;
 
 // Key mapping macros (defined in HAMOOPI.c)
 #ifndef P1_UP
@@ -38,7 +52,7 @@
 #endif
 
 // Core timing variables
-extern Uint64 frame_count;  // Frame counter for SDL3 timing
+extern uint64_t frame_count;
 extern float delay;
 extern int timermenus;
 extern float EndRoundSlowDown;
@@ -63,9 +77,8 @@ extern int p1_select, p2_select;
 extern int p1_start, p2_start;
 
 // Game state
-extern int desabilita_players;
-extern int GamePlayMode;
-extern int EditMode;
+extern int players_disabled;
+extern GameScene scene;
 
 // Mouse and function key states
 extern int key_Mouse_L_pressed, key_Mouse_L_hold, key_Mouse_L_released, key_Mouse_L_status;
@@ -81,48 +94,6 @@ extern int MeioDaTela;
 extern int Qtde_HitBox;
 extern unsigned int HitPauseKO;
 
-// Hit box variables - Player 1
-extern int P1_HurtBox01x1, P1_HurtBox01y1, P1_HurtBox01x2, P1_HurtBox01y2;
-extern int P1_HurtBox02x1, P1_HurtBox02y1, P1_HurtBox02x2, P1_HurtBox02y2;
-extern int P1_HurtBox03x1, P1_HurtBox03y1, P1_HurtBox03x2, P1_HurtBox03y2;
-extern int P1_HurtBox04x1, P1_HurtBox04y1, P1_HurtBox04x2, P1_HurtBox04y2;
-extern int P1_HurtBox05x1, P1_HurtBox05y1, P1_HurtBox05x2, P1_HurtBox05y2;
-extern int P1_HurtBox06x1, P1_HurtBox06y1, P1_HurtBox06x2, P1_HurtBox06y2;
-extern int P1_HurtBox07x1, P1_HurtBox07y1, P1_HurtBox07x2, P1_HurtBox07y2;
-extern int P1_HurtBox08x1, P1_HurtBox08y1, P1_HurtBox08x2, P1_HurtBox08y2;
-extern int P1_HurtBox09x1, P1_HurtBox09y1, P1_HurtBox09x2, P1_HurtBox09y2;
-extern int P1_HitBox01x1, P1_HitBox01y1, P1_HitBox01x2, P1_HitBox01y2;
-extern int P1_HitBox02x1, P1_HitBox02y1, P1_HitBox02x2, P1_HitBox02y2;
-extern int P1_HitBox03x1, P1_HitBox03y1, P1_HitBox03x2, P1_HitBox03y2;
-extern int P1_HitBox04x1, P1_HitBox04y1, P1_HitBox04x2, P1_HitBox04y2;
-extern int P1_HitBox05x1, P1_HitBox05y1, P1_HitBox05x2, P1_HitBox05y2;
-extern int P1_HitBox06x1, P1_HitBox06y1, P1_HitBox06x2, P1_HitBox06y2;
-extern int P1_HitBox07x1, P1_HitBox07y1, P1_HitBox07x2, P1_HitBox07y2;
-extern int P1_HitBox08x1, P1_HitBox08y1, P1_HitBox08x2, P1_HitBox08y2;
-extern int P1_HitBox09x1, P1_HitBox09y1, P1_HitBox09x2, P1_HitBox09y2;
-extern int P1_HurtBox_tot, P1_HitBox_tot;
-
-// Hit box variables - Player 2
-extern int P2_HurtBox01x1, P2_HurtBox01y1, P2_HurtBox01x2, P2_HurtBox01y2;
-extern int P2_HurtBox02x1, P2_HurtBox02y1, P2_HurtBox02x2, P2_HurtBox02y2;
-extern int P2_HurtBox03x1, P2_HurtBox03y1, P2_HurtBox03x2, P2_HurtBox03y2;
-extern int P2_HurtBox04x1, P2_HurtBox04y1, P2_HurtBox04x2, P2_HurtBox04y2;
-extern int P2_HurtBox05x1, P2_HurtBox05y1, P2_HurtBox05x2, P2_HurtBox05y2;
-extern int P2_HurtBox06x1, P2_HurtBox06y1, P2_HurtBox06x2, P2_HurtBox06y2;
-extern int P2_HurtBox07x1, P2_HurtBox07y1, P2_HurtBox07x2, P2_HurtBox07y2;
-extern int P2_HurtBox08x1, P2_HurtBox08y1, P2_HurtBox08x2, P2_HurtBox08y2;
-extern int P2_HurtBox09x1, P2_HurtBox09y1, P2_HurtBox09x2, P2_HurtBox09y2;
-extern int P2_HitBox01x1, P2_HitBox01y1, P2_HitBox01x2, P2_HitBox01y2;
-extern int P2_HitBox02x1, P2_HitBox02y1, P2_HitBox02x2, P2_HitBox02y2;
-extern int P2_HitBox03x1, P2_HitBox03y1, P2_HitBox03x2, P2_HitBox03y2;
-extern int P2_HitBox04x1, P2_HitBox04y1, P2_HitBox04x2, P2_HitBox04y2;
-extern int P2_HitBox05x1, P2_HitBox05y1, P2_HitBox05x2, P2_HitBox05y2;
-extern int P2_HitBox06x1, P2_HitBox06y1, P2_HitBox06x2, P2_HitBox06y2;
-extern int P2_HitBox07x1, P2_HitBox07y1, P2_HitBox07x2, P2_HitBox07y2;
-extern int P2_HitBox08x1, P2_HitBox08y1, P2_HitBox08x2, P2_HitBox08y2;
-extern int P2_HitBox09x1, P2_HitBox09y1, P2_HitBox09x2, P2_HitBox09y2;
-extern int P2_HurtBox_tot, P2_HitBox_tot;
-
 // Fireball hit boxes
 extern int P1_Fireball_HurtBox01x1, P1_Fireball_HurtBox01y1, P1_Fireball_HurtBox01x2, P1_Fireball_HurtBox01y2;
 extern int P2_Fireball_HurtBox01x1, P2_Fireball_HurtBox01y1, P2_Fireball_HurtBox01x2, P2_Fireball_HurtBox01y2;
@@ -132,10 +103,10 @@ extern int P2_Fireball_HitBox01x1, P2_Fireball_HitBox01y1, P2_Fireball_HitBox01x
 // Hit detection variables
 extern int P1_Hit_x, P1_Hit_y;
 extern int P2_Hit_x, P2_Hit_y;
-extern int colisaoxP1, alturadohitp2;
-extern int colisaoxP2, alturadohitp1;
-extern int colisaoxP1Fireball;
-extern int colisaoxP2Fireball;
+extern int hit_on_p1, alturadohitp2;
+extern int hit_on_p2, alturadohitp1;
+extern int fireball_hit_on_p1;
+extern int fireball_hit_on_p2;
 extern int temp1x, temp1y, temp2x, temp2y;
 extern int HitPause1, HitPause2, HitPause3;
 extern int P1_DMG1, P1_DMG2, P1_DMG3;
@@ -152,10 +123,10 @@ extern int PlaySoundHitLvl2;
 extern int PlaySoundHitLvl3;
 
 // Color palette variables
-extern char P1_Pallete_string[40];
-extern char P2_Pallete_string[40];
-extern BITMAP *P1_Pallete;
-extern BITMAP *P2_Pallete;
+extern char p1_palette_path[40];
+extern char p2_palette_path[40];
+extern BITMAP *p1_palette;
+extern BITMAP *p2_palette;
 extern int P1_ContadorDeCor;
 extern int P2_ContadorDeCor;
 
@@ -227,40 +198,19 @@ extern int ED_HurtBox09x1, ED_HurtBox09y1, ED_HurtBox09x2, ED_HurtBox09y2;
 extern int ED_HitBox_tot, ED_HurtBox_tot;
 
 // Frame time variables for animation
-extern int P1_FrameTime_00, P1_FrameTime_01, P1_FrameTime_02, P1_FrameTime_03, P1_FrameTime_04, P1_FrameTime_05;
-extern int P1_FrameTime_06, P1_FrameTime_07, P1_FrameTime_08, P1_FrameTime_09, P1_FrameTime_10;
-extern int P1_FrameTime_11, P1_FrameTime_12, P1_FrameTime_13, P1_FrameTime_14, P1_FrameTime_15;
-extern int P1_FrameTime_16, P1_FrameTime_17, P1_FrameTime_18, P1_FrameTime_19, P1_FrameTime_20;
-extern int P1_FrameTime_21, P1_FrameTime_22, P1_FrameTime_23, P1_FrameTime_24, P1_FrameTime_25;
-extern int P1_FrameTime_26, P1_FrameTime_27, P1_FrameTime_28, P1_FrameTime_29, P1_FrameTime;
-
-extern int P2_FrameTime_00, P2_FrameTime_01, P2_FrameTime_02, P2_FrameTime_03, P2_FrameTime_04, P2_FrameTime_05;
-extern int P2_FrameTime_06, P2_FrameTime_07, P2_FrameTime_08, P2_FrameTime_09, P2_FrameTime_10;
-extern int P2_FrameTime_11, P2_FrameTime_12, P2_FrameTime_13, P2_FrameTime_14, P2_FrameTime_15;
-extern int P2_FrameTime_16, P2_FrameTime_17, P2_FrameTime_18, P2_FrameTime_19, P2_FrameTime_20;
-extern int P2_FrameTime_21, P2_FrameTime_22, P2_FrameTime_23, P2_FrameTime_24, P2_FrameTime_25;
-extern int P2_FrameTime_26, P2_FrameTime_27, P2_FrameTime_28, P2_FrameTime_29, P2_FrameTime;
-
-extern int ED_FrameTime_00, ED_FrameTime_01, ED_FrameTime_02, ED_FrameTime_03, ED_FrameTime_04, ED_FrameTime_05;
-extern int ED_FrameTime_06, ED_FrameTime_07, ED_FrameTime_08, ED_FrameTime_09, ED_FrameTime_10;
-extern int ED_FrameTime_11, ED_FrameTime_12, ED_FrameTime_13, ED_FrameTime_14, ED_FrameTime_15;
-extern int ED_FrameTime_16, ED_FrameTime_17, ED_FrameTime_18, ED_FrameTime_19, ED_FrameTime_20;
-extern int ED_FrameTime_21, ED_FrameTime_22, ED_FrameTime_23, ED_FrameTime_24, ED_FrameTime_25;
-extern int ED_FrameTime_26, ED_FrameTime_27, ED_FrameTime_28, ED_FrameTime_29, ED_FrameTime;
-
-extern int P1_Fireball_FrameTime_00, P1_Fireball_FrameTime_01, P1_Fireball_FrameTime_02;
-extern int P1_Fireball_FrameTime_03, P1_Fireball_FrameTime_04, P1_Fireball_FrameTime_05;
-extern int P1_Fireball_FrameTime_06, P1_Fireball_FrameTime_07, P1_Fireball_FrameTime_08;
-extern int P1_Fireball_FrameTime_09, P1_Fireball_FrameTime_10, P1_Fireball_FrameTime;
-
-extern int P2_Fireball_FrameTime_00, P2_Fireball_FrameTime_01, P2_Fireball_FrameTime_02;
-extern int P2_Fireball_FrameTime_03, P2_Fireball_FrameTime_04, P2_Fireball_FrameTime_05;
-extern int P2_Fireball_FrameTime_06, P2_Fireball_FrameTime_07, P2_Fireball_FrameTime_08;
-extern int P2_Fireball_FrameTime_09, P2_Fireball_FrameTime_10, P2_Fireball_FrameTime;
+extern int P1_FrameTimes[30];
+extern int P1_FrameTime;
+extern int P2_FrameTimes[30];
+extern int P2_FrameTime;
+extern int ED_FrameTimes[30];
+extern int ED_FrameTime;
+extern int P1_Fireball_FrameTimes[11];
+extern int P1_Fireball_FrameTime;
+extern int P2_Fireball_FrameTimes[11];
+extern int P2_Fireball_FrameTime;
 
 // game_play
-extern int FadeIN, FadeOUT, FadeCtr, sair, IntroTimer, DonationScreen, ApresentacaoMode, IntroMode, SelectCharMode,
-        OptionsMode;
+extern int FadeIN, FadeOUT, FadeCtr, sair, IntroTimer;
 extern char IDIOMA[3];
 // presentation
 extern int menu_op, options_op;
@@ -271,7 +221,7 @@ extern char ChoiceBG[50];
 extern char versao[45];
 
 // game_play
-extern int timer_rounds, RoundTime, timer_final_de_rounds, EndRoundT, RoundAtual, RoundTotal, ModoHistoria, ModoMapa, SelectCharMode, EditModeTime;
+extern int timer_rounds, RoundTime, timer_final_de_rounds, EndRoundT, RoundAtual, RoundTotal, ModoHistoria, EditModeTime;
 extern BITMAP *P1_1, *P2_1, *P2_1_flip, *bg_test, *bg_test_2x;
 extern MIDI *bgm_select_screen;
 extern SAMPLE *back;
@@ -315,7 +265,7 @@ extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input
         *ed_mode2_off, *bt_reset_input, *bt_up_1, *bt_up_2, *bt_up_3, *bt_down_1, *bt_down_2, *bt_down_3, *bt_left_1, *
         bt_left_2, *bt_left_3, *bt_right_1, *bt_right_2, *bt_right_3, *bt_1, *bt_2, *bt_3, *bt_ss_1, *bt_ss_2, *bt_ss_3,
         *P1_Sombra, *P2_Sombra, *P1_Sombra_Aux, *P2_Sombra_Aux, *P1_energy_flip, *P1_energy_red_fli, *ED_Spr, *ED_Mini,
-        *P1_Spr_Aux, *P2_Spr_Aux, *ED_Spr_Aux, *HitSparkspr, *HitSpark_Aux, *P1_Pallete, *P2_Pallete;
+        *P1_Spr_Aux, *P2_Spr_Aux, *ED_Spr_Aux, *HitSparkspr, *HitSpark_Aux, *p1_palette, *p2_palette;
 
 extern int FD_P1_Status, FD_P1_Startup, FD_P1_Active, FD_P1_Recovery, FD_P1_Active_IN, FD_P1_Active_OUT, FD_P1_HitBox01,
         FD_P1_HitBox01x1, FD_P2_Status, FD_P2_Startup, FD_P2_Active, FD_P2_Recovery, FD_P2_Active_IN, FD_P2_Active_OUT,
@@ -337,15 +287,15 @@ extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input
         , *bt_down_3, *bt_left_1, *bt_left_2, *bt_left_3, *bt_right_1, *bt_right_2, *bt_right_3, *bt_1, *bt_2, *bt_3, *
         bt_ss_1, *bt_ss_2, *bt_ss_3, *P1_Sombra, *P2_Sombra, *P1_Sombra_Aux, *P2_Sombra_Aux, *P1_energy_flip, *
         P1_energy_red_flip, *ED_Spr, *ED_Mini, *P1_Spr_Aux, *P2_Spr_Aux, *ED_Spr_Aux, *HitSparkspr, *HitSpark_Aux, *
-        P1_Pallete, *P2_Pallete;
+        p1_palette, *p2_palette;
 extern MIDI *bgm_versus_mode, *bgm_apresentacao;
 extern int NumPersonagensEscolhidos, SelectCharTimerAnim, ModoMapaTimerAnim, Estagio_Atual, MapPosX, MapPosY, MapCenterX
         , MapCenterY;
-extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], P1_Pallete_string[40], P2_Pallete_string[40];
+extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], p1_palette_path[40], p2_palette_path[40];
 extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *P1BIGDisplay2x, *P2BIGDisplay2x, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_test_2x, *bg_hamoopi[9];
 extern char Lista_de_Personagens_Instalados[9][50], Lista_de_Personagens_ArcadeMode[9][50], Lista_de_Cenarios_Instalados
         [9][50], Lista_de_Cenarios_ArcadeMode[9][50];
-extern int Qtde_Personagens_Instalados, Qtde_Cenarios_Instalados, SelectCharP1ID, SelectCharP2ID, SelectBGID, TelaDeVersusTimer, TelaDeVersus, ModoFullscreen, WindowResX, WindowResY, op_sfx_volume, op_sound_volume, WindowResNumber;
+extern int Qtde_Personagens_Instalados, Qtde_Cenarios_Instalados, SelectCharP1ID, SelectCharP2ID, SelectBGID, TelaDeVersusTimer, ModoFullscreen, WindowResX, WindowResY, op_sfx_volume, op_sound_volume, WindowResNumber;
 extern SAMPLE *cursor, *choice, *intro, *confirm;
 extern float AnimTransTimer;
 extern int ED_MovimentaPivot, ED_alertsave2, ED_io, SelectBGID;

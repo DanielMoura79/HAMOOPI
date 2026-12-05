@@ -10,8 +10,7 @@ void GameLoop_OptionsMode() {
             FadeIN = 0;
             FadeOUT = 1;
             menu_op = 1;
-            ApresentacaoMode = 1;
-            OptionsMode = 0;
+            scene = SCENE_PRESENTATION;
             salvardados = 1;
         }
         if (key[KEY_ALT] && key[KEY_F4]) { sair = 1; }
@@ -22,8 +21,7 @@ void GameLoop_OptionsMode() {
             FadeIN = 0;
             FadeOUT = 1;
             menu_op = 1;
-            ApresentacaoMode = 1;
-            OptionsMode = 0;
+            scene = SCENE_PRESENTATION;
             salvardados = 1;
         }
         if (P[1].key_UP_pressed == 1) {
@@ -64,10 +62,10 @@ void GameLoop_OptionsMode() {
         RoundTotal = get_config_int("CONFIG", "rounds", 3);
         RoundTime = get_config_int("CONFIG", "time", 99);
         RoundTime = RoundTime * 60 + 59;
-        P[1].Energy = get_config_int("CONFIG", "P1_Energy", 1000);
-        P[2].Energy = get_config_int("CONFIG", "P2_Energy", 1000);
-        P[1].Special = get_config_int("CONFIG", "P1_Special", 1000);
-        P[2].Special = get_config_int("CONFIG", "P2_Special", 1000);
+        P[1].Energy = get_config_int("CONFIG", "P1_Energy", MAX_ENERGY);
+        P[2].Energy = get_config_int("CONFIG", "P2_Energy", MAX_ENERGY);
+        P[1].Special = get_config_int("CONFIG", "P1_Special", MAX_SPECIAL);
+        P[2].Special = get_config_int("CONFIG", "P2_Special", MAX_SPECIAL);
         ModoFullscreen = get_config_int("CONFIG", "FullScreen", 0);
         op_desenhar_sombras = get_config_int("CONFIG", "draw_shadows", 1);
         op_Zoom = get_config_int("CONFIG", "zoom", 1);
@@ -490,13 +488,13 @@ void GameLoop_OptionsMode() {
         RoundTime = RoundTime - 60;
         if (RoundTime < 60 * 10)RoundTime = 60 * 10;
     }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 4 && P[1].Energy < 1000) { P[1].Energy = P[1].Energy + 100; }
+    if (P[1].key_RIGHT_pressed == 1 && options_op == 4 && P[1].Energy < MAX_ENERGY) { P[1].Energy = P[1].Energy + 100; }
     if (P[1].key_LEFT_pressed == 1 && options_op == 4 && P[1].Energy > 100) { P[1].Energy = P[1].Energy - 100; }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 5 && P[1].Special < 1000) { P[1].Special = P[1].Special + 100; }
+    if (P[1].key_RIGHT_pressed == 1 && options_op == 5 && P[1].Special < MAX_SPECIAL) { P[1].Special = P[1].Special + 100; }
     if (P[1].key_LEFT_pressed == 1 && options_op == 5 && P[1].Special > 0) { P[1].Special = P[1].Special - 100; }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 6 && P[2].Energy < 1000) { P[2].Energy = P[2].Energy + 100; }
+    if (P[1].key_RIGHT_pressed == 1 && options_op == 6 && P[2].Energy < MAX_ENERGY) { P[2].Energy = P[2].Energy + 100; }
     if (P[1].key_LEFT_pressed == 1 && options_op == 6 && P[2].Energy > 100) { P[2].Energy = P[2].Energy - 100; }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 7 && P[2].Special < 1000) { P[2].Special = P[2].Special + 100; }
+    if (P[1].key_RIGHT_pressed == 1 && options_op == 7 && P[2].Special < MAX_SPECIAL) { P[2].Special = P[2].Special + 100; }
     if (P[1].key_LEFT_pressed == 1 && options_op == 7 && P[2].Special > 0) { P[2].Special = P[2].Special - 100; }
     if (P[1].key_RIGHT_pressed == 1 && options_op == 8 && ModoFullscreen == 0) {
         ModoFullscreen = 1;

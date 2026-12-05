@@ -7,8 +7,7 @@ void GameLoop_TelaDeVersus() {
     if (key[KEY_ESC]) {
         play_sample(back, 255, 128, 1000, 0);
         timermenus = 0;
-        SelectCharMode = 1;
-        TelaDeVersus = 0;
+        scene = SCENE_SELECT_CHAR;
         if (ModoHistoria == 0) { strcpy(ChoiceBG, ""); }
         play_midi(bgm_select_screen, 1); //bgm
     }
@@ -20,7 +19,7 @@ void GameLoop_TelaDeVersus() {
     if ((P[1].key_START_pressed == 1 || P[2].key_START_pressed == 1) && timermenus >= 15) {
         TelaDeVersusTimer = 350 - numtemp;
         zeraListaDeInputs();
-        desabilita_players = 1;
+        players_disabled = 1;
     }
 
     if (TelaDeVersusTimer == 350 - numtemp) {
@@ -30,26 +29,25 @@ void GameLoop_TelaDeVersus() {
     }
     if (TelaDeVersusTimer > 350) {
         iniciaRound = 1;
-        desabilita_players = 0;
+        players_disabled = 0;
     }
 
     if (iniciaRound == 1) {
         iniciaRound = 0;
         timermenus = 0;
-        TelaDeVersus = 0;
-        GamePlayMode = 1;
+        scene = SCENE_GAMEPLAY;
         RoundAtual = 1;
         zeraListaDeInputs();
-        LOAD_PLAYERS();
+        load_players();
         //carrega dados
         set_config_file("SETUP.ini");
         RoundTotal = get_config_int("CONFIG", "rounds", 3);
         RoundTime = get_config_int("CONFIG", "time", 99);
         RoundTime = RoundTime * 60 + 59;
-        P[1].Energy = get_config_int("CONFIG", "P1_Energy", 1000);
-        P[2].Energy = get_config_int("CONFIG", "P2_Energy", 1000);
-        P[1].Special = get_config_int("CONFIG", "P1_Special", 1000);
-        P[2].Special = get_config_int("CONFIG", "P2_Special", 1000);
+        P[1].Energy = get_config_int("CONFIG", "P1_Energy", MAX_ENERGY);
+        P[2].Energy = get_config_int("CONFIG", "P2_Energy", MAX_ENERGY);
+        P[1].Special = get_config_int("CONFIG", "P1_Special", MAX_SPECIAL);
+        P[2].Special = get_config_int("CONFIG", "P2_Special", MAX_SPECIAL);
     }
 
     static BITMAP *p2_inv_src = NULL;
@@ -59,10 +57,10 @@ void GameLoop_TelaDeVersus() {
     //bg
     draw_sprite(bufferx, VS_SCREEN, 0, 0);
     //P1 / P2 portraits (pre-scaled 256 caches)
-    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, &p1_2x_src);
+    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, P1BIGDisplay, &p1_2x_src);
     draw_sprite(bufferx, P1BIGDisplay2x, 5, 140);
     ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
-    ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, &p2_2x_src);
+    ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, P2BIGDisplay, &p2_2x_src);
     draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     //VS
     draw_sprite(bufferx, vs_icon, 195, 20);

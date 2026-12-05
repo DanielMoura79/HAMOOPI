@@ -25,7 +25,7 @@ void GameLoop_ApresentacaoMode() {
             play_sample(cursor, 255, 128, 1000, 0);
             if (menu_op > 5) { menu_op = 1; }
         }
-        //if (P[1].key_START_pressed==1 && menu_op==1) { play_sample(confirm, 255, 128, 1000, 0); timermenus=0; FadeCtr=255; FadeIN=0; FadeOUT=1; menu_op=1; ApresentacaoMode=0; SelectCharMode=1; ModoHistoria=1; }
+        //if (P[1].key_START_pressed==1 && menu_op==1) { play_sample(confirm, 255, 128, 1000, 0); timermenus=0; FadeCtr=255; FadeIN=0; FadeOUT=1; menu_op=1; scene=SCENE_SELECT_CHAR; ModoHistoria=1; }
         if (P[1].key_START_pressed == 1 && menu_op == 2) {
             play_sample(confirm, 255, 128, 1000, 0);
             timermenus = 0;
@@ -33,8 +33,7 @@ void GameLoop_ApresentacaoMode() {
             FadeIN = 0;
             FadeOUT = 1;
             menu_op = 1;
-            ApresentacaoMode = 0;
-            SelectCharMode = 1;
+            scene = SCENE_SELECT_CHAR;
             strcpy(ChoiceP2, "");
             strcpy(P[2].Name, "");
         }
@@ -45,8 +44,7 @@ void GameLoop_ApresentacaoMode() {
             FadeIN = 0;
             FadeOUT = 1;
             menu_op = 1;
-            ApresentacaoMode = 0;
-            EditMode = 1;
+            scene = SCENE_EDIT;
         }
         if (P[1].key_START_pressed == 1 && menu_op == 4) {
             play_sample(confirm, 255, 128, 1000, 0);
@@ -55,8 +53,7 @@ void GameLoop_ApresentacaoMode() {
             FadeIN = 0;
             FadeOUT = 1;
             menu_op = 1;
-            ApresentacaoMode = 0;
-            OptionsMode = 1;
+            scene = SCENE_OPTIONS;
             options_op = 1;
         }
         if (P[1].key_START_pressed == 1 && menu_op == 5) { sair = 1; }

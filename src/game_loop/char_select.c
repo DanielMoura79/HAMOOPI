@@ -65,8 +65,7 @@ void GameLoop_SelectCharMode()
             timermenus = 0;
             NumPersonagensEscolhidos = 0;
             menu_op = 1;
-            ApresentacaoMode = 1;
-            SelectCharMode = 0;
+            scene = SCENE_PRESENTATION;
             ModoHistoria = 0;
             play_midi(bgm_apresentacao, 1); //bgm
         }
@@ -354,9 +353,9 @@ void GameLoop_SelectCharMode()
         set_config_file(SelectCharP1Caminho);
         P[1].Type = get_config_int("Info", "Type", 1);
         //verifica se o personagem possui paleta de cores
-        sprintf(P1_Pallete_string, "data/chars/%s/pallete.png", ChoiceP1);
-        P1_Pallete = load_bitmap(P1_Pallete_string, NULL);
-        if (!P1_Pallete) { P[1].PossuiPaletaDeCor = 0; } else { P[1].PossuiPaletaDeCor = 1; }
+        sprintf(p1_palette_path, "data/chars/%s/pallete.png", ChoiceP1);
+        p1_palette = load_bitmap(p1_palette_path, NULL);
+        if (!p1_palette) { P[1].PossuiPaletaDeCor = 0; } else { P[1].PossuiPaletaDeCor = 1; }
         //define a cor do personagem, se ele tiver paleta de cores
         if (P[1].PossuiPaletaDeCor == 1) {
             if (P[1].key_BT1_pressed == 1) { P[1].DefineCorDaPaleta = 0; }
@@ -497,9 +496,9 @@ void GameLoop_SelectCharMode()
         set_config_file(SelectCharP2Caminho);
         P[2].Type = get_config_int("Info", "Type", 1);
         //verifica se o personagem possui paleta de cores
-        sprintf(P2_Pallete_string, "data/chars/%s/pallete.png", ChoiceP2);
-        P2_Pallete = load_bitmap(P2_Pallete_string, NULL);
-        if (!P2_Pallete) { P[2].PossuiPaletaDeCor = 0; } else { P[2].PossuiPaletaDeCor = 1; }
+        sprintf(p2_palette_path, "data/chars/%s/pallete.png", ChoiceP2);
+        p2_palette = load_bitmap(p2_palette_path, NULL);
+        if (!p2_palette) { P[2].PossuiPaletaDeCor = 0; } else { P[2].PossuiPaletaDeCor = 1; }
         //define a cor do personagem, se ele tiver paleta de cores
         if (P[2].PossuiPaletaDeCor == 1) {
             if (P[2].key_BT1_pressed == 1) { P[2].DefineCorDaPaleta = 0; }
@@ -712,12 +711,12 @@ void GameLoop_SelectCharMode()
     static BITMAP *p1_2x_src = NULL;
     static BITMAP *p2_2x_src = NULL;
     //P1
-    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, &p1_2x_src);
+    ensure_scaled_portrait(P1BIGDisplay2x, P1BIGDisplay, P1BIGDisplay, &p1_2x_src);
     draw_sprite(bufferx, P1BIGDisplay2x, 5, 140);
     //P2
     if (strcmp(ChoiceP2, "-P2CPU-") != 0) {
         ensure_hflip_cache(P2BIGDisplayInv, P2BIGDisplay, &p2_inv_src);
-        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, &p2_2x_src);
+        ensure_scaled_portrait(P2BIGDisplay2x, P2BIGDisplayInv, P2BIGDisplay, &p2_2x_src);
         draw_sprite(bufferx, P2BIGDisplay2x, 379, 140);
     }
     //nomes
@@ -819,8 +818,7 @@ void GameLoop_SelectCharMode()
             timermenus = 0;
             NumPersonagensEscolhidos = 0;
             menu_op = 1;
-            ModoMapa = 1;
-            SelectCharMode = 0;
+            scene = SCENE_STAGE;
         }
 
         if (strcmp(ChoiceBG, "") == 0 &&
@@ -851,10 +849,12 @@ void GameLoop_SelectCharMode()
                         continue;
                     }
                     /* Logical size may be mutated; never blit past the real surface. */
-                    const int bg_cap_w = ((SDL_Surface *)bg_test->surface)->w;
-                    const int bg_cap_h = ((SDL_Surface *)bg_test->surface)->h;
-                    const int bg2_cap_w = ((SDL_Surface *)bg_test_2x->surface)->w;
-                    const int bg2_cap_h = ((SDL_Surface *)bg_test_2x->surface)->h;
+                    int bg_cap_w = 0;
+                    int bg_cap_h = 0;
+                    int bg2_cap_w = 0;
+                    int bg2_cap_h = 0;
+                    platform_bitmap_storage_size(bg_test, &bg_cap_w, &bg_cap_h);
+                    platform_bitmap_storage_size(bg_test_2x, &bg2_cap_w, &bg2_cap_h);
                     const int copy_w = (src_bg->w < bg_cap_w) ? src_bg->w : bg_cap_w;
                     const int copy_h = (src_bg->h < bg_cap_h) ? src_bg->h : bg_cap_h;
 
@@ -887,10 +887,10 @@ void GameLoop_SelectCharMode()
             P[2].State = 100; //define estado inicial
             P[1].Lado = 1;
             P[2].Lado = -1;
-            P[1].Energy = 1000;
-            P[2].Energy = 1000;
-            P[1].EnergyRedBar = 1000;
-            P[2].EnergyRedBar = 1000;
+            P[1].Energy = MAX_ENERGY;
+            P[2].Energy = MAX_ENERGY;
+            P[1].EnergyRedBar = MAX_ENERGY;
+            P[2].EnergyRedBar = MAX_ENERGY;
             P[1].Color = -1;
             P[2].Color = -1;
             P[1].Visible = 1;
@@ -909,8 +909,7 @@ void GameLoop_SelectCharMode()
                 timermenus = 0;
                 NumPersonagensEscolhidos = 0;
                 menu_op = 1;
-                TelaDeVersus = 1;
-                SelectCharMode = 0;
+                scene = SCENE_VERSUS;
             }
         }
     }

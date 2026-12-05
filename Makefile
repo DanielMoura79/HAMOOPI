@@ -14,7 +14,7 @@ build:
 	cmake --build $(BUILD_DIR)
 
 clean:
-	rm -rf $(BUILD_DIR) $(TARGET) $(TARGET).exe *.o *.so
+	rm -rf $(BUILD_DIR) build-* $(TARGET) $(TARGET).exe *.o *.so
 
 zip:
 	cmake --install build --prefix dist

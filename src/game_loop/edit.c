@@ -1,7 +1,7 @@
 #include "edit.h"
 
 void GameLoop_EditMode() {
-    if (key[KEY_ESC] && EditMode == 1) {
+    if (key[KEY_ESC] && scene == SCENE_EDIT) {
         play_sample(back, 255, 128, 1000, 0);
         FadeCtr = 255;
         FadeIN = 0;
@@ -11,8 +11,7 @@ void GameLoop_EditMode() {
             ED_save_charini();
         }
         timermenus = 0;
-        ApresentacaoMode = 1;
-        EditMode = 0;
+        scene = SCENE_PRESENTATION;
         rest(100);
     }
 
@@ -171,7 +170,7 @@ void GameLoop_EditMode() {
         }
 
         ED_load_charini();
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
         ED_CarregarDados = 0;
     }
 
@@ -183,7 +182,7 @@ void GameLoop_EditMode() {
             ED_DrawBlueMode = 1;
             ED_DrawRedMode = 0;
             ED_bt_Null = 1;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
         if (key_Mouse_L_status == 1 && mouse_x > 60 && mouse_x < 110 && mouse_y > 60 && mouse_y < 110) //Draw Hit Box
         {
@@ -192,7 +191,7 @@ void GameLoop_EditMode() {
             ED_DrawRedMode = 1;
             ED_DrawBlueMode = 0;
             ED_bt_Null = 1;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
         if (key_Mouse_L_status == 1 && mouse_x > 115 && mouse_x < 165 && mouse_y > 60 && mouse_y < 110) //Bt Null
         {
@@ -410,7 +409,7 @@ void GameLoop_EditMode() {
         ED_IndexAnim = 0;
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (key_Mouse_L_status == 1 && mouse_x > 37 && mouse_x < 66 && mouse_y > 172 && mouse_y < 202) //Prev L
@@ -420,7 +419,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim < 0) { ED_IndexAnim = ED_TotalFrames; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
     if (key_Mouse_R_status == 1 && mouse_x > 37 && mouse_x < 66 && mouse_y > 172 && mouse_y < 202) //Prev R
     {
@@ -429,7 +428,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim < 0) { ED_IndexAnim = 0; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (key_Mouse_L_status == 1 && mouse_x > 70 && mouse_x < 100 && mouse_y > 168 && mouse_y < 198) //Pause/Play
@@ -444,7 +443,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim > ED_TotalFrames) { ED_IndexAnim = 0; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
     if (key_Mouse_R_status == 1 && mouse_x > 103 && mouse_x < 133 && mouse_y > 172 && mouse_y < 202) //Next R
     {
@@ -453,7 +452,7 @@ void GameLoop_EditMode() {
         if (ED_IndexAnim > ED_TotalFrames) { ED_IndexAnim = ED_TotalFrames; }
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (key_Mouse_L_status == 1 && mouse_x > 135 && mouse_x < 165 && mouse_y > 172 && mouse_y < 202) //Next+
@@ -462,40 +461,40 @@ void GameLoop_EditMode() {
         ED_IndexAnim = ED_TotalFrames;
         ED_StartFrame = Edtimer;
         atualiza = 1;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     }
 
     if (atualiza == 1) {
-        if (ED_IndexAnim == 0) { ED_FrameTime = ED_FrameTime_00; }
-        if (ED_IndexAnim == 1) { ED_FrameTime = ED_FrameTime_01; }
-        if (ED_IndexAnim == 2) { ED_FrameTime = ED_FrameTime_02; }
-        if (ED_IndexAnim == 3) { ED_FrameTime = ED_FrameTime_03; }
-        if (ED_IndexAnim == 4) { ED_FrameTime = ED_FrameTime_04; }
-        if (ED_IndexAnim == 5) { ED_FrameTime = ED_FrameTime_05; }
-        if (ED_IndexAnim == 6) { ED_FrameTime = ED_FrameTime_06; }
-        if (ED_IndexAnim == 7) { ED_FrameTime = ED_FrameTime_07; }
-        if (ED_IndexAnim == 8) { ED_FrameTime = ED_FrameTime_08; }
-        if (ED_IndexAnim == 9) { ED_FrameTime = ED_FrameTime_09; }
-        if (ED_IndexAnim == 10) { ED_FrameTime = ED_FrameTime_10; }
-        if (ED_IndexAnim == 11) { ED_FrameTime = ED_FrameTime_11; }
-        if (ED_IndexAnim == 12) { ED_FrameTime = ED_FrameTime_12; }
-        if (ED_IndexAnim == 13) { ED_FrameTime = ED_FrameTime_13; }
-        if (ED_IndexAnim == 14) { ED_FrameTime = ED_FrameTime_14; }
-        if (ED_IndexAnim == 15) { ED_FrameTime = ED_FrameTime_15; }
-        if (ED_IndexAnim == 16) { ED_FrameTime = ED_FrameTime_16; }
-        if (ED_IndexAnim == 17) { ED_FrameTime = ED_FrameTime_17; }
-        if (ED_IndexAnim == 18) { ED_FrameTime = ED_FrameTime_18; }
-        if (ED_IndexAnim == 19) { ED_FrameTime = ED_FrameTime_19; }
-        if (ED_IndexAnim == 20) { ED_FrameTime = ED_FrameTime_20; }
-        if (ED_IndexAnim == 21) { ED_FrameTime = ED_FrameTime_21; }
-        if (ED_IndexAnim == 22) { ED_FrameTime = ED_FrameTime_22; }
-        if (ED_IndexAnim == 23) { ED_FrameTime = ED_FrameTime_23; }
-        if (ED_IndexAnim == 24) { ED_FrameTime = ED_FrameTime_24; }
-        if (ED_IndexAnim == 25) { ED_FrameTime = ED_FrameTime_25; }
-        if (ED_IndexAnim == 26) { ED_FrameTime = ED_FrameTime_26; }
-        if (ED_IndexAnim == 27) { ED_FrameTime = ED_FrameTime_27; }
-        if (ED_IndexAnim == 28) { ED_FrameTime = ED_FrameTime_28; }
-        if (ED_IndexAnim == 29) { ED_FrameTime = ED_FrameTime_29; }
+        if (ED_IndexAnim == 0) { ED_FrameTime = ED_FrameTimes[0]; }
+        if (ED_IndexAnim == 1) { ED_FrameTime = ED_FrameTimes[1]; }
+        if (ED_IndexAnim == 2) { ED_FrameTime = ED_FrameTimes[2]; }
+        if (ED_IndexAnim == 3) { ED_FrameTime = ED_FrameTimes[3]; }
+        if (ED_IndexAnim == 4) { ED_FrameTime = ED_FrameTimes[4]; }
+        if (ED_IndexAnim == 5) { ED_FrameTime = ED_FrameTimes[5]; }
+        if (ED_IndexAnim == 6) { ED_FrameTime = ED_FrameTimes[6]; }
+        if (ED_IndexAnim == 7) { ED_FrameTime = ED_FrameTimes[7]; }
+        if (ED_IndexAnim == 8) { ED_FrameTime = ED_FrameTimes[8]; }
+        if (ED_IndexAnim == 9) { ED_FrameTime = ED_FrameTimes[9]; }
+        if (ED_IndexAnim == 10) { ED_FrameTime = ED_FrameTimes[10]; }
+        if (ED_IndexAnim == 11) { ED_FrameTime = ED_FrameTimes[11]; }
+        if (ED_IndexAnim == 12) { ED_FrameTime = ED_FrameTimes[12]; }
+        if (ED_IndexAnim == 13) { ED_FrameTime = ED_FrameTimes[13]; }
+        if (ED_IndexAnim == 14) { ED_FrameTime = ED_FrameTimes[14]; }
+        if (ED_IndexAnim == 15) { ED_FrameTime = ED_FrameTimes[15]; }
+        if (ED_IndexAnim == 16) { ED_FrameTime = ED_FrameTimes[16]; }
+        if (ED_IndexAnim == 17) { ED_FrameTime = ED_FrameTimes[17]; }
+        if (ED_IndexAnim == 18) { ED_FrameTime = ED_FrameTimes[18]; }
+        if (ED_IndexAnim == 19) { ED_FrameTime = ED_FrameTimes[19]; }
+        if (ED_IndexAnim == 20) { ED_FrameTime = ED_FrameTimes[20]; }
+        if (ED_IndexAnim == 21) { ED_FrameTime = ED_FrameTimes[21]; }
+        if (ED_IndexAnim == 22) { ED_FrameTime = ED_FrameTimes[22]; }
+        if (ED_IndexAnim == 23) { ED_FrameTime = ED_FrameTimes[23]; }
+        if (ED_IndexAnim == 24) { ED_FrameTime = ED_FrameTimes[24]; }
+        if (ED_IndexAnim == 25) { ED_FrameTime = ED_FrameTimes[25]; }
+        if (ED_IndexAnim == 26) { ED_FrameTime = ED_FrameTimes[26]; }
+        if (ED_IndexAnim == 27) { ED_FrameTime = ED_FrameTimes[27]; }
+        if (ED_IndexAnim == 28) { ED_FrameTime = ED_FrameTimes[28]; }
+        if (ED_IndexAnim == 29) { ED_FrameTime = ED_FrameTimes[29]; }
     }
     atualiza = 0;
 
@@ -547,277 +546,277 @@ void GameLoop_EditMode() {
     }
 
     if (atualiza == 1) {
-        if (ED_IndexAnim == 0) { ED_FrameTime_00 = ED_FrameTime; }
-        if (ED_IndexAnim == 1) { ED_FrameTime_01 = ED_FrameTime; }
-        if (ED_IndexAnim == 2) { ED_FrameTime_02 = ED_FrameTime; }
-        if (ED_IndexAnim == 3) { ED_FrameTime_03 = ED_FrameTime; }
-        if (ED_IndexAnim == 4) { ED_FrameTime_04 = ED_FrameTime; }
-        if (ED_IndexAnim == 5) { ED_FrameTime_05 = ED_FrameTime; }
-        if (ED_IndexAnim == 6) { ED_FrameTime_06 = ED_FrameTime; }
-        if (ED_IndexAnim == 7) { ED_FrameTime_07 = ED_FrameTime; }
-        if (ED_IndexAnim == 8) { ED_FrameTime_08 = ED_FrameTime; }
-        if (ED_IndexAnim == 9) { ED_FrameTime_09 = ED_FrameTime; }
-        if (ED_IndexAnim == 10) { ED_FrameTime_10 = ED_FrameTime; }
-        if (ED_IndexAnim == 11) { ED_FrameTime_11 = ED_FrameTime; }
-        if (ED_IndexAnim == 12) { ED_FrameTime_12 = ED_FrameTime; }
-        if (ED_IndexAnim == 13) { ED_FrameTime_13 = ED_FrameTime; }
-        if (ED_IndexAnim == 14) { ED_FrameTime_14 = ED_FrameTime; }
-        if (ED_IndexAnim == 15) { ED_FrameTime_15 = ED_FrameTime; }
-        if (ED_IndexAnim == 16) { ED_FrameTime_16 = ED_FrameTime; }
-        if (ED_IndexAnim == 17) { ED_FrameTime_17 = ED_FrameTime; }
-        if (ED_IndexAnim == 18) { ED_FrameTime_18 = ED_FrameTime; }
-        if (ED_IndexAnim == 19) { ED_FrameTime_19 = ED_FrameTime; }
-        if (ED_IndexAnim == 20) { ED_FrameTime_20 = ED_FrameTime; }
-        if (ED_IndexAnim == 21) { ED_FrameTime_21 = ED_FrameTime; }
-        if (ED_IndexAnim == 22) { ED_FrameTime_22 = ED_FrameTime; }
-        if (ED_IndexAnim == 23) { ED_FrameTime_23 = ED_FrameTime; }
-        if (ED_IndexAnim == 24) { ED_FrameTime_24 = ED_FrameTime; }
-        if (ED_IndexAnim == 25) { ED_FrameTime_25 = ED_FrameTime; }
-        if (ED_IndexAnim == 26) { ED_FrameTime_26 = ED_FrameTime; }
-        if (ED_IndexAnim == 27) { ED_FrameTime_27 = ED_FrameTime; }
-        if (ED_IndexAnim == 28) { ED_FrameTime_28 = ED_FrameTime; }
-        if (ED_IndexAnim == 29) { ED_FrameTime_29 = ED_FrameTime; }
+        if (ED_IndexAnim == 0) { ED_FrameTimes[0] = ED_FrameTime; }
+        if (ED_IndexAnim == 1) { ED_FrameTimes[1] = ED_FrameTime; }
+        if (ED_IndexAnim == 2) { ED_FrameTimes[2] = ED_FrameTime; }
+        if (ED_IndexAnim == 3) { ED_FrameTimes[3] = ED_FrameTime; }
+        if (ED_IndexAnim == 4) { ED_FrameTimes[4] = ED_FrameTime; }
+        if (ED_IndexAnim == 5) { ED_FrameTimes[5] = ED_FrameTime; }
+        if (ED_IndexAnim == 6) { ED_FrameTimes[6] = ED_FrameTime; }
+        if (ED_IndexAnim == 7) { ED_FrameTimes[7] = ED_FrameTime; }
+        if (ED_IndexAnim == 8) { ED_FrameTimes[8] = ED_FrameTime; }
+        if (ED_IndexAnim == 9) { ED_FrameTimes[9] = ED_FrameTime; }
+        if (ED_IndexAnim == 10) { ED_FrameTimes[10] = ED_FrameTime; }
+        if (ED_IndexAnim == 11) { ED_FrameTimes[11] = ED_FrameTime; }
+        if (ED_IndexAnim == 12) { ED_FrameTimes[12] = ED_FrameTime; }
+        if (ED_IndexAnim == 13) { ED_FrameTimes[13] = ED_FrameTime; }
+        if (ED_IndexAnim == 14) { ED_FrameTimes[14] = ED_FrameTime; }
+        if (ED_IndexAnim == 15) { ED_FrameTimes[15] = ED_FrameTime; }
+        if (ED_IndexAnim == 16) { ED_FrameTimes[16] = ED_FrameTime; }
+        if (ED_IndexAnim == 17) { ED_FrameTimes[17] = ED_FrameTime; }
+        if (ED_IndexAnim == 18) { ED_FrameTimes[18] = ED_FrameTime; }
+        if (ED_IndexAnim == 19) { ED_FrameTimes[19] = ED_FrameTime; }
+        if (ED_IndexAnim == 20) { ED_FrameTimes[20] = ED_FrameTime; }
+        if (ED_IndexAnim == 21) { ED_FrameTimes[21] = ED_FrameTime; }
+        if (ED_IndexAnim == 22) { ED_FrameTimes[22] = ED_FrameTime; }
+        if (ED_IndexAnim == 23) { ED_FrameTimes[23] = ED_FrameTime; }
+        if (ED_IndexAnim == 24) { ED_FrameTimes[24] = ED_FrameTime; }
+        if (ED_IndexAnim == 25) { ED_FrameTimes[25] = ED_FrameTime; }
+        if (ED_IndexAnim == 26) { ED_FrameTimes[26] = ED_FrameTime; }
+        if (ED_IndexAnim == 27) { ED_FrameTimes[27] = ED_FrameTime; }
+        if (ED_IndexAnim == 28) { ED_FrameTimes[28] = ED_FrameTime; }
+        if (ED_IndexAnim == 29) { ED_FrameTimes[29] = ED_FrameTime; }
     }
 
     //-ED-anim++
     if (ED_IndexAnim == 0) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_00) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[0]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_01;
+            ED_FrameTime = ED_FrameTimes[1];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 1) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_01) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[1]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_02;
+            ED_FrameTime = ED_FrameTimes[2];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 2) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_02) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[2]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_03;
+            ED_FrameTime = ED_FrameTimes[3];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 3) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_03) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[3]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_04;
+            ED_FrameTime = ED_FrameTimes[4];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 4) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_04) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[4]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_05;
+            ED_FrameTime = ED_FrameTimes[5];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 5) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_05) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[5]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_06;
+            ED_FrameTime = ED_FrameTimes[6];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 6) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_06) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[6]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_07;
+            ED_FrameTime = ED_FrameTimes[7];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 7) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_07) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[7]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_08;
+            ED_FrameTime = ED_FrameTimes[8];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 8) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_08) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[8]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_09;
+            ED_FrameTime = ED_FrameTimes[9];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 9) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_09) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[9]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_10;
+            ED_FrameTime = ED_FrameTimes[10];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 10) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_10) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[10]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_11;
+            ED_FrameTime = ED_FrameTimes[11];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 11) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_11) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[11]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_12;
+            ED_FrameTime = ED_FrameTimes[12];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 12) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_12) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[12]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_13;
+            ED_FrameTime = ED_FrameTimes[13];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 13) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_13) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[13]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_14;
+            ED_FrameTime = ED_FrameTimes[14];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 14) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_14) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[14]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_15;
+            ED_FrameTime = ED_FrameTimes[15];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 15) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_15) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[15]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_16;
+            ED_FrameTime = ED_FrameTimes[16];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 16) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_16) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[16]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_17;
+            ED_FrameTime = ED_FrameTimes[17];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 17) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_17) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[17]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_18;
+            ED_FrameTime = ED_FrameTimes[18];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 18) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_18) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[18]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_19;
+            ED_FrameTime = ED_FrameTimes[19];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 19) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_19) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[19]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_20;
+            ED_FrameTime = ED_FrameTimes[20];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 20) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_20) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[20]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_21;
+            ED_FrameTime = ED_FrameTimes[21];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 21) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_21) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[21]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_22;
+            ED_FrameTime = ED_FrameTimes[22];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 22) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_22) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[22]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_23;
+            ED_FrameTime = ED_FrameTimes[23];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 23) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_23) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[23]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_24;
+            ED_FrameTime = ED_FrameTimes[24];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 24) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_24) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[24]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_25;
+            ED_FrameTime = ED_FrameTimes[25];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 25) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_25) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[25]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_26;
+            ED_FrameTime = ED_FrameTimes[26];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 26) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_26) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[26]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_27;
+            ED_FrameTime = ED_FrameTimes[27];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 27) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_27) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[27]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_28;
+            ED_FrameTime = ED_FrameTimes[28];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     if (ED_IndexAnim == 28) {
-        if (Edtimer > ED_StartFrame + ED_FrameTime_28) {
+        if (Edtimer > ED_StartFrame + ED_FrameTimes[28]) {
             ED_IndexAnim++;
-            ED_FrameTime = ED_FrameTime_29;
+            ED_FrameTime = ED_FrameTimes[29];
             ED_StartFrame = Edtimer;
-            Draw_CHBoxes_ED();
+            draw_chboxes_editor();
         }
     }
     //-ED-end of anim
     if (ED_IndexAnim > ED_TotalFrames) {
         ED_IndexAnim = 0;
-        ED_FrameTime = ED_FrameTime_00;
+        ED_FrameTime = ED_FrameTimes[0];
         ED_StartFrame = Edtimer;
-        Draw_CHBoxes_ED();
+        draw_chboxes_editor();
     } //-loop
 
     rectfill(bufferx, 0, 0, 320, 240, makecol(100,149,237));
@@ -1614,157 +1613,157 @@ void GameLoop_EditMode() {
     rectfill(bufferx, 5, 396, 163, 413, makecol(000,000,000));
     rect(bufferx, 5, 396, 163, 413, makecol(100,100,100));
     int sum = 0;
-    if (ED_TotalFrames >= 0) { sum = sum + ED_FrameTime_00 + 1; }
-    if (ED_TotalFrames >= 1) { sum = sum + ED_FrameTime_01 + 1; }
-    if (ED_TotalFrames >= 2) { sum = sum + ED_FrameTime_02 + 1; }
-    if (ED_TotalFrames >= 3) { sum = sum + ED_FrameTime_03 + 1; }
-    if (ED_TotalFrames >= 4) { sum = sum + ED_FrameTime_04 + 1; }
-    if (ED_TotalFrames >= 5) { sum = sum + ED_FrameTime_05 + 1; }
-    if (ED_TotalFrames >= 6) { sum = sum + ED_FrameTime_06 + 1; }
-    if (ED_TotalFrames >= 7) { sum = sum + ED_FrameTime_07 + 1; }
-    if (ED_TotalFrames >= 8) { sum = sum + ED_FrameTime_08 + 1; }
-    if (ED_TotalFrames >= 9) { sum = sum + ED_FrameTime_09 + 1; }
-    if (ED_TotalFrames >= 10) { sum = sum + ED_FrameTime_10 + 1; }
-    if (ED_TotalFrames >= 11) { sum = sum + ED_FrameTime_11 + 1; }
-    if (ED_TotalFrames >= 12) { sum = sum + ED_FrameTime_12 + 1; }
-    if (ED_TotalFrames >= 13) { sum = sum + ED_FrameTime_13 + 1; }
-    if (ED_TotalFrames >= 14) { sum = sum + ED_FrameTime_14 + 1; }
-    if (ED_TotalFrames >= 15) { sum = sum + ED_FrameTime_15 + 1; }
-    if (ED_TotalFrames >= 16) { sum = sum + ED_FrameTime_16 + 1; }
-    if (ED_TotalFrames >= 17) { sum = sum + ED_FrameTime_17 + 1; }
-    if (ED_TotalFrames >= 18) { sum = sum + ED_FrameTime_18 + 1; }
-    if (ED_TotalFrames >= 19) { sum = sum + ED_FrameTime_19 + 1; }
-    if (ED_TotalFrames >= 20) { sum = sum + ED_FrameTime_20 + 1; }
-    if (ED_TotalFrames >= 21) { sum = sum + ED_FrameTime_21 + 1; }
-    if (ED_TotalFrames >= 22) { sum = sum + ED_FrameTime_22 + 1; }
-    if (ED_TotalFrames >= 23) { sum = sum + ED_FrameTime_23 + 1; }
-    if (ED_TotalFrames >= 24) { sum = sum + ED_FrameTime_24 + 1; }
-    if (ED_TotalFrames >= 25) { sum = sum + ED_FrameTime_25 + 1; }
-    if (ED_TotalFrames >= 26) { sum = sum + ED_FrameTime_26 + 1; }
-    if (ED_TotalFrames >= 27) { sum = sum + ED_FrameTime_27 + 1; }
-    if (ED_TotalFrames >= 28) { sum = sum + ED_FrameTime_28 + 1; }
-    if (ED_TotalFrames >= 29) { sum = sum + ED_FrameTime_29 + 1; }
+    if (ED_TotalFrames >= 0) { sum = sum + ED_FrameTimes[0] + 1; }
+    if (ED_TotalFrames >= 1) { sum = sum + ED_FrameTimes[1] + 1; }
+    if (ED_TotalFrames >= 2) { sum = sum + ED_FrameTimes[2] + 1; }
+    if (ED_TotalFrames >= 3) { sum = sum + ED_FrameTimes[3] + 1; }
+    if (ED_TotalFrames >= 4) { sum = sum + ED_FrameTimes[4] + 1; }
+    if (ED_TotalFrames >= 5) { sum = sum + ED_FrameTimes[5] + 1; }
+    if (ED_TotalFrames >= 6) { sum = sum + ED_FrameTimes[6] + 1; }
+    if (ED_TotalFrames >= 7) { sum = sum + ED_FrameTimes[7] + 1; }
+    if (ED_TotalFrames >= 8) { sum = sum + ED_FrameTimes[8] + 1; }
+    if (ED_TotalFrames >= 9) { sum = sum + ED_FrameTimes[9] + 1; }
+    if (ED_TotalFrames >= 10) { sum = sum + ED_FrameTimes[10] + 1; }
+    if (ED_TotalFrames >= 11) { sum = sum + ED_FrameTimes[11] + 1; }
+    if (ED_TotalFrames >= 12) { sum = sum + ED_FrameTimes[12] + 1; }
+    if (ED_TotalFrames >= 13) { sum = sum + ED_FrameTimes[13] + 1; }
+    if (ED_TotalFrames >= 14) { sum = sum + ED_FrameTimes[14] + 1; }
+    if (ED_TotalFrames >= 15) { sum = sum + ED_FrameTimes[15] + 1; }
+    if (ED_TotalFrames >= 16) { sum = sum + ED_FrameTimes[16] + 1; }
+    if (ED_TotalFrames >= 17) { sum = sum + ED_FrameTimes[17] + 1; }
+    if (ED_TotalFrames >= 18) { sum = sum + ED_FrameTimes[18] + 1; }
+    if (ED_TotalFrames >= 19) { sum = sum + ED_FrameTimes[19] + 1; }
+    if (ED_TotalFrames >= 20) { sum = sum + ED_FrameTimes[20] + 1; }
+    if (ED_TotalFrames >= 21) { sum = sum + ED_FrameTimes[21] + 1; }
+    if (ED_TotalFrames >= 22) { sum = sum + ED_FrameTimes[22] + 1; }
+    if (ED_TotalFrames >= 23) { sum = sum + ED_FrameTimes[23] + 1; }
+    if (ED_TotalFrames >= 24) { sum = sum + ED_FrameTimes[24] + 1; }
+    if (ED_TotalFrames >= 25) { sum = sum + ED_FrameTimes[25] + 1; }
+    if (ED_TotalFrames >= 26) { sum = sum + ED_FrameTimes[26] + 1; }
+    if (ED_TotalFrames >= 27) { sum = sum + ED_FrameTimes[27] + 1; }
+    if (ED_TotalFrames >= 28) { sum = sum + ED_FrameTimes[28] + 1; }
+    if (ED_TotalFrames >= 29) { sum = sum + ED_FrameTimes[29] + 1; }
     textprintf_centre_ex(bufferx, font_debug, 84, 395, makecol(255, 255, 255), -1, "TOTAL: %i", sum);
 
-    if (ED_TotalFrames >= 0 && ED_FrameTime_00 != -1) {
+    if (ED_TotalFrames >= 0 && ED_FrameTimes[0] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 0 * 15, makecol(255, 255, 255), -1, "00. %i",
-                             ED_FrameTime_00 + 1);
+                             ED_FrameTimes[0] + 1);
     }
-    if (ED_TotalFrames >= 1 && ED_FrameTime_01 != -1) {
+    if (ED_TotalFrames >= 1 && ED_FrameTimes[1] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 1 * 15, makecol(255, 255, 255), -1, "01. %i",
-                             ED_FrameTime_01 + 1);
+                             ED_FrameTimes[1] + 1);
     }
-    if (ED_TotalFrames >= 2 && ED_FrameTime_02 != -1) {
+    if (ED_TotalFrames >= 2 && ED_FrameTimes[2] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 2 * 15, makecol(255, 255, 255), -1, "02. %i",
-                             ED_FrameTime_02 + 1);
+                             ED_FrameTimes[2] + 1);
     }
-    if (ED_TotalFrames >= 3 && ED_FrameTime_03 != -1) {
+    if (ED_TotalFrames >= 3 && ED_FrameTimes[3] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 3 * 15, makecol(255, 255, 255), -1, "03. %i",
-                             ED_FrameTime_03 + 1);
+                             ED_FrameTimes[3] + 1);
     }
-    if (ED_TotalFrames >= 4 && ED_FrameTime_04 != -1) {
+    if (ED_TotalFrames >= 4 && ED_FrameTimes[4] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 4 * 15, makecol(255, 255, 255), -1, "04. %i",
-                             ED_FrameTime_04 + 1);
+                             ED_FrameTimes[4] + 1);
     }
-    if (ED_TotalFrames >= 5 && ED_FrameTime_05 != -1) {
+    if (ED_TotalFrames >= 5 && ED_FrameTimes[5] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 5 * 15, makecol(255, 255, 255), -1, "05. %i",
-                             ED_FrameTime_05 + 1);
+                             ED_FrameTimes[5] + 1);
     }
-    if (ED_TotalFrames >= 6 && ED_FrameTime_06 != -1) {
+    if (ED_TotalFrames >= 6 && ED_FrameTimes[6] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 6 * 15, makecol(255, 255, 255), -1, "06. %i",
-                             ED_FrameTime_06 + 1);
+                             ED_FrameTimes[6] + 1);
     }
-    if (ED_TotalFrames >= 7 && ED_FrameTime_07 != -1) {
+    if (ED_TotalFrames >= 7 && ED_FrameTimes[7] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 7 * 15, makecol(255, 255, 255), -1, "07. %i",
-                             ED_FrameTime_07 + 1);
+                             ED_FrameTimes[7] + 1);
     }
-    if (ED_TotalFrames >= 8 && ED_FrameTime_08 != -1) {
+    if (ED_TotalFrames >= 8 && ED_FrameTimes[8] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 8 * 15, makecol(255, 255, 255), -1, "08. %i",
-                             ED_FrameTime_08 + 1);
+                             ED_FrameTimes[8] + 1);
     }
-    if (ED_TotalFrames >= 9 && ED_FrameTime_09 != -1) {
+    if (ED_TotalFrames >= 9 && ED_FrameTimes[9] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 0 * 55, 242 + 9 * 15, makecol(255, 255, 255), -1, "09. %i",
-                             ED_FrameTime_09 + 1);
+                             ED_FrameTimes[9] + 1);
     }
-    if (ED_TotalFrames >= 10 && ED_FrameTime_10 != -1) {
+    if (ED_TotalFrames >= 10 && ED_FrameTimes[10] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 0 * 15, makecol(255, 255, 255), -1, "10. %i",
-                             ED_FrameTime_10 + 1);
+                             ED_FrameTimes[10] + 1);
     }
-    if (ED_TotalFrames >= 11 && ED_FrameTime_11 != -1) {
+    if (ED_TotalFrames >= 11 && ED_FrameTimes[11] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 1 * 15, makecol(255, 255, 255), -1, "11. %i",
-                             ED_FrameTime_11 + 1);
+                             ED_FrameTimes[11] + 1);
     }
-    if (ED_TotalFrames >= 12 && ED_FrameTime_12 != -1) {
+    if (ED_TotalFrames >= 12 && ED_FrameTimes[12] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 2 * 15, makecol(255, 255, 255), -1, "12. %i",
-                             ED_FrameTime_12 + 1);
+                             ED_FrameTimes[12] + 1);
     }
-    if (ED_TotalFrames >= 13 && ED_FrameTime_13 != -1) {
+    if (ED_TotalFrames >= 13 && ED_FrameTimes[13] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 3 * 15, makecol(255, 255, 255), -1, "13. %i",
-                             ED_FrameTime_13 + 1);
+                             ED_FrameTimes[13] + 1);
     }
-    if (ED_TotalFrames >= 14 && ED_FrameTime_14 != -1) {
+    if (ED_TotalFrames >= 14 && ED_FrameTimes[14] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 4 * 15, makecol(255, 255, 255), -1, "14. %i",
-                             ED_FrameTime_14 + 1);
+                             ED_FrameTimes[14] + 1);
     }
-    if (ED_TotalFrames >= 15 && ED_FrameTime_15 != -1) {
+    if (ED_TotalFrames >= 15 && ED_FrameTimes[15] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 5 * 15, makecol(255, 255, 255), -1, "15. %i",
-                             ED_FrameTime_15 + 1);
+                             ED_FrameTimes[15] + 1);
     }
-    if (ED_TotalFrames >= 16 && ED_FrameTime_16 != -1) {
+    if (ED_TotalFrames >= 16 && ED_FrameTimes[16] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 6 * 15, makecol(255, 255, 255), -1, "16. %i",
-                             ED_FrameTime_16 + 1);
+                             ED_FrameTimes[16] + 1);
     }
-    if (ED_TotalFrames >= 17 && ED_FrameTime_17 != -1) {
+    if (ED_TotalFrames >= 17 && ED_FrameTimes[17] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 7 * 15, makecol(255, 255, 255), -1, "17. %i",
-                             ED_FrameTime_17 + 1);
+                             ED_FrameTimes[17] + 1);
     }
-    if (ED_TotalFrames >= 18 && ED_FrameTime_18 != -1) {
+    if (ED_TotalFrames >= 18 && ED_FrameTimes[18] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 8 * 15, makecol(255, 255, 255), -1, "18. %i",
-                             ED_FrameTime_18 + 1);
+                             ED_FrameTimes[18] + 1);
     }
-    if (ED_TotalFrames >= 19 && ED_FrameTime_19 != -1) {
+    if (ED_TotalFrames >= 19 && ED_FrameTimes[19] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 1 * 55, 242 + 9 * 15, makecol(255, 255, 255), -1, "19. %i",
-                             ED_FrameTime_19 + 1);
+                             ED_FrameTimes[19] + 1);
     }
-    if (ED_TotalFrames >= 20 && ED_FrameTime_20 != -1) {
+    if (ED_TotalFrames >= 20 && ED_FrameTimes[20] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 0 * 15, makecol(255, 255, 255), -1, "20. %i",
-                             ED_FrameTime_20 + 1);
+                             ED_FrameTimes[20] + 1);
     }
-    if (ED_TotalFrames >= 21 && ED_FrameTime_21 != -1) {
+    if (ED_TotalFrames >= 21 && ED_FrameTimes[21] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 1 * 15, makecol(255, 255, 255), -1, "21. %i",
-                             ED_FrameTime_21 + 1);
+                             ED_FrameTimes[21] + 1);
     }
-    if (ED_TotalFrames >= 22 && ED_FrameTime_22 != -1) {
+    if (ED_TotalFrames >= 22 && ED_FrameTimes[22] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 2 * 15, makecol(255, 255, 255), -1, "22. %i",
-                             ED_FrameTime_22 + 1);
+                             ED_FrameTimes[22] + 1);
     }
-    if (ED_TotalFrames >= 23 && ED_FrameTime_23 != -1) {
+    if (ED_TotalFrames >= 23 && ED_FrameTimes[23] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 3 * 15, makecol(255, 255, 255), -1, "23. %i",
-                             ED_FrameTime_23 + 1);
+                             ED_FrameTimes[23] + 1);
     }
-    if (ED_TotalFrames >= 24 && ED_FrameTime_24 != -1) {
+    if (ED_TotalFrames >= 24 && ED_FrameTimes[24] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 4 * 15, makecol(255, 255, 255), -1, "24. %i",
-                             ED_FrameTime_24 + 1);
+                             ED_FrameTimes[24] + 1);
     }
-    if (ED_TotalFrames >= 25 && ED_FrameTime_25 != -1) {
+    if (ED_TotalFrames >= 25 && ED_FrameTimes[25] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 5 * 15, makecol(255, 255, 255), -1, "25. %i",
-                             ED_FrameTime_25 + 1);
+                             ED_FrameTimes[25] + 1);
     }
-    if (ED_TotalFrames >= 26 && ED_FrameTime_26 != -1) {
+    if (ED_TotalFrames >= 26 && ED_FrameTimes[26] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 6 * 15, makecol(255, 255, 255), -1, "26. %i",
-                             ED_FrameTime_26 + 1);
+                             ED_FrameTimes[26] + 1);
     }
-    if (ED_TotalFrames >= 27 && ED_FrameTime_27 != -1) {
+    if (ED_TotalFrames >= 27 && ED_FrameTimes[27] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 7 * 15, makecol(255, 255, 255), -1, "27. %i",
-                             ED_FrameTime_27 + 1);
+                             ED_FrameTimes[27] + 1);
     }
-    if (ED_TotalFrames >= 28 && ED_FrameTime_28 != -1) {
+    if (ED_TotalFrames >= 28 && ED_FrameTimes[28] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 8 * 15, makecol(255, 255, 255), -1, "28. %i",
-                             ED_FrameTime_28 + 1);
+                             ED_FrameTimes[28] + 1);
     }
-    if (ED_TotalFrames >= 29 && ED_FrameTime_29 != -1) {
+    if (ED_TotalFrames >= 29 && ED_FrameTimes[29] != -1) {
         textprintf_centre_ex(bufferx, font_debug, 30 + 2 * 55, 242 + 9 * 15, makecol(255, 255, 255), -1, "29. %i",
-                             ED_FrameTime_29 + 1);
+                             ED_FrameTimes[29] + 1);
     }
 
     if (key_Mouse_L_status > 0 && ED_Mx1 > -1 && ED_My1 > -1) {

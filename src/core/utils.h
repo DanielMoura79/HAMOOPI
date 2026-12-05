@@ -121,18 +121,20 @@ static inline void ensure_hflip_cache(BITMAP *dest, BITMAP *src, BITMAP **cached
 }
 
 /**
- * Stretch a 128 portrait into a 256 cache when the source changes.
+ * Stretch src into a 256 cache. cached_key stores key, and key must be a
+ * pointer that changes when the pixels change. The flipped portrait is
+ * redrawn into one reused buffer, so that buffer cannot be the key.
  */
-static inline void ensure_scaled_portrait(BITMAP *dest256, BITMAP *src, BITMAP **cached_src) {
-    if (!dest256 || !src || !cached_src) {
+static inline void ensure_scaled_portrait(BITMAP *dest256, BITMAP *src, BITMAP *cache_key, BITMAP **cached_key) {
+    if (!dest256 || !src || !cache_key || !cached_key) {
         return;
     }
-    if (*cached_src == src) {
+    if (*cached_key == cache_key) {
         return;
     }
     clear_to_color(dest256, makecol(255, 0, 255));
     stretch_blit(src, dest256, 0, 0, src->w, src->h, 0, 0, 256, 256);
-    *cached_src = src;
+    *cached_key = cache_key;
 }
 
 /**
