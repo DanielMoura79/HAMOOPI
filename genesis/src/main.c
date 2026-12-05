@@ -68,6 +68,14 @@ static void round_flow(Fighter *p1, Fighter *p2) {
             wins_b++;
         }
     }
+    /* Time-over leaves both energies above 0, so that ending stays quiet. */
+    if (final_timer == 30 && round_is_ko(p1->energy, p2->energy)) {
+        SND_PCM4_startPlay(ko, sizeof(ko), SOUND_PCM_CH1, FALSE);
+    }
+    if (final_timer == 200 && p1->energy != p2->energy &&
+        (round_point_is_perfect(p1->energy) || round_point_is_perfect(p2->energy))) {
+        SND_PCM4_startPlay(perfect, sizeof(perfect), SOUND_PCM_CH1, FALSE);
+    }
     if (p1->energy == p2->energy && final_timer > 300) {
         final_timer = END_ROUND_WAIT;
     }

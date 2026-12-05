@@ -11,3 +11,5 @@ WAV round1 "../../data/sounds/round1.wav" PCM4
 WAV round2 "../../data/sounds/round2.wav" PCM4
 WAV round3 "../../data/sounds/round3.wav" PCM4
 WAV fight "../../data/sounds/fight.wav" PCM4
+WAV ko "../../data/sounds/ko.wav" PCM4
+WAV perfect "../../data/sounds/perfect.wav" PCM4

@@ -142,6 +142,8 @@ def pack():
         'WAV round2 "../../data/sounds/round2.wav" PCM4\n'
         'WAV round3 "../../data/sounds/round3.wav" PCM4\n'
         'WAV fight "../../data/sounds/fight.wav" PCM4\n'
+        'WAV ko "../../data/sounds/ko.wav" PCM4\n'
+        'WAV perfect "../../data/sounds/perfect.wav" PCM4\n'
     )
     print(f"stage: {CROP_W}x{CROP_H}, {min(len(counts), 16)} colors, from {len(counts)}")
 
