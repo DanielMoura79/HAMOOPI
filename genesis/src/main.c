@@ -10,9 +10,17 @@
 #define BAR_TILES (BAR_PX / 8)
 /* play.c stores 99*60+59. The draw subtracts one frame, and 60 snaps to 0. */
 #define CLOCK_START (99 * 60 + 59)
+/* SETUP.ini default is 3 rounds. EndRoundT waits 500 frames before the next one. */
+#define ROUND_TOTAL 3
+#define END_ROUND_WAIT 500
 
 static s16 round_time = CLOCK_START;
 static int time_up;
+static int round_now = 1;
+static int wins_a;
+static int wins_b;
+static int final_timer;
+static int match_over;
 
 /* A KO already on screen adds the frame back, so the later subtract leaves the clock still. */
 static void clock_tick(int ko_now) {
@@ -27,6 +35,63 @@ static void clock_tick(int ko_now) {
     if (round_time > 0) {
         round_time--;
     }
+}
+
+static void center_camera(Fighter *p1, Fighter *p2) {
+    fighter_set_camera((STAGE_W - SCREEN_W) / 2);
+    VDP_setHorizontalScroll(BG_B, (s16)(-((STAGE_W - SCREEN_W) / 2)));
+    fighter_place(p1);
+    fighter_place(p2);
+}
+
+/* The first end frame gives the round point. A draw skips ahead after 300 frames. */
+static void round_flow(Fighter *p1, Fighter *p2) {
+    int ended = hit_ko() || time_up;
+    if (match_over || !ended) {
+        return;
+    }
+    final_timer++;
+    if (final_timer == 1) {
+        int point = round_point_winner(p1->energy, p2->energy);
+        if (point == 1) {
+            wins_a++;
+        }
+        if (point == 2) {
+            wins_b++;
+        }
+    }
+    if (p1->energy == p2->energy && final_timer > 300) {
+        final_timer = END_ROUND_WAIT;
+    }
+    if (final_timer < END_ROUND_WAIT) {
+        return;
+    }
+    round_now++;
+    if (round_match_is_over(round_now, ROUND_TOTAL, wins_a, wins_b)) {
+        match_over = 1;
+        return;
+    }
+    final_timer = 0;
+    time_up = 0;
+    round_time = CLOCK_START;
+    hit_clear();
+    fighter_init(p1, p1->sprite, p1->ball, (STAGE_W / 2) - 80, 1, p1->channel);
+    fighter_init(p2, p2->sprite, p2->ball, (STAGE_W / 2) + 80, -1, p2->channel);
+    center_camera(p1, p2);
+    VDP_clearText(15, 4, 12);
+    VDP_clearText(15, 6, 12);
+    VDP_clearText(15, 8, 12);
+}
+
+static void draw_pips(int wins, u16 column) {
+    char line[4];
+    int slots = round_wins_needed(ROUND_TOTAL);
+    int i;
+    for (i = 0; i < slots; i++) {
+        line[i] = (char)(i < wins ? '*' : '-');
+    }
+    line[slots] = 0;
+    VDP_drawText(line, column, 1);
 }
 
 static void draw_clock(void) {
@@ -179,10 +244,7 @@ int main(bool hard) {
     b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
     fighter_init(&p1, s1, b1, (STAGE_W / 2) - 80, 1, SOUND_PCM_CH1);
     fighter_init(&p2, s2, b2, (STAGE_W / 2) + 80, -1, SOUND_PCM_CH2);
-    fighter_set_camera((STAGE_W - SCREEN_W) / 2);
-    VDP_setHorizontalScroll(BG_B, (s16)(-((STAGE_W - SCREEN_W) / 2)));
-    fighter_place(&p1);
-    fighter_place(&p2);
+    center_camera(&p1, &p2);
     SYS_enableInts();
 
     while (TRUE) {
@@ -217,7 +279,10 @@ int main(bool hard) {
                 fighter_place(&p2);
             }
         }
+        round_flow(&p1, &p2);
         draw_bar(&p1, 1, bar_base, bar_base + 1);
+        draw_pips(wins_a, 1);
+        draw_pips(wins_b, (u16)(40 - 1 - round_wins_needed(ROUND_TOTAL)));
         draw_bar(&p2, 24, bar_base, bar_base + 1);
         draw_clock();
         draw_energy("P1", p1.energy, 2);

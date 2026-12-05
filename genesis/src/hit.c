@@ -277,6 +277,12 @@ void hit_resolve(Fighter *p1, Fighter *p2) {
     }
 }
 
+void hit_clear(void) {
+    ko = 0;
+    winner = 0;
+    perfect = 0;
+}
+
 int hit_ko(void) {
     return ko;
 }
