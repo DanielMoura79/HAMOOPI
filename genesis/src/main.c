@@ -17,6 +17,7 @@
 #include "spark_pal.h"
 #include "splash_fight.h"
 #include "splash_round.h"
+#include "splash_win.h"
 #include "stage.h"
 #include "../../src/modules/round.h"
 
@@ -51,6 +52,7 @@ static u16 intro_frame;
 static Sprite *splash;
 static Sprite *round_mark;
 static u16 round_shown;
+static u16 result_shown;
 /* HitPauseKO is 500 ms. At 60 Hz that is 30 blanks before the KO pose. */
 #define KO_HOLD 30
 static u16 ko_hold;
@@ -197,19 +199,9 @@ static void round_flow(Fighter *p1, Fighter *p2) {
 static void draw_match(Fighter *p1, Fighter *p2) {
     u16 now = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
     int edge = now && !start_was;
-    int winner = round_match_winner(wins_a, wins_b);
     start_was = now;
     if (!match_over) {
         return;
-    }
-    if (winner == 1) {
-        VDP_drawText("P1 WINS", 16, 10);
-    }
-    if (winner == 2) {
-        VDP_drawText("P2 WINS", 16, 10);
-    }
-    if (winner == 0) {
-        VDP_drawText("DRAW", 18, 10);
     }
     if (!edge) {
         return;
@@ -235,7 +227,25 @@ static void show_round_mark(void) {
     }
     if (which != round_shown) {
         sprite_set_definition(round_mark, art[which - 1]);
+        SPR_setPosition(round_mark, 96, 44);
         round_shown = which;
+        result_shown = 0;
+    }
+    SPR_setVisibility(round_mark, VISIBLE);
+}
+
+/* Desktop draws the 300x100 result at (170, 190). The same sprite as ROUND holds it. */
+static void show_result(int winner) {
+    static const SpriteDefinition *art[3] = {
+        &splash_p1win, &splash_p2win, &splash_draw
+    };
+    u16 which = winner == 0 ? 3 : (u16)winner;
+
+    if (result_shown != which) {
+        sprite_set_definition(round_mark, art[which - 1]);
+        SPR_setPosition(round_mark, 80, 100);
+        result_shown = which;
+        round_shown = 0;
     }
     SPR_setVisibility(round_mark, VISIBLE);
 }
@@ -729,6 +739,9 @@ int main(bool hard) {
         draw_bar(&p2, 22, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 1);
         draw_clock();
         draw_announce();
+        if (match_over) {
+            show_result(round_match_winner(wins_a, wins_b));
+        }
         draw_special(&p1, 2, (u16)(bar_base + 2), 1, special_a);
         draw_special(&p2, 31, (u16)(bar_base + 2), 0, special_b);
         if (hit_ko() && hit_winner() == 1) {
