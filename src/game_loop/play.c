@@ -32,25 +32,33 @@ static int stored_frame_time(int player, int anim) {
         return 6;
     }
     if (player == 1) {
-        static int *const t[30] = {
-            &P1_FrameTime_00, &P1_FrameTime_01, &P1_FrameTime_02, &P1_FrameTime_03, &P1_FrameTime_04,
-            &P1_FrameTime_05, &P1_FrameTime_06, &P1_FrameTime_07, &P1_FrameTime_08, &P1_FrameTime_09,
-            &P1_FrameTime_10, &P1_FrameTime_11, &P1_FrameTime_12, &P1_FrameTime_13, &P1_FrameTime_14,
-            &P1_FrameTime_15, &P1_FrameTime_16, &P1_FrameTime_17, &P1_FrameTime_18, &P1_FrameTime_19,
-            &P1_FrameTime_20, &P1_FrameTime_21, &P1_FrameTime_22, &P1_FrameTime_23, &P1_FrameTime_24,
-            &P1_FrameTime_25, &P1_FrameTime_26, &P1_FrameTime_27, &P1_FrameTime_28, &P1_FrameTime_29
-        };
-        return t[anim][0] + 1;
+        return P1_FrameTimes[anim] + 1;
     }
-    static int *const t2[30] = {
-        &P2_FrameTime_00, &P2_FrameTime_01, &P2_FrameTime_02, &P2_FrameTime_03, &P2_FrameTime_04,
-        &P2_FrameTime_05, &P2_FrameTime_06, &P2_FrameTime_07, &P2_FrameTime_08, &P2_FrameTime_09,
-        &P2_FrameTime_10, &P2_FrameTime_11, &P2_FrameTime_12, &P2_FrameTime_13, &P2_FrameTime_14,
-        &P2_FrameTime_15, &P2_FrameTime_16, &P2_FrameTime_17, &P2_FrameTime_18, &P2_FrameTime_19,
-        &P2_FrameTime_20, &P2_FrameTime_21, &P2_FrameTime_22, &P2_FrameTime_23, &P2_FrameTime_24,
-        &P2_FrameTime_25, &P2_FrameTime_26, &P2_FrameTime_27, &P2_FrameTime_28, &P2_FrameTime_29
-    };
-    return t2[anim][0] + 1;
+    return P2_FrameTimes[anim] + 1;
+}
+
+static void advance_anim_frames(int player, int *atuador, int *hit_change) {
+    int *times = (player == 1) ? P1_FrameTimes : P2_FrameTimes;
+    int *current = (player == 1) ? &P1_FrameTime : &P2_FrameTime;
+    int anim;
+    for (anim = 0; anim <= 28; anim++) {
+        if (P[player].IndexAnim == anim) {
+            if (frame_count > P[player].StartFrame + times[anim]) {
+                *atuador = 1;
+                P[player].IndexAnim++;
+                *current = times[anim + 1];
+                P[player].StartFrame = frame_count;
+                if (player == 1) {
+                    Draw_CHBoxes_P1();
+                } else {
+                    Draw_CHBoxes_P2();
+                }
+                if (strcmp(P[player].HitStack, "Multi") == 0) {
+                    *hit_change = 1;
+                }
+            }
+        }
+    }
 }
 
 static void fill_move_frame_data(int player, int *startup, int *active, int *recovery, int *active_in, int *active_out) {
@@ -1950,296 +1958,7 @@ void GameLoop_GamePlayMode() {
     /* <P1> anim */
     if (P1HitPause == 0 && P2HitPause == 0) {
         int HitStackChange = 0;
-        if (P[1].IndexAnim == 0) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_00) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_01;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 1) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_01) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_02;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 2) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_02) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_03;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 3) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_03) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_04;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 4) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_04) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_05;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 5) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_05) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_06;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 6) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_06) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_07;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 7) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_07) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_08;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 8) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_08) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_09;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 9) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_09) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_10;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 10) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_10) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_11;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 11) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_11) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_12;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 12) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_12) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_13;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 13) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_13) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_14;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 14) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_14) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_15;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 15) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_15) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_16;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 16) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_16) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_17;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 17) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_17) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_18;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 18) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_18) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_19;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 19) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_19) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_20;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 20) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_20) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_21;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 21) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_21) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_22;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 22) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_22) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_23;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 23) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_23) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_24;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 24) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_24) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_25;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 25) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_25) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_26;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 26) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_26) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_27;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 27) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_27) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_28;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[1].IndexAnim == 28) {
-            if (frame_count > P[1].StartFrame + P1_FrameTime_28) {
-                Atuador1 = 1;
-                P[1].IndexAnim++;
-                P1_FrameTime = P1_FrameTime_29;
-                P[1].StartFrame = frame_count;
-                Draw_CHBoxes_P1();
-                if (strcmp(P[1].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
+        advance_anim_frames(1, &Atuador1, &HitStackChange);
         if (HitStackChange == 1) {
             if (P[1].State != 301 && P[1].State != 321 && P[1].State != 304 && P[1].State != 324) {
                 AHitP1 = 1;
@@ -2282,7 +2001,7 @@ void GameLoop_GamePlayMode() {
     ) //EXCESSOES DE NON LOOPS
     {
         P[1].IndexAnim = 0;
-        P1_FrameTime = P1_FrameTime_00;
+        P1_FrameTime = P1_FrameTimes[0];
         P[1].StartFrame = frame_count;
         Draw_CHBoxes_P1();
     } //-loop
@@ -2676,296 +2395,7 @@ void GameLoop_GamePlayMode() {
     /* <P2> anim */
     if (P2HitPause == 0 && P1HitPause == 0) {
         int HitStackChange = 0;
-        if (P[2].IndexAnim == 0) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_00) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_01;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 1) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_01) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_02;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 2) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_02) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_03;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 3) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_03) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_04;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 4) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_04) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_05;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 5) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_05) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_06;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 6) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_06) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_07;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 7) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_07) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_08;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 8) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_08) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_09;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 9) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_09) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_10;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 10) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_10) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_11;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 11) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_11) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_12;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 12) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_12) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_13;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 13) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_13) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_14;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 14) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_14) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_15;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 15) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_15) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_16;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 16) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_16) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_17;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 17) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_17) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_18;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 18) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_18) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_19;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 19) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_19) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_20;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 20) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_20) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_21;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 21) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_21) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_22;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 22) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_22) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_23;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 23) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_23) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_24;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 24) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_24) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_25;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 25) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_25) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_26;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 26) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_26) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_27;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 27) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_27) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_28;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
-        if (P[2].IndexAnim == 28) {
-            if (frame_count > P[2].StartFrame + P2_FrameTime_28) {
-                Atuador2 = 1;
-                P[2].IndexAnim++;
-                P2_FrameTime = P2_FrameTime_29;
-                P[2].StartFrame = frame_count;
-                Draw_CHBoxes_P2();
-                if (strcmp(P[2].HitStack, "Multi") == 0) { HitStackChange = 1; }
-            }
-        }
+        advance_anim_frames(2, &Atuador2, &HitStackChange);
         if (HitStackChange == 1) {
             if (P[2].State != 301 && P[2].State != 321 && P[2].State != 304 && P[2].State != 324) {
                 AHitP2 = 1;
@@ -3007,7 +2437,7 @@ void GameLoop_GamePlayMode() {
     ) //EXCESSOES DE NON LOOPS
     {
         P[2].IndexAnim = 0;
-        P2_FrameTime = P2_FrameTime_00;
+        P2_FrameTime = P2_FrameTimes[0];
         P[2].StartFrame = frame_count;
         Draw_CHBoxes_P2();
     } //-loop
@@ -4006,72 +3436,72 @@ void GameLoop_GamePlayMode() {
         if (Fireball[ind].Ativa == 2) {
             //animacao da fireball /no momento limitada a 10frames! Preciso otimizar o codigo.
             if (Fireball[ind].IndexAnim == 0) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_00) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[0]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_01;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[1];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 1) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_01) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[1]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_02;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[2];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 2) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_02) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[2]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_03;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[3];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 3) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_03) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[3]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_04;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[4];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 4) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_04) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[4]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_05;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[5];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 5) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_05) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[5]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_05;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[5];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 6) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_06) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[6]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_06;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[6];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 7) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_07) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[7]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_07;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[7];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 8) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_08) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[8]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_08;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[8];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
             if (Fireball[ind].IndexAnim == 9) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTime_09) {
+                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[9]) {
                     Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTime_10;
+                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[10];
                     Fireball[ind].StartFrame = frame_count;
                 }
             }
@@ -4079,7 +3509,7 @@ void GameLoop_GamePlayMode() {
             if (Fireball[ind].IndexAnim > Fireball[ind].TotalFrames) {
                 if (Fireball[ind].State == 701) {
                     Fireball[ind].IndexAnim = 0;
-                    P1_Fireball_FrameTime = P1_FrameTime_00;
+                    P1_Fireball_FrameTime = P1_FrameTimes[0];
                     Fireball[ind].StartFrame = frame_count;
                 }
                 if (Fireball[ind].State == 702) { Fireball[ind].Ativa = 0; }

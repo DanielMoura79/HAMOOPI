@@ -185,36 +185,16 @@ extern int ED_HurtBox09x1, ED_HurtBox09y1, ED_HurtBox09x2, ED_HurtBox09y2;
 extern int ED_HitBox_tot, ED_HurtBox_tot;
 
 // Frame time variables for animation
-extern int P1_FrameTime_00, P1_FrameTime_01, P1_FrameTime_02, P1_FrameTime_03, P1_FrameTime_04, P1_FrameTime_05;
-extern int P1_FrameTime_06, P1_FrameTime_07, P1_FrameTime_08, P1_FrameTime_09, P1_FrameTime_10;
-extern int P1_FrameTime_11, P1_FrameTime_12, P1_FrameTime_13, P1_FrameTime_14, P1_FrameTime_15;
-extern int P1_FrameTime_16, P1_FrameTime_17, P1_FrameTime_18, P1_FrameTime_19, P1_FrameTime_20;
-extern int P1_FrameTime_21, P1_FrameTime_22, P1_FrameTime_23, P1_FrameTime_24, P1_FrameTime_25;
-extern int P1_FrameTime_26, P1_FrameTime_27, P1_FrameTime_28, P1_FrameTime_29, P1_FrameTime;
-
-extern int P2_FrameTime_00, P2_FrameTime_01, P2_FrameTime_02, P2_FrameTime_03, P2_FrameTime_04, P2_FrameTime_05;
-extern int P2_FrameTime_06, P2_FrameTime_07, P2_FrameTime_08, P2_FrameTime_09, P2_FrameTime_10;
-extern int P2_FrameTime_11, P2_FrameTime_12, P2_FrameTime_13, P2_FrameTime_14, P2_FrameTime_15;
-extern int P2_FrameTime_16, P2_FrameTime_17, P2_FrameTime_18, P2_FrameTime_19, P2_FrameTime_20;
-extern int P2_FrameTime_21, P2_FrameTime_22, P2_FrameTime_23, P2_FrameTime_24, P2_FrameTime_25;
-extern int P2_FrameTime_26, P2_FrameTime_27, P2_FrameTime_28, P2_FrameTime_29, P2_FrameTime;
-
-extern int ED_FrameTime_00, ED_FrameTime_01, ED_FrameTime_02, ED_FrameTime_03, ED_FrameTime_04, ED_FrameTime_05;
-extern int ED_FrameTime_06, ED_FrameTime_07, ED_FrameTime_08, ED_FrameTime_09, ED_FrameTime_10;
-extern int ED_FrameTime_11, ED_FrameTime_12, ED_FrameTime_13, ED_FrameTime_14, ED_FrameTime_15;
-extern int ED_FrameTime_16, ED_FrameTime_17, ED_FrameTime_18, ED_FrameTime_19, ED_FrameTime_20;
-extern int ED_FrameTime_21, ED_FrameTime_22, ED_FrameTime_23, ED_FrameTime_24, ED_FrameTime_25;
-extern int ED_FrameTime_26, ED_FrameTime_27, ED_FrameTime_28, ED_FrameTime_29, ED_FrameTime;
-
-extern int P1_Fireball_FrameTime_00, P1_Fireball_FrameTime_01, P1_Fireball_FrameTime_02;
-extern int P1_Fireball_FrameTime_03, P1_Fireball_FrameTime_04, P1_Fireball_FrameTime_05;
-extern int P1_Fireball_FrameTime_06, P1_Fireball_FrameTime_07, P1_Fireball_FrameTime_08;
-extern int P1_Fireball_FrameTime_09, P1_Fireball_FrameTime_10, P1_Fireball_FrameTime;
-
-extern int P2_Fireball_FrameTime_00, P2_Fireball_FrameTime_01, P2_Fireball_FrameTime_02;
-extern int P2_Fireball_FrameTime_03, P2_Fireball_FrameTime_04, P2_Fireball_FrameTime_05;
-extern int P2_Fireball_FrameTime_06, P2_Fireball_FrameTime_07, P2_Fireball_FrameTime_08;
-extern int P2_Fireball_FrameTime_09, P2_Fireball_FrameTime_10, P2_Fireball_FrameTime;
+extern int P1_FrameTimes[30];
+extern int P1_FrameTime;
+extern int P2_FrameTimes[30];
+extern int P2_FrameTime;
+extern int ED_FrameTimes[30];
+extern int ED_FrameTime;
+extern int P1_Fireball_FrameTimes[11];
+extern int P1_Fireball_FrameTime;
+extern int P2_Fireball_FrameTimes[11];
+extern int P2_Fireball_FrameTime;
 
 // game_play
 extern int FadeIN, FadeOUT, FadeCtr, sair, IntroTimer, DonationScreen, ApresentacaoMode, IntroMode, SelectCharMode,

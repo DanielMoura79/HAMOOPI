@@ -335,6 +335,20 @@ void LOAD_PLAYERS() {
 // STATES sao funcoes muito importantes para o jogo, PLAYER_STATE() ---------------------------------------------------------------------------[**12]
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+static void load_frame_times(int *slots, int *current, int total, const char *section, const char *prefix) {
+    char frame_key[32];
+    int frame;
+    int last = total;
+    if (last > 29) {
+        last = 29;
+    }
+    for (frame = 0; frame <= last; frame++) {
+        sprintf(frame_key, "%sFrameTime_%02d", prefix, frame);
+        slots[frame] = get_config_int(section, frame_key, 6) - 1;
+    }
+    *current = slots[0];
+}
+
 void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
     //for(int ind=1;ind<=2;ind++){
 
@@ -401,278 +415,21 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
     if (P[ind].Special > 1000) { P[ind].Special = 1000; }
     if (P[ind].Special < 0) { P[ind].Special = 0; }
 
-    if (ind == 1) {
-        if (P[1].TotalFrames >= 0) { P1_FrameTime_00 = get_config_int(P[1].State_s, "FrameTime_00", 6) - 1; }
-        if (P[1].TotalFrames >= 1) { P1_FrameTime_01 = get_config_int(P[1].State_s, "FrameTime_01", 6) - 1; }
-        if (P[1].TotalFrames >= 2) { P1_FrameTime_02 = get_config_int(P[1].State_s, "FrameTime_02", 6) - 1; }
-        if (P[1].TotalFrames >= 3) { P1_FrameTime_03 = get_config_int(P[1].State_s, "FrameTime_03", 6) - 1; }
-        if (P[1].TotalFrames >= 4) { P1_FrameTime_04 = get_config_int(P[1].State_s, "FrameTime_04", 6) - 1; }
-        if (P[1].TotalFrames >= 5) { P1_FrameTime_05 = get_config_int(P[1].State_s, "FrameTime_05", 6) - 1; }
-        if (P[1].TotalFrames >= 6) { P1_FrameTime_06 = get_config_int(P[1].State_s, "FrameTime_06", 6) - 1; }
-        if (P[1].TotalFrames >= 7) { P1_FrameTime_07 = get_config_int(P[1].State_s, "FrameTime_07", 6) - 1; }
-        if (P[1].TotalFrames >= 8) { P1_FrameTime_08 = get_config_int(P[1].State_s, "FrameTime_08", 6) - 1; }
-        if (P[1].TotalFrames >= 9) { P1_FrameTime_09 = get_config_int(P[1].State_s, "FrameTime_09", 6) - 1; }
-        if (P[1].TotalFrames >= 10) { P1_FrameTime_10 = get_config_int(P[1].State_s, "FrameTime_10", 6) - 1; }
-        if (P[1].TotalFrames >= 11) { P1_FrameTime_11 = get_config_int(P[1].State_s, "FrameTime_11", 6) - 1; }
-        if (P[1].TotalFrames >= 12) { P1_FrameTime_12 = get_config_int(P[1].State_s, "FrameTime_12", 6) - 1; }
-        if (P[1].TotalFrames >= 13) { P1_FrameTime_13 = get_config_int(P[1].State_s, "FrameTime_13", 6) - 1; }
-        if (P[1].TotalFrames >= 14) { P1_FrameTime_14 = get_config_int(P[1].State_s, "FrameTime_14", 6) - 1; }
-        if (P[1].TotalFrames >= 15) { P1_FrameTime_15 = get_config_int(P[1].State_s, "FrameTime_15", 6) - 1; }
-        if (P[1].TotalFrames >= 16) { P1_FrameTime_16 = get_config_int(P[1].State_s, "FrameTime_16", 6) - 1; }
-        if (P[1].TotalFrames >= 17) { P1_FrameTime_17 = get_config_int(P[1].State_s, "FrameTime_17", 6) - 1; }
-        if (P[1].TotalFrames >= 18) { P1_FrameTime_18 = get_config_int(P[1].State_s, "FrameTime_18", 6) - 1; }
-        if (P[1].TotalFrames >= 19) { P1_FrameTime_19 = get_config_int(P[1].State_s, "FrameTime_19", 6) - 1; }
-        if (P[1].TotalFrames >= 20) { P1_FrameTime_20 = get_config_int(P[1].State_s, "FrameTime_20", 6) - 1; }
-        if (P[1].TotalFrames >= 21) { P1_FrameTime_21 = get_config_int(P[1].State_s, "FrameTime_21", 6) - 1; }
-        if (P[1].TotalFrames >= 22) { P1_FrameTime_22 = get_config_int(P[1].State_s, "FrameTime_22", 6) - 1; }
-        if (P[1].TotalFrames >= 23) { P1_FrameTime_23 = get_config_int(P[1].State_s, "FrameTime_23", 6) - 1; }
-        if (P[1].TotalFrames >= 24) { P1_FrameTime_24 = get_config_int(P[1].State_s, "FrameTime_24", 6) - 1; }
-        if (P[1].TotalFrames >= 25) { P1_FrameTime_25 = get_config_int(P[1].State_s, "FrameTime_25", 6) - 1; }
-        if (P[1].TotalFrames >= 26) { P1_FrameTime_26 = get_config_int(P[1].State_s, "FrameTime_26", 6) - 1; }
-        if (P[1].TotalFrames >= 27) { P1_FrameTime_27 = get_config_int(P[1].State_s, "FrameTime_27", 6) - 1; }
-        if (P[1].TotalFrames >= 28) { P1_FrameTime_28 = get_config_int(P[1].State_s, "FrameTime_28", 6) - 1; }
-        if (P[1].TotalFrames >= 29) { P1_FrameTime_29 = get_config_int(P[1].State_s, "FrameTime_29", 6) - 1; }
-        P1_FrameTime = P1_FrameTime_00;
-    }
-
-    if (ind == 2) {
-        if (P[2].TotalFrames >= 0) { P2_FrameTime_00 = get_config_int(P[2].State_s, "FrameTime_00", 6) - 1; }
-        if (P[2].TotalFrames >= 1) { P2_FrameTime_01 = get_config_int(P[2].State_s, "FrameTime_01", 6) - 1; }
-        if (P[2].TotalFrames >= 2) { P2_FrameTime_02 = get_config_int(P[2].State_s, "FrameTime_02", 6) - 1; }
-        if (P[2].TotalFrames >= 3) { P2_FrameTime_03 = get_config_int(P[2].State_s, "FrameTime_03", 6) - 1; }
-        if (P[2].TotalFrames >= 4) { P2_FrameTime_04 = get_config_int(P[2].State_s, "FrameTime_04", 6) - 1; }
-        if (P[2].TotalFrames >= 5) { P2_FrameTime_05 = get_config_int(P[2].State_s, "FrameTime_05", 6) - 1; }
-        if (P[2].TotalFrames >= 6) { P2_FrameTime_06 = get_config_int(P[2].State_s, "FrameTime_06", 6) - 1; }
-        if (P[2].TotalFrames >= 7) { P2_FrameTime_07 = get_config_int(P[2].State_s, "FrameTime_07", 6) - 1; }
-        if (P[2].TotalFrames >= 8) { P2_FrameTime_08 = get_config_int(P[2].State_s, "FrameTime_08", 6) - 1; }
-        if (P[2].TotalFrames >= 9) { P2_FrameTime_09 = get_config_int(P[2].State_s, "FrameTime_09", 6) - 1; }
-        if (P[2].TotalFrames >= 10) { P2_FrameTime_10 = get_config_int(P[2].State_s, "FrameTime_10", 6) - 1; }
-        if (P[2].TotalFrames >= 11) { P2_FrameTime_11 = get_config_int(P[2].State_s, "FrameTime_11", 6) - 1; }
-        if (P[2].TotalFrames >= 12) { P2_FrameTime_12 = get_config_int(P[2].State_s, "FrameTime_12", 6) - 1; }
-        if (P[2].TotalFrames >= 13) { P2_FrameTime_13 = get_config_int(P[2].State_s, "FrameTime_13", 6) - 1; }
-        if (P[2].TotalFrames >= 14) { P2_FrameTime_14 = get_config_int(P[2].State_s, "FrameTime_14", 6) - 1; }
-        if (P[2].TotalFrames >= 15) { P2_FrameTime_15 = get_config_int(P[2].State_s, "FrameTime_15", 6) - 1; }
-        if (P[2].TotalFrames >= 16) { P2_FrameTime_16 = get_config_int(P[2].State_s, "FrameTime_16", 6) - 1; }
-        if (P[2].TotalFrames >= 17) { P2_FrameTime_17 = get_config_int(P[2].State_s, "FrameTime_17", 6) - 1; }
-        if (P[2].TotalFrames >= 18) { P2_FrameTime_18 = get_config_int(P[2].State_s, "FrameTime_18", 6) - 1; }
-        if (P[2].TotalFrames >= 19) { P2_FrameTime_19 = get_config_int(P[2].State_s, "FrameTime_19", 6) - 1; }
-        if (P[2].TotalFrames >= 20) { P2_FrameTime_20 = get_config_int(P[2].State_s, "FrameTime_20", 6) - 1; }
-        if (P[2].TotalFrames >= 21) { P2_FrameTime_21 = get_config_int(P[2].State_s, "FrameTime_21", 6) - 1; }
-        if (P[2].TotalFrames >= 22) { P2_FrameTime_22 = get_config_int(P[2].State_s, "FrameTime_22", 6) - 1; }
-        if (P[2].TotalFrames >= 23) { P2_FrameTime_23 = get_config_int(P[2].State_s, "FrameTime_23", 6) - 1; }
-        if (P[2].TotalFrames >= 24) { P2_FrameTime_24 = get_config_int(P[2].State_s, "FrameTime_24", 6) - 1; }
-        if (P[2].TotalFrames >= 25) { P2_FrameTime_25 = get_config_int(P[2].State_s, "FrameTime_25", 6) - 1; }
-        if (P[2].TotalFrames >= 26) { P2_FrameTime_26 = get_config_int(P[2].State_s, "FrameTime_26", 6) - 1; }
-        if (P[2].TotalFrames >= 27) { P2_FrameTime_27 = get_config_int(P[2].State_s, "FrameTime_27", 6) - 1; }
-        if (P[2].TotalFrames >= 28) { P2_FrameTime_28 = get_config_int(P[2].State_s, "FrameTime_28", 6) - 1; }
-        if (P[2].TotalFrames >= 29) { P2_FrameTime_29 = get_config_int(P[2].State_s, "FrameTime_29", 6) - 1; }
-        P2_FrameTime = P2_FrameTime_00;
-    }
-
-    if (ind == 1) {
-        if (ForcaDoGolpeP1 == 1) {
-            if (P[1].TotalFrames >= 0) { P1_FrameTime_00 = get_config_int(P[1].State_s, "V1_FrameTime_00", 6) - 1; }
-            if (P[1].TotalFrames >= 1) { P1_FrameTime_01 = get_config_int(P[1].State_s, "V1_FrameTime_01", 6) - 1; }
-            if (P[1].TotalFrames >= 2) { P1_FrameTime_02 = get_config_int(P[1].State_s, "V1_FrameTime_02", 6) - 1; }
-            if (P[1].TotalFrames >= 3) { P1_FrameTime_03 = get_config_int(P[1].State_s, "V1_FrameTime_03", 6) - 1; }
-            if (P[1].TotalFrames >= 4) { P1_FrameTime_04 = get_config_int(P[1].State_s, "V1_FrameTime_04", 6) - 1; }
-            if (P[1].TotalFrames >= 5) { P1_FrameTime_05 = get_config_int(P[1].State_s, "V1_FrameTime_05", 6) - 1; }
-            if (P[1].TotalFrames >= 6) { P1_FrameTime_06 = get_config_int(P[1].State_s, "V1_FrameTime_06", 6) - 1; }
-            if (P[1].TotalFrames >= 7) { P1_FrameTime_07 = get_config_int(P[1].State_s, "V1_FrameTime_07", 6) - 1; }
-            if (P[1].TotalFrames >= 8) { P1_FrameTime_08 = get_config_int(P[1].State_s, "V1_FrameTime_08", 6) - 1; }
-            if (P[1].TotalFrames >= 9) { P1_FrameTime_09 = get_config_int(P[1].State_s, "V1_FrameTime_09", 6) - 1; }
-            if (P[1].TotalFrames >= 10) { P1_FrameTime_10 = get_config_int(P[1].State_s, "V1_FrameTime_10", 6) - 1; }
-            if (P[1].TotalFrames >= 11) { P1_FrameTime_11 = get_config_int(P[1].State_s, "V1_FrameTime_11", 6) - 1; }
-            if (P[1].TotalFrames >= 12) { P1_FrameTime_12 = get_config_int(P[1].State_s, "V1_FrameTime_12", 6) - 1; }
-            if (P[1].TotalFrames >= 13) { P1_FrameTime_13 = get_config_int(P[1].State_s, "V1_FrameTime_13", 6) - 1; }
-            if (P[1].TotalFrames >= 14) { P1_FrameTime_14 = get_config_int(P[1].State_s, "V1_FrameTime_14", 6) - 1; }
-            if (P[1].TotalFrames >= 15) { P1_FrameTime_15 = get_config_int(P[1].State_s, "V1_FrameTime_15", 6) - 1; }
-            if (P[1].TotalFrames >= 16) { P1_FrameTime_16 = get_config_int(P[1].State_s, "V1_FrameTime_16", 6) - 1; }
-            if (P[1].TotalFrames >= 17) { P1_FrameTime_17 = get_config_int(P[1].State_s, "V1_FrameTime_17", 6) - 1; }
-            if (P[1].TotalFrames >= 18) { P1_FrameTime_18 = get_config_int(P[1].State_s, "V1_FrameTime_18", 6) - 1; }
-            if (P[1].TotalFrames >= 19) { P1_FrameTime_19 = get_config_int(P[1].State_s, "V1_FrameTime_19", 6) - 1; }
-            if (P[1].TotalFrames >= 20) { P1_FrameTime_20 = get_config_int(P[1].State_s, "V1_FrameTime_20", 6) - 1; }
-            if (P[1].TotalFrames >= 21) { P1_FrameTime_21 = get_config_int(P[1].State_s, "V1_FrameTime_21", 6) - 1; }
-            if (P[1].TotalFrames >= 22) { P1_FrameTime_22 = get_config_int(P[1].State_s, "V1_FrameTime_22", 6) - 1; }
-            if (P[1].TotalFrames >= 23) { P1_FrameTime_23 = get_config_int(P[1].State_s, "V1_FrameTime_23", 6) - 1; }
-            if (P[1].TotalFrames >= 24) { P1_FrameTime_24 = get_config_int(P[1].State_s, "V1_FrameTime_24", 6) - 1; }
-            if (P[1].TotalFrames >= 25) { P1_FrameTime_25 = get_config_int(P[1].State_s, "V1_FrameTime_25", 6) - 1; }
-            if (P[1].TotalFrames >= 26) { P1_FrameTime_26 = get_config_int(P[1].State_s, "V1_FrameTime_26", 6) - 1; }
-            if (P[1].TotalFrames >= 27) { P1_FrameTime_27 = get_config_int(P[1].State_s, "V1_FrameTime_27", 6) - 1; }
-            if (P[1].TotalFrames >= 28) { P1_FrameTime_28 = get_config_int(P[1].State_s, "V1_FrameTime_28", 6) - 1; }
-            if (P[1].TotalFrames >= 29) { P1_FrameTime_29 = get_config_int(P[1].State_s, "V1_FrameTime_29", 6) - 1; }
-            P1_FrameTime = P1_FrameTime_00;
+    if (ind == 1 || ind == 2) {
+        int *slots = (ind == 1) ? P1_FrameTimes : P2_FrameTimes;
+        int *current = (ind == 1) ? &P1_FrameTime : &P2_FrameTime;
+        const int forca = (ind == 1) ? ForcaDoGolpeP1 : ForcaDoGolpeP2;
+        load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "");
+        if (forca == 1) {
+            load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "V1_");
         }
-        if (ForcaDoGolpeP1 == 2) {
-            if (P[1].TotalFrames >= 0) { P1_FrameTime_00 = get_config_int(P[1].State_s, "V2_FrameTime_00", 6) - 1; }
-            if (P[1].TotalFrames >= 1) { P1_FrameTime_01 = get_config_int(P[1].State_s, "V2_FrameTime_01", 6) - 1; }
-            if (P[1].TotalFrames >= 2) { P1_FrameTime_02 = get_config_int(P[1].State_s, "V2_FrameTime_02", 6) - 1; }
-            if (P[1].TotalFrames >= 3) { P1_FrameTime_03 = get_config_int(P[1].State_s, "V2_FrameTime_03", 6) - 1; }
-            if (P[1].TotalFrames >= 4) { P1_FrameTime_04 = get_config_int(P[1].State_s, "V2_FrameTime_04", 6) - 1; }
-            if (P[1].TotalFrames >= 5) { P1_FrameTime_05 = get_config_int(P[1].State_s, "V2_FrameTime_05", 6) - 1; }
-            if (P[1].TotalFrames >= 6) { P1_FrameTime_06 = get_config_int(P[1].State_s, "V2_FrameTime_06", 6) - 1; }
-            if (P[1].TotalFrames >= 7) { P1_FrameTime_07 = get_config_int(P[1].State_s, "V2_FrameTime_07", 6) - 1; }
-            if (P[1].TotalFrames >= 8) { P1_FrameTime_08 = get_config_int(P[1].State_s, "V2_FrameTime_08", 6) - 1; }
-            if (P[1].TotalFrames >= 9) { P1_FrameTime_09 = get_config_int(P[1].State_s, "V2_FrameTime_09", 6) - 1; }
-            if (P[1].TotalFrames >= 10) { P1_FrameTime_10 = get_config_int(P[1].State_s, "V2_FrameTime_10", 6) - 1; }
-            if (P[1].TotalFrames >= 11) { P1_FrameTime_11 = get_config_int(P[1].State_s, "V2_FrameTime_11", 6) - 1; }
-            if (P[1].TotalFrames >= 12) { P1_FrameTime_12 = get_config_int(P[1].State_s, "V2_FrameTime_12", 6) - 1; }
-            if (P[1].TotalFrames >= 13) { P1_FrameTime_13 = get_config_int(P[1].State_s, "V2_FrameTime_13", 6) - 1; }
-            if (P[1].TotalFrames >= 14) { P1_FrameTime_14 = get_config_int(P[1].State_s, "V2_FrameTime_14", 6) - 1; }
-            if (P[1].TotalFrames >= 15) { P1_FrameTime_15 = get_config_int(P[1].State_s, "V2_FrameTime_15", 6) - 1; }
-            if (P[1].TotalFrames >= 16) { P1_FrameTime_16 = get_config_int(P[1].State_s, "V2_FrameTime_16", 6) - 1; }
-            if (P[1].TotalFrames >= 17) { P1_FrameTime_17 = get_config_int(P[1].State_s, "V2_FrameTime_17", 6) - 1; }
-            if (P[1].TotalFrames >= 18) { P1_FrameTime_18 = get_config_int(P[1].State_s, "V2_FrameTime_18", 6) - 1; }
-            if (P[1].TotalFrames >= 19) { P1_FrameTime_19 = get_config_int(P[1].State_s, "V2_FrameTime_19", 6) - 1; }
-            if (P[1].TotalFrames >= 20) { P1_FrameTime_20 = get_config_int(P[1].State_s, "V2_FrameTime_20", 6) - 1; }
-            if (P[1].TotalFrames >= 21) { P1_FrameTime_21 = get_config_int(P[1].State_s, "V2_FrameTime_21", 6) - 1; }
-            if (P[1].TotalFrames >= 22) { P1_FrameTime_22 = get_config_int(P[1].State_s, "V2_FrameTime_22", 6) - 1; }
-            if (P[1].TotalFrames >= 23) { P1_FrameTime_23 = get_config_int(P[1].State_s, "V2_FrameTime_23", 6) - 1; }
-            if (P[1].TotalFrames >= 24) { P1_FrameTime_24 = get_config_int(P[1].State_s, "V2_FrameTime_24", 6) - 1; }
-            if (P[1].TotalFrames >= 25) { P1_FrameTime_25 = get_config_int(P[1].State_s, "V2_FrameTime_25", 6) - 1; }
-            if (P[1].TotalFrames >= 26) { P1_FrameTime_26 = get_config_int(P[1].State_s, "V2_FrameTime_26", 6) - 1; }
-            if (P[1].TotalFrames >= 27) { P1_FrameTime_27 = get_config_int(P[1].State_s, "V2_FrameTime_27", 6) - 1; }
-            if (P[1].TotalFrames >= 28) { P1_FrameTime_28 = get_config_int(P[1].State_s, "V2_FrameTime_28", 6) - 1; }
-            if (P[1].TotalFrames >= 29) { P1_FrameTime_29 = get_config_int(P[1].State_s, "V2_FrameTime_29", 6) - 1; }
-            P1_FrameTime = P1_FrameTime_00;
+        if (forca == 2) {
+            load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "V2_");
         }
-        if (ForcaDoGolpeP1 == 3) {
-            if (P[1].TotalFrames >= 0) { P1_FrameTime_00 = get_config_int(P[1].State_s, "V3_FrameTime_00", 6) - 1; }
-            if (P[1].TotalFrames >= 1) { P1_FrameTime_01 = get_config_int(P[1].State_s, "V3_FrameTime_01", 6) - 1; }
-            if (P[1].TotalFrames >= 2) { P1_FrameTime_02 = get_config_int(P[1].State_s, "V3_FrameTime_02", 6) - 1; }
-            if (P[1].TotalFrames >= 3) { P1_FrameTime_03 = get_config_int(P[1].State_s, "V3_FrameTime_03", 6) - 1; }
-            if (P[1].TotalFrames >= 4) { P1_FrameTime_04 = get_config_int(P[1].State_s, "V3_FrameTime_04", 6) - 1; }
-            if (P[1].TotalFrames >= 5) { P1_FrameTime_05 = get_config_int(P[1].State_s, "V3_FrameTime_05", 6) - 1; }
-            if (P[1].TotalFrames >= 6) { P1_FrameTime_06 = get_config_int(P[1].State_s, "V3_FrameTime_06", 6) - 1; }
-            if (P[1].TotalFrames >= 7) { P1_FrameTime_07 = get_config_int(P[1].State_s, "V3_FrameTime_07", 6) - 1; }
-            if (P[1].TotalFrames >= 8) { P1_FrameTime_08 = get_config_int(P[1].State_s, "V3_FrameTime_08", 6) - 1; }
-            if (P[1].TotalFrames >= 9) { P1_FrameTime_09 = get_config_int(P[1].State_s, "V3_FrameTime_09", 6) - 1; }
-            if (P[1].TotalFrames >= 10) { P1_FrameTime_10 = get_config_int(P[1].State_s, "V3_FrameTime_10", 6) - 1; }
-            if (P[1].TotalFrames >= 11) { P1_FrameTime_11 = get_config_int(P[1].State_s, "V3_FrameTime_11", 6) - 1; }
-            if (P[1].TotalFrames >= 12) { P1_FrameTime_12 = get_config_int(P[1].State_s, "V3_FrameTime_12", 6) - 1; }
-            if (P[1].TotalFrames >= 13) { P1_FrameTime_13 = get_config_int(P[1].State_s, "V3_FrameTime_13", 6) - 1; }
-            if (P[1].TotalFrames >= 14) { P1_FrameTime_14 = get_config_int(P[1].State_s, "V3_FrameTime_14", 6) - 1; }
-            if (P[1].TotalFrames >= 15) { P1_FrameTime_15 = get_config_int(P[1].State_s, "V3_FrameTime_15", 6) - 1; }
-            if (P[1].TotalFrames >= 16) { P1_FrameTime_16 = get_config_int(P[1].State_s, "V3_FrameTime_16", 6) - 1; }
-            if (P[1].TotalFrames >= 17) { P1_FrameTime_17 = get_config_int(P[1].State_s, "V3_FrameTime_17", 6) - 1; }
-            if (P[1].TotalFrames >= 18) { P1_FrameTime_18 = get_config_int(P[1].State_s, "V3_FrameTime_18", 6) - 1; }
-            if (P[1].TotalFrames >= 19) { P1_FrameTime_19 = get_config_int(P[1].State_s, "V3_FrameTime_19", 6) - 1; }
-            if (P[1].TotalFrames >= 20) { P1_FrameTime_20 = get_config_int(P[1].State_s, "V3_FrameTime_20", 6) - 1; }
-            if (P[1].TotalFrames >= 21) { P1_FrameTime_21 = get_config_int(P[1].State_s, "V3_FrameTime_21", 6) - 1; }
-            if (P[1].TotalFrames >= 22) { P1_FrameTime_22 = get_config_int(P[1].State_s, "V3_FrameTime_22", 6) - 1; }
-            if (P[1].TotalFrames >= 23) { P1_FrameTime_23 = get_config_int(P[1].State_s, "V3_FrameTime_23", 6) - 1; }
-            if (P[1].TotalFrames >= 24) { P1_FrameTime_24 = get_config_int(P[1].State_s, "V3_FrameTime_24", 6) - 1; }
-            if (P[1].TotalFrames >= 25) { P1_FrameTime_25 = get_config_int(P[1].State_s, "V3_FrameTime_25", 6) - 1; }
-            if (P[1].TotalFrames >= 26) { P1_FrameTime_26 = get_config_int(P[1].State_s, "V3_FrameTime_26", 6) - 1; }
-            if (P[1].TotalFrames >= 27) { P1_FrameTime_27 = get_config_int(P[1].State_s, "V3_FrameTime_27", 6) - 1; }
-            if (P[1].TotalFrames >= 28) { P1_FrameTime_28 = get_config_int(P[1].State_s, "V3_FrameTime_28", 6) - 1; }
-            if (P[1].TotalFrames >= 29) { P1_FrameTime_29 = get_config_int(P[1].State_s, "V3_FrameTime_29", 6) - 1; }
-            P1_FrameTime = P1_FrameTime_00;
+        if (forca == 3) {
+            load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "V3_");
         }
     }
-
-    if (ind == 2) {
-        if (ForcaDoGolpeP2 == 1) {
-            if (P[2].TotalFrames >= 0) { P2_FrameTime_00 = get_config_int(P[2].State_s, "V1_FrameTime_00", 6) - 1; }
-            if (P[2].TotalFrames >= 1) { P2_FrameTime_01 = get_config_int(P[2].State_s, "V1_FrameTime_01", 6) - 1; }
-            if (P[2].TotalFrames >= 2) { P2_FrameTime_02 = get_config_int(P[2].State_s, "V1_FrameTime_02", 6) - 1; }
-            if (P[2].TotalFrames >= 3) { P2_FrameTime_03 = get_config_int(P[2].State_s, "V1_FrameTime_03", 6) - 1; }
-            if (P[2].TotalFrames >= 4) { P2_FrameTime_04 = get_config_int(P[2].State_s, "V1_FrameTime_04", 6) - 1; }
-            if (P[2].TotalFrames >= 5) { P2_FrameTime_05 = get_config_int(P[2].State_s, "V1_FrameTime_05", 6) - 1; }
-            if (P[2].TotalFrames >= 6) { P2_FrameTime_06 = get_config_int(P[2].State_s, "V1_FrameTime_06", 6) - 1; }
-            if (P[2].TotalFrames >= 7) { P2_FrameTime_07 = get_config_int(P[2].State_s, "V1_FrameTime_07", 6) - 1; }
-            if (P[2].TotalFrames >= 8) { P2_FrameTime_08 = get_config_int(P[2].State_s, "V1_FrameTime_08", 6) - 1; }
-            if (P[2].TotalFrames >= 9) { P2_FrameTime_09 = get_config_int(P[2].State_s, "V1_FrameTime_09", 6) - 1; }
-            if (P[2].TotalFrames >= 10) { P2_FrameTime_10 = get_config_int(P[2].State_s, "V1_FrameTime_10", 6) - 1; }
-            if (P[2].TotalFrames >= 11) { P2_FrameTime_11 = get_config_int(P[2].State_s, "V1_FrameTime_11", 6) - 1; }
-            if (P[2].TotalFrames >= 12) { P2_FrameTime_12 = get_config_int(P[2].State_s, "V1_FrameTime_12", 6) - 1; }
-            if (P[2].TotalFrames >= 13) { P2_FrameTime_13 = get_config_int(P[2].State_s, "V1_FrameTime_13", 6) - 1; }
-            if (P[2].TotalFrames >= 14) { P2_FrameTime_14 = get_config_int(P[2].State_s, "V1_FrameTime_14", 6) - 1; }
-            if (P[2].TotalFrames >= 15) { P2_FrameTime_15 = get_config_int(P[2].State_s, "V1_FrameTime_15", 6) - 1; }
-            if (P[2].TotalFrames >= 16) { P2_FrameTime_16 = get_config_int(P[2].State_s, "V1_FrameTime_16", 6) - 1; }
-            if (P[2].TotalFrames >= 17) { P2_FrameTime_17 = get_config_int(P[2].State_s, "V1_FrameTime_17", 6) - 1; }
-            if (P[2].TotalFrames >= 18) { P2_FrameTime_18 = get_config_int(P[2].State_s, "V1_FrameTime_18", 6) - 1; }
-            if (P[2].TotalFrames >= 19) { P2_FrameTime_19 = get_config_int(P[2].State_s, "V1_FrameTime_19", 6) - 1; }
-            if (P[2].TotalFrames >= 20) { P2_FrameTime_20 = get_config_int(P[2].State_s, "V1_FrameTime_20", 6) - 1; }
-            if (P[2].TotalFrames >= 21) { P2_FrameTime_21 = get_config_int(P[2].State_s, "V1_FrameTime_21", 6) - 1; }
-            if (P[2].TotalFrames >= 22) { P2_FrameTime_22 = get_config_int(P[2].State_s, "V1_FrameTime_22", 6) - 1; }
-            if (P[2].TotalFrames >= 23) { P2_FrameTime_23 = get_config_int(P[2].State_s, "V1_FrameTime_23", 6) - 1; }
-            if (P[2].TotalFrames >= 24) { P2_FrameTime_24 = get_config_int(P[2].State_s, "V1_FrameTime_24", 6) - 1; }
-            if (P[2].TotalFrames >= 25) { P2_FrameTime_25 = get_config_int(P[2].State_s, "V1_FrameTime_25", 6) - 1; }
-            if (P[2].TotalFrames >= 26) { P2_FrameTime_26 = get_config_int(P[2].State_s, "V1_FrameTime_26", 6) - 1; }
-            if (P[2].TotalFrames >= 27) { P2_FrameTime_27 = get_config_int(P[2].State_s, "V1_FrameTime_27", 6) - 1; }
-            if (P[2].TotalFrames >= 28) { P2_FrameTime_28 = get_config_int(P[2].State_s, "V1_FrameTime_28", 6) - 1; }
-            if (P[2].TotalFrames >= 29) { P2_FrameTime_29 = get_config_int(P[2].State_s, "V1_FrameTime_29", 6) - 1; }
-            P2_FrameTime = P2_FrameTime_00;
-        }
-        if (ForcaDoGolpeP2 == 2) {
-            if (P[2].TotalFrames >= 0) { P2_FrameTime_00 = get_config_int(P[2].State_s, "V2_FrameTime_00", 6) - 1; }
-            if (P[2].TotalFrames >= 1) { P2_FrameTime_01 = get_config_int(P[2].State_s, "V2_FrameTime_01", 6) - 1; }
-            if (P[2].TotalFrames >= 2) { P2_FrameTime_02 = get_config_int(P[2].State_s, "V2_FrameTime_02", 6) - 1; }
-            if (P[2].TotalFrames >= 3) { P2_FrameTime_03 = get_config_int(P[2].State_s, "V2_FrameTime_03", 6) - 1; }
-            if (P[2].TotalFrames >= 4) { P2_FrameTime_04 = get_config_int(P[2].State_s, "V2_FrameTime_04", 6) - 1; }
-            if (P[2].TotalFrames >= 5) { P2_FrameTime_05 = get_config_int(P[2].State_s, "V2_FrameTime_05", 6) - 1; }
-            if (P[2].TotalFrames >= 6) { P2_FrameTime_06 = get_config_int(P[2].State_s, "V2_FrameTime_06", 6) - 1; }
-            if (P[2].TotalFrames >= 7) { P2_FrameTime_07 = get_config_int(P[2].State_s, "V2_FrameTime_07", 6) - 1; }
-            if (P[2].TotalFrames >= 8) { P2_FrameTime_08 = get_config_int(P[2].State_s, "V2_FrameTime_08", 6) - 1; }
-            if (P[2].TotalFrames >= 9) { P2_FrameTime_09 = get_config_int(P[2].State_s, "V2_FrameTime_09", 6) - 1; }
-            if (P[2].TotalFrames >= 10) { P2_FrameTime_10 = get_config_int(P[2].State_s, "V2_FrameTime_10", 6) - 1; }
-            if (P[2].TotalFrames >= 11) { P2_FrameTime_11 = get_config_int(P[2].State_s, "V2_FrameTime_11", 6) - 1; }
-            if (P[2].TotalFrames >= 12) { P2_FrameTime_12 = get_config_int(P[2].State_s, "V2_FrameTime_12", 6) - 1; }
-            if (P[2].TotalFrames >= 13) { P2_FrameTime_13 = get_config_int(P[2].State_s, "V2_FrameTime_13", 6) - 1; }
-            if (P[2].TotalFrames >= 14) { P2_FrameTime_14 = get_config_int(P[2].State_s, "V2_FrameTime_14", 6) - 1; }
-            if (P[2].TotalFrames >= 15) { P2_FrameTime_15 = get_config_int(P[2].State_s, "V2_FrameTime_15", 6) - 1; }
-            if (P[2].TotalFrames >= 16) { P2_FrameTime_16 = get_config_int(P[2].State_s, "V2_FrameTime_16", 6) - 1; }
-            if (P[2].TotalFrames >= 17) { P2_FrameTime_17 = get_config_int(P[2].State_s, "V2_FrameTime_17", 6) - 1; }
-            if (P[2].TotalFrames >= 18) { P2_FrameTime_18 = get_config_int(P[2].State_s, "V2_FrameTime_18", 6) - 1; }
-            if (P[2].TotalFrames >= 19) { P2_FrameTime_19 = get_config_int(P[2].State_s, "V2_FrameTime_19", 6) - 1; }
-            if (P[2].TotalFrames >= 20) { P2_FrameTime_20 = get_config_int(P[2].State_s, "V2_FrameTime_20", 6) - 1; }
-            if (P[2].TotalFrames >= 21) { P2_FrameTime_21 = get_config_int(P[2].State_s, "V2_FrameTime_21", 6) - 1; }
-            if (P[2].TotalFrames >= 22) { P2_FrameTime_22 = get_config_int(P[2].State_s, "V2_FrameTime_22", 6) - 1; }
-            if (P[2].TotalFrames >= 23) { P2_FrameTime_23 = get_config_int(P[2].State_s, "V2_FrameTime_23", 6) - 1; }
-            if (P[2].TotalFrames >= 24) { P2_FrameTime_24 = get_config_int(P[2].State_s, "V2_FrameTime_24", 6) - 1; }
-            if (P[2].TotalFrames >= 25) { P2_FrameTime_25 = get_config_int(P[2].State_s, "V2_FrameTime_25", 6) - 1; }
-            if (P[2].TotalFrames >= 26) { P2_FrameTime_26 = get_config_int(P[2].State_s, "V2_FrameTime_26", 6) - 1; }
-            if (P[2].TotalFrames >= 27) { P2_FrameTime_27 = get_config_int(P[2].State_s, "V2_FrameTime_27", 6) - 1; }
-            if (P[2].TotalFrames >= 28) { P2_FrameTime_28 = get_config_int(P[2].State_s, "V2_FrameTime_28", 6) - 1; }
-            if (P[2].TotalFrames >= 29) { P2_FrameTime_29 = get_config_int(P[2].State_s, "V2_FrameTime_29", 6) - 1; }
-            P2_FrameTime = P2_FrameTime_00;
-        }
-        if (ForcaDoGolpeP2 == 3) {
-            if (P[2].TotalFrames >= 0) { P2_FrameTime_00 = get_config_int(P[2].State_s, "V3_FrameTime_00", 6) - 1; }
-            if (P[2].TotalFrames >= 1) { P2_FrameTime_01 = get_config_int(P[2].State_s, "V3_FrameTime_01", 6) - 1; }
-            if (P[2].TotalFrames >= 2) { P2_FrameTime_02 = get_config_int(P[2].State_s, "V3_FrameTime_02", 6) - 1; }
-            if (P[2].TotalFrames >= 3) { P2_FrameTime_03 = get_config_int(P[2].State_s, "V3_FrameTime_03", 6) - 1; }
-            if (P[2].TotalFrames >= 4) { P2_FrameTime_04 = get_config_int(P[2].State_s, "V3_FrameTime_04", 6) - 1; }
-            if (P[2].TotalFrames >= 5) { P2_FrameTime_05 = get_config_int(P[2].State_s, "V3_FrameTime_05", 6) - 1; }
-            if (P[2].TotalFrames >= 6) { P2_FrameTime_06 = get_config_int(P[2].State_s, "V3_FrameTime_06", 6) - 1; }
-            if (P[2].TotalFrames >= 7) { P2_FrameTime_07 = get_config_int(P[2].State_s, "V3_FrameTime_07", 6) - 1; }
-            if (P[2].TotalFrames >= 8) { P2_FrameTime_08 = get_config_int(P[2].State_s, "V3_FrameTime_08", 6) - 1; }
-            if (P[2].TotalFrames >= 9) { P2_FrameTime_09 = get_config_int(P[2].State_s, "V3_FrameTime_09", 6) - 1; }
-            if (P[2].TotalFrames >= 10) { P2_FrameTime_10 = get_config_int(P[2].State_s, "V3_FrameTime_10", 6) - 1; }
-            if (P[2].TotalFrames >= 11) { P2_FrameTime_11 = get_config_int(P[2].State_s, "V3_FrameTime_11", 6) - 1; }
-            if (P[2].TotalFrames >= 12) { P2_FrameTime_12 = get_config_int(P[2].State_s, "V3_FrameTime_12", 6) - 1; }
-            if (P[2].TotalFrames >= 13) { P2_FrameTime_13 = get_config_int(P[2].State_s, "V3_FrameTime_13", 6) - 1; }
-            if (P[2].TotalFrames >= 14) { P2_FrameTime_14 = get_config_int(P[2].State_s, "V3_FrameTime_14", 6) - 1; }
-            if (P[2].TotalFrames >= 15) { P2_FrameTime_15 = get_config_int(P[2].State_s, "V3_FrameTime_15", 6) - 1; }
-            if (P[2].TotalFrames >= 16) { P2_FrameTime_16 = get_config_int(P[2].State_s, "V3_FrameTime_16", 6) - 1; }
-            if (P[2].TotalFrames >= 17) { P2_FrameTime_17 = get_config_int(P[2].State_s, "V3_FrameTime_17", 6) - 1; }
-            if (P[2].TotalFrames >= 18) { P2_FrameTime_18 = get_config_int(P[2].State_s, "V3_FrameTime_18", 6) - 1; }
-            if (P[2].TotalFrames >= 19) { P2_FrameTime_19 = get_config_int(P[2].State_s, "V3_FrameTime_19", 6) - 1; }
-            if (P[2].TotalFrames >= 20) { P2_FrameTime_20 = get_config_int(P[2].State_s, "V3_FrameTime_20", 6) - 1; }
-            if (P[2].TotalFrames >= 21) { P2_FrameTime_21 = get_config_int(P[2].State_s, "V3_FrameTime_21", 6) - 1; }
-            if (P[2].TotalFrames >= 22) { P2_FrameTime_22 = get_config_int(P[2].State_s, "V3_FrameTime_22", 6) - 1; }
-            if (P[2].TotalFrames >= 23) { P2_FrameTime_23 = get_config_int(P[2].State_s, "V3_FrameTime_23", 6) - 1; }
-            if (P[2].TotalFrames >= 24) { P2_FrameTime_24 = get_config_int(P[2].State_s, "V3_FrameTime_24", 6) - 1; }
-            if (P[2].TotalFrames >= 25) { P2_FrameTime_25 = get_config_int(P[2].State_s, "V3_FrameTime_25", 6) - 1; }
-            if (P[2].TotalFrames >= 26) { P2_FrameTime_26 = get_config_int(P[2].State_s, "V3_FrameTime_26", 6) - 1; }
-            if (P[2].TotalFrames >= 27) { P2_FrameTime_27 = get_config_int(P[2].State_s, "V3_FrameTime_27", 6) - 1; }
-            if (P[2].TotalFrames >= 28) { P2_FrameTime_28 = get_config_int(P[2].State_s, "V3_FrameTime_28", 6) - 1; }
-            if (P[2].TotalFrames >= 29) { P2_FrameTime_29 = get_config_int(P[2].State_s, "V3_FrameTime_29", 6) - 1; }
-            P2_FrameTime = P2_FrameTime_00;
-        }
-    }
-
     //Mov Automatico ao andar
     if ((P[ind].State == 410 || P[ind].State == 420) && P[ind].Hspeed == 0) {
         P[ind].Hspeed = 2;
@@ -841,110 +598,110 @@ void New_Fireball(int Player) {
             //V1 = fraco, V2 = medio, V3 = forte
             if (ForcaDoGolpeP1 == 1) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTime_00 = get_config_int("701", "V1_FrameTime_00", 6) - 1;
+                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTime_01 = get_config_int("701", "V1_FrameTime_01", 6) - 1;
+                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTime_02 = get_config_int("701", "V1_FrameTime_02", 6) - 1;
+                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTime_03 = get_config_int("701", "V1_FrameTime_03", 6) - 1;
+                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTime_04 = get_config_int("701", "V1_FrameTime_04", 6) - 1;
+                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTime_05 = get_config_int("701", "V1_FrameTime_05", 6) - 1;
+                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTime_06 = get_config_int("701", "V1_FrameTime_06", 6) - 1;
+                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTime_07 = get_config_int("701", "V1_FrameTime_07", 6) - 1;
+                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTime_08 = get_config_int("701", "V1_FrameTime_08", 6) - 1;
+                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTime_09 = get_config_int("701", "V1_FrameTime_09", 6) - 1;
+                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTime_10 = get_config_int("701", "V1_FrameTime_10", 6) - 1;
+                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", 6) - 1;
                 }
             }
             if (ForcaDoGolpeP1 == 2) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTime_00 = get_config_int("701", "V2_FrameTime_00", 6) - 1;
+                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTime_01 = get_config_int("701", "V2_FrameTime_01", 6) - 1;
+                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTime_02 = get_config_int("701", "V2_FrameTime_02", 6) - 1;
+                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTime_03 = get_config_int("701", "V2_FrameTime_03", 6) - 1;
+                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTime_04 = get_config_int("701", "V2_FrameTime_04", 6) - 1;
+                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTime_05 = get_config_int("701", "V2_FrameTime_05", 6) - 1;
+                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTime_06 = get_config_int("701", "V2_FrameTime_06", 6) - 1;
+                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTime_07 = get_config_int("701", "V2_FrameTime_07", 6) - 1;
+                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTime_08 = get_config_int("701", "V2_FrameTime_08", 6) - 1;
+                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTime_09 = get_config_int("701", "V2_FrameTime_09", 6) - 1;
+                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTime_10 = get_config_int("701", "V2_FrameTime_10", 6) - 1;
+                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", 6) - 1;
                 }
             }
             if (ForcaDoGolpeP1 == 3) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTime_00 = get_config_int("701", "V3_FrameTime_00", 6) - 1;
+                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTime_01 = get_config_int("701", "V3_FrameTime_01", 6) - 1;
+                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTime_02 = get_config_int("701", "V3_FrameTime_02", 6) - 1;
+                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTime_03 = get_config_int("701", "V3_FrameTime_03", 6) - 1;
+                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTime_04 = get_config_int("701", "V3_FrameTime_04", 6) - 1;
+                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTime_05 = get_config_int("701", "V3_FrameTime_05", 6) - 1;
+                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTime_06 = get_config_int("701", "V3_FrameTime_06", 6) - 1;
+                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTime_07 = get_config_int("701", "V3_FrameTime_07", 6) - 1;
+                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTime_08 = get_config_int("701", "V3_FrameTime_08", 6) - 1;
+                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTime_09 = get_config_int("701", "V3_FrameTime_09", 6) - 1;
+                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTime_10 = get_config_int("701", "V3_FrameTime_10", 6) - 1;
+                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", 6) - 1;
                 }
             }
-            P1_Fireball_FrameTime = P1_Fireball_FrameTime_00;
+            P1_Fireball_FrameTime = P1_Fireball_FrameTimes[0];
 
             sprintf(P1_Caminho_sp, "data/chars/%s/special.ini", P[Player].Name);
             set_config_file(P1_Caminho_sp);
@@ -976,110 +733,110 @@ void New_Fireball(int Player) {
             //V1 = fraco, V2 = medio, V3 = forte
             if (ForcaDoGolpeP2 == 1) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTime_00 = get_config_int("701", "V1_FrameTime_00", 6) - 1;
+                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTime_01 = get_config_int("701", "V1_FrameTime_01", 6) - 1;
+                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTime_02 = get_config_int("701", "V1_FrameTime_02", 6) - 1;
+                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTime_03 = get_config_int("701", "V1_FrameTime_03", 6) - 1;
+                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTime_04 = get_config_int("701", "V1_FrameTime_04", 6) - 1;
+                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTime_05 = get_config_int("701", "V1_FrameTime_05", 6) - 1;
+                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTime_06 = get_config_int("701", "V1_FrameTime_06", 6) - 1;
+                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTime_07 = get_config_int("701", "V1_FrameTime_07", 6) - 1;
+                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTime_08 = get_config_int("701", "V1_FrameTime_08", 6) - 1;
+                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTime_09 = get_config_int("701", "V1_FrameTime_09", 6) - 1;
+                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTime_10 = get_config_int("701", "V1_FrameTime_10", 6) - 1;
+                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", 6) - 1;
                 }
             }
             if (ForcaDoGolpeP2 == 2) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTime_00 = get_config_int("701", "V2_FrameTime_00", 6) - 1;
+                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTime_01 = get_config_int("701", "V2_FrameTime_01", 6) - 1;
+                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTime_02 = get_config_int("701", "V2_FrameTime_02", 6) - 1;
+                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTime_03 = get_config_int("701", "V2_FrameTime_03", 6) - 1;
+                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTime_04 = get_config_int("701", "V2_FrameTime_04", 6) - 1;
+                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTime_05 = get_config_int("701", "V2_FrameTime_05", 6) - 1;
+                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTime_06 = get_config_int("701", "V2_FrameTime_06", 6) - 1;
+                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTime_07 = get_config_int("701", "V2_FrameTime_07", 6) - 1;
+                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTime_08 = get_config_int("701", "V2_FrameTime_08", 6) - 1;
+                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTime_09 = get_config_int("701", "V2_FrameTime_09", 6) - 1;
+                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTime_10 = get_config_int("701", "V2_FrameTime_10", 6) - 1;
+                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", 6) - 1;
                 }
             }
             if (ForcaDoGolpeP2 == 3) {
                 if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTime_00 = get_config_int("701", "V3_FrameTime_00", 6) - 1;
+                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTime_01 = get_config_int("701", "V3_FrameTime_01", 6) - 1;
+                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTime_02 = get_config_int("701", "V3_FrameTime_02", 6) - 1;
+                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTime_03 = get_config_int("701", "V3_FrameTime_03", 6) - 1;
+                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTime_04 = get_config_int("701", "V3_FrameTime_04", 6) - 1;
+                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTime_05 = get_config_int("701", "V3_FrameTime_05", 6) - 1;
+                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTime_06 = get_config_int("701", "V3_FrameTime_06", 6) - 1;
+                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTime_07 = get_config_int("701", "V3_FrameTime_07", 6) - 1;
+                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTime_08 = get_config_int("701", "V3_FrameTime_08", 6) - 1;
+                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTime_09 = get_config_int("701", "V3_FrameTime_09", 6) - 1;
+                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", 6) - 1;
                 }
                 if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTime_10 = get_config_int("701", "V3_FrameTime_10", 6) - 1;
+                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", 6) - 1;
                 }
             }
-            P2_Fireball_FrameTime = P2_Fireball_FrameTime_00;
+            P2_Fireball_FrameTime = P2_Fireball_FrameTimes[0];
 
             sprintf(P2_Caminho_sp, "data/chars/%s/special.ini", P[Player].Name);
             set_config_file(P2_Caminho_sp);

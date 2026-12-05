@@ -12,36 +12,36 @@ void ED_save_charini() {
         set_config_file(ED_Caminho);
         char ED_State_s[3];
         sprintf(ED_State_s, "%i", ED_State);
-        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "FrameTime_00", ED_FrameTime_00+1); }
-        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "FrameTime_01", ED_FrameTime_01+1); }
-        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "FrameTime_02", ED_FrameTime_02+1); }
-        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "FrameTime_03", ED_FrameTime_03+1); }
-        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "FrameTime_04", ED_FrameTime_04+1); }
-        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "FrameTime_05", ED_FrameTime_05+1); }
-        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "FrameTime_06", ED_FrameTime_06+1); }
-        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "FrameTime_07", ED_FrameTime_07+1); }
-        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "FrameTime_08", ED_FrameTime_08+1); }
-        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "FrameTime_09", ED_FrameTime_09+1); }
-        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "FrameTime_10", ED_FrameTime_10+1); }
-        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "FrameTime_11", ED_FrameTime_11+1); }
-        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "FrameTime_12", ED_FrameTime_12+1); }
-        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "FrameTime_13", ED_FrameTime_13+1); }
-        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "FrameTime_14", ED_FrameTime_14+1); }
-        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "FrameTime_15", ED_FrameTime_15+1); }
-        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "FrameTime_16", ED_FrameTime_16+1); }
-        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "FrameTime_17", ED_FrameTime_17+1); }
-        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "FrameTime_18", ED_FrameTime_18+1); }
-        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "FrameTime_19", ED_FrameTime_19+1); }
-        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "FrameTime_20", ED_FrameTime_20+1); }
-        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "FrameTime_21", ED_FrameTime_21+1); }
-        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "FrameTime_22", ED_FrameTime_22+1); }
-        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "FrameTime_23", ED_FrameTime_23+1); }
-        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "FrameTime_24", ED_FrameTime_24+1); }
-        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "FrameTime_25", ED_FrameTime_25+1); }
-        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "FrameTime_26", ED_FrameTime_26+1); }
-        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "FrameTime_27", ED_FrameTime_27+1); }
-        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "FrameTime_28", ED_FrameTime_28+1); }
-        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "FrameTime_29", ED_FrameTime_29+1); }
+        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "FrameTime_00", ED_FrameTimes[0]+1); }
+        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "FrameTime_01", ED_FrameTimes[1]+1); }
+        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "FrameTime_02", ED_FrameTimes[2]+1); }
+        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "FrameTime_03", ED_FrameTimes[3]+1); }
+        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "FrameTime_04", ED_FrameTimes[4]+1); }
+        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "FrameTime_05", ED_FrameTimes[5]+1); }
+        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "FrameTime_06", ED_FrameTimes[6]+1); }
+        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "FrameTime_07", ED_FrameTimes[7]+1); }
+        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "FrameTime_08", ED_FrameTimes[8]+1); }
+        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "FrameTime_09", ED_FrameTimes[9]+1); }
+        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "FrameTime_10", ED_FrameTimes[10]+1); }
+        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "FrameTime_11", ED_FrameTimes[11]+1); }
+        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "FrameTime_12", ED_FrameTimes[12]+1); }
+        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "FrameTime_13", ED_FrameTimes[13]+1); }
+        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "FrameTime_14", ED_FrameTimes[14]+1); }
+        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "FrameTime_15", ED_FrameTimes[15]+1); }
+        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "FrameTime_16", ED_FrameTimes[16]+1); }
+        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "FrameTime_17", ED_FrameTimes[17]+1); }
+        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "FrameTime_18", ED_FrameTimes[18]+1); }
+        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "FrameTime_19", ED_FrameTimes[19]+1); }
+        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "FrameTime_20", ED_FrameTimes[20]+1); }
+        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "FrameTime_21", ED_FrameTimes[21]+1); }
+        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "FrameTime_22", ED_FrameTimes[22]+1); }
+        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "FrameTime_23", ED_FrameTimes[23]+1); }
+        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "FrameTime_24", ED_FrameTimes[24]+1); }
+        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "FrameTime_25", ED_FrameTimes[25]+1); }
+        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "FrameTime_26", ED_FrameTimes[26]+1); }
+        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "FrameTime_27", ED_FrameTimes[27]+1); }
+        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "FrameTime_28", ED_FrameTimes[28]+1); }
+        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "FrameTime_29", ED_FrameTimes[29]+1); }
         set_config_int(ED_State_s, "XAlign", ED_XAlign);
         set_config_int(ED_State_s, "YAlign", ED_YAlign);
         ED_alertsave = 0;
@@ -54,36 +54,36 @@ void ED_save_charini() {
         set_config_file(ED_Caminho);
         char ED_State_s[3];
         sprintf(ED_State_s, "%i", ED_State);
-        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "V1_FrameTime_00", ED_FrameTime_00+1); }
-        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "V1_FrameTime_01", ED_FrameTime_01+1); }
-        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "V1_FrameTime_02", ED_FrameTime_02+1); }
-        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "V1_FrameTime_03", ED_FrameTime_03+1); }
-        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "V1_FrameTime_04", ED_FrameTime_04+1); }
-        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "V1_FrameTime_05", ED_FrameTime_05+1); }
-        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "V1_FrameTime_06", ED_FrameTime_06+1); }
-        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "V1_FrameTime_07", ED_FrameTime_07+1); }
-        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "V1_FrameTime_08", ED_FrameTime_08+1); }
-        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "V1_FrameTime_09", ED_FrameTime_09+1); }
-        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "V1_FrameTime_10", ED_FrameTime_10+1); }
-        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "V1_FrameTime_11", ED_FrameTime_11+1); }
-        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "V1_FrameTime_12", ED_FrameTime_12+1); }
-        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "V1_FrameTime_13", ED_FrameTime_13+1); }
-        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "V1_FrameTime_14", ED_FrameTime_14+1); }
-        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "V1_FrameTime_15", ED_FrameTime_15+1); }
-        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "V1_FrameTime_16", ED_FrameTime_16+1); }
-        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "V1_FrameTime_17", ED_FrameTime_17+1); }
-        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "V1_FrameTime_18", ED_FrameTime_18+1); }
-        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "V1_FrameTime_19", ED_FrameTime_19+1); }
-        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "V1_FrameTime_20", ED_FrameTime_20+1); }
-        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "V1_FrameTime_21", ED_FrameTime_21+1); }
-        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "V1_FrameTime_22", ED_FrameTime_22+1); }
-        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "V1_FrameTime_23", ED_FrameTime_23+1); }
-        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "V1_FrameTime_24", ED_FrameTime_24+1); }
-        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "V1_FrameTime_25", ED_FrameTime_25+1); }
-        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "V1_FrameTime_26", ED_FrameTime_26+1); }
-        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "V1_FrameTime_27", ED_FrameTime_27+1); }
-        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "V1_FrameTime_28", ED_FrameTime_28+1); }
-        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "V1_FrameTime_29", ED_FrameTime_29+1); }
+        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "V1_FrameTime_00", ED_FrameTimes[0]+1); }
+        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "V1_FrameTime_01", ED_FrameTimes[1]+1); }
+        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "V1_FrameTime_02", ED_FrameTimes[2]+1); }
+        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "V1_FrameTime_03", ED_FrameTimes[3]+1); }
+        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "V1_FrameTime_04", ED_FrameTimes[4]+1); }
+        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "V1_FrameTime_05", ED_FrameTimes[5]+1); }
+        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "V1_FrameTime_06", ED_FrameTimes[6]+1); }
+        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "V1_FrameTime_07", ED_FrameTimes[7]+1); }
+        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "V1_FrameTime_08", ED_FrameTimes[8]+1); }
+        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "V1_FrameTime_09", ED_FrameTimes[9]+1); }
+        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "V1_FrameTime_10", ED_FrameTimes[10]+1); }
+        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "V1_FrameTime_11", ED_FrameTimes[11]+1); }
+        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "V1_FrameTime_12", ED_FrameTimes[12]+1); }
+        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "V1_FrameTime_13", ED_FrameTimes[13]+1); }
+        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "V1_FrameTime_14", ED_FrameTimes[14]+1); }
+        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "V1_FrameTime_15", ED_FrameTimes[15]+1); }
+        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "V1_FrameTime_16", ED_FrameTimes[16]+1); }
+        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "V1_FrameTime_17", ED_FrameTimes[17]+1); }
+        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "V1_FrameTime_18", ED_FrameTimes[18]+1); }
+        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "V1_FrameTime_19", ED_FrameTimes[19]+1); }
+        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "V1_FrameTime_20", ED_FrameTimes[20]+1); }
+        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "V1_FrameTime_21", ED_FrameTimes[21]+1); }
+        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "V1_FrameTime_22", ED_FrameTimes[22]+1); }
+        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "V1_FrameTime_23", ED_FrameTimes[23]+1); }
+        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "V1_FrameTime_24", ED_FrameTimes[24]+1); }
+        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "V1_FrameTime_25", ED_FrameTimes[25]+1); }
+        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "V1_FrameTime_26", ED_FrameTimes[26]+1); }
+        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "V1_FrameTime_27", ED_FrameTimes[27]+1); }
+        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "V1_FrameTime_28", ED_FrameTimes[28]+1); }
+        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "V1_FrameTime_29", ED_FrameTimes[29]+1); }
         set_config_int(ED_State_s, "XAlign", ED_XAlign);
         set_config_int(ED_State_s, "YAlign", ED_YAlign);
         ED_alertsave = 0;
@@ -96,36 +96,36 @@ void ED_save_charini() {
         set_config_file(ED_Caminho);
         char ED_State_s[3];
         sprintf(ED_State_s, "%i", ED_State);
-        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "V2_FrameTime_00", ED_FrameTime_00+1); }
-        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "V2_FrameTime_01", ED_FrameTime_01+1); }
-        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "V2_FrameTime_02", ED_FrameTime_02+1); }
-        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "V2_FrameTime_03", ED_FrameTime_03+1); }
-        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "V2_FrameTime_04", ED_FrameTime_04+1); }
-        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "V2_FrameTime_05", ED_FrameTime_05+1); }
-        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "V2_FrameTime_06", ED_FrameTime_06+1); }
-        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "V2_FrameTime_07", ED_FrameTime_07+1); }
-        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "V2_FrameTime_08", ED_FrameTime_08+1); }
-        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "V2_FrameTime_09", ED_FrameTime_09+1); }
-        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "V2_FrameTime_10", ED_FrameTime_10+1); }
-        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "V2_FrameTime_11", ED_FrameTime_11+1); }
-        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "V2_FrameTime_12", ED_FrameTime_12+1); }
-        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "V2_FrameTime_13", ED_FrameTime_13+1); }
-        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "V2_FrameTime_14", ED_FrameTime_14+1); }
-        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "V2_FrameTime_15", ED_FrameTime_15+1); }
-        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "V2_FrameTime_16", ED_FrameTime_16+1); }
-        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "V2_FrameTime_17", ED_FrameTime_17+1); }
-        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "V2_FrameTime_18", ED_FrameTime_18+1); }
-        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "V2_FrameTime_19", ED_FrameTime_19+1); }
-        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "V2_FrameTime_20", ED_FrameTime_20+1); }
-        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "V2_FrameTime_21", ED_FrameTime_21+1); }
-        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "V2_FrameTime_22", ED_FrameTime_22+1); }
-        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "V2_FrameTime_23", ED_FrameTime_23+1); }
-        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "V2_FrameTime_24", ED_FrameTime_24+1); }
-        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "V2_FrameTime_25", ED_FrameTime_25+1); }
-        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "V2_FrameTime_26", ED_FrameTime_26+1); }
-        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "V2_FrameTime_27", ED_FrameTime_27+1); }
-        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "V2_FrameTime_28", ED_FrameTime_28+1); }
-        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "V2_FrameTime_29", ED_FrameTime_29+1); }
+        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "V2_FrameTime_00", ED_FrameTimes[0]+1); }
+        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "V2_FrameTime_01", ED_FrameTimes[1]+1); }
+        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "V2_FrameTime_02", ED_FrameTimes[2]+1); }
+        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "V2_FrameTime_03", ED_FrameTimes[3]+1); }
+        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "V2_FrameTime_04", ED_FrameTimes[4]+1); }
+        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "V2_FrameTime_05", ED_FrameTimes[5]+1); }
+        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "V2_FrameTime_06", ED_FrameTimes[6]+1); }
+        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "V2_FrameTime_07", ED_FrameTimes[7]+1); }
+        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "V2_FrameTime_08", ED_FrameTimes[8]+1); }
+        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "V2_FrameTime_09", ED_FrameTimes[9]+1); }
+        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "V2_FrameTime_10", ED_FrameTimes[10]+1); }
+        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "V2_FrameTime_11", ED_FrameTimes[11]+1); }
+        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "V2_FrameTime_12", ED_FrameTimes[12]+1); }
+        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "V2_FrameTime_13", ED_FrameTimes[13]+1); }
+        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "V2_FrameTime_14", ED_FrameTimes[14]+1); }
+        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "V2_FrameTime_15", ED_FrameTimes[15]+1); }
+        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "V2_FrameTime_16", ED_FrameTimes[16]+1); }
+        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "V2_FrameTime_17", ED_FrameTimes[17]+1); }
+        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "V2_FrameTime_18", ED_FrameTimes[18]+1); }
+        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "V2_FrameTime_19", ED_FrameTimes[19]+1); }
+        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "V2_FrameTime_20", ED_FrameTimes[20]+1); }
+        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "V2_FrameTime_21", ED_FrameTimes[21]+1); }
+        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "V2_FrameTime_22", ED_FrameTimes[22]+1); }
+        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "V2_FrameTime_23", ED_FrameTimes[23]+1); }
+        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "V2_FrameTime_24", ED_FrameTimes[24]+1); }
+        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "V2_FrameTime_25", ED_FrameTimes[25]+1); }
+        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "V2_FrameTime_26", ED_FrameTimes[26]+1); }
+        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "V2_FrameTime_27", ED_FrameTimes[27]+1); }
+        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "V2_FrameTime_28", ED_FrameTimes[28]+1); }
+        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "V2_FrameTime_29", ED_FrameTimes[29]+1); }
         set_config_int(ED_State_s, "XAlign", ED_XAlign);
         set_config_int(ED_State_s, "YAlign", ED_YAlign);
         ED_alertsave = 0;
@@ -138,36 +138,36 @@ void ED_save_charini() {
         set_config_file(ED_Caminho);
         char ED_State_s[3];
         sprintf(ED_State_s, "%i", ED_State);
-        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "V3_FrameTime_00", ED_FrameTime_00+1); }
-        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "V3_FrameTime_01", ED_FrameTime_01+1); }
-        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "V3_FrameTime_02", ED_FrameTime_02+1); }
-        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "V3_FrameTime_03", ED_FrameTime_03+1); }
-        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "V3_FrameTime_04", ED_FrameTime_04+1); }
-        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "V3_FrameTime_05", ED_FrameTime_05+1); }
-        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "V3_FrameTime_06", ED_FrameTime_06+1); }
-        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "V3_FrameTime_07", ED_FrameTime_07+1); }
-        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "V3_FrameTime_08", ED_FrameTime_08+1); }
-        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "V3_FrameTime_09", ED_FrameTime_09+1); }
-        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "V3_FrameTime_10", ED_FrameTime_10+1); }
-        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "V3_FrameTime_11", ED_FrameTime_11+1); }
-        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "V3_FrameTime_12", ED_FrameTime_12+1); }
-        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "V3_FrameTime_13", ED_FrameTime_13+1); }
-        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "V3_FrameTime_14", ED_FrameTime_14+1); }
-        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "V3_FrameTime_15", ED_FrameTime_15+1); }
-        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "V3_FrameTime_16", ED_FrameTime_16+1); }
-        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "V3_FrameTime_17", ED_FrameTime_17+1); }
-        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "V3_FrameTime_18", ED_FrameTime_18+1); }
-        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "V3_FrameTime_19", ED_FrameTime_19+1); }
-        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "V3_FrameTime_20", ED_FrameTime_20+1); }
-        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "V3_FrameTime_21", ED_FrameTime_21+1); }
-        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "V3_FrameTime_22", ED_FrameTime_22+1); }
-        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "V3_FrameTime_23", ED_FrameTime_23+1); }
-        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "V3_FrameTime_24", ED_FrameTime_24+1); }
-        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "V3_FrameTime_25", ED_FrameTime_25+1); }
-        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "V3_FrameTime_26", ED_FrameTime_26+1); }
-        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "V3_FrameTime_27", ED_FrameTime_27+1); }
-        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "V3_FrameTime_28", ED_FrameTime_28+1); }
-        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "V3_FrameTime_29", ED_FrameTime_29+1); }
+        if (ED_TotalFrames >= 0) { set_config_int(ED_State_s, "V3_FrameTime_00", ED_FrameTimes[0]+1); }
+        if (ED_TotalFrames >= 1) { set_config_int(ED_State_s, "V3_FrameTime_01", ED_FrameTimes[1]+1); }
+        if (ED_TotalFrames >= 2) { set_config_int(ED_State_s, "V3_FrameTime_02", ED_FrameTimes[2]+1); }
+        if (ED_TotalFrames >= 3) { set_config_int(ED_State_s, "V3_FrameTime_03", ED_FrameTimes[3]+1); }
+        if (ED_TotalFrames >= 4) { set_config_int(ED_State_s, "V3_FrameTime_04", ED_FrameTimes[4]+1); }
+        if (ED_TotalFrames >= 5) { set_config_int(ED_State_s, "V3_FrameTime_05", ED_FrameTimes[5]+1); }
+        if (ED_TotalFrames >= 6) { set_config_int(ED_State_s, "V3_FrameTime_06", ED_FrameTimes[6]+1); }
+        if (ED_TotalFrames >= 7) { set_config_int(ED_State_s, "V3_FrameTime_07", ED_FrameTimes[7]+1); }
+        if (ED_TotalFrames >= 8) { set_config_int(ED_State_s, "V3_FrameTime_08", ED_FrameTimes[8]+1); }
+        if (ED_TotalFrames >= 9) { set_config_int(ED_State_s, "V3_FrameTime_09", ED_FrameTimes[9]+1); }
+        if (ED_TotalFrames >= 10) { set_config_int(ED_State_s, "V3_FrameTime_10", ED_FrameTimes[10]+1); }
+        if (ED_TotalFrames >= 11) { set_config_int(ED_State_s, "V3_FrameTime_11", ED_FrameTimes[11]+1); }
+        if (ED_TotalFrames >= 12) { set_config_int(ED_State_s, "V3_FrameTime_12", ED_FrameTimes[12]+1); }
+        if (ED_TotalFrames >= 13) { set_config_int(ED_State_s, "V3_FrameTime_13", ED_FrameTimes[13]+1); }
+        if (ED_TotalFrames >= 14) { set_config_int(ED_State_s, "V3_FrameTime_14", ED_FrameTimes[14]+1); }
+        if (ED_TotalFrames >= 15) { set_config_int(ED_State_s, "V3_FrameTime_15", ED_FrameTimes[15]+1); }
+        if (ED_TotalFrames >= 16) { set_config_int(ED_State_s, "V3_FrameTime_16", ED_FrameTimes[16]+1); }
+        if (ED_TotalFrames >= 17) { set_config_int(ED_State_s, "V3_FrameTime_17", ED_FrameTimes[17]+1); }
+        if (ED_TotalFrames >= 18) { set_config_int(ED_State_s, "V3_FrameTime_18", ED_FrameTimes[18]+1); }
+        if (ED_TotalFrames >= 19) { set_config_int(ED_State_s, "V3_FrameTime_19", ED_FrameTimes[19]+1); }
+        if (ED_TotalFrames >= 20) { set_config_int(ED_State_s, "V3_FrameTime_20", ED_FrameTimes[20]+1); }
+        if (ED_TotalFrames >= 21) { set_config_int(ED_State_s, "V3_FrameTime_21", ED_FrameTimes[21]+1); }
+        if (ED_TotalFrames >= 22) { set_config_int(ED_State_s, "V3_FrameTime_22", ED_FrameTimes[22]+1); }
+        if (ED_TotalFrames >= 23) { set_config_int(ED_State_s, "V3_FrameTime_23", ED_FrameTimes[23]+1); }
+        if (ED_TotalFrames >= 24) { set_config_int(ED_State_s, "V3_FrameTime_24", ED_FrameTimes[24]+1); }
+        if (ED_TotalFrames >= 25) { set_config_int(ED_State_s, "V3_FrameTime_25", ED_FrameTimes[25]+1); }
+        if (ED_TotalFrames >= 26) { set_config_int(ED_State_s, "V3_FrameTime_26", ED_FrameTimes[26]+1); }
+        if (ED_TotalFrames >= 27) { set_config_int(ED_State_s, "V3_FrameTime_27", ED_FrameTimes[27]+1); }
+        if (ED_TotalFrames >= 28) { set_config_int(ED_State_s, "V3_FrameTime_28", ED_FrameTimes[28]+1); }
+        if (ED_TotalFrames >= 29) { set_config_int(ED_State_s, "V3_FrameTime_29", ED_FrameTimes[29]+1); }
         set_config_int(ED_State_s, "XAlign", ED_XAlign);
         set_config_int(ED_State_s, "YAlign", ED_YAlign);
         ED_alertsave = 0;
@@ -186,542 +186,542 @@ void ED_load_charini() {
     set_config_file(ED_Caminho);
     char ED_State_s[4];
     sprintf(ED_State_s, "%i", ED_State);
-    ED_FrameTime_00 = 0;
-    ED_FrameTime_01 = 0;
-    ED_FrameTime_02 = 0;
-    ED_FrameTime_03 = 0;
-    ED_FrameTime_04 = 0;
-    ED_FrameTime_05 = 0;
-    ED_FrameTime_06 = 0;
-    ED_FrameTime_07 = 0;
-    ED_FrameTime_08 = 0;
-    ED_FrameTime_09 = 0;
-    ED_FrameTime_10 = 0;
-    ED_FrameTime_11 = 0;
-    ED_FrameTime_12 = 0;
-    ED_FrameTime_13 = 0;
-    ED_FrameTime_14 = 0;
-    ED_FrameTime_15 = 0;
-    ED_FrameTime_16 = 0;
-    ED_FrameTime_17 = 0;
-    ED_FrameTime_18 = 0;
-    ED_FrameTime_19 = 0;
-    ED_FrameTime_20 = 0;
-    ED_FrameTime_21 = 0;
-    ED_FrameTime_22 = 0;
-    ED_FrameTime_23 = 0;
-    ED_FrameTime_24 = 0;
-    ED_FrameTime_25 = 0;
-    ED_FrameTime_26 = 0;
-    ED_FrameTime_27 = 0;
-    ED_FrameTime_28 = 0;
-    ED_FrameTime_29 = 0;
+    ED_FrameTimes[0] = 0;
+    ED_FrameTimes[1] = 0;
+    ED_FrameTimes[2] = 0;
+    ED_FrameTimes[3] = 0;
+    ED_FrameTimes[4] = 0;
+    ED_FrameTimes[5] = 0;
+    ED_FrameTimes[6] = 0;
+    ED_FrameTimes[7] = 0;
+    ED_FrameTimes[8] = 0;
+    ED_FrameTimes[9] = 0;
+    ED_FrameTimes[10] = 0;
+    ED_FrameTimes[11] = 0;
+    ED_FrameTimes[12] = 0;
+    ED_FrameTimes[13] = 0;
+    ED_FrameTimes[14] = 0;
+    ED_FrameTimes[15] = 0;
+    ED_FrameTimes[16] = 0;
+    ED_FrameTimes[17] = 0;
+    ED_FrameTimes[18] = 0;
+    ED_FrameTimes[19] = 0;
+    ED_FrameTimes[20] = 0;
+    ED_FrameTimes[21] = 0;
+    ED_FrameTimes[22] = 0;
+    ED_FrameTimes[23] = 0;
+    ED_FrameTimes[24] = 0;
+    ED_FrameTimes[25] = 0;
+    ED_FrameTimes[26] = 0;
+    ED_FrameTimes[27] = 0;
+    ED_FrameTimes[28] = 0;
+    ED_FrameTimes[29] = 0;
     ED_FrameTime = 0;
     ED_XAlign = get_config_int(ED_State_s, "XAlign", ED_Largura/2); //P[1].Largura_100
     ED_YAlign = get_config_int(ED_State_s, "YAlign", ED_Altura);
 
     if (ED_State < 700) {
-        if (ED_TotalFrames >= 0) { ED_FrameTime_00 = get_config_int(ED_State_s, "FrameTime_00", 6) - 1; }
-        if (ED_TotalFrames >= 1) { ED_FrameTime_01 = get_config_int(ED_State_s, "FrameTime_01", 6) - 1; }
-        if (ED_TotalFrames >= 2) { ED_FrameTime_02 = get_config_int(ED_State_s, "FrameTime_02", 6) - 1; }
-        if (ED_TotalFrames >= 3) { ED_FrameTime_03 = get_config_int(ED_State_s, "FrameTime_03", 6) - 1; }
-        if (ED_TotalFrames >= 4) { ED_FrameTime_04 = get_config_int(ED_State_s, "FrameTime_04", 6) - 1; }
-        if (ED_TotalFrames >= 5) { ED_FrameTime_05 = get_config_int(ED_State_s, "FrameTime_05", 6) - 1; }
-        if (ED_TotalFrames >= 6) { ED_FrameTime_06 = get_config_int(ED_State_s, "FrameTime_06", 6) - 1; }
-        if (ED_TotalFrames >= 7) { ED_FrameTime_07 = get_config_int(ED_State_s, "FrameTime_07", 6) - 1; }
-        if (ED_TotalFrames >= 8) { ED_FrameTime_08 = get_config_int(ED_State_s, "FrameTime_08", 6) - 1; }
-        if (ED_TotalFrames >= 9) { ED_FrameTime_09 = get_config_int(ED_State_s, "FrameTime_09", 6) - 1; }
-        if (ED_TotalFrames >= 10) { ED_FrameTime_10 = get_config_int(ED_State_s, "FrameTime_10", 6) - 1; }
-        if (ED_TotalFrames >= 11) { ED_FrameTime_11 = get_config_int(ED_State_s, "FrameTime_11", 6) - 1; }
-        if (ED_TotalFrames >= 12) { ED_FrameTime_12 = get_config_int(ED_State_s, "FrameTime_12", 6) - 1; }
-        if (ED_TotalFrames >= 13) { ED_FrameTime_13 = get_config_int(ED_State_s, "FrameTime_13", 6) - 1; }
-        if (ED_TotalFrames >= 14) { ED_FrameTime_14 = get_config_int(ED_State_s, "FrameTime_14", 6) - 1; }
-        if (ED_TotalFrames >= 15) { ED_FrameTime_15 = get_config_int(ED_State_s, "FrameTime_15", 6) - 1; }
-        if (ED_TotalFrames >= 16) { ED_FrameTime_16 = get_config_int(ED_State_s, "FrameTime_16", 6) - 1; }
-        if (ED_TotalFrames >= 17) { ED_FrameTime_17 = get_config_int(ED_State_s, "FrameTime_17", 6) - 1; }
-        if (ED_TotalFrames >= 18) { ED_FrameTime_18 = get_config_int(ED_State_s, "FrameTime_18", 6) - 1; }
-        if (ED_TotalFrames >= 19) { ED_FrameTime_19 = get_config_int(ED_State_s, "FrameTime_19", 6) - 1; }
-        if (ED_TotalFrames >= 20) { ED_FrameTime_20 = get_config_int(ED_State_s, "FrameTime_20", 6) - 1; }
-        if (ED_TotalFrames >= 21) { ED_FrameTime_21 = get_config_int(ED_State_s, "FrameTime_21", 6) - 1; }
-        if (ED_TotalFrames >= 22) { ED_FrameTime_22 = get_config_int(ED_State_s, "FrameTime_22", 6) - 1; }
-        if (ED_TotalFrames >= 23) { ED_FrameTime_23 = get_config_int(ED_State_s, "FrameTime_23", 6) - 1; }
-        if (ED_TotalFrames >= 24) { ED_FrameTime_24 = get_config_int(ED_State_s, "FrameTime_24", 6) - 1; }
-        if (ED_TotalFrames >= 25) { ED_FrameTime_25 = get_config_int(ED_State_s, "FrameTime_25", 6) - 1; }
-        if (ED_TotalFrames >= 26) { ED_FrameTime_26 = get_config_int(ED_State_s, "FrameTime_26", 6) - 1; }
-        if (ED_TotalFrames >= 27) { ED_FrameTime_27 = get_config_int(ED_State_s, "FrameTime_27", 6) - 1; }
-        if (ED_TotalFrames >= 28) { ED_FrameTime_28 = get_config_int(ED_State_s, "FrameTime_28", 6) - 1; }
-        if (ED_TotalFrames >= 29) { ED_FrameTime_29 = get_config_int(ED_State_s, "FrameTime_29", 6) - 1; }
+        if (ED_TotalFrames >= 0) { ED_FrameTimes[0] = get_config_int(ED_State_s, "FrameTime_00", 6) - 1; }
+        if (ED_TotalFrames >= 1) { ED_FrameTimes[1] = get_config_int(ED_State_s, "FrameTime_01", 6) - 1; }
+        if (ED_TotalFrames >= 2) { ED_FrameTimes[2] = get_config_int(ED_State_s, "FrameTime_02", 6) - 1; }
+        if (ED_TotalFrames >= 3) { ED_FrameTimes[3] = get_config_int(ED_State_s, "FrameTime_03", 6) - 1; }
+        if (ED_TotalFrames >= 4) { ED_FrameTimes[4] = get_config_int(ED_State_s, "FrameTime_04", 6) - 1; }
+        if (ED_TotalFrames >= 5) { ED_FrameTimes[5] = get_config_int(ED_State_s, "FrameTime_05", 6) - 1; }
+        if (ED_TotalFrames >= 6) { ED_FrameTimes[6] = get_config_int(ED_State_s, "FrameTime_06", 6) - 1; }
+        if (ED_TotalFrames >= 7) { ED_FrameTimes[7] = get_config_int(ED_State_s, "FrameTime_07", 6) - 1; }
+        if (ED_TotalFrames >= 8) { ED_FrameTimes[8] = get_config_int(ED_State_s, "FrameTime_08", 6) - 1; }
+        if (ED_TotalFrames >= 9) { ED_FrameTimes[9] = get_config_int(ED_State_s, "FrameTime_09", 6) - 1; }
+        if (ED_TotalFrames >= 10) { ED_FrameTimes[10] = get_config_int(ED_State_s, "FrameTime_10", 6) - 1; }
+        if (ED_TotalFrames >= 11) { ED_FrameTimes[11] = get_config_int(ED_State_s, "FrameTime_11", 6) - 1; }
+        if (ED_TotalFrames >= 12) { ED_FrameTimes[12] = get_config_int(ED_State_s, "FrameTime_12", 6) - 1; }
+        if (ED_TotalFrames >= 13) { ED_FrameTimes[13] = get_config_int(ED_State_s, "FrameTime_13", 6) - 1; }
+        if (ED_TotalFrames >= 14) { ED_FrameTimes[14] = get_config_int(ED_State_s, "FrameTime_14", 6) - 1; }
+        if (ED_TotalFrames >= 15) { ED_FrameTimes[15] = get_config_int(ED_State_s, "FrameTime_15", 6) - 1; }
+        if (ED_TotalFrames >= 16) { ED_FrameTimes[16] = get_config_int(ED_State_s, "FrameTime_16", 6) - 1; }
+        if (ED_TotalFrames >= 17) { ED_FrameTimes[17] = get_config_int(ED_State_s, "FrameTime_17", 6) - 1; }
+        if (ED_TotalFrames >= 18) { ED_FrameTimes[18] = get_config_int(ED_State_s, "FrameTime_18", 6) - 1; }
+        if (ED_TotalFrames >= 19) { ED_FrameTimes[19] = get_config_int(ED_State_s, "FrameTime_19", 6) - 1; }
+        if (ED_TotalFrames >= 20) { ED_FrameTimes[20] = get_config_int(ED_State_s, "FrameTime_20", 6) - 1; }
+        if (ED_TotalFrames >= 21) { ED_FrameTimes[21] = get_config_int(ED_State_s, "FrameTime_21", 6) - 1; }
+        if (ED_TotalFrames >= 22) { ED_FrameTimes[22] = get_config_int(ED_State_s, "FrameTime_22", 6) - 1; }
+        if (ED_TotalFrames >= 23) { ED_FrameTimes[23] = get_config_int(ED_State_s, "FrameTime_23", 6) - 1; }
+        if (ED_TotalFrames >= 24) { ED_FrameTimes[24] = get_config_int(ED_State_s, "FrameTime_24", 6) - 1; }
+        if (ED_TotalFrames >= 25) { ED_FrameTimes[25] = get_config_int(ED_State_s, "FrameTime_25", 6) - 1; }
+        if (ED_TotalFrames >= 26) { ED_FrameTimes[26] = get_config_int(ED_State_s, "FrameTime_26", 6) - 1; }
+        if (ED_TotalFrames >= 27) { ED_FrameTimes[27] = get_config_int(ED_State_s, "FrameTime_27", 6) - 1; }
+        if (ED_TotalFrames >= 28) { ED_FrameTimes[28] = get_config_int(ED_State_s, "FrameTime_28", 6) - 1; }
+        if (ED_TotalFrames >= 29) { ED_FrameTimes[29] = get_config_int(ED_State_s, "FrameTime_29", 6) - 1; }
     }
 
     if (ED_State >= 700 && ED_Special_Version == 1) {
-        if (ED_TotalFrames >= 0) { ED_FrameTime_00 = get_config_int(ED_State_s, "V1_FrameTime_00", 6) - 1; }
-        if (ED_TotalFrames >= 1) { ED_FrameTime_01 = get_config_int(ED_State_s, "V1_FrameTime_01", 6) - 1; }
-        if (ED_TotalFrames >= 2) { ED_FrameTime_02 = get_config_int(ED_State_s, "V1_FrameTime_02", 6) - 1; }
-        if (ED_TotalFrames >= 3) { ED_FrameTime_03 = get_config_int(ED_State_s, "V1_FrameTime_03", 6) - 1; }
-        if (ED_TotalFrames >= 4) { ED_FrameTime_04 = get_config_int(ED_State_s, "V1_FrameTime_04", 6) - 1; }
-        if (ED_TotalFrames >= 5) { ED_FrameTime_05 = get_config_int(ED_State_s, "V1_FrameTime_05", 6) - 1; }
-        if (ED_TotalFrames >= 6) { ED_FrameTime_06 = get_config_int(ED_State_s, "V1_FrameTime_06", 6) - 1; }
-        if (ED_TotalFrames >= 7) { ED_FrameTime_07 = get_config_int(ED_State_s, "V1_FrameTime_07", 6) - 1; }
-        if (ED_TotalFrames >= 8) { ED_FrameTime_08 = get_config_int(ED_State_s, "V1_FrameTime_08", 6) - 1; }
-        if (ED_TotalFrames >= 9) { ED_FrameTime_09 = get_config_int(ED_State_s, "V1_FrameTime_09", 6) - 1; }
-        if (ED_TotalFrames >= 10) { ED_FrameTime_10 = get_config_int(ED_State_s, "V1_FrameTime_10", 6) - 1; }
-        if (ED_TotalFrames >= 11) { ED_FrameTime_11 = get_config_int(ED_State_s, "V1_FrameTime_11", 6) - 1; }
-        if (ED_TotalFrames >= 12) { ED_FrameTime_12 = get_config_int(ED_State_s, "V1_FrameTime_12", 6) - 1; }
-        if (ED_TotalFrames >= 13) { ED_FrameTime_13 = get_config_int(ED_State_s, "V1_FrameTime_13", 6) - 1; }
-        if (ED_TotalFrames >= 14) { ED_FrameTime_14 = get_config_int(ED_State_s, "V1_FrameTime_14", 6) - 1; }
-        if (ED_TotalFrames >= 15) { ED_FrameTime_15 = get_config_int(ED_State_s, "V1_FrameTime_15", 6) - 1; }
-        if (ED_TotalFrames >= 16) { ED_FrameTime_16 = get_config_int(ED_State_s, "V1_FrameTime_16", 6) - 1; }
-        if (ED_TotalFrames >= 17) { ED_FrameTime_17 = get_config_int(ED_State_s, "V1_FrameTime_17", 6) - 1; }
-        if (ED_TotalFrames >= 18) { ED_FrameTime_18 = get_config_int(ED_State_s, "V1_FrameTime_18", 6) - 1; }
-        if (ED_TotalFrames >= 19) { ED_FrameTime_19 = get_config_int(ED_State_s, "V1_FrameTime_19", 6) - 1; }
-        if (ED_TotalFrames >= 20) { ED_FrameTime_20 = get_config_int(ED_State_s, "V1_FrameTime_20", 6) - 1; }
-        if (ED_TotalFrames >= 21) { ED_FrameTime_21 = get_config_int(ED_State_s, "V1_FrameTime_21", 6) - 1; }
-        if (ED_TotalFrames >= 22) { ED_FrameTime_22 = get_config_int(ED_State_s, "V1_FrameTime_22", 6) - 1; }
-        if (ED_TotalFrames >= 23) { ED_FrameTime_23 = get_config_int(ED_State_s, "V1_FrameTime_23", 6) - 1; }
-        if (ED_TotalFrames >= 24) { ED_FrameTime_24 = get_config_int(ED_State_s, "V1_FrameTime_24", 6) - 1; }
-        if (ED_TotalFrames >= 25) { ED_FrameTime_25 = get_config_int(ED_State_s, "V1_FrameTime_25", 6) - 1; }
-        if (ED_TotalFrames >= 26) { ED_FrameTime_26 = get_config_int(ED_State_s, "V1_FrameTime_26", 6) - 1; }
-        if (ED_TotalFrames >= 27) { ED_FrameTime_27 = get_config_int(ED_State_s, "V1_FrameTime_27", 6) - 1; }
-        if (ED_TotalFrames >= 28) { ED_FrameTime_28 = get_config_int(ED_State_s, "V1_FrameTime_28", 6) - 1; }
-        if (ED_TotalFrames >= 29) { ED_FrameTime_29 = get_config_int(ED_State_s, "V1_FrameTime_29", 6) - 1; }
+        if (ED_TotalFrames >= 0) { ED_FrameTimes[0] = get_config_int(ED_State_s, "V1_FrameTime_00", 6) - 1; }
+        if (ED_TotalFrames >= 1) { ED_FrameTimes[1] = get_config_int(ED_State_s, "V1_FrameTime_01", 6) - 1; }
+        if (ED_TotalFrames >= 2) { ED_FrameTimes[2] = get_config_int(ED_State_s, "V1_FrameTime_02", 6) - 1; }
+        if (ED_TotalFrames >= 3) { ED_FrameTimes[3] = get_config_int(ED_State_s, "V1_FrameTime_03", 6) - 1; }
+        if (ED_TotalFrames >= 4) { ED_FrameTimes[4] = get_config_int(ED_State_s, "V1_FrameTime_04", 6) - 1; }
+        if (ED_TotalFrames >= 5) { ED_FrameTimes[5] = get_config_int(ED_State_s, "V1_FrameTime_05", 6) - 1; }
+        if (ED_TotalFrames >= 6) { ED_FrameTimes[6] = get_config_int(ED_State_s, "V1_FrameTime_06", 6) - 1; }
+        if (ED_TotalFrames >= 7) { ED_FrameTimes[7] = get_config_int(ED_State_s, "V1_FrameTime_07", 6) - 1; }
+        if (ED_TotalFrames >= 8) { ED_FrameTimes[8] = get_config_int(ED_State_s, "V1_FrameTime_08", 6) - 1; }
+        if (ED_TotalFrames >= 9) { ED_FrameTimes[9] = get_config_int(ED_State_s, "V1_FrameTime_09", 6) - 1; }
+        if (ED_TotalFrames >= 10) { ED_FrameTimes[10] = get_config_int(ED_State_s, "V1_FrameTime_10", 6) - 1; }
+        if (ED_TotalFrames >= 11) { ED_FrameTimes[11] = get_config_int(ED_State_s, "V1_FrameTime_11", 6) - 1; }
+        if (ED_TotalFrames >= 12) { ED_FrameTimes[12] = get_config_int(ED_State_s, "V1_FrameTime_12", 6) - 1; }
+        if (ED_TotalFrames >= 13) { ED_FrameTimes[13] = get_config_int(ED_State_s, "V1_FrameTime_13", 6) - 1; }
+        if (ED_TotalFrames >= 14) { ED_FrameTimes[14] = get_config_int(ED_State_s, "V1_FrameTime_14", 6) - 1; }
+        if (ED_TotalFrames >= 15) { ED_FrameTimes[15] = get_config_int(ED_State_s, "V1_FrameTime_15", 6) - 1; }
+        if (ED_TotalFrames >= 16) { ED_FrameTimes[16] = get_config_int(ED_State_s, "V1_FrameTime_16", 6) - 1; }
+        if (ED_TotalFrames >= 17) { ED_FrameTimes[17] = get_config_int(ED_State_s, "V1_FrameTime_17", 6) - 1; }
+        if (ED_TotalFrames >= 18) { ED_FrameTimes[18] = get_config_int(ED_State_s, "V1_FrameTime_18", 6) - 1; }
+        if (ED_TotalFrames >= 19) { ED_FrameTimes[19] = get_config_int(ED_State_s, "V1_FrameTime_19", 6) - 1; }
+        if (ED_TotalFrames >= 20) { ED_FrameTimes[20] = get_config_int(ED_State_s, "V1_FrameTime_20", 6) - 1; }
+        if (ED_TotalFrames >= 21) { ED_FrameTimes[21] = get_config_int(ED_State_s, "V1_FrameTime_21", 6) - 1; }
+        if (ED_TotalFrames >= 22) { ED_FrameTimes[22] = get_config_int(ED_State_s, "V1_FrameTime_22", 6) - 1; }
+        if (ED_TotalFrames >= 23) { ED_FrameTimes[23] = get_config_int(ED_State_s, "V1_FrameTime_23", 6) - 1; }
+        if (ED_TotalFrames >= 24) { ED_FrameTimes[24] = get_config_int(ED_State_s, "V1_FrameTime_24", 6) - 1; }
+        if (ED_TotalFrames >= 25) { ED_FrameTimes[25] = get_config_int(ED_State_s, "V1_FrameTime_25", 6) - 1; }
+        if (ED_TotalFrames >= 26) { ED_FrameTimes[26] = get_config_int(ED_State_s, "V1_FrameTime_26", 6) - 1; }
+        if (ED_TotalFrames >= 27) { ED_FrameTimes[27] = get_config_int(ED_State_s, "V1_FrameTime_27", 6) - 1; }
+        if (ED_TotalFrames >= 28) { ED_FrameTimes[28] = get_config_int(ED_State_s, "V1_FrameTime_28", 6) - 1; }
+        if (ED_TotalFrames >= 29) { ED_FrameTimes[29] = get_config_int(ED_State_s, "V1_FrameTime_29", 6) - 1; }
     }
 
     if (ED_State >= 700 && ED_Special_Version == 2) {
-        if (ED_TotalFrames >= 0) { ED_FrameTime_00 = get_config_int(ED_State_s, "V2_FrameTime_00", 6) - 1; }
-        if (ED_TotalFrames >= 1) { ED_FrameTime_01 = get_config_int(ED_State_s, "V2_FrameTime_01", 6) - 1; }
-        if (ED_TotalFrames >= 2) { ED_FrameTime_02 = get_config_int(ED_State_s, "V2_FrameTime_02", 6) - 1; }
-        if (ED_TotalFrames >= 3) { ED_FrameTime_03 = get_config_int(ED_State_s, "V2_FrameTime_03", 6) - 1; }
-        if (ED_TotalFrames >= 4) { ED_FrameTime_04 = get_config_int(ED_State_s, "V2_FrameTime_04", 6) - 1; }
-        if (ED_TotalFrames >= 5) { ED_FrameTime_05 = get_config_int(ED_State_s, "V2_FrameTime_05", 6) - 1; }
-        if (ED_TotalFrames >= 6) { ED_FrameTime_06 = get_config_int(ED_State_s, "V2_FrameTime_06", 6) - 1; }
-        if (ED_TotalFrames >= 7) { ED_FrameTime_07 = get_config_int(ED_State_s, "V2_FrameTime_07", 6) - 1; }
-        if (ED_TotalFrames >= 8) { ED_FrameTime_08 = get_config_int(ED_State_s, "V2_FrameTime_08", 6) - 1; }
-        if (ED_TotalFrames >= 9) { ED_FrameTime_09 = get_config_int(ED_State_s, "V2_FrameTime_09", 6) - 1; }
-        if (ED_TotalFrames >= 10) { ED_FrameTime_10 = get_config_int(ED_State_s, "V2_FrameTime_10", 6) - 1; }
-        if (ED_TotalFrames >= 11) { ED_FrameTime_11 = get_config_int(ED_State_s, "V2_FrameTime_11", 6) - 1; }
-        if (ED_TotalFrames >= 12) { ED_FrameTime_12 = get_config_int(ED_State_s, "V2_FrameTime_12", 6) - 1; }
-        if (ED_TotalFrames >= 13) { ED_FrameTime_13 = get_config_int(ED_State_s, "V2_FrameTime_13", 6) - 1; }
-        if (ED_TotalFrames >= 14) { ED_FrameTime_14 = get_config_int(ED_State_s, "V2_FrameTime_14", 6) - 1; }
-        if (ED_TotalFrames >= 15) { ED_FrameTime_15 = get_config_int(ED_State_s, "V2_FrameTime_15", 6) - 1; }
-        if (ED_TotalFrames >= 16) { ED_FrameTime_16 = get_config_int(ED_State_s, "V2_FrameTime_16", 6) - 1; }
-        if (ED_TotalFrames >= 17) { ED_FrameTime_17 = get_config_int(ED_State_s, "V2_FrameTime_17", 6) - 1; }
-        if (ED_TotalFrames >= 18) { ED_FrameTime_18 = get_config_int(ED_State_s, "V2_FrameTime_18", 6) - 1; }
-        if (ED_TotalFrames >= 19) { ED_FrameTime_19 = get_config_int(ED_State_s, "V2_FrameTime_19", 6) - 1; }
-        if (ED_TotalFrames >= 20) { ED_FrameTime_20 = get_config_int(ED_State_s, "V2_FrameTime_20", 6) - 1; }
-        if (ED_TotalFrames >= 21) { ED_FrameTime_21 = get_config_int(ED_State_s, "V2_FrameTime_21", 6) - 1; }
-        if (ED_TotalFrames >= 22) { ED_FrameTime_22 = get_config_int(ED_State_s, "V2_FrameTime_22", 6) - 1; }
-        if (ED_TotalFrames >= 23) { ED_FrameTime_23 = get_config_int(ED_State_s, "V2_FrameTime_23", 6) - 1; }
-        if (ED_TotalFrames >= 24) { ED_FrameTime_24 = get_config_int(ED_State_s, "V2_FrameTime_24", 6) - 1; }
-        if (ED_TotalFrames >= 25) { ED_FrameTime_25 = get_config_int(ED_State_s, "V2_FrameTime_25", 6) - 1; }
-        if (ED_TotalFrames >= 26) { ED_FrameTime_26 = get_config_int(ED_State_s, "V2_FrameTime_26", 6) - 1; }
-        if (ED_TotalFrames >= 27) { ED_FrameTime_27 = get_config_int(ED_State_s, "V2_FrameTime_27", 6) - 1; }
-        if (ED_TotalFrames >= 28) { ED_FrameTime_28 = get_config_int(ED_State_s, "V2_FrameTime_28", 6) - 1; }
-        if (ED_TotalFrames >= 29) { ED_FrameTime_29 = get_config_int(ED_State_s, "V2_FrameTime_29", 6) - 1; }
+        if (ED_TotalFrames >= 0) { ED_FrameTimes[0] = get_config_int(ED_State_s, "V2_FrameTime_00", 6) - 1; }
+        if (ED_TotalFrames >= 1) { ED_FrameTimes[1] = get_config_int(ED_State_s, "V2_FrameTime_01", 6) - 1; }
+        if (ED_TotalFrames >= 2) { ED_FrameTimes[2] = get_config_int(ED_State_s, "V2_FrameTime_02", 6) - 1; }
+        if (ED_TotalFrames >= 3) { ED_FrameTimes[3] = get_config_int(ED_State_s, "V2_FrameTime_03", 6) - 1; }
+        if (ED_TotalFrames >= 4) { ED_FrameTimes[4] = get_config_int(ED_State_s, "V2_FrameTime_04", 6) - 1; }
+        if (ED_TotalFrames >= 5) { ED_FrameTimes[5] = get_config_int(ED_State_s, "V2_FrameTime_05", 6) - 1; }
+        if (ED_TotalFrames >= 6) { ED_FrameTimes[6] = get_config_int(ED_State_s, "V2_FrameTime_06", 6) - 1; }
+        if (ED_TotalFrames >= 7) { ED_FrameTimes[7] = get_config_int(ED_State_s, "V2_FrameTime_07", 6) - 1; }
+        if (ED_TotalFrames >= 8) { ED_FrameTimes[8] = get_config_int(ED_State_s, "V2_FrameTime_08", 6) - 1; }
+        if (ED_TotalFrames >= 9) { ED_FrameTimes[9] = get_config_int(ED_State_s, "V2_FrameTime_09", 6) - 1; }
+        if (ED_TotalFrames >= 10) { ED_FrameTimes[10] = get_config_int(ED_State_s, "V2_FrameTime_10", 6) - 1; }
+        if (ED_TotalFrames >= 11) { ED_FrameTimes[11] = get_config_int(ED_State_s, "V2_FrameTime_11", 6) - 1; }
+        if (ED_TotalFrames >= 12) { ED_FrameTimes[12] = get_config_int(ED_State_s, "V2_FrameTime_12", 6) - 1; }
+        if (ED_TotalFrames >= 13) { ED_FrameTimes[13] = get_config_int(ED_State_s, "V2_FrameTime_13", 6) - 1; }
+        if (ED_TotalFrames >= 14) { ED_FrameTimes[14] = get_config_int(ED_State_s, "V2_FrameTime_14", 6) - 1; }
+        if (ED_TotalFrames >= 15) { ED_FrameTimes[15] = get_config_int(ED_State_s, "V2_FrameTime_15", 6) - 1; }
+        if (ED_TotalFrames >= 16) { ED_FrameTimes[16] = get_config_int(ED_State_s, "V2_FrameTime_16", 6) - 1; }
+        if (ED_TotalFrames >= 17) { ED_FrameTimes[17] = get_config_int(ED_State_s, "V2_FrameTime_17", 6) - 1; }
+        if (ED_TotalFrames >= 18) { ED_FrameTimes[18] = get_config_int(ED_State_s, "V2_FrameTime_18", 6) - 1; }
+        if (ED_TotalFrames >= 19) { ED_FrameTimes[19] = get_config_int(ED_State_s, "V2_FrameTime_19", 6) - 1; }
+        if (ED_TotalFrames >= 20) { ED_FrameTimes[20] = get_config_int(ED_State_s, "V2_FrameTime_20", 6) - 1; }
+        if (ED_TotalFrames >= 21) { ED_FrameTimes[21] = get_config_int(ED_State_s, "V2_FrameTime_21", 6) - 1; }
+        if (ED_TotalFrames >= 22) { ED_FrameTimes[22] = get_config_int(ED_State_s, "V2_FrameTime_22", 6) - 1; }
+        if (ED_TotalFrames >= 23) { ED_FrameTimes[23] = get_config_int(ED_State_s, "V2_FrameTime_23", 6) - 1; }
+        if (ED_TotalFrames >= 24) { ED_FrameTimes[24] = get_config_int(ED_State_s, "V2_FrameTime_24", 6) - 1; }
+        if (ED_TotalFrames >= 25) { ED_FrameTimes[25] = get_config_int(ED_State_s, "V2_FrameTime_25", 6) - 1; }
+        if (ED_TotalFrames >= 26) { ED_FrameTimes[26] = get_config_int(ED_State_s, "V2_FrameTime_26", 6) - 1; }
+        if (ED_TotalFrames >= 27) { ED_FrameTimes[27] = get_config_int(ED_State_s, "V2_FrameTime_27", 6) - 1; }
+        if (ED_TotalFrames >= 28) { ED_FrameTimes[28] = get_config_int(ED_State_s, "V2_FrameTime_28", 6) - 1; }
+        if (ED_TotalFrames >= 29) { ED_FrameTimes[29] = get_config_int(ED_State_s, "V2_FrameTime_29", 6) - 1; }
     }
 
     if (ED_State >= 700 && ED_Special_Version == 3) {
-        if (ED_TotalFrames >= 0) { ED_FrameTime_00 = get_config_int(ED_State_s, "V3_FrameTime_00", 6) - 1; }
-        if (ED_TotalFrames >= 1) { ED_FrameTime_01 = get_config_int(ED_State_s, "V3_FrameTime_01", 6) - 1; }
-        if (ED_TotalFrames >= 2) { ED_FrameTime_02 = get_config_int(ED_State_s, "V3_FrameTime_02", 6) - 1; }
-        if (ED_TotalFrames >= 3) { ED_FrameTime_03 = get_config_int(ED_State_s, "V3_FrameTime_03", 6) - 1; }
-        if (ED_TotalFrames >= 4) { ED_FrameTime_04 = get_config_int(ED_State_s, "V3_FrameTime_04", 6) - 1; }
-        if (ED_TotalFrames >= 5) { ED_FrameTime_05 = get_config_int(ED_State_s, "V3_FrameTime_05", 6) - 1; }
-        if (ED_TotalFrames >= 6) { ED_FrameTime_06 = get_config_int(ED_State_s, "V3_FrameTime_06", 6) - 1; }
-        if (ED_TotalFrames >= 7) { ED_FrameTime_07 = get_config_int(ED_State_s, "V3_FrameTime_07", 6) - 1; }
-        if (ED_TotalFrames >= 8) { ED_FrameTime_08 = get_config_int(ED_State_s, "V3_FrameTime_08", 6) - 1; }
-        if (ED_TotalFrames >= 9) { ED_FrameTime_09 = get_config_int(ED_State_s, "V3_FrameTime_09", 6) - 1; }
-        if (ED_TotalFrames >= 10) { ED_FrameTime_10 = get_config_int(ED_State_s, "V3_FrameTime_10", 6) - 1; }
-        if (ED_TotalFrames >= 11) { ED_FrameTime_11 = get_config_int(ED_State_s, "V3_FrameTime_11", 6) - 1; }
-        if (ED_TotalFrames >= 12) { ED_FrameTime_12 = get_config_int(ED_State_s, "V3_FrameTime_12", 6) - 1; }
-        if (ED_TotalFrames >= 13) { ED_FrameTime_13 = get_config_int(ED_State_s, "V3_FrameTime_13", 6) - 1; }
-        if (ED_TotalFrames >= 14) { ED_FrameTime_14 = get_config_int(ED_State_s, "V3_FrameTime_14", 6) - 1; }
-        if (ED_TotalFrames >= 15) { ED_FrameTime_15 = get_config_int(ED_State_s, "V3_FrameTime_15", 6) - 1; }
-        if (ED_TotalFrames >= 16) { ED_FrameTime_16 = get_config_int(ED_State_s, "V3_FrameTime_16", 6) - 1; }
-        if (ED_TotalFrames >= 17) { ED_FrameTime_17 = get_config_int(ED_State_s, "V3_FrameTime_17", 6) - 1; }
-        if (ED_TotalFrames >= 18) { ED_FrameTime_18 = get_config_int(ED_State_s, "V3_FrameTime_18", 6) - 1; }
-        if (ED_TotalFrames >= 19) { ED_FrameTime_19 = get_config_int(ED_State_s, "V3_FrameTime_19", 6) - 1; }
-        if (ED_TotalFrames >= 20) { ED_FrameTime_20 = get_config_int(ED_State_s, "V3_FrameTime_20", 6) - 1; }
-        if (ED_TotalFrames >= 21) { ED_FrameTime_21 = get_config_int(ED_State_s, "V3_FrameTime_21", 6) - 1; }
-        if (ED_TotalFrames >= 22) { ED_FrameTime_22 = get_config_int(ED_State_s, "V3_FrameTime_22", 6) - 1; }
-        if (ED_TotalFrames >= 23) { ED_FrameTime_23 = get_config_int(ED_State_s, "V3_FrameTime_23", 6) - 1; }
-        if (ED_TotalFrames >= 24) { ED_FrameTime_24 = get_config_int(ED_State_s, "V3_FrameTime_24", 6) - 1; }
-        if (ED_TotalFrames >= 25) { ED_FrameTime_25 = get_config_int(ED_State_s, "V3_FrameTime_25", 6) - 1; }
-        if (ED_TotalFrames >= 26) { ED_FrameTime_26 = get_config_int(ED_State_s, "V3_FrameTime_26", 6) - 1; }
-        if (ED_TotalFrames >= 27) { ED_FrameTime_27 = get_config_int(ED_State_s, "V3_FrameTime_27", 6) - 1; }
-        if (ED_TotalFrames >= 28) { ED_FrameTime_28 = get_config_int(ED_State_s, "V3_FrameTime_28", 6) - 1; }
-        if (ED_TotalFrames >= 29) { ED_FrameTime_29 = get_config_int(ED_State_s, "V3_FrameTime_29", 6) - 1; }
+        if (ED_TotalFrames >= 0) { ED_FrameTimes[0] = get_config_int(ED_State_s, "V3_FrameTime_00", 6) - 1; }
+        if (ED_TotalFrames >= 1) { ED_FrameTimes[1] = get_config_int(ED_State_s, "V3_FrameTime_01", 6) - 1; }
+        if (ED_TotalFrames >= 2) { ED_FrameTimes[2] = get_config_int(ED_State_s, "V3_FrameTime_02", 6) - 1; }
+        if (ED_TotalFrames >= 3) { ED_FrameTimes[3] = get_config_int(ED_State_s, "V3_FrameTime_03", 6) - 1; }
+        if (ED_TotalFrames >= 4) { ED_FrameTimes[4] = get_config_int(ED_State_s, "V3_FrameTime_04", 6) - 1; }
+        if (ED_TotalFrames >= 5) { ED_FrameTimes[5] = get_config_int(ED_State_s, "V3_FrameTime_05", 6) - 1; }
+        if (ED_TotalFrames >= 6) { ED_FrameTimes[6] = get_config_int(ED_State_s, "V3_FrameTime_06", 6) - 1; }
+        if (ED_TotalFrames >= 7) { ED_FrameTimes[7] = get_config_int(ED_State_s, "V3_FrameTime_07", 6) - 1; }
+        if (ED_TotalFrames >= 8) { ED_FrameTimes[8] = get_config_int(ED_State_s, "V3_FrameTime_08", 6) - 1; }
+        if (ED_TotalFrames >= 9) { ED_FrameTimes[9] = get_config_int(ED_State_s, "V3_FrameTime_09", 6) - 1; }
+        if (ED_TotalFrames >= 10) { ED_FrameTimes[10] = get_config_int(ED_State_s, "V3_FrameTime_10", 6) - 1; }
+        if (ED_TotalFrames >= 11) { ED_FrameTimes[11] = get_config_int(ED_State_s, "V3_FrameTime_11", 6) - 1; }
+        if (ED_TotalFrames >= 12) { ED_FrameTimes[12] = get_config_int(ED_State_s, "V3_FrameTime_12", 6) - 1; }
+        if (ED_TotalFrames >= 13) { ED_FrameTimes[13] = get_config_int(ED_State_s, "V3_FrameTime_13", 6) - 1; }
+        if (ED_TotalFrames >= 14) { ED_FrameTimes[14] = get_config_int(ED_State_s, "V3_FrameTime_14", 6) - 1; }
+        if (ED_TotalFrames >= 15) { ED_FrameTimes[15] = get_config_int(ED_State_s, "V3_FrameTime_15", 6) - 1; }
+        if (ED_TotalFrames >= 16) { ED_FrameTimes[16] = get_config_int(ED_State_s, "V3_FrameTime_16", 6) - 1; }
+        if (ED_TotalFrames >= 17) { ED_FrameTimes[17] = get_config_int(ED_State_s, "V3_FrameTime_17", 6) - 1; }
+        if (ED_TotalFrames >= 18) { ED_FrameTimes[18] = get_config_int(ED_State_s, "V3_FrameTime_18", 6) - 1; }
+        if (ED_TotalFrames >= 19) { ED_FrameTimes[19] = get_config_int(ED_State_s, "V3_FrameTime_19", 6) - 1; }
+        if (ED_TotalFrames >= 20) { ED_FrameTimes[20] = get_config_int(ED_State_s, "V3_FrameTime_20", 6) - 1; }
+        if (ED_TotalFrames >= 21) { ED_FrameTimes[21] = get_config_int(ED_State_s, "V3_FrameTime_21", 6) - 1; }
+        if (ED_TotalFrames >= 22) { ED_FrameTimes[22] = get_config_int(ED_State_s, "V3_FrameTime_22", 6) - 1; }
+        if (ED_TotalFrames >= 23) { ED_FrameTimes[23] = get_config_int(ED_State_s, "V3_FrameTime_23", 6) - 1; }
+        if (ED_TotalFrames >= 24) { ED_FrameTimes[24] = get_config_int(ED_State_s, "V3_FrameTime_24", 6) - 1; }
+        if (ED_TotalFrames >= 25) { ED_FrameTimes[25] = get_config_int(ED_State_s, "V3_FrameTime_25", 6) - 1; }
+        if (ED_TotalFrames >= 26) { ED_FrameTimes[26] = get_config_int(ED_State_s, "V3_FrameTime_26", 6) - 1; }
+        if (ED_TotalFrames >= 27) { ED_FrameTimes[27] = get_config_int(ED_State_s, "V3_FrameTime_27", 6) - 1; }
+        if (ED_TotalFrames >= 28) { ED_FrameTimes[28] = get_config_int(ED_State_s, "V3_FrameTime_28", 6) - 1; }
+        if (ED_TotalFrames >= 29) { ED_FrameTimes[29] = get_config_int(ED_State_s, "V3_FrameTime_29", 6) - 1; }
     }
 
     //salva o tempo de animacao 6 (se o tempo do frame for vazio, usa 6, que é o padrao)
     if (ED_State < 700) {
-        if (ED_TotalFrames >= 0 && ED_FrameTime_00 == 5) {
-            set_config_int(ED_State_s, "FrameTime_00", ED_FrameTime_00+1);
+        if (ED_TotalFrames >= 0 && ED_FrameTimes[0] == 5) {
+            set_config_int(ED_State_s, "FrameTime_00", ED_FrameTimes[0]+1);
         }
-        if (ED_TotalFrames >= 1 && ED_FrameTime_01 == 5) {
-            set_config_int(ED_State_s, "FrameTime_01", ED_FrameTime_01+1);
+        if (ED_TotalFrames >= 1 && ED_FrameTimes[1] == 5) {
+            set_config_int(ED_State_s, "FrameTime_01", ED_FrameTimes[1]+1);
         }
-        if (ED_TotalFrames >= 2 && ED_FrameTime_02 == 5) {
-            set_config_int(ED_State_s, "FrameTime_02", ED_FrameTime_02+1);
+        if (ED_TotalFrames >= 2 && ED_FrameTimes[2] == 5) {
+            set_config_int(ED_State_s, "FrameTime_02", ED_FrameTimes[2]+1);
         }
-        if (ED_TotalFrames >= 3 && ED_FrameTime_03 == 5) {
-            set_config_int(ED_State_s, "FrameTime_03", ED_FrameTime_03+1);
+        if (ED_TotalFrames >= 3 && ED_FrameTimes[3] == 5) {
+            set_config_int(ED_State_s, "FrameTime_03", ED_FrameTimes[3]+1);
         }
-        if (ED_TotalFrames >= 4 && ED_FrameTime_04 == 5) {
-            set_config_int(ED_State_s, "FrameTime_04", ED_FrameTime_04+1);
+        if (ED_TotalFrames >= 4 && ED_FrameTimes[4] == 5) {
+            set_config_int(ED_State_s, "FrameTime_04", ED_FrameTimes[4]+1);
         }
-        if (ED_TotalFrames >= 5 && ED_FrameTime_05 == 5) {
-            set_config_int(ED_State_s, "FrameTime_05", ED_FrameTime_05+1);
+        if (ED_TotalFrames >= 5 && ED_FrameTimes[5] == 5) {
+            set_config_int(ED_State_s, "FrameTime_05", ED_FrameTimes[5]+1);
         }
-        if (ED_TotalFrames >= 6 && ED_FrameTime_06 == 5) {
-            set_config_int(ED_State_s, "FrameTime_06", ED_FrameTime_06+1);
+        if (ED_TotalFrames >= 6 && ED_FrameTimes[6] == 5) {
+            set_config_int(ED_State_s, "FrameTime_06", ED_FrameTimes[6]+1);
         }
-        if (ED_TotalFrames >= 7 && ED_FrameTime_07 == 5) {
-            set_config_int(ED_State_s, "FrameTime_07", ED_FrameTime_07+1);
+        if (ED_TotalFrames >= 7 && ED_FrameTimes[7] == 5) {
+            set_config_int(ED_State_s, "FrameTime_07", ED_FrameTimes[7]+1);
         }
-        if (ED_TotalFrames >= 8 && ED_FrameTime_08 == 5) {
-            set_config_int(ED_State_s, "FrameTime_08", ED_FrameTime_08+1);
+        if (ED_TotalFrames >= 8 && ED_FrameTimes[8] == 5) {
+            set_config_int(ED_State_s, "FrameTime_08", ED_FrameTimes[8]+1);
         }
-        if (ED_TotalFrames >= 9 && ED_FrameTime_09 == 5) {
-            set_config_int(ED_State_s, "FrameTime_09", ED_FrameTime_09+1);
+        if (ED_TotalFrames >= 9 && ED_FrameTimes[9] == 5) {
+            set_config_int(ED_State_s, "FrameTime_09", ED_FrameTimes[9]+1);
         }
-        if (ED_TotalFrames >= 10 && ED_FrameTime_10 == 5) {
-            set_config_int(ED_State_s, "FrameTime_10", ED_FrameTime_10+1);
+        if (ED_TotalFrames >= 10 && ED_FrameTimes[10] == 5) {
+            set_config_int(ED_State_s, "FrameTime_10", ED_FrameTimes[10]+1);
         }
-        if (ED_TotalFrames >= 11 && ED_FrameTime_11 == 5) {
-            set_config_int(ED_State_s, "FrameTime_11", ED_FrameTime_11+1);
+        if (ED_TotalFrames >= 11 && ED_FrameTimes[11] == 5) {
+            set_config_int(ED_State_s, "FrameTime_11", ED_FrameTimes[11]+1);
         }
-        if (ED_TotalFrames >= 12 && ED_FrameTime_12 == 5) {
-            set_config_int(ED_State_s, "FrameTime_12", ED_FrameTime_12+1);
+        if (ED_TotalFrames >= 12 && ED_FrameTimes[12] == 5) {
+            set_config_int(ED_State_s, "FrameTime_12", ED_FrameTimes[12]+1);
         }
-        if (ED_TotalFrames >= 13 && ED_FrameTime_13 == 5) {
-            set_config_int(ED_State_s, "FrameTime_13", ED_FrameTime_13+1);
+        if (ED_TotalFrames >= 13 && ED_FrameTimes[13] == 5) {
+            set_config_int(ED_State_s, "FrameTime_13", ED_FrameTimes[13]+1);
         }
-        if (ED_TotalFrames >= 14 && ED_FrameTime_14 == 5) {
-            set_config_int(ED_State_s, "FrameTime_14", ED_FrameTime_14+1);
+        if (ED_TotalFrames >= 14 && ED_FrameTimes[14] == 5) {
+            set_config_int(ED_State_s, "FrameTime_14", ED_FrameTimes[14]+1);
         }
-        if (ED_TotalFrames >= 15 && ED_FrameTime_15 == 5) {
-            set_config_int(ED_State_s, "FrameTime_15", ED_FrameTime_15+1);
+        if (ED_TotalFrames >= 15 && ED_FrameTimes[15] == 5) {
+            set_config_int(ED_State_s, "FrameTime_15", ED_FrameTimes[15]+1);
         }
-        if (ED_TotalFrames >= 16 && ED_FrameTime_16 == 5) {
-            set_config_int(ED_State_s, "FrameTime_16", ED_FrameTime_16+1);
+        if (ED_TotalFrames >= 16 && ED_FrameTimes[16] == 5) {
+            set_config_int(ED_State_s, "FrameTime_16", ED_FrameTimes[16]+1);
         }
-        if (ED_TotalFrames >= 17 && ED_FrameTime_17 == 5) {
-            set_config_int(ED_State_s, "FrameTime_17", ED_FrameTime_17+1);
+        if (ED_TotalFrames >= 17 && ED_FrameTimes[17] == 5) {
+            set_config_int(ED_State_s, "FrameTime_17", ED_FrameTimes[17]+1);
         }
-        if (ED_TotalFrames >= 18 && ED_FrameTime_18 == 5) {
-            set_config_int(ED_State_s, "FrameTime_18", ED_FrameTime_18+1);
+        if (ED_TotalFrames >= 18 && ED_FrameTimes[18] == 5) {
+            set_config_int(ED_State_s, "FrameTime_18", ED_FrameTimes[18]+1);
         }
-        if (ED_TotalFrames >= 19 && ED_FrameTime_19 == 5) {
-            set_config_int(ED_State_s, "FrameTime_19", ED_FrameTime_19+1);
+        if (ED_TotalFrames >= 19 && ED_FrameTimes[19] == 5) {
+            set_config_int(ED_State_s, "FrameTime_19", ED_FrameTimes[19]+1);
         }
-        if (ED_TotalFrames >= 20 && ED_FrameTime_20 == 5) {
-            set_config_int(ED_State_s, "FrameTime_20", ED_FrameTime_20+1);
+        if (ED_TotalFrames >= 20 && ED_FrameTimes[20] == 5) {
+            set_config_int(ED_State_s, "FrameTime_20", ED_FrameTimes[20]+1);
         }
-        if (ED_TotalFrames >= 21 && ED_FrameTime_21 == 5) {
-            set_config_int(ED_State_s, "FrameTime_21", ED_FrameTime_21+1);
+        if (ED_TotalFrames >= 21 && ED_FrameTimes[21] == 5) {
+            set_config_int(ED_State_s, "FrameTime_21", ED_FrameTimes[21]+1);
         }
-        if (ED_TotalFrames >= 22 && ED_FrameTime_22 == 5) {
-            set_config_int(ED_State_s, "FrameTime_22", ED_FrameTime_22+1);
+        if (ED_TotalFrames >= 22 && ED_FrameTimes[22] == 5) {
+            set_config_int(ED_State_s, "FrameTime_22", ED_FrameTimes[22]+1);
         }
-        if (ED_TotalFrames >= 23 && ED_FrameTime_23 == 5) {
-            set_config_int(ED_State_s, "FrameTime_23", ED_FrameTime_23+1);
+        if (ED_TotalFrames >= 23 && ED_FrameTimes[23] == 5) {
+            set_config_int(ED_State_s, "FrameTime_23", ED_FrameTimes[23]+1);
         }
-        if (ED_TotalFrames >= 24 && ED_FrameTime_24 == 5) {
-            set_config_int(ED_State_s, "FrameTime_24", ED_FrameTime_24+1);
+        if (ED_TotalFrames >= 24 && ED_FrameTimes[24] == 5) {
+            set_config_int(ED_State_s, "FrameTime_24", ED_FrameTimes[24]+1);
         }
-        if (ED_TotalFrames >= 25 && ED_FrameTime_25 == 5) {
-            set_config_int(ED_State_s, "FrameTime_25", ED_FrameTime_25+1);
+        if (ED_TotalFrames >= 25 && ED_FrameTimes[25] == 5) {
+            set_config_int(ED_State_s, "FrameTime_25", ED_FrameTimes[25]+1);
         }
-        if (ED_TotalFrames >= 26 && ED_FrameTime_26 == 5) {
-            set_config_int(ED_State_s, "FrameTime_26", ED_FrameTime_26+1);
+        if (ED_TotalFrames >= 26 && ED_FrameTimes[26] == 5) {
+            set_config_int(ED_State_s, "FrameTime_26", ED_FrameTimes[26]+1);
         }
-        if (ED_TotalFrames >= 27 && ED_FrameTime_27 == 5) {
-            set_config_int(ED_State_s, "FrameTime_27", ED_FrameTime_27+1);
+        if (ED_TotalFrames >= 27 && ED_FrameTimes[27] == 5) {
+            set_config_int(ED_State_s, "FrameTime_27", ED_FrameTimes[27]+1);
         }
-        if (ED_TotalFrames >= 28 && ED_FrameTime_28 == 5) {
-            set_config_int(ED_State_s, "FrameTime_28", ED_FrameTime_28+1);
+        if (ED_TotalFrames >= 28 && ED_FrameTimes[28] == 5) {
+            set_config_int(ED_State_s, "FrameTime_28", ED_FrameTimes[28]+1);
         }
-        if (ED_TotalFrames >= 29 && ED_FrameTime_29 == 5) {
-            set_config_int(ED_State_s, "FrameTime_29", ED_FrameTime_29+1);
+        if (ED_TotalFrames >= 29 && ED_FrameTimes[29] == 5) {
+            set_config_int(ED_State_s, "FrameTime_29", ED_FrameTimes[29]+1);
         }
     }
 
     if (ED_State >= 700 && ED_Special_Version == 1) {
-        if (ED_TotalFrames >= 0 && ED_FrameTime_00 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_00", ED_FrameTime_00+1);
+        if (ED_TotalFrames >= 0 && ED_FrameTimes[0] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_00", ED_FrameTimes[0]+1);
         }
-        if (ED_TotalFrames >= 1 && ED_FrameTime_01 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_01", ED_FrameTime_01+1);
+        if (ED_TotalFrames >= 1 && ED_FrameTimes[1] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_01", ED_FrameTimes[1]+1);
         }
-        if (ED_TotalFrames >= 2 && ED_FrameTime_02 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_02", ED_FrameTime_02+1);
+        if (ED_TotalFrames >= 2 && ED_FrameTimes[2] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_02", ED_FrameTimes[2]+1);
         }
-        if (ED_TotalFrames >= 3 && ED_FrameTime_03 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_03", ED_FrameTime_03+1);
+        if (ED_TotalFrames >= 3 && ED_FrameTimes[3] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_03", ED_FrameTimes[3]+1);
         }
-        if (ED_TotalFrames >= 4 && ED_FrameTime_04 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_04", ED_FrameTime_04+1);
+        if (ED_TotalFrames >= 4 && ED_FrameTimes[4] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_04", ED_FrameTimes[4]+1);
         }
-        if (ED_TotalFrames >= 5 && ED_FrameTime_05 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_05", ED_FrameTime_05+1);
+        if (ED_TotalFrames >= 5 && ED_FrameTimes[5] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_05", ED_FrameTimes[5]+1);
         }
-        if (ED_TotalFrames >= 6 && ED_FrameTime_06 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_06", ED_FrameTime_06+1);
+        if (ED_TotalFrames >= 6 && ED_FrameTimes[6] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_06", ED_FrameTimes[6]+1);
         }
-        if (ED_TotalFrames >= 7 && ED_FrameTime_07 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_07", ED_FrameTime_07+1);
+        if (ED_TotalFrames >= 7 && ED_FrameTimes[7] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_07", ED_FrameTimes[7]+1);
         }
-        if (ED_TotalFrames >= 8 && ED_FrameTime_08 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_08", ED_FrameTime_08+1);
+        if (ED_TotalFrames >= 8 && ED_FrameTimes[8] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_08", ED_FrameTimes[8]+1);
         }
-        if (ED_TotalFrames >= 9 && ED_FrameTime_09 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_09", ED_FrameTime_09+1);
+        if (ED_TotalFrames >= 9 && ED_FrameTimes[9] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_09", ED_FrameTimes[9]+1);
         }
-        if (ED_TotalFrames >= 10 && ED_FrameTime_10 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_10", ED_FrameTime_10+1);
+        if (ED_TotalFrames >= 10 && ED_FrameTimes[10] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_10", ED_FrameTimes[10]+1);
         }
-        if (ED_TotalFrames >= 11 && ED_FrameTime_11 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_11", ED_FrameTime_11+1);
+        if (ED_TotalFrames >= 11 && ED_FrameTimes[11] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_11", ED_FrameTimes[11]+1);
         }
-        if (ED_TotalFrames >= 12 && ED_FrameTime_12 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_12", ED_FrameTime_12+1);
+        if (ED_TotalFrames >= 12 && ED_FrameTimes[12] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_12", ED_FrameTimes[12]+1);
         }
-        if (ED_TotalFrames >= 13 && ED_FrameTime_13 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_13", ED_FrameTime_13+1);
+        if (ED_TotalFrames >= 13 && ED_FrameTimes[13] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_13", ED_FrameTimes[13]+1);
         }
-        if (ED_TotalFrames >= 14 && ED_FrameTime_14 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_14", ED_FrameTime_14+1);
+        if (ED_TotalFrames >= 14 && ED_FrameTimes[14] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_14", ED_FrameTimes[14]+1);
         }
-        if (ED_TotalFrames >= 15 && ED_FrameTime_15 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_15", ED_FrameTime_15+1);
+        if (ED_TotalFrames >= 15 && ED_FrameTimes[15] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_15", ED_FrameTimes[15]+1);
         }
-        if (ED_TotalFrames >= 16 && ED_FrameTime_16 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_16", ED_FrameTime_16+1);
+        if (ED_TotalFrames >= 16 && ED_FrameTimes[16] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_16", ED_FrameTimes[16]+1);
         }
-        if (ED_TotalFrames >= 17 && ED_FrameTime_17 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_17", ED_FrameTime_17+1);
+        if (ED_TotalFrames >= 17 && ED_FrameTimes[17] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_17", ED_FrameTimes[17]+1);
         }
-        if (ED_TotalFrames >= 18 && ED_FrameTime_18 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_18", ED_FrameTime_18+1);
+        if (ED_TotalFrames >= 18 && ED_FrameTimes[18] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_18", ED_FrameTimes[18]+1);
         }
-        if (ED_TotalFrames >= 19 && ED_FrameTime_19 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_19", ED_FrameTime_19+1);
+        if (ED_TotalFrames >= 19 && ED_FrameTimes[19] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_19", ED_FrameTimes[19]+1);
         }
-        if (ED_TotalFrames >= 20 && ED_FrameTime_20 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_20", ED_FrameTime_20+1);
+        if (ED_TotalFrames >= 20 && ED_FrameTimes[20] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_20", ED_FrameTimes[20]+1);
         }
-        if (ED_TotalFrames >= 21 && ED_FrameTime_21 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_21", ED_FrameTime_21+1);
+        if (ED_TotalFrames >= 21 && ED_FrameTimes[21] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_21", ED_FrameTimes[21]+1);
         }
-        if (ED_TotalFrames >= 22 && ED_FrameTime_22 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_22", ED_FrameTime_22+1);
+        if (ED_TotalFrames >= 22 && ED_FrameTimes[22] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_22", ED_FrameTimes[22]+1);
         }
-        if (ED_TotalFrames >= 23 && ED_FrameTime_23 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_23", ED_FrameTime_23+1);
+        if (ED_TotalFrames >= 23 && ED_FrameTimes[23] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_23", ED_FrameTimes[23]+1);
         }
-        if (ED_TotalFrames >= 24 && ED_FrameTime_24 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_24", ED_FrameTime_24+1);
+        if (ED_TotalFrames >= 24 && ED_FrameTimes[24] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_24", ED_FrameTimes[24]+1);
         }
-        if (ED_TotalFrames >= 25 && ED_FrameTime_25 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_25", ED_FrameTime_25+1);
+        if (ED_TotalFrames >= 25 && ED_FrameTimes[25] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_25", ED_FrameTimes[25]+1);
         }
-        if (ED_TotalFrames >= 26 && ED_FrameTime_26 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_26", ED_FrameTime_26+1);
+        if (ED_TotalFrames >= 26 && ED_FrameTimes[26] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_26", ED_FrameTimes[26]+1);
         }
-        if (ED_TotalFrames >= 27 && ED_FrameTime_27 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_27", ED_FrameTime_27+1);
+        if (ED_TotalFrames >= 27 && ED_FrameTimes[27] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_27", ED_FrameTimes[27]+1);
         }
-        if (ED_TotalFrames >= 28 && ED_FrameTime_28 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_28", ED_FrameTime_28+1);
+        if (ED_TotalFrames >= 28 && ED_FrameTimes[28] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_28", ED_FrameTimes[28]+1);
         }
-        if (ED_TotalFrames >= 29 && ED_FrameTime_29 == 5) {
-            set_config_int(ED_State_s, "V1_FrameTime_29", ED_FrameTime_29+1);
+        if (ED_TotalFrames >= 29 && ED_FrameTimes[29] == 5) {
+            set_config_int(ED_State_s, "V1_FrameTime_29", ED_FrameTimes[29]+1);
         }
     }
 
     if (ED_State >= 700 && ED_Special_Version == 2) {
-        if (ED_TotalFrames >= 0 && ED_FrameTime_00 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_00", ED_FrameTime_00+1);
+        if (ED_TotalFrames >= 0 && ED_FrameTimes[0] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_00", ED_FrameTimes[0]+1);
         }
-        if (ED_TotalFrames >= 1 && ED_FrameTime_01 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_01", ED_FrameTime_01+1);
+        if (ED_TotalFrames >= 1 && ED_FrameTimes[1] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_01", ED_FrameTimes[1]+1);
         }
-        if (ED_TotalFrames >= 2 && ED_FrameTime_02 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_02", ED_FrameTime_02+1);
+        if (ED_TotalFrames >= 2 && ED_FrameTimes[2] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_02", ED_FrameTimes[2]+1);
         }
-        if (ED_TotalFrames >= 3 && ED_FrameTime_03 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_03", ED_FrameTime_03+1);
+        if (ED_TotalFrames >= 3 && ED_FrameTimes[3] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_03", ED_FrameTimes[3]+1);
         }
-        if (ED_TotalFrames >= 4 && ED_FrameTime_04 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_04", ED_FrameTime_04+1);
+        if (ED_TotalFrames >= 4 && ED_FrameTimes[4] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_04", ED_FrameTimes[4]+1);
         }
-        if (ED_TotalFrames >= 5 && ED_FrameTime_05 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_05", ED_FrameTime_05+1);
+        if (ED_TotalFrames >= 5 && ED_FrameTimes[5] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_05", ED_FrameTimes[5]+1);
         }
-        if (ED_TotalFrames >= 6 && ED_FrameTime_06 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_06", ED_FrameTime_06+1);
+        if (ED_TotalFrames >= 6 && ED_FrameTimes[6] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_06", ED_FrameTimes[6]+1);
         }
-        if (ED_TotalFrames >= 7 && ED_FrameTime_07 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_07", ED_FrameTime_07+1);
+        if (ED_TotalFrames >= 7 && ED_FrameTimes[7] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_07", ED_FrameTimes[7]+1);
         }
-        if (ED_TotalFrames >= 8 && ED_FrameTime_08 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_08", ED_FrameTime_08+1);
+        if (ED_TotalFrames >= 8 && ED_FrameTimes[8] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_08", ED_FrameTimes[8]+1);
         }
-        if (ED_TotalFrames >= 9 && ED_FrameTime_09 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_09", ED_FrameTime_09+1);
+        if (ED_TotalFrames >= 9 && ED_FrameTimes[9] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_09", ED_FrameTimes[9]+1);
         }
-        if (ED_TotalFrames >= 10 && ED_FrameTime_10 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_10", ED_FrameTime_10+1);
+        if (ED_TotalFrames >= 10 && ED_FrameTimes[10] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_10", ED_FrameTimes[10]+1);
         }
-        if (ED_TotalFrames >= 11 && ED_FrameTime_11 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_11", ED_FrameTime_11+1);
+        if (ED_TotalFrames >= 11 && ED_FrameTimes[11] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_11", ED_FrameTimes[11]+1);
         }
-        if (ED_TotalFrames >= 12 && ED_FrameTime_12 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_12", ED_FrameTime_12+1);
+        if (ED_TotalFrames >= 12 && ED_FrameTimes[12] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_12", ED_FrameTimes[12]+1);
         }
-        if (ED_TotalFrames >= 13 && ED_FrameTime_13 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_13", ED_FrameTime_13+1);
+        if (ED_TotalFrames >= 13 && ED_FrameTimes[13] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_13", ED_FrameTimes[13]+1);
         }
-        if (ED_TotalFrames >= 14 && ED_FrameTime_14 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_14", ED_FrameTime_14+1);
+        if (ED_TotalFrames >= 14 && ED_FrameTimes[14] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_14", ED_FrameTimes[14]+1);
         }
-        if (ED_TotalFrames >= 15 && ED_FrameTime_15 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_15", ED_FrameTime_15+1);
+        if (ED_TotalFrames >= 15 && ED_FrameTimes[15] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_15", ED_FrameTimes[15]+1);
         }
-        if (ED_TotalFrames >= 16 && ED_FrameTime_16 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_16", ED_FrameTime_16+1);
+        if (ED_TotalFrames >= 16 && ED_FrameTimes[16] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_16", ED_FrameTimes[16]+1);
         }
-        if (ED_TotalFrames >= 17 && ED_FrameTime_17 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_17", ED_FrameTime_17+1);
+        if (ED_TotalFrames >= 17 && ED_FrameTimes[17] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_17", ED_FrameTimes[17]+1);
         }
-        if (ED_TotalFrames >= 18 && ED_FrameTime_18 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_18", ED_FrameTime_18+1);
+        if (ED_TotalFrames >= 18 && ED_FrameTimes[18] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_18", ED_FrameTimes[18]+1);
         }
-        if (ED_TotalFrames >= 19 && ED_FrameTime_19 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_19", ED_FrameTime_19+1);
+        if (ED_TotalFrames >= 19 && ED_FrameTimes[19] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_19", ED_FrameTimes[19]+1);
         }
-        if (ED_TotalFrames >= 20 && ED_FrameTime_20 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_20", ED_FrameTime_20+1);
+        if (ED_TotalFrames >= 20 && ED_FrameTimes[20] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_20", ED_FrameTimes[20]+1);
         }
-        if (ED_TotalFrames >= 21 && ED_FrameTime_21 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_21", ED_FrameTime_21+1);
+        if (ED_TotalFrames >= 21 && ED_FrameTimes[21] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_21", ED_FrameTimes[21]+1);
         }
-        if (ED_TotalFrames >= 22 && ED_FrameTime_22 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_22", ED_FrameTime_22+1);
+        if (ED_TotalFrames >= 22 && ED_FrameTimes[22] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_22", ED_FrameTimes[22]+1);
         }
-        if (ED_TotalFrames >= 23 && ED_FrameTime_23 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_23", ED_FrameTime_23+1);
+        if (ED_TotalFrames >= 23 && ED_FrameTimes[23] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_23", ED_FrameTimes[23]+1);
         }
-        if (ED_TotalFrames >= 24 && ED_FrameTime_24 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_24", ED_FrameTime_24+1);
+        if (ED_TotalFrames >= 24 && ED_FrameTimes[24] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_24", ED_FrameTimes[24]+1);
         }
-        if (ED_TotalFrames >= 25 && ED_FrameTime_25 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_25", ED_FrameTime_25+1);
+        if (ED_TotalFrames >= 25 && ED_FrameTimes[25] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_25", ED_FrameTimes[25]+1);
         }
-        if (ED_TotalFrames >= 26 && ED_FrameTime_26 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_26", ED_FrameTime_26+1);
+        if (ED_TotalFrames >= 26 && ED_FrameTimes[26] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_26", ED_FrameTimes[26]+1);
         }
-        if (ED_TotalFrames >= 27 && ED_FrameTime_27 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_27", ED_FrameTime_27+1);
+        if (ED_TotalFrames >= 27 && ED_FrameTimes[27] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_27", ED_FrameTimes[27]+1);
         }
-        if (ED_TotalFrames >= 28 && ED_FrameTime_28 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_28", ED_FrameTime_28+1);
+        if (ED_TotalFrames >= 28 && ED_FrameTimes[28] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_28", ED_FrameTimes[28]+1);
         }
-        if (ED_TotalFrames >= 29 && ED_FrameTime_29 == 5) {
-            set_config_int(ED_State_s, "V2_FrameTime_29", ED_FrameTime_29+1);
+        if (ED_TotalFrames >= 29 && ED_FrameTimes[29] == 5) {
+            set_config_int(ED_State_s, "V2_FrameTime_29", ED_FrameTimes[29]+1);
         }
     }
 
     if (ED_State >= 700 && ED_Special_Version == 3) {
-        if (ED_TotalFrames >= 0 && ED_FrameTime_00 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_00", ED_FrameTime_00+1);
+        if (ED_TotalFrames >= 0 && ED_FrameTimes[0] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_00", ED_FrameTimes[0]+1);
         }
-        if (ED_TotalFrames >= 1 && ED_FrameTime_01 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_01", ED_FrameTime_01+1);
+        if (ED_TotalFrames >= 1 && ED_FrameTimes[1] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_01", ED_FrameTimes[1]+1);
         }
-        if (ED_TotalFrames >= 2 && ED_FrameTime_02 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_02", ED_FrameTime_02+1);
+        if (ED_TotalFrames >= 2 && ED_FrameTimes[2] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_02", ED_FrameTimes[2]+1);
         }
-        if (ED_TotalFrames >= 3 && ED_FrameTime_03 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_03", ED_FrameTime_03+1);
+        if (ED_TotalFrames >= 3 && ED_FrameTimes[3] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_03", ED_FrameTimes[3]+1);
         }
-        if (ED_TotalFrames >= 4 && ED_FrameTime_04 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_04", ED_FrameTime_04+1);
+        if (ED_TotalFrames >= 4 && ED_FrameTimes[4] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_04", ED_FrameTimes[4]+1);
         }
-        if (ED_TotalFrames >= 5 && ED_FrameTime_05 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_05", ED_FrameTime_05+1);
+        if (ED_TotalFrames >= 5 && ED_FrameTimes[5] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_05", ED_FrameTimes[5]+1);
         }
-        if (ED_TotalFrames >= 6 && ED_FrameTime_06 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_06", ED_FrameTime_06+1);
+        if (ED_TotalFrames >= 6 && ED_FrameTimes[6] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_06", ED_FrameTimes[6]+1);
         }
-        if (ED_TotalFrames >= 7 && ED_FrameTime_07 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_07", ED_FrameTime_07+1);
+        if (ED_TotalFrames >= 7 && ED_FrameTimes[7] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_07", ED_FrameTimes[7]+1);
         }
-        if (ED_TotalFrames >= 8 && ED_FrameTime_08 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_08", ED_FrameTime_08+1);
+        if (ED_TotalFrames >= 8 && ED_FrameTimes[8] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_08", ED_FrameTimes[8]+1);
         }
-        if (ED_TotalFrames >= 9 && ED_FrameTime_09 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_09", ED_FrameTime_09+1);
+        if (ED_TotalFrames >= 9 && ED_FrameTimes[9] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_09", ED_FrameTimes[9]+1);
         }
-        if (ED_TotalFrames >= 10 && ED_FrameTime_10 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_10", ED_FrameTime_10+1);
+        if (ED_TotalFrames >= 10 && ED_FrameTimes[10] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_10", ED_FrameTimes[10]+1);
         }
-        if (ED_TotalFrames >= 11 && ED_FrameTime_11 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_11", ED_FrameTime_11+1);
+        if (ED_TotalFrames >= 11 && ED_FrameTimes[11] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_11", ED_FrameTimes[11]+1);
         }
-        if (ED_TotalFrames >= 12 && ED_FrameTime_12 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_12", ED_FrameTime_12+1);
+        if (ED_TotalFrames >= 12 && ED_FrameTimes[12] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_12", ED_FrameTimes[12]+1);
         }
-        if (ED_TotalFrames >= 13 && ED_FrameTime_13 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_13", ED_FrameTime_13+1);
+        if (ED_TotalFrames >= 13 && ED_FrameTimes[13] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_13", ED_FrameTimes[13]+1);
         }
-        if (ED_TotalFrames >= 14 && ED_FrameTime_14 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_14", ED_FrameTime_14+1);
+        if (ED_TotalFrames >= 14 && ED_FrameTimes[14] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_14", ED_FrameTimes[14]+1);
         }
-        if (ED_TotalFrames >= 15 && ED_FrameTime_15 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_15", ED_FrameTime_15+1);
+        if (ED_TotalFrames >= 15 && ED_FrameTimes[15] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_15", ED_FrameTimes[15]+1);
         }
-        if (ED_TotalFrames >= 16 && ED_FrameTime_16 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_16", ED_FrameTime_16+1);
+        if (ED_TotalFrames >= 16 && ED_FrameTimes[16] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_16", ED_FrameTimes[16]+1);
         }
-        if (ED_TotalFrames >= 17 && ED_FrameTime_17 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_17", ED_FrameTime_17+1);
+        if (ED_TotalFrames >= 17 && ED_FrameTimes[17] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_17", ED_FrameTimes[17]+1);
         }
-        if (ED_TotalFrames >= 18 && ED_FrameTime_18 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_18", ED_FrameTime_18+1);
+        if (ED_TotalFrames >= 18 && ED_FrameTimes[18] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_18", ED_FrameTimes[18]+1);
         }
-        if (ED_TotalFrames >= 19 && ED_FrameTime_19 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_19", ED_FrameTime_19+1);
+        if (ED_TotalFrames >= 19 && ED_FrameTimes[19] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_19", ED_FrameTimes[19]+1);
         }
-        if (ED_TotalFrames >= 20 && ED_FrameTime_20 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_20", ED_FrameTime_20+1);
+        if (ED_TotalFrames >= 20 && ED_FrameTimes[20] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_20", ED_FrameTimes[20]+1);
         }
-        if (ED_TotalFrames >= 21 && ED_FrameTime_21 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_21", ED_FrameTime_21+1);
+        if (ED_TotalFrames >= 21 && ED_FrameTimes[21] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_21", ED_FrameTimes[21]+1);
         }
-        if (ED_TotalFrames >= 22 && ED_FrameTime_22 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_22", ED_FrameTime_22+1);
+        if (ED_TotalFrames >= 22 && ED_FrameTimes[22] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_22", ED_FrameTimes[22]+1);
         }
-        if (ED_TotalFrames >= 23 && ED_FrameTime_23 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_23", ED_FrameTime_23+1);
+        if (ED_TotalFrames >= 23 && ED_FrameTimes[23] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_23", ED_FrameTimes[23]+1);
         }
-        if (ED_TotalFrames >= 24 && ED_FrameTime_24 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_24", ED_FrameTime_24+1);
+        if (ED_TotalFrames >= 24 && ED_FrameTimes[24] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_24", ED_FrameTimes[24]+1);
         }
-        if (ED_TotalFrames >= 25 && ED_FrameTime_25 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_25", ED_FrameTime_25+1);
+        if (ED_TotalFrames >= 25 && ED_FrameTimes[25] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_25", ED_FrameTimes[25]+1);
         }
-        if (ED_TotalFrames >= 26 && ED_FrameTime_26 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_26", ED_FrameTime_26+1);
+        if (ED_TotalFrames >= 26 && ED_FrameTimes[26] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_26", ED_FrameTimes[26]+1);
         }
-        if (ED_TotalFrames >= 27 && ED_FrameTime_27 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_27", ED_FrameTime_27+1);
+        if (ED_TotalFrames >= 27 && ED_FrameTimes[27] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_27", ED_FrameTimes[27]+1);
         }
-        if (ED_TotalFrames >= 28 && ED_FrameTime_28 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_28", ED_FrameTime_28+1);
+        if (ED_TotalFrames >= 28 && ED_FrameTimes[28] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_28", ED_FrameTimes[28]+1);
         }
-        if (ED_TotalFrames >= 29 && ED_FrameTime_29 == 5) {
-            set_config_int(ED_State_s, "V3_FrameTime_29", ED_FrameTime_29+1);
+        if (ED_TotalFrames >= 29 && ED_FrameTimes[29] == 5) {
+            set_config_int(ED_State_s, "V3_FrameTime_29", ED_FrameTimes[29]+1);
         }
     }
 }
@@ -836,36 +836,36 @@ void ED_inicializar() {
 
     ED_Special_Version = 1;
     ED_ShowMsgSaving = 0;
-    ED_FrameTime_00 = 0;
-    ED_FrameTime_01 = 0;
-    ED_FrameTime_02 = 0;
-    ED_FrameTime_03 = 0;
-    ED_FrameTime_04 = 0;
-    ED_FrameTime_05 = 0;
-    ED_FrameTime_06 = 0;
-    ED_FrameTime_07 = 0;
-    ED_FrameTime_08 = 0;
-    ED_FrameTime_09 = 0;
-    ED_FrameTime_10 = 0;
-    ED_FrameTime_11 = 0;
-    ED_FrameTime_12 = 0;
-    ED_FrameTime_13 = 0;
-    ED_FrameTime_14 = 0;
-    ED_FrameTime_15 = 0;
-    ED_FrameTime_16 = 0;
-    ED_FrameTime_17 = 0;
-    ED_FrameTime_18 = 0;
-    ED_FrameTime_19 = 0;
-    ED_FrameTime_20 = 0;
-    ED_FrameTime_21 = 0;
-    ED_FrameTime_22 = 0;
-    ED_FrameTime_23 = 0;
-    ED_FrameTime_24 = 0;
-    ED_FrameTime_25 = 0;
-    ED_FrameTime_26 = 0;
-    ED_FrameTime_27 = 0;
-    ED_FrameTime_28 = 0;
-    ED_FrameTime_29 = 0;
+    ED_FrameTimes[0] = 0;
+    ED_FrameTimes[1] = 0;
+    ED_FrameTimes[2] = 0;
+    ED_FrameTimes[3] = 0;
+    ED_FrameTimes[4] = 0;
+    ED_FrameTimes[5] = 0;
+    ED_FrameTimes[6] = 0;
+    ED_FrameTimes[7] = 0;
+    ED_FrameTimes[8] = 0;
+    ED_FrameTimes[9] = 0;
+    ED_FrameTimes[10] = 0;
+    ED_FrameTimes[11] = 0;
+    ED_FrameTimes[12] = 0;
+    ED_FrameTimes[13] = 0;
+    ED_FrameTimes[14] = 0;
+    ED_FrameTimes[15] = 0;
+    ED_FrameTimes[16] = 0;
+    ED_FrameTimes[17] = 0;
+    ED_FrameTimes[18] = 0;
+    ED_FrameTimes[19] = 0;
+    ED_FrameTimes[20] = 0;
+    ED_FrameTimes[21] = 0;
+    ED_FrameTimes[22] = 0;
+    ED_FrameTimes[23] = 0;
+    ED_FrameTimes[24] = 0;
+    ED_FrameTimes[25] = 0;
+    ED_FrameTimes[26] = 0;
+    ED_FrameTimes[27] = 0;
+    ED_FrameTimes[28] = 0;
+    ED_FrameTimes[29] = 0;
     ED_FrameTime = 0;
     ED_Pause = 0;
     ED_DrawBlueMode = 0;
@@ -926,66 +926,66 @@ void ED_inicializar() {
     ED_YAlign = get_config_int(ED_State_s, "YAlign", ED_Altura);
     ED_Tipo = get_config_int("Info", "Type", 1);
     ED_TotalFrames = get_config_int(ED_State_s, "TotalFrames", ED_TotalFrames);
-    if (ED_TotalFrames >= 0) { ED_FrameTime_00 = get_config_int(ED_State_s, "FrameTime_00", 6) - 1; }
-    if (ED_TotalFrames >= 1) { ED_FrameTime_01 = get_config_int(ED_State_s, "FrameTime_01", 6) - 1; }
-    if (ED_TotalFrames >= 2) { ED_FrameTime_02 = get_config_int(ED_State_s, "FrameTime_02", 6) - 1; }
-    if (ED_TotalFrames >= 3) { ED_FrameTime_03 = get_config_int(ED_State_s, "FrameTime_03", 6) - 1; }
-    if (ED_TotalFrames >= 4) { ED_FrameTime_04 = get_config_int(ED_State_s, "FrameTime_04", 6) - 1; }
-    if (ED_TotalFrames >= 5) { ED_FrameTime_05 = get_config_int(ED_State_s, "FrameTime_05", 6) - 1; }
-    if (ED_TotalFrames >= 6) { ED_FrameTime_06 = get_config_int(ED_State_s, "FrameTime_06", 6) - 1; }
-    if (ED_TotalFrames >= 7) { ED_FrameTime_07 = get_config_int(ED_State_s, "FrameTime_07", 6) - 1; }
-    if (ED_TotalFrames >= 8) { ED_FrameTime_08 = get_config_int(ED_State_s, "FrameTime_08", 6) - 1; }
-    if (ED_TotalFrames >= 9) { ED_FrameTime_09 = get_config_int(ED_State_s, "FrameTime_09", 6) - 1; }
-    if (ED_TotalFrames >= 10) { ED_FrameTime_10 = get_config_int(ED_State_s, "FrameTime_10", 6) - 1; }
-    if (ED_TotalFrames >= 11) { ED_FrameTime_11 = get_config_int(ED_State_s, "FrameTime_11", 6) - 1; }
-    if (ED_TotalFrames >= 12) { ED_FrameTime_12 = get_config_int(ED_State_s, "FrameTime_12", 6) - 1; }
-    if (ED_TotalFrames >= 13) { ED_FrameTime_13 = get_config_int(ED_State_s, "FrameTime_13", 6) - 1; }
-    if (ED_TotalFrames >= 14) { ED_FrameTime_14 = get_config_int(ED_State_s, "FrameTime_14", 6) - 1; }
-    if (ED_TotalFrames >= 15) { ED_FrameTime_15 = get_config_int(ED_State_s, "FrameTime_15", 6) - 1; }
-    if (ED_TotalFrames >= 16) { ED_FrameTime_16 = get_config_int(ED_State_s, "FrameTime_16", 6) - 1; }
-    if (ED_TotalFrames >= 17) { ED_FrameTime_17 = get_config_int(ED_State_s, "FrameTime_17", 6) - 1; }
-    if (ED_TotalFrames >= 18) { ED_FrameTime_18 = get_config_int(ED_State_s, "FrameTime_18", 6) - 1; }
-    if (ED_TotalFrames >= 19) { ED_FrameTime_19 = get_config_int(ED_State_s, "FrameTime_19", 6) - 1; }
-    if (ED_TotalFrames >= 20) { ED_FrameTime_20 = get_config_int(ED_State_s, "FrameTime_20", 6) - 1; }
-    if (ED_TotalFrames >= 21) { ED_FrameTime_21 = get_config_int(ED_State_s, "FrameTime_21", 6) - 1; }
-    if (ED_TotalFrames >= 22) { ED_FrameTime_22 = get_config_int(ED_State_s, "FrameTime_22", 6) - 1; }
-    if (ED_TotalFrames >= 23) { ED_FrameTime_23 = get_config_int(ED_State_s, "FrameTime_23", 6) - 1; }
-    if (ED_TotalFrames >= 24) { ED_FrameTime_24 = get_config_int(ED_State_s, "FrameTime_24", 6) - 1; }
-    if (ED_TotalFrames >= 25) { ED_FrameTime_25 = get_config_int(ED_State_s, "FrameTime_25", 6) - 1; }
-    if (ED_TotalFrames >= 26) { ED_FrameTime_26 = get_config_int(ED_State_s, "FrameTime_26", 6) - 1; }
-    if (ED_TotalFrames >= 27) { ED_FrameTime_27 = get_config_int(ED_State_s, "FrameTime_27", 6) - 1; }
-    if (ED_TotalFrames >= 28) { ED_FrameTime_28 = get_config_int(ED_State_s, "FrameTime_28", 6) - 1; }
-    if (ED_TotalFrames >= 29) { ED_FrameTime_29 = get_config_int(ED_State_s, "FrameTime_29", 6) - 1; }
+    if (ED_TotalFrames >= 0) { ED_FrameTimes[0] = get_config_int(ED_State_s, "FrameTime_00", 6) - 1; }
+    if (ED_TotalFrames >= 1) { ED_FrameTimes[1] = get_config_int(ED_State_s, "FrameTime_01", 6) - 1; }
+    if (ED_TotalFrames >= 2) { ED_FrameTimes[2] = get_config_int(ED_State_s, "FrameTime_02", 6) - 1; }
+    if (ED_TotalFrames >= 3) { ED_FrameTimes[3] = get_config_int(ED_State_s, "FrameTime_03", 6) - 1; }
+    if (ED_TotalFrames >= 4) { ED_FrameTimes[4] = get_config_int(ED_State_s, "FrameTime_04", 6) - 1; }
+    if (ED_TotalFrames >= 5) { ED_FrameTimes[5] = get_config_int(ED_State_s, "FrameTime_05", 6) - 1; }
+    if (ED_TotalFrames >= 6) { ED_FrameTimes[6] = get_config_int(ED_State_s, "FrameTime_06", 6) - 1; }
+    if (ED_TotalFrames >= 7) { ED_FrameTimes[7] = get_config_int(ED_State_s, "FrameTime_07", 6) - 1; }
+    if (ED_TotalFrames >= 8) { ED_FrameTimes[8] = get_config_int(ED_State_s, "FrameTime_08", 6) - 1; }
+    if (ED_TotalFrames >= 9) { ED_FrameTimes[9] = get_config_int(ED_State_s, "FrameTime_09", 6) - 1; }
+    if (ED_TotalFrames >= 10) { ED_FrameTimes[10] = get_config_int(ED_State_s, "FrameTime_10", 6) - 1; }
+    if (ED_TotalFrames >= 11) { ED_FrameTimes[11] = get_config_int(ED_State_s, "FrameTime_11", 6) - 1; }
+    if (ED_TotalFrames >= 12) { ED_FrameTimes[12] = get_config_int(ED_State_s, "FrameTime_12", 6) - 1; }
+    if (ED_TotalFrames >= 13) { ED_FrameTimes[13] = get_config_int(ED_State_s, "FrameTime_13", 6) - 1; }
+    if (ED_TotalFrames >= 14) { ED_FrameTimes[14] = get_config_int(ED_State_s, "FrameTime_14", 6) - 1; }
+    if (ED_TotalFrames >= 15) { ED_FrameTimes[15] = get_config_int(ED_State_s, "FrameTime_15", 6) - 1; }
+    if (ED_TotalFrames >= 16) { ED_FrameTimes[16] = get_config_int(ED_State_s, "FrameTime_16", 6) - 1; }
+    if (ED_TotalFrames >= 17) { ED_FrameTimes[17] = get_config_int(ED_State_s, "FrameTime_17", 6) - 1; }
+    if (ED_TotalFrames >= 18) { ED_FrameTimes[18] = get_config_int(ED_State_s, "FrameTime_18", 6) - 1; }
+    if (ED_TotalFrames >= 19) { ED_FrameTimes[19] = get_config_int(ED_State_s, "FrameTime_19", 6) - 1; }
+    if (ED_TotalFrames >= 20) { ED_FrameTimes[20] = get_config_int(ED_State_s, "FrameTime_20", 6) - 1; }
+    if (ED_TotalFrames >= 21) { ED_FrameTimes[21] = get_config_int(ED_State_s, "FrameTime_21", 6) - 1; }
+    if (ED_TotalFrames >= 22) { ED_FrameTimes[22] = get_config_int(ED_State_s, "FrameTime_22", 6) - 1; }
+    if (ED_TotalFrames >= 23) { ED_FrameTimes[23] = get_config_int(ED_State_s, "FrameTime_23", 6) - 1; }
+    if (ED_TotalFrames >= 24) { ED_FrameTimes[24] = get_config_int(ED_State_s, "FrameTime_24", 6) - 1; }
+    if (ED_TotalFrames >= 25) { ED_FrameTimes[25] = get_config_int(ED_State_s, "FrameTime_25", 6) - 1; }
+    if (ED_TotalFrames >= 26) { ED_FrameTimes[26] = get_config_int(ED_State_s, "FrameTime_26", 6) - 1; }
+    if (ED_TotalFrames >= 27) { ED_FrameTimes[27] = get_config_int(ED_State_s, "FrameTime_27", 6) - 1; }
+    if (ED_TotalFrames >= 28) { ED_FrameTimes[28] = get_config_int(ED_State_s, "FrameTime_28", 6) - 1; }
+    if (ED_TotalFrames >= 29) { ED_FrameTimes[29] = get_config_int(ED_State_s, "FrameTime_29", 6) - 1; }
 
     //salva o tempo de animacao 6 (se o tempo do frame for vazio, usa 6, que é o padrao)
-    if (ED_TotalFrames >= 0 && ED_FrameTime_00 == 5) { set_config_int(ED_State_s, "FrameTime_00", ED_FrameTime_00+1); }
-    if (ED_TotalFrames >= 1 && ED_FrameTime_01 == 5) { set_config_int(ED_State_s, "FrameTime_01", ED_FrameTime_01+1); }
-    if (ED_TotalFrames >= 2 && ED_FrameTime_02 == 5) { set_config_int(ED_State_s, "FrameTime_02", ED_FrameTime_02+1); }
-    if (ED_TotalFrames >= 3 && ED_FrameTime_03 == 5) { set_config_int(ED_State_s, "FrameTime_03", ED_FrameTime_03+1); }
-    if (ED_TotalFrames >= 4 && ED_FrameTime_04 == 5) { set_config_int(ED_State_s, "FrameTime_04", ED_FrameTime_04+1); }
-    if (ED_TotalFrames >= 5 && ED_FrameTime_05 == 5) { set_config_int(ED_State_s, "FrameTime_05", ED_FrameTime_05+1); }
-    if (ED_TotalFrames >= 6 && ED_FrameTime_06 == 5) { set_config_int(ED_State_s, "FrameTime_06", ED_FrameTime_06+1); }
-    if (ED_TotalFrames >= 7 && ED_FrameTime_07 == 5) { set_config_int(ED_State_s, "FrameTime_07", ED_FrameTime_07+1); }
-    if (ED_TotalFrames >= 8 && ED_FrameTime_08 == 5) { set_config_int(ED_State_s, "FrameTime_08", ED_FrameTime_08+1); }
-    if (ED_TotalFrames >= 9 && ED_FrameTime_09 == 5) { set_config_int(ED_State_s, "FrameTime_09", ED_FrameTime_09+1); }
-    if (ED_TotalFrames >= 10 && ED_FrameTime_10 == 5) { set_config_int(ED_State_s, "FrameTime_10", ED_FrameTime_10+1); }
-    if (ED_TotalFrames >= 11 && ED_FrameTime_11 == 5) { set_config_int(ED_State_s, "FrameTime_11", ED_FrameTime_11+1); }
-    if (ED_TotalFrames >= 12 && ED_FrameTime_12 == 5) { set_config_int(ED_State_s, "FrameTime_12", ED_FrameTime_12+1); }
-    if (ED_TotalFrames >= 13 && ED_FrameTime_13 == 5) { set_config_int(ED_State_s, "FrameTime_13", ED_FrameTime_13+1); }
-    if (ED_TotalFrames >= 14 && ED_FrameTime_14 == 5) { set_config_int(ED_State_s, "FrameTime_14", ED_FrameTime_14+1); }
-    if (ED_TotalFrames >= 15 && ED_FrameTime_15 == 5) { set_config_int(ED_State_s, "FrameTime_15", ED_FrameTime_15+1); }
-    if (ED_TotalFrames >= 16 && ED_FrameTime_16 == 5) { set_config_int(ED_State_s, "FrameTime_16", ED_FrameTime_16+1); }
-    if (ED_TotalFrames >= 17 && ED_FrameTime_17 == 5) { set_config_int(ED_State_s, "FrameTime_17", ED_FrameTime_17+1); }
-    if (ED_TotalFrames >= 18 && ED_FrameTime_18 == 5) { set_config_int(ED_State_s, "FrameTime_18", ED_FrameTime_18+1); }
-    if (ED_TotalFrames >= 19 && ED_FrameTime_19 == 5) { set_config_int(ED_State_s, "FrameTime_19", ED_FrameTime_19+1); }
-    if (ED_TotalFrames >= 20 && ED_FrameTime_20 == 5) { set_config_int(ED_State_s, "FrameTime_20", ED_FrameTime_20+1); }
-    if (ED_TotalFrames >= 21 && ED_FrameTime_21 == 5) { set_config_int(ED_State_s, "FrameTime_21", ED_FrameTime_21+1); }
-    if (ED_TotalFrames >= 22 && ED_FrameTime_22 == 5) { set_config_int(ED_State_s, "FrameTime_22", ED_FrameTime_22+1); }
-    if (ED_TotalFrames >= 23 && ED_FrameTime_23 == 5) { set_config_int(ED_State_s, "FrameTime_23", ED_FrameTime_23+1); }
-    if (ED_TotalFrames >= 24 && ED_FrameTime_24 == 5) { set_config_int(ED_State_s, "FrameTime_24", ED_FrameTime_24+1); }
-    if (ED_TotalFrames >= 25 && ED_FrameTime_25 == 5) { set_config_int(ED_State_s, "FrameTime_25", ED_FrameTime_25+1); }
-    if (ED_TotalFrames >= 26 && ED_FrameTime_26 == 5) { set_config_int(ED_State_s, "FrameTime_26", ED_FrameTime_26+1); }
-    if (ED_TotalFrames >= 27 && ED_FrameTime_27 == 5) { set_config_int(ED_State_s, "FrameTime_27", ED_FrameTime_27+1); }
-    if (ED_TotalFrames >= 28 && ED_FrameTime_28 == 5) { set_config_int(ED_State_s, "FrameTime_28", ED_FrameTime_28+1); }
-    if (ED_TotalFrames >= 29 && ED_FrameTime_29 == 5) { set_config_int(ED_State_s, "FrameTime_29", ED_FrameTime_29+1); }
+    if (ED_TotalFrames >= 0 && ED_FrameTimes[0] == 5) { set_config_int(ED_State_s, "FrameTime_00", ED_FrameTimes[0]+1); }
+    if (ED_TotalFrames >= 1 && ED_FrameTimes[1] == 5) { set_config_int(ED_State_s, "FrameTime_01", ED_FrameTimes[1]+1); }
+    if (ED_TotalFrames >= 2 && ED_FrameTimes[2] == 5) { set_config_int(ED_State_s, "FrameTime_02", ED_FrameTimes[2]+1); }
+    if (ED_TotalFrames >= 3 && ED_FrameTimes[3] == 5) { set_config_int(ED_State_s, "FrameTime_03", ED_FrameTimes[3]+1); }
+    if (ED_TotalFrames >= 4 && ED_FrameTimes[4] == 5) { set_config_int(ED_State_s, "FrameTime_04", ED_FrameTimes[4]+1); }
+    if (ED_TotalFrames >= 5 && ED_FrameTimes[5] == 5) { set_config_int(ED_State_s, "FrameTime_05", ED_FrameTimes[5]+1); }
+    if (ED_TotalFrames >= 6 && ED_FrameTimes[6] == 5) { set_config_int(ED_State_s, "FrameTime_06", ED_FrameTimes[6]+1); }
+    if (ED_TotalFrames >= 7 && ED_FrameTimes[7] == 5) { set_config_int(ED_State_s, "FrameTime_07", ED_FrameTimes[7]+1); }
+    if (ED_TotalFrames >= 8 && ED_FrameTimes[8] == 5) { set_config_int(ED_State_s, "FrameTime_08", ED_FrameTimes[8]+1); }
+    if (ED_TotalFrames >= 9 && ED_FrameTimes[9] == 5) { set_config_int(ED_State_s, "FrameTime_09", ED_FrameTimes[9]+1); }
+    if (ED_TotalFrames >= 10 && ED_FrameTimes[10] == 5) { set_config_int(ED_State_s, "FrameTime_10", ED_FrameTimes[10]+1); }
+    if (ED_TotalFrames >= 11 && ED_FrameTimes[11] == 5) { set_config_int(ED_State_s, "FrameTime_11", ED_FrameTimes[11]+1); }
+    if (ED_TotalFrames >= 12 && ED_FrameTimes[12] == 5) { set_config_int(ED_State_s, "FrameTime_12", ED_FrameTimes[12]+1); }
+    if (ED_TotalFrames >= 13 && ED_FrameTimes[13] == 5) { set_config_int(ED_State_s, "FrameTime_13", ED_FrameTimes[13]+1); }
+    if (ED_TotalFrames >= 14 && ED_FrameTimes[14] == 5) { set_config_int(ED_State_s, "FrameTime_14", ED_FrameTimes[14]+1); }
+    if (ED_TotalFrames >= 15 && ED_FrameTimes[15] == 5) { set_config_int(ED_State_s, "FrameTime_15", ED_FrameTimes[15]+1); }
+    if (ED_TotalFrames >= 16 && ED_FrameTimes[16] == 5) { set_config_int(ED_State_s, "FrameTime_16", ED_FrameTimes[16]+1); }
+    if (ED_TotalFrames >= 17 && ED_FrameTimes[17] == 5) { set_config_int(ED_State_s, "FrameTime_17", ED_FrameTimes[17]+1); }
+    if (ED_TotalFrames >= 18 && ED_FrameTimes[18] == 5) { set_config_int(ED_State_s, "FrameTime_18", ED_FrameTimes[18]+1); }
+    if (ED_TotalFrames >= 19 && ED_FrameTimes[19] == 5) { set_config_int(ED_State_s, "FrameTime_19", ED_FrameTimes[19]+1); }
+    if (ED_TotalFrames >= 20 && ED_FrameTimes[20] == 5) { set_config_int(ED_State_s, "FrameTime_20", ED_FrameTimes[20]+1); }
+    if (ED_TotalFrames >= 21 && ED_FrameTimes[21] == 5) { set_config_int(ED_State_s, "FrameTime_21", ED_FrameTimes[21]+1); }
+    if (ED_TotalFrames >= 22 && ED_FrameTimes[22] == 5) { set_config_int(ED_State_s, "FrameTime_22", ED_FrameTimes[22]+1); }
+    if (ED_TotalFrames >= 23 && ED_FrameTimes[23] == 5) { set_config_int(ED_State_s, "FrameTime_23", ED_FrameTimes[23]+1); }
+    if (ED_TotalFrames >= 24 && ED_FrameTimes[24] == 5) { set_config_int(ED_State_s, "FrameTime_24", ED_FrameTimes[24]+1); }
+    if (ED_TotalFrames >= 25 && ED_FrameTimes[25] == 5) { set_config_int(ED_State_s, "FrameTime_25", ED_FrameTimes[25]+1); }
+    if (ED_TotalFrames >= 26 && ED_FrameTimes[26] == 5) { set_config_int(ED_State_s, "FrameTime_26", ED_FrameTimes[26]+1); }
+    if (ED_TotalFrames >= 27 && ED_FrameTimes[27] == 5) { set_config_int(ED_State_s, "FrameTime_27", ED_FrameTimes[27]+1); }
+    if (ED_TotalFrames >= 28 && ED_FrameTimes[28] == 5) { set_config_int(ED_State_s, "FrameTime_28", ED_FrameTimes[28]+1); }
+    if (ED_TotalFrames >= 29 && ED_FrameTimes[29] == 5) { set_config_int(ED_State_s, "FrameTime_29", ED_FrameTimes[29]+1); }
 }
