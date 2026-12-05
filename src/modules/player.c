@@ -60,6 +60,227 @@ static void load_chbox_cache_for_player(int ind) {
     }
 }
 
+/* One row of char.ini, plus the special.ini overlay for states >= 700.
+   PLAYER_STATE used to re-read both files on every state change. */
+typedef struct CachedMove {
+    int x_align, y_align;
+    int x_align_set, y_align_set;
+    float vspeed, hspeed, gravity, friction;
+    int damage, energy, special;
+    int energy_change, special_change;
+    int visible, room_limit;
+    char hit_type[9];
+    char hit_stack[9];
+    int hit_pause, change_state, freeze, color;
+    int total_frames, total_frames_set;
+    int frame_time[30];
+    int variant_time[3][30];
+    int variant_damage[3];
+    float sp_vspeed, sp_hspeed, sp_gravity, sp_friction;
+    int sp_energy, sp_special;
+    int sp_energy_change, sp_special_change;
+    int sp_visible, sp_room_limit;
+    char sp_hit_type[9];
+    char sp_hit_stack[9];
+    int sp_hit_pause, sp_change_state, sp_freeze, sp_color;
+    int sp_total_frames, sp_total_frames_set;
+    int sp_variant_damage[3];
+} CachedMove;
+
+#define CACHED_STATE_LO 100
+#define CACHED_STATE_HI 999
+#define CACHED_STATE_COUNT (CACHED_STATE_HI - CACHED_STATE_LO + 1)
+
+static CachedMove move_cache[3][CACHED_STATE_COUNT];
+static char cached_name[3][50];
+static int move_cache_ready[3];
+
+static void copy_config_string(char *dst, size_t n, const char *section, const char *entry, const char *fallback) {
+    const char *v = get_config_string(section, entry, fallback);
+    snprintf(dst, n, "%s", v ? v : "");
+}
+
+static void read_frame_times(int *dest, const char *section, const char *prefix) {
+    char entry[32];
+    int frame;
+    for (frame = 0; frame < 30; frame++) {
+        sprintf(entry, "%sFrameTime_%02d", prefix, frame);
+        dest[frame] = get_config_int(section, entry, 6) - 1;
+    }
+}
+
+static int config_int_if_present(const char *section, const char *entry, int *present) {
+    const char *raw = get_config_string(section, entry, "");
+    *present = raw && raw[0] != '\0';
+    if (!*present) {
+        return 0;
+    }
+    return get_config_int(section, entry, 0);
+}
+
+static void load_move_cache(int player) {
+    char path[128];
+    char section[8];
+    int state;
+
+    memset(&move_cache[player], 0, sizeof(move_cache[player]));
+    snprintf(cached_name[player], sizeof(cached_name[player]), "-");
+
+    snprintf(path, sizeof(path), "data/chars/%s/char.ini", P[player].Name);
+    set_config_file(path);
+    copy_config_string(cached_name[player], sizeof(cached_name[player]), "Info", "Name", "-");
+
+    for (state = CACHED_STATE_LO; state <= CACHED_STATE_HI; state++) {
+        CachedMove *m = &move_cache[player][state - CACHED_STATE_LO];
+        sprintf(section, "%d", state);
+        m->x_align = config_int_if_present(section, "XAlign", &m->x_align_set);
+        m->y_align = config_int_if_present(section, "YAlign", &m->y_align_set);
+        m->vspeed = get_config_float(section, "Vspeed", 0);
+        m->hspeed = get_config_float(section, "Hspeed", 0);
+        m->gravity = get_config_float(section, "Gravity", 0);
+        m->friction = get_config_float(section, "Friction", 0);
+        m->damage = get_config_int(section, "Damage", 0);
+        m->energy = get_config_int(section, "Energy", 0);
+        m->special = get_config_int(section, "Special", 0);
+        m->energy_change = get_config_int(section, "EnergyChange", 0);
+        m->special_change = get_config_int(section, "SpecialChange", 0);
+        m->visible = get_config_int(section, "Visible", 1);
+        m->room_limit = get_config_int(section, "RoomLimit", 1);
+        copy_config_string(m->hit_type, sizeof(m->hit_type), section, "HitType", "Normal");
+        copy_config_string(m->hit_stack, sizeof(m->hit_stack), section, "HitStack", "Multi");
+        m->hit_pause = get_config_int(section, "HitPause", 0);
+        m->change_state = get_config_int(section, "ChangeState", 0);
+        m->freeze = get_config_int(section, "Freeze", 0);
+        m->color = get_config_int(section, "Color", -1);
+        m->total_frames = config_int_if_present(section, "TotalFrames", &m->total_frames_set);
+        read_frame_times(m->frame_time, section, "");
+        read_frame_times(m->variant_time[0], section, "V1_");
+        read_frame_times(m->variant_time[1], section, "V2_");
+        read_frame_times(m->variant_time[2], section, "V3_");
+        m->variant_damage[0] = get_config_int(section, "V1_Damage", 0);
+        m->variant_damage[1] = get_config_int(section, "V2_Damage", 0);
+        m->variant_damage[2] = get_config_int(section, "V3_Damage", 0);
+    }
+
+    snprintf(path, sizeof(path), "data/chars/%s/special.ini", P[player].Name);
+    set_config_file(path);
+    for (state = 700; state <= CACHED_STATE_HI; state++) {
+        CachedMove *m = &move_cache[player][state - CACHED_STATE_LO];
+        sprintf(section, "%d", state);
+        m->sp_vspeed = get_config_float(section, "Vspeed", 0);
+        m->sp_hspeed = get_config_float(section, "Hspeed", 0);
+        m->sp_gravity = get_config_float(section, "Gravity", 0);
+        m->sp_friction = get_config_float(section, "Friction", 0);
+        m->sp_energy = get_config_int(section, "Energy", 0);
+        m->sp_special = get_config_int(section, "Special", 0);
+        m->sp_energy_change = get_config_int(section, "EnergyChange", 0);
+        m->sp_special_change = get_config_int(section, "SpecialChange", 0);
+        m->sp_visible = get_config_int(section, "Visible", 1);
+        m->sp_room_limit = get_config_int(section, "RoomLimit", 1);
+        copy_config_string(m->sp_hit_type, sizeof(m->sp_hit_type), section, "HitType", "Normal");
+        copy_config_string(m->sp_hit_stack, sizeof(m->sp_hit_stack), section, "HitStack", "Multi");
+        m->sp_hit_pause = get_config_int(section, "HitPause", 0);
+        m->sp_change_state = get_config_int(section, "ChangeState", 0);
+        m->sp_freeze = get_config_int(section, "Freeze", 0);
+        m->sp_color = get_config_int(section, "Color", -1);
+        m->sp_total_frames = config_int_if_present(section, "TotalFrames", &m->sp_total_frames_set);
+        m->sp_variant_damage[0] = get_config_int(section, "V1_Damage", 0);
+        m->sp_variant_damage[1] = get_config_int(section, "V2_Damage", 0);
+        m->sp_variant_damage[2] = get_config_int(section, "V3_Damage", 0);
+    }
+    move_cache_ready[player] = 1;
+}
+
+static void write_frame_slots(int *slots, const int *src, int total) {
+    int last;
+    int frame;
+    if (total < 0) {
+        return;
+    }
+    last = total > 29 ? 29 : total;
+    for (frame = 0; frame <= last; frame++) {
+        slots[frame] = src[frame];
+    }
+}
+
+static void apply_char_move(int ind, int state, int qtde_frames) {
+    int *slots = (ind == 1) ? P1_FrameTimes : P2_FrameTimes;
+    int *current = (ind == 1) ? &P1_FrameTime : &P2_FrameTime;
+    int slot = state - CACHED_STATE_LO;
+    int forca = (ind == 1) ? ForcaDoGolpeP1 : ForcaDoGolpeP2;
+    CachedMove *m = NULL;
+
+    if (move_cache_ready[ind] && slot >= 0 && slot < CACHED_STATE_COUNT) {
+        m = &move_cache[ind][slot];
+        snprintf(P[ind].Name_Display, sizeof(P[ind].Name_Display), "%s", cached_name[ind]);
+    } else {
+        strcpy(P[ind].Name_Display, "-");
+    }
+
+    if (m && m->x_align_set) { P[ind].XAlign = m->x_align; }
+    else { P[ind].XAlign = P[ind].Largura / 2; }
+    if (m && m->y_align_set) { P[ind].YAlign = m->y_align; }
+    else { P[ind].YAlign = P[ind].Altura; }
+
+    P[ind].Vspeed = m ? m->vspeed : 0;
+    P[ind].Hspeed = m ? m->hspeed : 0;
+    P[ind].Gravity = m ? m->gravity : 0;
+    P[ind].Friction = m ? m->friction : 0;
+    P[ind].ChangeDamage = m ? m->damage : 0;
+    P[ind].Energy += m ? m->energy : 0;
+    P[ind].Special += m ? m->special : 0;
+    P[ind].EnergyChange = m ? m->energy_change : 0;
+    P[ind].SpecialChange = m ? m->special_change : 0;
+    P[ind].Visible = m ? m->visible : 1;
+    P[ind].RoomLimit = m ? m->room_limit : 1;
+    strcpy(P[ind].HitType, m ? m->hit_type : "Normal");
+    strcpy(P[ind].HitStack, m ? m->hit_stack : "Multi");
+    P[ind].HitPause = m ? m->hit_pause : 0;
+    P[ind].ChangeState = m ? m->change_state : 0;
+    P[ind].Freeze = m ? m->freeze : 0;
+    P[ind].Color = m ? m->color : -1;
+    P[ind].TotalFrames = (m && m->total_frames_set) ? m->total_frames : qtde_frames;
+
+    if (ind == 1 || ind == 2) {
+        if (m) { write_frame_slots(slots, m->frame_time, P[ind].TotalFrames); }
+        *current = slots[0];
+        if (m && forca >= 1 && forca <= 3) {
+            write_frame_slots(slots, m->variant_time[forca - 1], P[ind].TotalFrames);
+            *current = slots[0];
+        }
+    }
+}
+
+static void apply_special_move(int ind) {
+    int slot = P[ind].State - CACHED_STATE_LO;
+    int forca = (ind == 1) ? ForcaDoGolpeP1 : ForcaDoGolpeP2;
+    CachedMove *m = NULL;
+
+    if (move_cache_ready[ind] && slot >= 0 && slot < CACHED_STATE_COUNT) {
+        m = &move_cache[ind][slot];
+    }
+    P[ind].Vspeed = m ? m->sp_vspeed : 0;
+    P[ind].Hspeed = m ? m->sp_hspeed : 0;
+    P[ind].Gravity = m ? m->sp_gravity : 0;
+    P[ind].Friction = m ? m->sp_friction : 0;
+    P[ind].Energy += m ? m->sp_energy : 0;
+    P[ind].Special += m ? m->sp_special : 0;
+    P[ind].EnergyChange = m ? m->sp_energy_change : 0;
+    P[ind].SpecialChange = m ? m->sp_special_change : 0;
+    P[ind].Visible = m ? m->sp_visible : 1;
+    P[ind].RoomLimit = m ? m->sp_room_limit : 1;
+    strcpy(P[ind].HitType, m ? m->sp_hit_type : "Normal");
+    strcpy(P[ind].HitStack, m ? m->sp_hit_stack : "Multi");
+    P[ind].HitPause = m ? m->sp_hit_pause : 0;
+    P[ind].ChangeState = m ? m->sp_change_state : 0;
+    P[ind].Freeze = m ? m->sp_freeze : 0;
+    P[ind].Color = m ? m->sp_color : -1;
+    P[ind].TotalFrames = (m && m->sp_total_frames_set) ? m->sp_total_frames : P[ind].QtdeFrames;
+    if (forca == 1) { P[ind].ChangeDamage = m ? m->sp_variant_damage[0] : 0; }
+    if (forca == 2) { P[ind].ChangeDamage = m ? m->sp_variant_damage[1] : 0; }
+    if (forca == 3) { P[ind].ChangeDamage = m ? m->sp_variant_damage[2] : 0; }
+}
+
 void LOAD_PLAYERS() {
     //conta as imagens dos players, abastece o total de frames de cada movimento
     char txt[50] = "";
@@ -285,6 +506,7 @@ void LOAD_PLAYERS() {
         }
 
         load_chbox_cache_for_player(indPlayer);
+        load_move_cache(indPlayer);
 
         if (indPlayer == 1) { PLAYER_STATE(1, 100, 0, P[indPlayer].QtdeFrames); }
         if (indPlayer == 2) { PLAYER_STATE(2, 100, 0, P[indPlayer].QtdeFrames); }
@@ -335,20 +557,6 @@ void LOAD_PLAYERS() {
 // STATES sao funcoes muito importantes para o jogo, PLAYER_STATE() ---------------------------------------------------------------------------[**12]
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static void load_frame_times(int *slots, int *current, int total, const char *section, const char *prefix) {
-    char frame_key[32];
-    int frame;
-    int last = total;
-    if (last > 29) {
-        last = 29;
-    }
-    for (frame = 0; frame <= last; frame++) {
-        sprintf(frame_key, "%sFrameTime_%02d", prefix, frame);
-        slots[frame] = get_config_int(section, frame_key, 6) - 1;
-    }
-    *current = slots[0];
-}
-
 void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
     //for(int ind=1;ind<=2;ind++){
 
@@ -382,28 +590,7 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
     if (P[ind].State >= 100) { sprintf(P[ind].State_s, "%i", P[ind].State); }
     if (P[ind].State < 100) { sprintf(P[ind].State_s, "0%i", P[ind].State); }
 
-    strcpy(P[ind].Name_Display, (char *)get_config_string("Info", "Name", "-"));
-
-    P[ind].XAlign = get_config_int(P[ind].State_s, "XAlign", P[ind].Largura/2); //P[ind].Largura_100
-    P[ind].YAlign = get_config_int(P[ind].State_s, "YAlign", P[ind].Altura);
-    P[ind].Vspeed = get_config_float(P[ind].State_s, "Vspeed", 0);
-    P[ind].Hspeed = get_config_float(P[ind].State_s, "Hspeed", 0);
-    P[ind].Gravity = get_config_float(P[ind].State_s, "Gravity", 0);
-    P[ind].Friction = get_config_float(P[ind].State_s, "Friction", 0);
-    P[ind].ChangeDamage = get_config_int(P[ind].State_s, "Damage", 0);
-    P[ind].Energy += get_config_int(P[ind].State_s, "Energy", 0);
-    P[ind].Special += get_config_int(P[ind].State_s, "Special", 0);
-    P[ind].EnergyChange = get_config_int(P[ind].State_s, "EnergyChange", 0);
-    P[ind].SpecialChange = get_config_int(P[ind].State_s, "SpecialChange", 0);
-    P[ind].Visible = get_config_int(P[ind].State_s, "Visible", 1);
-    P[ind].RoomLimit = get_config_int(P[ind].State_s, "RoomLimit", 1);
-    strcpy(P[ind].HitType, (char *)get_config_string(P[ind].State_s, "HitType","Normal"));
-    strcpy(P[ind].HitStack, (char *)get_config_string(P[ind].State_s, "HitStack","Multi"));
-    P[ind].HitPause = get_config_int(P[ind].State_s, "HitPause", 0);
-    P[ind].ChangeState = get_config_int(P[ind].State_s, "ChangeState", 0);
-    P[ind].Freeze = get_config_int(P[ind].State_s, "Freeze", 0);
-    P[ind].Color = get_config_int(P[ind].State_s, "Color", -1);
-    P[ind].TotalFrames = get_config_int(P[ind].State_s, "TotalFrames", QtdeFrames);
+    apply_char_move(ind, P[ind].State, QtdeFrames);
 
     //Altera a Energia
     P[ind].Energy += P[ind].EnergyChange;
@@ -415,21 +602,6 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
     if (P[ind].Special > 1000) { P[ind].Special = 1000; }
     if (P[ind].Special < 0) { P[ind].Special = 0; }
 
-    if (ind == 1 || ind == 2) {
-        int *slots = (ind == 1) ? P1_FrameTimes : P2_FrameTimes;
-        int *current = (ind == 1) ? &P1_FrameTime : &P2_FrameTime;
-        const int forca = (ind == 1) ? ForcaDoGolpeP1 : ForcaDoGolpeP2;
-        load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "");
-        if (forca == 1) {
-            load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "V1_");
-        }
-        if (forca == 2) {
-            load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "V2_");
-        }
-        if (forca == 3) {
-            load_frame_times(slots, current, P[ind].TotalFrames, P[ind].State_s, "V3_");
-        }
-    }
     //Mov Automatico ao andar
     if ((P[ind].State == 410 || P[ind].State == 420) && P[ind].Hspeed == 0) {
         P[ind].Hspeed = 2;
@@ -519,35 +691,8 @@ void PLAYER_STATE(int Player, int State, int IndexAnim, int QtdeFrames) {
             sprintf(P2_Caminho, "data/chars/%s/special.ini", P[ind].Name);
             set_config_file(P2_Caminho);
         }
-        //P[ind].XAlign        = get_config_int   (P[ind].State_s, "XAlign" , P[ind].Largura/2 ); //P[ind].Largura_100
-        //P[ind].YAlign        = get_config_int   (P[ind].State_s, "YAlign"      , P[ind].Altura );
-        P[ind].Vspeed = get_config_float(P[ind].State_s, "Vspeed", 0);
-        P[ind].Hspeed = get_config_float(P[ind].State_s, "Hspeed", 0);
-        P[ind].Gravity = get_config_float(P[ind].State_s, "Gravity", 0);
-        P[ind].Friction = get_config_float(P[ind].State_s, "Friction", 0);
-        P[ind].Energy += get_config_int(P[ind].State_s, "Energy", 0);
-        P[ind].Special += get_config_int(P[ind].State_s, "Special", 0);
-        P[ind].EnergyChange = get_config_int(P[ind].State_s, "EnergyChange", 0);
-        P[ind].SpecialChange = get_config_int(P[ind].State_s, "SpecialChange", 0);
-        P[ind].Visible = get_config_int(P[ind].State_s, "Visible", 1);
-        P[ind].RoomLimit = get_config_int(P[ind].State_s, "RoomLimit", 1);
-        strcpy(P[ind].HitType, (char *)get_config_string(P[ind].State_s, "HitType","Normal"));
-        strcpy(P[ind].HitStack, (char *)get_config_string(P[ind].State_s, "HitStack","Multi"));
-        P[ind].HitPause = get_config_int(P[ind].State_s, "HitPause", 0);
-        P[ind].ChangeState = get_config_int(P[ind].State_s, "ChangeState", 0);
-        P[ind].Freeze = get_config_int(P[ind].State_s, "Freeze", 0);
-        P[ind].Color = get_config_int(P[ind].State_s, "Color", -1);
-        P[ind].TotalFrames = get_config_int(P[ind].State_s, "TotalFrames", QtdeFrames);
-        if (ind == 1) {
-            if (ForcaDoGolpeP1 == 1) { P[1].ChangeDamage = get_config_int(P[1].State_s, "V1_Damage", 0); }
-            if (ForcaDoGolpeP1 == 2) { P[1].ChangeDamage = get_config_int(P[1].State_s, "V2_Damage", 0); }
-            if (ForcaDoGolpeP1 == 3) { P[1].ChangeDamage = get_config_int(P[1].State_s, "V3_Damage", 0); }
-        }
-        if (ind == 2) {
-            if (ForcaDoGolpeP2 == 1) { P[2].ChangeDamage = get_config_int(P[2].State_s, "V1_Damage", 0); }
-            if (ForcaDoGolpeP2 == 2) { P[2].ChangeDamage = get_config_int(P[2].State_s, "V2_Damage", 0); }
-            if (ForcaDoGolpeP2 == 3) { P[2].ChangeDamage = get_config_int(P[2].State_s, "V3_Damage", 0); }
-        }
+        // XAlign and YAlign stay on the char.ini values. The special.ini reads were already disabled.
+        apply_special_move(ind);
     }
 
     /*
