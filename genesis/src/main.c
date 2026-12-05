@@ -3,6 +3,7 @@
 #include "fighter.h"
 #include "hit.h"
 #include "hit_spark.h"
+#include "pips.h"
 #include "portrait.h"
 #include "ryu_moves.h"
 #include "shadow.h"
@@ -203,15 +204,14 @@ static void draw_announce(void) {
     VDP_clearText(16, 12, 8);
 }
 
-static void draw_pips(int wins, u16 column) {
-    char line[4];
-    int slots = round_wins_needed(ROUND_TOTAL);
-    int i;
-    for (i = 0; i < slots; i++) {
-        line[i] = (char)(i < wins ? '*' : '-');
+/* Best of 3. Desktop draws two 40x40 badges per side at y 45 on the doubled HUD. */
+static void show_marks(Sprite **marks) {
+    u16 i;
+    for (i = 0; i < 4; i++) {
+        int got = i < 2 ? wins_a : wins_b;
+        int slot = i < 2 ? (int)i : (int)i - 2;
+        SPR_setVisibility(marks[i], got > slot ? VISIBLE : HIDDEN);
     }
-    line[slots] = 0;
-    VDP_drawText(line, column, 1);
 }
 
 static void draw_clock(void) {
@@ -371,6 +371,9 @@ int main(bool hard) {
     Sprite *h1;
     Sprite *h2;
     Sprite *face2;
+    Sprite *marks[4];
+    static const s16 pip_x[4] = { 2, 23, 297, 276 };
+    u16 pip_i;
     const RyuMove *idle = &ryu_moves[0];
     const RyuMove *shot = &ryu_moves[0];
     u16 move_i;
@@ -416,7 +419,15 @@ int main(bool hard) {
     PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
     PAL_getColors(0, fade_pal, 64);
     PAL_setColors(0, fade_black, 64, CPU);
-    /* Added first so the portraits sit in front of the fight. Desktop draws them at (5, 5) and (602, 5). */
+    /* Win marks sit on the rings. Added first so both sit in front of the fight. */
+    for (pip_i = 0; pip_i < 4; pip_i++) {
+        marks[pip_i] = SPR_addSprite(&pip_win, pip_x[pip_i], 22, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+        SPR_setVisibility(marks[pip_i], HIDDEN);
+    }
+    for (pip_i = 0; pip_i < 4; pip_i++) {
+        SPR_addSprite(&pip_mold, pip_x[pip_i], 22, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    }
+    /* Portraits. Desktop draws them at (5, 5) and (602, 5). */
     SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_setHFlip(face2, TRUE);
@@ -501,10 +512,8 @@ int main(bool hard) {
             }
         }
         round_flow(&p1, &p2);
-        /* The 16px faces own the corners, so the bars and pips start beside them. */
+        show_marks(marks);
         draw_bar(&p1, 3, bar_base, bar_base + 1);
-        draw_pips(wins_a, 3);
-        draw_pips(wins_b, (u16)(37 - round_wins_needed(ROUND_TOTAL)));
         draw_bar(&p2, 22, bar_base, bar_base + 1);
         draw_clock();
         draw_announce();
