@@ -1,6 +1,7 @@
 #include "hit.h"
 
 #include "../../src/modules/round.h"
+#include "hit_spark.h"
 #include "modules/collision.h"
 #include "ryu_boxes.h"
 
@@ -142,6 +143,18 @@ static void award(Fighter *p1, Fighter *p2) {
     }
 }
 
+/* Desktop draws the spark at the doubled hit point, then the screen divides by 2. */
+static void spawn_at(s16 px, s16 py, s8 lado, const RyuBox *box, u16 tier) {
+    s16 hit_x;
+    s16 hit_y;
+    if (!box || !box->hit_on) {
+        return;
+    }
+    hit_x = (s16)(px + (lado * box->hx2));
+    hit_y = (s16)(((s32)py * 2 + box->hy1 + box->hy2) / 2);
+    hit_spark_spawn(hit_x, hit_y, tier);
+}
+
 static void apply_strike(Fighter *attacker, Fighter *defender) {
     u16 tier = fighter_attack_tier(attacker->state);
     s16 damage = LIGHT_DAMAGE;
@@ -171,6 +184,8 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
     fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
+    spawn_at(attacker->x, (s16)(attacker->y_tenth / 10), attacker->lado,
+             ryu_box(attacker->state, (u8)attacker->frame), tier);
     if (defender->energy == 0) {
         fighter_ko(defender);
     } else if (falling) {
@@ -245,6 +260,8 @@ static void apply_ball(Fighter *attacker, Fighter *defender) {
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
     fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
+    spawn_at(attacker->ball_x, attacker->ball_y, attacker->ball_lado,
+             ryu_box(701, (u8)attacker->ball_frame), tier);
     if (defender->energy == 0) {
         fighter_ko(defender);
     } else {

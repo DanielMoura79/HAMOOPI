@@ -2,7 +2,10 @@
 
 #include "fighter.h"
 #include "hit.h"
+#include "hit_spark.h"
 #include "ryu_moves.h"
+#include "spark.h"
+#include "spark_pal.h"
 #include "stage.h"
 #include "../../src/modules/round.h"
 
@@ -75,6 +78,7 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     time_up = 0;
     round_time = CLOCK_START;
     hit_clear();
+    hit_spark_clear();
     fighter_init(p1, p1->sprite, p1->ball, (STAGE_W / 2) - 80, 1, p1->channel);
     fighter_init(p2, p2->sprite, p2->ball, (STAGE_W / 2) + 80, -1, p2->channel);
     center_camera(p1, p2);
@@ -205,6 +209,8 @@ int main(bool hard) {
     Sprite *s2;
     Sprite *b1;
     Sprite *b2;
+    Sprite *k1;
+    Sprite *k2;
     const RyuMove *idle = &ryu_moves[0];
     const RyuMove *shot = &ryu_moves[0];
     u16 move_i;
@@ -227,10 +233,17 @@ int main(bool hard) {
     VDP_setBackgroundColor(16);
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0xC02020));
     PAL_setColor(2, RGB24_TO_VDPCOLOR(0xF0D040));
+    {
+        u16 color_i;
+        for (color_i = 0; color_i < SPARK_RGB_COUNT; color_i++) {
+            PAL_setColor((u16)(SPARK_COLOR_BASE + color_i), RGB24_TO_VDPCOLOR(spark_rgb[color_i]));
+        }
+    }
     bar_base = TILE_USER_INDEX + stage.tileset->numTile;
     load_solid(bar_base, 0x11111111);
     load_solid(bar_base + 1, 0x22222222);
-    SPR_init();
+    /* Default pool is 420 tiles. Two strong sparks are 141 tiles each. */
+    SPR_initEx(768);
     for (move_i = 0; move_i < ryu_move_count; move_i++) {
         if (ryu_moves[move_i].state == 701) {
             shot = &ryu_moves[move_i];
@@ -238,6 +251,10 @@ int main(bool hard) {
     }
     PAL_setPalette(PAL2, idle->sprite->palette->data, DMA);
     PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
+    /* Added first so the sparks sit in front of the fighters. */
+    k1 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+    k2 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+    hit_spark_init(k1, k2);
     s1 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     s2 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
@@ -277,6 +294,7 @@ int main(bool hard) {
                 VDP_setHorizontalScroll(BG_B, (s16)(-cam));
                 fighter_place(&p1);
                 fighter_place(&p2);
+                hit_spark_place(cam);
             }
         }
         round_flow(&p1, &p2);
