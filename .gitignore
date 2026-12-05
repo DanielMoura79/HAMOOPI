@@ -1,6 +1,7 @@
 *.o
 build
 build-switch
+build-wasm
 build-desktop
 .idea
 cmake-build-debug

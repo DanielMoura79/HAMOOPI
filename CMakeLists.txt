@@ -86,6 +86,7 @@ include(FetchContent)
     # --- zlib ---
     set(ZLIB_BUILD_SHARED OFF CACHE BOOL "" FORCE)
     set(ZLIB_BUILD_STATIC ON CACHE BOOL "" FORCE)
+    set(ZLIB_BUILD_TESTING OFF CACHE BOOL "" FORCE)
 
     FetchContent_Declare(
             zlib
@@ -110,7 +111,6 @@ include(FetchContent)
     set(ZLIB_ROOT "${zlib_SOURCE_DIR}" CACHE PATH "" FORCE)
     set(ZLIB_LIBRARY zlib CACHE FILEPATH "" FORCE)
     set(ZLIB_INCLUDE_DIR ${zlib_SOURCE_DIR} CACHE PATH "" FORCE)
-    set(ZLIB_BUILD_TESTING OFF CACHE BOOL "" FORCE)
 
     FetchContent_Declare(
             libpng
@@ -120,7 +120,7 @@ include(FetchContent)
     FetchContent_MakeAvailable(libpng)
 
     # --- Audio and video backends (Linux) ---
-    if(UNIX AND NOT APPLE)
+    if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
         if(STEAMDECK)
             set(SDL_PIPEWIRE OFF CACHE BOOL "" FORCE)
             set(SDL_PULSEAUDIO ON CACHE BOOL "" FORCE)
@@ -318,7 +318,7 @@ else()
         )
     endif()
 
-    if(UNIX AND NOT APPLE)
+    if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
         target_link_libraries(HAMOOPI
                 asound
         )
@@ -328,7 +328,22 @@ else()
             ${CMAKE_SOURCE_DIR}/src/backend/minini
     )
 
-    if(UNIX AND NOT APPLE)
+    if(EMSCRIPTEN)
+        # Output HAMOOPI.html/.js/.wasm/.data. The game loop is a plain while();
+        # ASYNCIFY lets SDL_Delay and each present yield back to the browser.
+        set_target_properties(HAMOOPI PROPERTIES SUFFIX ".html")
+        target_link_options(HAMOOPI PRIVATE
+                -sASYNCIFY
+                -sASYNCIFY_STACK_SIZE=65536
+                -sSTACK_SIZE=1048576
+                -sALLOW_MEMORY_GROWTH=1
+                -sINITIAL_MEMORY=134217728
+                "--preload-file=${CMAKE_SOURCE_DIR}/data@/data"
+                "--preload-file=${CMAKE_SOURCE_DIR}/SETUP.ini@/SETUP.ini"
+        )
+    endif()
+
+    if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
         install(FILES data/system/hamoopi_logo.png DESTINATION .)
         install(FILES ${CMAKE_BINARY_DIR}/hamoopi.desktop DESTINATION .)
         configure_file(
