@@ -605,7 +605,9 @@ int main(bool hard) {
             int round_over = hit_ko() || time_up;
             fighter_shake_prepare(&p1, &p2);
             fighter_update(&p1, joy1, mid, x2, p2.state, p2.energy, round_over);
+            fighter_limit_gap(&p1, p2.x);
             fighter_update(&p2, joy2, mid, x1, p1.state, p1.energy, round_over);
+            fighter_limit_gap(&p2, p1.x);
             {
                 s16 cam;
                 mid = (s16)((p1.x + p2.x) / 2);

@@ -678,6 +678,17 @@ static void physics(Fighter *fighter) {
     }
 }
 
+/* play.c with zoom off: if the gap is past 250, add Hspeed * -1. */
+void fighter_limit_gap(Fighter *fighter, s16 other_x) {
+    s16 gap = (s16)(fighter->x - other_x);
+    if (gap < 0) {
+        gap = (s16)(-gap);
+    }
+    if (gap > 250) {
+        fighter->x = (s16)(fighter->x - fighter->hspeed);
+    }
+}
+
 /* special.ini sets the rising speeds on frames 2, 3 and 4. Pixels become tenths. */
 static void shoryu_speed(Fighter *fighter) {
     if (fighter->frame == 2) {
