@@ -2,7 +2,7 @@
 #define HAMOOPI_GLOBALS_H
 
 #include "types.h"
-#include <SDL3/SDL.h>
+#include <stdint.h>
 #include <string.h>
 
 // Global variable declarations for HAMOOPI game engine
@@ -52,7 +52,7 @@ typedef enum GameScene {
 #endif
 
 // Core timing variables
-extern Uint64 frame_count;  // Frame counter for SDL3 timing
+extern uint64_t frame_count;
 extern float delay;
 extern int timermenus;
 extern float EndRoundSlowDown;

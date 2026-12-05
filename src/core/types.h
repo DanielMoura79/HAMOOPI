@@ -9,7 +9,7 @@
 // These structures depend on BITMAP type from platform_compat.h which provides
 // platform-independent type definitions. The BITMAP type is mapped to:
 // - Allegro 4: BITMAP (native Allegro type, directly available)
-// - SDL3: struct PlatformBitmap wrapping SDL_Surface
+// - SDL3: struct PlatformBitmap wrapping the backend pixel buffer
 // - Other: Forward declared struct for future implementations
 //
 // This header is designed to be included via hamoopi_core.h after platform_compat.h

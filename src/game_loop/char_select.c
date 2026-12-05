@@ -849,10 +849,12 @@ void GameLoop_SelectCharMode()
                         continue;
                     }
                     /* Logical size may be mutated; never blit past the real surface. */
-                    const int bg_cap_w = ((SDL_Surface *)bg_test->surface)->w;
-                    const int bg_cap_h = ((SDL_Surface *)bg_test->surface)->h;
-                    const int bg2_cap_w = ((SDL_Surface *)bg_test_2x->surface)->w;
-                    const int bg2_cap_h = ((SDL_Surface *)bg_test_2x->surface)->h;
+                    int bg_cap_w = 0;
+                    int bg_cap_h = 0;
+                    int bg2_cap_w = 0;
+                    int bg2_cap_h = 0;
+                    platform_bitmap_storage_size(bg_test, &bg_cap_w, &bg_cap_h);
+                    platform_bitmap_storage_size(bg_test_2x, &bg2_cap_w, &bg2_cap_h);
                     const int copy_w = (src_bg->w < bg_cap_w) ? src_bg->w : bg_cap_w;
                     const int copy_h = (src_bg->h < bg_cap_h) ? src_bg->h : bg_cap_h;
 

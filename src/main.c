@@ -64,8 +64,8 @@ char versao[45] = "HAMOOPI v.002A";
 int sair = 0;
 void sair_allegro() { sair = 1; }
 // Frame timing variables for SDL3
-Uint64 frame_start_time = 0;
-Uint64 frame_count = 0;  // Global frame counter replacing timer
+uint64_t frame_start_time = 0;
+uint64_t frame_count = 0;
 float delay = 0;
 int Horas = 0;
 int Minutos = 0;
@@ -1536,11 +1536,11 @@ int main() {
     /////////////////////////////////////////////////////////////////////////////
 
     // Initialize frame timing for 60 FPS
-    frame_start_time = SDL_GetTicks();
+    frame_start_time = platform_get_ticks();
 
     while (sair == 0 && platform_host_should_continue()) {
         // Start of frame timing (only used when software FPS limit is active)
-        Uint64 frame_begin = platform_host_software_fps_limit() ? SDL_GetTicks() : 0;
+        uint64_t frame_begin = platform_host_software_fps_limit() ? platform_get_ticks() : 0;
         
         check_keys_P1();
         check_keys_P2(); //verifica teclas key_press, key_hold, key_released
@@ -1700,11 +1700,11 @@ int main() {
         // Frame timing - maintain target FPS based on Ctrl_FPS
         // Skip software limiter when the host already vsyncs (Switch).
         if (platform_host_software_fps_limit()) {
-            Uint64 frame_end = SDL_GetTicks();
-            Uint64 frame_time = frame_end - frame_begin;
-            Uint64 target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
+            uint64_t frame_end = platform_get_ticks();
+            uint64_t frame_time = frame_end - frame_begin;
+            uint64_t target_frame_time = (Ctrl_FPS > 0) ? (1000 / Ctrl_FPS) : 1000;
             if (frame_time < target_frame_time) {
-                SDL_Delay(target_frame_time - frame_time);
+                platform_rest((int)(target_frame_time - frame_time));
             }
         }
 
