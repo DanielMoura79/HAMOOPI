@@ -1607,6 +1607,46 @@ static void finish_finite_move(int player) {
     }
 }
 
+/* Past the last frame, these states step back one frame and reload themselves.
+   State 306 reloads frame 0, and fighter 2 applies that reload to fighter 1. */
+static void hold_last_frame(int player) {
+    static const int held[] = {
+            301, 302, 303, 304, 305, 306,
+            311, 312, 313, 314, 315, 316,
+            321, 322, 323, 324, 325, 326,
+            611, 612, 613, 616, 617, 618,
+    };
+    int count = (int)(sizeof held / sizeof held[0]);
+    int i;
+    if (P[player].IndexAnim > P[player].TotalFrames) {
+        for (i = 0; i < count; i++) {
+            int state = held[i];
+            int owner = player;
+            int anim;
+            if (P[player].State != state) {
+                continue;
+            }
+            P[player].IndexAnim--;
+            P[player].StartFrame = frame_count;
+            anim = P[player].IndexAnim;
+            if (state == 306) {
+                owner = 1;
+                anim = 0;
+            }
+            PLAYER_STATE(owner, state, anim, P[player].TotalDeFramesMov[state]);
+            if (player == 1) {
+                Draw_CHBoxes_P1();
+            } else {
+                Draw_CHBoxes_P2();
+            }
+            break;
+        }
+    }
+    if (P[player].IndexAnim > P[player].TotalFrames) {
+        P[player].IndexAnim = P[player].TotalFrames;
+    }
+}
+
 static void gameplay_advance_animations(void) {
     ///////////////////////////////////////////////////////////////////////////
     // FUNCOES DE DESENHO -----------------------------------------------[**07]
@@ -1671,158 +1711,7 @@ static void gameplay_advance_animations(void) {
     finish_finite_move(1);
 
     //Anim Infinita
-    //if (P[1].IndexAnim>P[1].TotalFrames && P[1].State==300) {  }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 301) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 301, P[1].IndexAnim, P[1].TotalDeFramesMov[301]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 302) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 302, P[1].IndexAnim, P[1].TotalDeFramesMov[302]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 303) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 303, P[1].IndexAnim, P[1].TotalDeFramesMov[303]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 304) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 304, P[1].IndexAnim, P[1].TotalDeFramesMov[304]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 305) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 305, P[1].IndexAnim, P[1].TotalDeFramesMov[305]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 306) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 306, 0, P[1].TotalDeFramesMov[306]);
-        Draw_CHBoxes_P1();
-    }
-    //if (P[1].IndexAnim>P[1].TotalFrames && P[1].State==310) {  }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 311) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 311, P[1].IndexAnim, P[1].TotalDeFramesMov[311]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 312) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 312, P[1].IndexAnim, P[1].TotalDeFramesMov[312]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 313) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 313, P[1].IndexAnim, P[1].TotalDeFramesMov[313]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 314) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 314, P[1].IndexAnim, P[1].TotalDeFramesMov[314]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 315) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 315, P[1].IndexAnim, P[1].TotalDeFramesMov[315]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 316) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 316, P[1].IndexAnim, P[1].TotalDeFramesMov[316]);
-        Draw_CHBoxes_P1();
-    }
-    //if (P[1].IndexAnim>P[1].TotalFrames && P[1].State==320) {  }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 321) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 321, P[1].IndexAnim, P[1].TotalDeFramesMov[321]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 322) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 322, P[1].IndexAnim, P[1].TotalDeFramesMov[322]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 323) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 323, P[1].IndexAnim, P[1].TotalDeFramesMov[323]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 324) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 324, P[1].IndexAnim, P[1].TotalDeFramesMov[324]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 325) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 325, P[1].IndexAnim, P[1].TotalDeFramesMov[325]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 326) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 326, P[1].IndexAnim, P[1].TotalDeFramesMov[326]);
-        Draw_CHBoxes_P1();
-    }
-    //if (P[1].IndexAnim>P[1].TotalFrames && P[1].State==507) {  }
-    //if (P[1].IndexAnim>P[1].TotalFrames && P[1].State==550) {  }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 611) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 611, P[1].IndexAnim, P[1].TotalDeFramesMov[611]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 612) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 612, P[1].IndexAnim, P[1].TotalDeFramesMov[612]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 613) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 613, P[1].IndexAnim, P[1].TotalDeFramesMov[613]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 616) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 616, P[1].IndexAnim, P[1].TotalDeFramesMov[616]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 617) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 617, P[1].IndexAnim, P[1].TotalDeFramesMov[617]);
-        Draw_CHBoxes_P1();
-    }
-    if (P[1].IndexAnim > P[1].TotalFrames && P[1].State == 618) {
-        P[1].IndexAnim--;
-        P[1].StartFrame = frame_count;
-        PLAYER_STATE(1, 618, P[1].IndexAnim, P[1].TotalDeFramesMov[618]);
-        Draw_CHBoxes_P1();
-    }
-
-    //garante que o IndexAnim nunca vai ser maior que TotalFrames
-    if (P[1].IndexAnim > P[1].TotalFrames) { P[1].IndexAnim = P[1].TotalFrames; }
+    hold_last_frame(1);
 
     /* <P2> anim */
     if (P2HitPause == 0 && P1HitPause == 0) {
@@ -1877,158 +1766,7 @@ static void gameplay_advance_animations(void) {
     finish_finite_move(2);
 
     //Anim Infinita
-    //if (P[2].IndexAnim>P[2].TotalFrames && P[2].State==300) {  }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 301) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 301, P[2].IndexAnim, P[2].TotalDeFramesMov[301]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 302) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 302, P[2].IndexAnim, P[2].TotalDeFramesMov[302]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 303) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 303, P[2].IndexAnim, P[2].TotalDeFramesMov[303]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 304) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 304, P[2].IndexAnim, P[2].TotalDeFramesMov[304]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 305) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 305, P[2].IndexAnim, P[2].TotalDeFramesMov[305]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 306) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(1, 306, 0, P[2].TotalDeFramesMov[306]);
-        Draw_CHBoxes_P2();
-    }
-    //if (P[2].IndexAnim>P[2].TotalFrames && P[2].State==310) {  }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 311) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 311, P[2].IndexAnim, P[2].TotalDeFramesMov[311]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 312) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 312, P[2].IndexAnim, P[2].TotalDeFramesMov[312]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 313) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 313, P[2].IndexAnim, P[2].TotalDeFramesMov[313]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 314) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 314, P[2].IndexAnim, P[2].TotalDeFramesMov[314]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 315) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 315, P[2].IndexAnim, P[2].TotalDeFramesMov[315]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 316) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 316, P[2].IndexAnim, P[2].TotalDeFramesMov[316]);
-        Draw_CHBoxes_P2();
-    }
-    //if (P[2].IndexAnim>P[2].TotalFrames && P[2].State==320) {  }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 321) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 321, P[2].IndexAnim, P[2].TotalDeFramesMov[321]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 322) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 322, P[2].IndexAnim, P[2].TotalDeFramesMov[322]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 323) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 323, P[2].IndexAnim, P[2].TotalDeFramesMov[323]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 324) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 324, P[2].IndexAnim, P[2].TotalDeFramesMov[324]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 325) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 325, P[2].IndexAnim, P[2].TotalDeFramesMov[325]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 326) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 326, P[2].IndexAnim, P[2].TotalDeFramesMov[326]);
-        Draw_CHBoxes_P2();
-    }
-    //if (P[2].IndexAnim>P[2].TotalFrames && P[2].State==507) {  }
-    //if (P[2].IndexAnim>P[2].TotalFrames && P[2].State==550) {  }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 611) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 611, P[2].IndexAnim, P[2].TotalDeFramesMov[611]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 612) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 612, P[2].IndexAnim, P[2].TotalDeFramesMov[612]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 613) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 613, P[2].IndexAnim, P[2].TotalDeFramesMov[613]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 616) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 616, P[2].IndexAnim, P[2].TotalDeFramesMov[616]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 617) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 617, P[2].IndexAnim, P[2].TotalDeFramesMov[617]);
-        Draw_CHBoxes_P2();
-    }
-    if (P[2].IndexAnim > P[2].TotalFrames && P[2].State == 618) {
-        P[2].IndexAnim--;
-        P[2].StartFrame = frame_count;
-        PLAYER_STATE(2, 618, P[2].IndexAnim, P[2].TotalDeFramesMov[618]);
-        Draw_CHBoxes_P2();
-    }
-
-    //garante que o IndexAnim nunca vai ser maior que TotalFrames
-    if (P[2].IndexAnim > P[2].TotalFrames) { P[2].IndexAnim = P[2].TotalFrames; }
+    hold_last_frame(2);
 
     ///////////////////////////////////////////////////////////////////////////
     // ATUADORES --------------------------------------------------------------
