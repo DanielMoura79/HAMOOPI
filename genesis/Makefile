@@ -16,7 +16,7 @@ endif
 .PHONY: compile pack clean
 
 pack:
-	python3 "$(ROOT)/tools/pack_state.py" RyuSSF2T 100 101 300 310 320 410 420 603 604 605 606
+	python3 "$(ROOT)/tools/pack_state.py" RyuSSF2T 100 101 300 310 320 410 420 501 603 604 605 606
 	python3 "$(ROOT)/tools/pack_stage.py"
 
 compile: pack

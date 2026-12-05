@@ -16,6 +16,7 @@ static const u16 next_state[][2] = {
         {603, 310},
         {604, 300},
         {605, 320},
+        {501, 100},
         {606, 100},
 };
 
@@ -211,6 +212,13 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
     SPR_setDefinition(fighter->sprite, fighter->move->sprite);
     SPR_setAnimAndFrame(fighter->sprite, 0, 0);
     place(fighter);
+}
+
+void fighter_hurt(Fighter *fighter) {
+    if (fighter->y_tenth < FLOOR_TENTH) {
+        return;
+    }
+    enter(fighter, 501);
 }
 
 void fighter_update(Fighter *fighter, u16 joy) {

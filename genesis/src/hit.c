@@ -116,13 +116,16 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     attacker->attack_live = 0;
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
+    fighter_hurt(defender);
 }
 
 void hit_resolve(Fighter *p1, Fighter *p2) {
-    if (strike(p1, 1, p2, 2)) {
+    int p1_hits = strike(p1, 1, p2, 2);
+    int p2_hits = strike(p2, 2, p1, 1);
+    if (p1_hits) {
         apply_strike(p1, p2);
     }
-    if (strike(p2, 2, p1, 1)) {
+    if (p2_hits) {
         apply_strike(p2, p1);
     }
     award(p1, p2);
