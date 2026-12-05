@@ -28,6 +28,7 @@ static const u16 next_state[][2] = {
         {607, 100},
         {608, 200},
         {700, 100},
+        {720, 100},
 };
 
 static const RyuMove *find_move(u16 id) {
@@ -254,15 +255,24 @@ static int grounded_special(const Fighter *fighter) {
         || state == 151 || state == 152 || state == 154 || state == 155 || state == 156;
 }
 
-/* special.ini [700] is down, down-forward, forward, any punch. The buffer stores the punch last. */
-static int hadoken_ready(const Fighter *fighter) {
-    static const int pattern[] = {-7, 6, 3, 2};
+static int button_tier(const Fighter *fighter) {
+    if (fighter->bt_slot[1] == 2) {
+        return 2;
+    }
+    if (fighter->bt_slot[1] == 3) {
+        return 3;
+    }
+    return 1;
+}
+
+/* Newest slot first. Facing left mirrors each direction. The whole motion fits in 105 frames. */
+static int motion_ready(const Fighter *fighter, const int *pattern, int count) {
     int step;
     u16 elapsed = 0;
     if (!grounded_special(fighter)) {
         return 0;
     }
-    for (step = 0; step < 4; step++) {
+    for (step = 0; step < count; step++) {
         int want = pattern[step];
         if (fighter->lado < 0) {
             want = special_input_mirror_step(want);
@@ -275,13 +285,19 @@ static int hadoken_ready(const Fighter *fighter) {
     if (elapsed > 105) {
         return 0;
     }
-    if (fighter->bt_slot[1] == 2) {
-        return 2;
-    }
-    if (fighter->bt_slot[1] == 3) {
-        return 3;
-    }
-    return 1;
+    return button_tier(fighter);
+}
+
+/* special.ini [700] is down, down-forward, forward, any punch. */
+static int hadoken_ready(const Fighter *fighter) {
+    static const int pattern[] = {-7, 6, 3, 2};
+    return motion_ready(fighter, pattern, 4);
+}
+
+/* special.ini [720] is forward, down, down-forward, forward, any punch. */
+static int shoryuken_ready(const Fighter *fighter) {
+    static const int pattern[] = {-7, 6, 3, 2, 6};
+    return motion_ready(fighter, pattern, 5);
 }
 
 /* The projectile waits on frame 0 until the throw pose reaches ThrowFireball. */
@@ -537,13 +553,37 @@ static void physics(Fighter *fighter) {
     }
 }
 
+/* special.ini sets the rising speeds on frames 2, 3 and 4. Pixels become tenths. */
+static void shoryu_speed(Fighter *fighter) {
+    if (fighter->frame == 2) {
+        fighter->v_tenth = -60;
+        fighter->hspeed = 5;
+        if (fighter->lado < 0) {
+            fighter->hspeed = -5;
+        }
+    }
+    if (fighter->frame == 3) {
+        fighter->v_tenth = -10;
+        fighter->hspeed = 0;
+    }
+    if (fighter->frame == 4) {
+        fighter->v_tenth = 60;
+    }
+}
+
 static void step_anim(Fighter *fighter) {
     u16 dest;
-    fighter->attack_live = 1;
+    /* 720 is HitStack Single, so a later frame does not arm another hit. */
+    if (fighter->state != 720) {
+        fighter->attack_live = 1;
+    }
     fighter->timer = 0;
     fighter->frame++;
     if (fighter->frame < fighter->move->frames) {
         SPR_setFrame(fighter->sprite, fighter->frame);
+        if (fighter->state == 720) {
+            shoryu_speed(fighter);
+        }
         return;
     }
     dest = state_after(fighter->state);
@@ -589,6 +629,7 @@ void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado
     fighter->ball_frame = 0;
     fighter->ball_timer = 0;
     fighter->ball_tier = 0;
+    fighter->special_tier = 0;
     for (slot = 0; slot <= 16; slot++) {
         fighter->dir_slot[slot] = 0;
         fighter->bt_slot[slot] = 0;
@@ -699,10 +740,18 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_s
         fighter->since_slot++;
     }
     note_input(fighter, joy, pressed, released);
-    tier = hadoken_ready(fighter);
+    tier = shoryuken_ready(fighter);
     if (pressed && tier) {
-        enter(fighter, 700);
-        arm_ball(fighter, (u16)tier);
+        fighter->special_tier = (u8)tier;
+        enter(fighter, 720);
+        fighter->attack_live = 1;
+        SND_PCM4_startPlay(shoryu, sizeof(shoryu), fighter->channel, FALSE);
+    } else {
+        tier = hadoken_ready(fighter);
+        if (pressed && tier) {
+            enter(fighter, 700);
+            arm_ball(fighter, (u16)tier);
+        }
     }
     follow_red(fighter);
     if (fighter->hitpause > 0) {
@@ -720,9 +769,21 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_s
     read_controls(fighter, joy, pressed, released, mid, other_x);
     round_end(fighter, other_state, other_energy, round_over);
     physics(fighter);
-    /* 255 holds the frame. 611 and 616 end on it, and 200 is a single frame of 255. */
-    if (fighter->move->time[fighter->frame] < 255 && fighter->timer >= fighter->move->time[fighter->frame]) {
-        step_anim(fighter);
+    /* 255 holds the frame. 611 and 616 end on it, and 200 is a single frame of 255.
+       720 uses the strength times from char.ini. */
+    {
+        static const u8 shoryu_time[3][6] = {
+                {6, 6, 6, 6, 6, 6},
+                {7, 7, 10, 7, 7, 10},
+                {7, 8, 15, 8, 8, 15},
+        };
+        u16 duration = fighter->move->time[fighter->frame];
+        if (fighter->state == 720 && fighter->frame < 6 && fighter->special_tier >= 1 && fighter->special_tier <= 3) {
+            duration = shoryu_time[fighter->special_tier - 1][fighter->frame];
+        }
+        if (duration < 255 && fighter->timer >= duration) {
+            step_anim(fighter);
+        }
     }
     projectile(fighter);
     place(fighter);

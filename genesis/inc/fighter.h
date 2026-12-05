@@ -40,6 +40,7 @@ typedef struct Fighter {
     u16 ball_frame;
     u16 ball_timer;
     u16 ball_tier;
+    u8 special_tier;
 } Fighter;
 
 void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado, SoundPCMChannel channel);

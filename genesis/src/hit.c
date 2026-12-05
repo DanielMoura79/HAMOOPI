@@ -147,8 +147,12 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     s16 damage = LIGHT_DAMAGE;
     s16 knock = 1;
     int down = defender->state == 550 || defender->state == 551 || defender->state == 552;
-    /* 550/551/552 have no momento, so a normal does not connect. 206 is HitType Fall. */
-    if (!attacker->attack_live || ko || (down && attacker->state != 206)) {
+    int falling = attacker->state == 206 || attacker->state == 720;
+    /* 550/551/552 have no momento, so a normal does not connect. 206 and 720 are HitType Fall. */
+    if (attacker->state == 720 && attacker->special_tier >= 1 && attacker->special_tier <= 3) {
+        tier = attacker->special_tier;
+    }
+    if (!attacker->attack_live || ko || (down && !falling)) {
         return;
     }
     if (tier == 2) {
@@ -169,7 +173,7 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
     if (defender->energy == 0) {
         fighter_ko(defender);
-    } else if (attacker->state == 206) {
+    } else if (falling) {
         fighter_fall(defender);
     } else {
         fighter_hurt(defender, tier);
