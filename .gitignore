@@ -14,3 +14,4 @@ CMakeLists.txt.user
 dist
 *.zip
 .DS_Store
+__pycache__
