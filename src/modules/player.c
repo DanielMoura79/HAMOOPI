@@ -28,8 +28,8 @@ static void load_chbox_cache_for_player(int ind) {
     set_config_file(path);
 
     for (int i = 0; i <= n; i++) {
-        int state = P[ind].TableAtlas[i][0];
-        int anim = P[ind].TableAtlas[i][1];
+        int state = P[ind].TableAtlas[i].state;
+        int anim = P[ind].TableAtlas[i].anim;
         if (anim < 10) {
             snprintf(section, sizeof(section), "%d_0%d", state, anim);
         } else {
@@ -466,9 +466,9 @@ void LOAD_PLAYERS() {
                     }
                     destroy_bitmap(Spr_Aux);
                     //tabela do Atlas
-                    P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas][0] = indState;
-                    P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas][1] = indAnim;
-                    P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas][2] = P[indPlayer].
+                    P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas].state = indState;
+                    P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas].anim = indAnim;
+                    P[indPlayer].TableAtlas[P[indPlayer].TotalDeImagensUtilizadas].image = P[indPlayer].
                             TotalDeImagensUtilizadas;
                     P[indPlayer].AtlasIndex[indState - CHAR_STATE_MIN][indAnim] =
                             (short)P[indPlayer].TotalDeImagensUtilizadas;
@@ -544,9 +544,9 @@ void LOAD_PLAYERS() {
             P[ind].SprAtlas[0]->h = ah;
             blit(Spr_Aux, P[ind].SprAtlas[0], 0, 0, 0, 0, aw, ah);
             destroy_bitmap(Spr_Aux);
-            P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas][0] = 100;
-            P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas][1] = 0;
-            P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas][2] = P[ind].TotalDeImagensUtilizadas;
+            P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas].state = 100;
+            P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas].anim = 0;
+            P[ind].TableAtlas[P[ind].TotalDeImagensUtilizadas].image = P[ind].TotalDeImagensUtilizadas;
             P[ind].AtlasIndex[0][0] = 0;
             load_chbox_cache_for_player(ind);
         }
@@ -1106,37 +1106,37 @@ void AddTableAtlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
         snprintf(P[ind].State_s, sizeof(P[ind].State_s), "%d", P[ind].State); //State String
 
         if (P[ind].State < 700) {
-            P[ind].TableAtlas[line][4] = get_config_int(P[ind].State_s, "XAlign", P[ind].Largura/2);
-            P[ind].TableAtlas[line][5] = get_config_int(P[ind].State_s, "YAlign", P[ind].Altura);
-            P[ind].TableAtlas[line][6] = get_config_int(P[ind].State_s, "X", -5555);
-            P[ind].TableAtlas[line][7] = get_config_int(P[ind].State_s, "Y", -5555);
-            P[ind].TableAtlas[line][8] = get_config_float(P[ind].State_s, "VSpeed", -5555);
-            P[ind].TableAtlas[line][9] = get_config_float(P[ind].State_s, "HSpeed", -5555);
-            P[ind].TableAtlas[line][10] = get_config_float(P[ind].State_s, "Gravity", -5555);
-            P[ind].TableAtlas[line][11] = get_config_float(P[ind].State_s, "Friction", -5555);
-            P[ind].TableAtlas[line][12] = get_config_int(P[ind].State_s, "EnergyChange", -5555);
-            P[ind].TableAtlas[line][13] = get_config_int(P[ind].State_s, "SpecialChange", -5555);
-            P[ind].TableAtlas[line][14] = get_config_int(P[ind].State_s, "Visible", -5555);
-            P[ind].TableAtlas[line][15] = get_config_int(P[ind].State_s, "RoomLimit", -5555);
+            P[ind].TableAtlas[line].x_align = get_config_int(P[ind].State_s, "XAlign", P[ind].Largura/2);
+            P[ind].TableAtlas[line].y_align = get_config_int(P[ind].State_s, "YAlign", P[ind].Altura);
+            P[ind].TableAtlas[line].x = get_config_int(P[ind].State_s, "X", -5555);
+            P[ind].TableAtlas[line].y = get_config_int(P[ind].State_s, "Y", -5555);
+            P[ind].TableAtlas[line].vspeed = get_config_float(P[ind].State_s, "VSpeed", -5555);
+            P[ind].TableAtlas[line].hspeed = get_config_float(P[ind].State_s, "HSpeed", -5555);
+            P[ind].TableAtlas[line].gravity = get_config_float(P[ind].State_s, "Gravity", -5555);
+            P[ind].TableAtlas[line].friction = get_config_float(P[ind].State_s, "Friction", -5555);
+            P[ind].TableAtlas[line].energy_change = get_config_int(P[ind].State_s, "EnergyChange", -5555);
+            P[ind].TableAtlas[line].special_change = get_config_int(P[ind].State_s, "SpecialChange", -5555);
+            P[ind].TableAtlas[line].visible = get_config_int(P[ind].State_s, "Visible", -5555);
+            P[ind].TableAtlas[line].room_limit = get_config_int(P[ind].State_s, "RoomLimit", -5555);
             strcpy(P[ind].HitType, (char *)get_config_string(P[ind].State_s, "HitType","Normal"));
             //pega o hittype em char
-            //if (strcmp (P[ind].HitType,"")==0){ P[ind].TableAtlas[line][16] = -5555; }
-            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line][16] = 1; }
-            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line][16] = 2; }
-            P[ind].TableAtlas[line][17] = get_config_int(P[ind].State_s, "ChangeState", -5555);
-            P[ind].TableAtlas[line][18] = get_config_int(P[ind].State_s, "Freeze", -5555);
-            P[ind].TableAtlas[line][19] = get_config_int(P[ind].State_s, "Color", -5555);
+            //if (strcmp (P[ind].HitType,"")==0){ P[ind].TableAtlas[line].hit_type = -5555; }
+            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line].hit_type = 1; }
+            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line].hit_type = 2; }
+            P[ind].TableAtlas[line].change_state = get_config_int(P[ind].State_s, "ChangeState", -5555);
+            P[ind].TableAtlas[line].freeze = get_config_int(P[ind].State_s, "Freeze", -5555);
+            P[ind].TableAtlas[line].color = get_config_int(P[ind].State_s, "Color", -5555);
             strcpy(P[ind].HitStack, (char *)get_config_string(P[ind].State_s, "HitStack","Multi"));
             //pega o hitstack em char
-            //if (strcmp (P[ind].HitStack,"")==0){ P[ind].TableAtlas[line][20] = -5555; }
-            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line][20] = 1; }
-            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line][20] = 2; }
+            //if (strcmp (P[ind].HitStack,"")==0){ P[ind].TableAtlas[line].hit_stack = -5555; }
+            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line].hit_stack = 1; }
+            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line].hit_stack = 2; }
         }
 
         if (P[ind].State >= 700) {
             //carrega X e do char.ini
-            P[ind].TableAtlas[line][4] = get_config_int(P[ind].State_s, "XAlign", P[ind].Largura/2);
-            P[ind].TableAtlas[line][5] = get_config_int(P[ind].State_s, "YAlign", P[ind].Altura);
+            P[ind].TableAtlas[line].x_align = get_config_int(P[ind].State_s, "XAlign", P[ind].Largura/2);
+            P[ind].TableAtlas[line].y_align = get_config_int(P[ind].State_s, "YAlign", P[ind].Altura);
 
             //special.ini
             if (ind == 1) {
@@ -1148,29 +1148,29 @@ void AddTableAtlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
                 set_config_file(P2_Caminho);
             }
 
-            P[ind].TableAtlas[line][6] = get_config_int(P[ind].State_s, "X", -5555);
-            P[ind].TableAtlas[line][7] = get_config_int(P[ind].State_s, "Y", -5555);
-            P[ind].TableAtlas[line][8] = get_config_float(P[ind].State_s, "VSpeed", -5555);
-            P[ind].TableAtlas[line][9] = get_config_float(P[ind].State_s, "HSpeed", -5555);
-            P[ind].TableAtlas[line][10] = get_config_float(P[ind].State_s, "Gravity", -5555);
-            P[ind].TableAtlas[line][11] = get_config_float(P[ind].State_s, "Friction", -5555);
-            P[ind].TableAtlas[line][12] = get_config_int(P[ind].State_s, "EnergyChange", -5555);
-            P[ind].TableAtlas[line][13] = get_config_int(P[ind].State_s, "SpecialChange", -5555);
-            P[ind].TableAtlas[line][14] = get_config_int(P[ind].State_s, "Visible", -5555);
-            P[ind].TableAtlas[line][15] = get_config_int(P[ind].State_s, "RoomLimit", -5555);
+            P[ind].TableAtlas[line].x = get_config_int(P[ind].State_s, "X", -5555);
+            P[ind].TableAtlas[line].y = get_config_int(P[ind].State_s, "Y", -5555);
+            P[ind].TableAtlas[line].vspeed = get_config_float(P[ind].State_s, "VSpeed", -5555);
+            P[ind].TableAtlas[line].hspeed = get_config_float(P[ind].State_s, "HSpeed", -5555);
+            P[ind].TableAtlas[line].gravity = get_config_float(P[ind].State_s, "Gravity", -5555);
+            P[ind].TableAtlas[line].friction = get_config_float(P[ind].State_s, "Friction", -5555);
+            P[ind].TableAtlas[line].energy_change = get_config_int(P[ind].State_s, "EnergyChange", -5555);
+            P[ind].TableAtlas[line].special_change = get_config_int(P[ind].State_s, "SpecialChange", -5555);
+            P[ind].TableAtlas[line].visible = get_config_int(P[ind].State_s, "Visible", -5555);
+            P[ind].TableAtlas[line].room_limit = get_config_int(P[ind].State_s, "RoomLimit", -5555);
             strcpy(P[ind].HitType, (char *)get_config_string(P[ind].State_s, "HitType","Normal"));
             //pega o hittype em char
-            //if (strcmp (P[ind].HitType,"")==0){ P[ind].TableAtlas[line][16] = -5555; }
-            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line][16] = 1; }
-            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line][16] = 2; }
-            P[ind].TableAtlas[line][17] = get_config_int(P[ind].State_s, "ChangeState", -5555);
-            P[ind].TableAtlas[line][18] = get_config_int(P[ind].State_s, "Freeze", -5555);
-            P[ind].TableAtlas[line][19] = get_config_int(P[ind].State_s, "Color", -5555);
+            //if (strcmp (P[ind].HitType,"")==0){ P[ind].TableAtlas[line].hit_type = -5555; }
+            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line].hit_type = 1; }
+            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line].hit_type = 2; }
+            P[ind].TableAtlas[line].change_state = get_config_int(P[ind].State_s, "ChangeState", -5555);
+            P[ind].TableAtlas[line].freeze = get_config_int(P[ind].State_s, "Freeze", -5555);
+            P[ind].TableAtlas[line].color = get_config_int(P[ind].State_s, "Color", -5555);
             strcpy(P[ind].HitStack, (char *)get_config_string(P[ind].State_s, "HitStack","Multi"));
             //pega o hitstack em char
-            //if (strcmp (P[ind].HitStack,"")==0){ P[ind].TableAtlas[line][20] = -5555; }
-            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line][20] = 1; }
-            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line][20] = 2; }
+            //if (strcmp (P[ind].HitStack,"")==0){ P[ind].TableAtlas[line].hit_stack = -5555; }
+            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line].hit_stack = 1; }
+            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line].hit_stack = 2; }
         }
     } //fim "P[ind].IndexAnim==0"
 
@@ -1181,35 +1181,35 @@ void AddTableAtlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
         if (P[ind].IndexAnim >= 10) { sprintf(P[ind].State_s, "%i_%i", P[ind].State, P[ind].IndexAnim); } //State String
 
         if (P[ind].State < 700) {
-            P[ind].TableAtlas[line][4] = get_config_int(P[ind].State_s, "XAlign", -5555);
-            P[ind].TableAtlas[line][5] = get_config_int(P[ind].State_s, "YAlign", -5555);
-            P[ind].TableAtlas[line][6] = get_config_int(P[ind].State_s, "X", -5555);
-            P[ind].TableAtlas[line][7] = get_config_int(P[ind].State_s, "Y", -5555);
-            P[ind].TableAtlas[line][8] = get_config_float(P[ind].State_s, "VSpeed", -5555);
-            P[ind].TableAtlas[line][9] = get_config_float(P[ind].State_s, "HSpeed", -5555);
-            P[ind].TableAtlas[line][10] = get_config_float(P[ind].State_s, "Gravity", -5555);
-            P[ind].TableAtlas[line][11] = get_config_float(P[ind].State_s, "Friction", -5555);
-            P[ind].TableAtlas[line][12] = get_config_int(P[ind].State_s, "EnergyChange", -5555);
-            P[ind].TableAtlas[line][13] = get_config_int(P[ind].State_s, "SpecialChange", -5555);
-            P[ind].TableAtlas[line][14] = get_config_int(P[ind].State_s, "Visible", -5555);
-            P[ind].TableAtlas[line][15] = get_config_int(P[ind].State_s, "RoomLimit", -5555);
+            P[ind].TableAtlas[line].x_align = get_config_int(P[ind].State_s, "XAlign", -5555);
+            P[ind].TableAtlas[line].y_align = get_config_int(P[ind].State_s, "YAlign", -5555);
+            P[ind].TableAtlas[line].x = get_config_int(P[ind].State_s, "X", -5555);
+            P[ind].TableAtlas[line].y = get_config_int(P[ind].State_s, "Y", -5555);
+            P[ind].TableAtlas[line].vspeed = get_config_float(P[ind].State_s, "VSpeed", -5555);
+            P[ind].TableAtlas[line].hspeed = get_config_float(P[ind].State_s, "HSpeed", -5555);
+            P[ind].TableAtlas[line].gravity = get_config_float(P[ind].State_s, "Gravity", -5555);
+            P[ind].TableAtlas[line].friction = get_config_float(P[ind].State_s, "Friction", -5555);
+            P[ind].TableAtlas[line].energy_change = get_config_int(P[ind].State_s, "EnergyChange", -5555);
+            P[ind].TableAtlas[line].special_change = get_config_int(P[ind].State_s, "SpecialChange", -5555);
+            P[ind].TableAtlas[line].visible = get_config_int(P[ind].State_s, "Visible", -5555);
+            P[ind].TableAtlas[line].room_limit = get_config_int(P[ind].State_s, "RoomLimit", -5555);
             strcpy(P[ind].HitType, (char *)get_config_string(P[ind].State_s, "HitType","")); //pega o hittype em char
-            if (strcmp(P[ind].HitType, "") == 0) { P[ind].TableAtlas[line][16] = -5555; }
-            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line][16] = 1; }
-            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line][16] = 2; }
-            P[ind].TableAtlas[line][17] = get_config_int(P[ind].State_s, "ChangeState", -5555);
-            P[ind].TableAtlas[line][18] = get_config_int(P[ind].State_s, "Freeze", -5555);
-            P[ind].TableAtlas[line][19] = get_config_int(P[ind].State_s, "Color", -5555);
+            if (strcmp(P[ind].HitType, "") == 0) { P[ind].TableAtlas[line].hit_type = -5555; }
+            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line].hit_type = 1; }
+            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line].hit_type = 2; }
+            P[ind].TableAtlas[line].change_state = get_config_int(P[ind].State_s, "ChangeState", -5555);
+            P[ind].TableAtlas[line].freeze = get_config_int(P[ind].State_s, "Freeze", -5555);
+            P[ind].TableAtlas[line].color = get_config_int(P[ind].State_s, "Color", -5555);
             strcpy(P[ind].HitStack, (char *)get_config_string(P[ind].State_s, "HitStack","")); //pega o hitstack em char
-            if (strcmp(P[ind].HitStack, "") == 0) { P[ind].TableAtlas[line][20] = -5555; }
-            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line][20] = 1; }
-            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line][20] = 2; }
+            if (strcmp(P[ind].HitStack, "") == 0) { P[ind].TableAtlas[line].hit_stack = -5555; }
+            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line].hit_stack = 1; }
+            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line].hit_stack = 2; }
         }
 
         if (P[ind].State >= 700) {
             //carrega X e do char.ini
-            P[ind].TableAtlas[line][4] = get_config_int(P[ind].State_s, "XAlign", -5555);
-            P[ind].TableAtlas[line][5] = get_config_int(P[ind].State_s, "YAlign", -5555);
+            P[ind].TableAtlas[line].x_align = get_config_int(P[ind].State_s, "XAlign", -5555);
+            P[ind].TableAtlas[line].y_align = get_config_int(P[ind].State_s, "YAlign", -5555);
 
             //special.ini
             if (ind == 1) {
@@ -1221,27 +1221,27 @@ void AddTableAtlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
                 set_config_file(P2_Caminho);
             }
 
-            P[ind].TableAtlas[line][6] = get_config_int(P[ind].State_s, "X", -5555);
-            P[ind].TableAtlas[line][7] = get_config_int(P[ind].State_s, "Y", -5555);
-            P[ind].TableAtlas[line][8] = get_config_float(P[ind].State_s, "VSpeed", -5555);
-            P[ind].TableAtlas[line][9] = get_config_float(P[ind].State_s, "HSpeed", -5555);
-            P[ind].TableAtlas[line][10] = get_config_float(P[ind].State_s, "Gravity", -5555);
-            P[ind].TableAtlas[line][11] = get_config_float(P[ind].State_s, "Friction", -5555);
-            P[ind].TableAtlas[line][12] = get_config_int(P[ind].State_s, "EnergyChange", -5555);
-            P[ind].TableAtlas[line][13] = get_config_int(P[ind].State_s, "SpecialChange", -5555);
-            P[ind].TableAtlas[line][14] = get_config_int(P[ind].State_s, "Visible", -5555);
-            P[ind].TableAtlas[line][15] = get_config_int(P[ind].State_s, "RoomLimit", -5555);
+            P[ind].TableAtlas[line].x = get_config_int(P[ind].State_s, "X", -5555);
+            P[ind].TableAtlas[line].y = get_config_int(P[ind].State_s, "Y", -5555);
+            P[ind].TableAtlas[line].vspeed = get_config_float(P[ind].State_s, "VSpeed", -5555);
+            P[ind].TableAtlas[line].hspeed = get_config_float(P[ind].State_s, "HSpeed", -5555);
+            P[ind].TableAtlas[line].gravity = get_config_float(P[ind].State_s, "Gravity", -5555);
+            P[ind].TableAtlas[line].friction = get_config_float(P[ind].State_s, "Friction", -5555);
+            P[ind].TableAtlas[line].energy_change = get_config_int(P[ind].State_s, "EnergyChange", -5555);
+            P[ind].TableAtlas[line].special_change = get_config_int(P[ind].State_s, "SpecialChange", -5555);
+            P[ind].TableAtlas[line].visible = get_config_int(P[ind].State_s, "Visible", -5555);
+            P[ind].TableAtlas[line].room_limit = get_config_int(P[ind].State_s, "RoomLimit", -5555);
             strcpy(P[ind].HitType, (char *)get_config_string(P[ind].State_s, "HitType","")); //pega o hittype em char
-            if (strcmp(P[ind].HitType, "") == 0) { P[ind].TableAtlas[line][16] = -5555; }
-            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line][16] = 1; }
-            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line][16] = 2; }
-            P[ind].TableAtlas[line][17] = get_config_int(P[ind].State_s, "ChangeState", -5555);
-            P[ind].TableAtlas[line][18] = get_config_int(P[ind].State_s, "Freeze", -5555);
-            P[ind].TableAtlas[line][19] = get_config_int(P[ind].State_s, "Color", -5555);
+            if (strcmp(P[ind].HitType, "") == 0) { P[ind].TableAtlas[line].hit_type = -5555; }
+            if (strcmp(P[ind].HitType, "Normal") == 0) { P[ind].TableAtlas[line].hit_type = 1; }
+            if (strcmp(P[ind].HitType, "Fall") == 0) { P[ind].TableAtlas[line].hit_type = 2; }
+            P[ind].TableAtlas[line].change_state = get_config_int(P[ind].State_s, "ChangeState", -5555);
+            P[ind].TableAtlas[line].freeze = get_config_int(P[ind].State_s, "Freeze", -5555);
+            P[ind].TableAtlas[line].color = get_config_int(P[ind].State_s, "Color", -5555);
             strcpy(P[ind].HitStack, (char *)get_config_string(P[ind].State_s, "HitStack","")); //pega o hitstack em char
-            if (strcmp(P[ind].HitStack, "") == 0) { P[ind].TableAtlas[line][20] = -5555; }
-            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line][20] = 1; }
-            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line][20] = 2; }
+            if (strcmp(P[ind].HitStack, "") == 0) { P[ind].TableAtlas[line].hit_stack = -5555; }
+            if (strcmp(P[ind].HitStack, "Single") == 0) { P[ind].TableAtlas[line].hit_stack = 1; }
+            if (strcmp(P[ind].HitStack, "Multi") == 0) { P[ind].TableAtlas[line].hit_stack = 2; }
         }
     } //fim "P[ind].IndexAnim>0"
 }

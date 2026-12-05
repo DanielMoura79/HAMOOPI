@@ -2863,88 +2863,88 @@ static void gameplay_advance_animations(void) {
         //lembrando que o atuador do primeiro frame é carregado no LOAD_PLAYER
         if (P[ind].IndexAnim > 0) {
             //X//
-            if (P[ind].TableAtlas[line][6] != -5555) {
-                P[ind].x += P[ind].TableAtlas[line][6];
+            if (P[ind].TableAtlas[line].x != -5555) {
+                P[ind].x += P[ind].TableAtlas[line].x;
             }
 
             //Y//
-            if (P[ind].TableAtlas[line][7] != -5555) {
-                P[ind].y += P[ind].TableAtlas[line][7];
+            if (P[ind].TableAtlas[line].y != -5555) {
+                P[ind].y += P[ind].TableAtlas[line].y;
             }
 
             //Vspeed//
-            if (P[ind].TableAtlas[line][8] != -5555) {
-                P[ind].Vspeed = P[ind].TableAtlas[line][8];
+            if (P[ind].TableAtlas[line].vspeed != -5555) {
+                P[ind].Vspeed = P[ind].TableAtlas[line].vspeed;
             }
 
             //Hspeed//
-            if (P[ind].TableAtlas[line][9] != -5555) {
-                P[ind].Hspeed = P[ind].TableAtlas[line][9];
+            if (P[ind].TableAtlas[line].hspeed != -5555) {
+                P[ind].Hspeed = P[ind].TableAtlas[line].hspeed;
                 if (P[ind].Lado == -1) { P[ind].Hspeed = P[ind].Hspeed * -1; }
             }
 
             //Gravity//
-            if (P[ind].TableAtlas[line][10] != -5555) {
-                P[ind].Gravity += P[ind].TableAtlas[line][10];
+            if (P[ind].TableAtlas[line].gravity != -5555) {
+                P[ind].Gravity += P[ind].TableAtlas[line].gravity;
             }
 
             //Friction//
-            if (P[ind].TableAtlas[line][11] != -5555) {
-                P[ind].Friction += P[ind].TableAtlas[line][11];
+            if (P[ind].TableAtlas[line].friction != -5555) {
+                P[ind].Friction += P[ind].TableAtlas[line].friction;
             }
 
             //Energy Change//
-            if (P[ind].TableAtlas[line][12] != -5555) {
-                P[ind].Energy += P[ind].TableAtlas[line][12];
+            if (P[ind].TableAtlas[line].energy_change != -5555) {
+                P[ind].Energy += P[ind].TableAtlas[line].energy_change;
             }
             if (P[ind].Energy > 1000) { P[ind].Energy = 1000; }
             if (P[ind].Energy < 0) { P[ind].Energy = 0; }
 
             //Special Change//
-            if (P[ind].TableAtlas[line][13] != -5555) {
-                P[ind].Special += P[ind].TableAtlas[line][13];
+            if (P[ind].TableAtlas[line].special_change != -5555) {
+                P[ind].Special += P[ind].TableAtlas[line].special_change;
             }
             if (P[ind].Special > 1000) { P[ind].Special = 1000; }
             if (P[ind].Special < 0) { P[ind].Special = 0; }
 
             //Visible//
-            if (P[ind].TableAtlas[line][14] != -5555) {
-                P[ind].Visible = P[ind].TableAtlas[line][14];
+            if (P[ind].TableAtlas[line].visible != -5555) {
+                P[ind].Visible = P[ind].TableAtlas[line].visible;
             }
 
             //RoomLimit// nao implementado
-            if (P[ind].TableAtlas[line][15] != -5555) {
-                //P[ind].RoomLimit=P[ind].TableAtlas[line][15];
+            if (P[ind].TableAtlas[line].room_limit != -5555) {
+                //P[ind].RoomLimit=P[ind].TableAtlas[line].room_limit;
             }
 
             //HitType//
-            if (P[ind].TableAtlas[line][16] != -5555) {
-                int a = P[ind].TableAtlas[line][16];
+            if (P[ind].TableAtlas[line].hit_type != -5555) {
+                int a = P[ind].TableAtlas[line].hit_type;
                 if (a == 1) { strcpy(P[ind].HitType, "Normal"); }
                 if (a == 2) { strcpy(P[ind].HitType, "Fall"); }
             }
 
             //ChangeState//
-            if (P[ind].TableAtlas[line][17] != -5555) {
-                int set = P[ind].TableAtlas[line][17];
+            if (P[ind].TableAtlas[line].change_state != -5555) {
+                int set = P[ind].TableAtlas[line].change_state;
                 P[ind].StartFrame = frame_count;
                 P[ind].MovStartFrame = P[ind].StartFrame;
                 PLAYER_STATE(ind, set, 0, P[ind].TotalDeFramesMov[set]);
             }
 
             //Freeze// nao implementado
-            if (P[ind].TableAtlas[line][18] != -5555) {
-                //P[ind].TableAtlas[line][18];
+            if (P[ind].TableAtlas[line].freeze != -5555) {
+                //P[ind].TableAtlas[line].freeze;
             }
 
             //Color// nao implementado
-            if (P[ind].TableAtlas[line][19] != -5555) {
-                //P[ind].TableAtlas[line][19];
+            if (P[ind].TableAtlas[line].color != -5555) {
+                //P[ind].TableAtlas[line].color;
             }
 
             //HitStack//
-            if (P[ind].TableAtlas[line][20] != -5555) {
-                int a = P[ind].TableAtlas[line][20];
+            if (P[ind].TableAtlas[line].hit_stack != -5555) {
+                int a = P[ind].TableAtlas[line].hit_stack;
                 if (a == 1) { strcpy(P[ind].HitStack, "Single"); }
                 if (a == 2) { strcpy(P[ind].HitStack, "Multi"); }
             }
@@ -3685,18 +3685,18 @@ static void gameplay_draw_frame(void) {
                 //Use as teclas + e - para visualizar a TableAtlas do P1
                 if (key[KEY_PLUS_PAD]) { navAtlas++; if(navAtlas>P[1].TotalDeImagensUtilizadas){navAtlas=P[1].TotalDeImagensUtilizadas;} }
                 if (key[KEY_MINUS_PAD]) { navAtlas--; if(navAtlas<0) {navAtlas=0;} }
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 0, 0xff0000, -1, "[%i][%i]", P[1].TableAtlas[navAtlas][0], P[1].TableAtlas[navAtlas][1]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 1, 0xffffff, -1, "NUM_IMG: %i",	P[1].TableAtlas[navAtlas][2]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 2, 0xffffff, -1, "Frame_Time: %i",	P[1].TableAtlas[navAtlas][3]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 3, 0xffffff, -1, "XAlign: %i, YAlign: %i",	P[1].TableAtlas[navAtlas][4], P[1].TableAtlas[navAtlas][5]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 4, 0xffffff, -1, "X: %i, Y: %i",	P[1].TableAtlas[navAtlas][6], P[1].TableAtlas[navAtlas][7]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 5, 0xffffff, -1, "VSpeed: %i, HSpeed: %i",	P[1].TableAtlas[navAtlas][8], P[1].TableAtlas[navAtlas][9]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 6, 0xffffff, -1, "Gravity: %i, Friction: %i",	P[1].TableAtlas[navAtlas][10], P[1].TableAtlas[navAtlas][11]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 7, 0xffffff, -1, "EnergyChange: %i, SpecialChange: %i",	P[1].TableAtlas[navAtlas][12], P[1].TableAtlas[navAtlas][13]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 8, 0xffffff, -1, "Visible: %i, RoomLimit: %i",	P[1].TableAtlas[navAtlas][14], P[1].TableAtlas[navAtlas][15]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 9, 0xffffff, -1, "HitType: %i, ChangeState: %i",	P[1].TableAtlas[navAtlas][16], P[1].TableAtlas[navAtlas][17]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15*10, 0xffffff, -1, "Freeze: %i, Color: %i",	P[1].TableAtlas[navAtlas][18], P[1].TableAtlas[navAtlas][19]);
-                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15*11, 0xffffff, -1, "HitStack: %i",	P[1].TableAtlas[navAtlas][20]);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 0, 0xff0000, -1, "[%i][%i]", P[1].TableAtlas[navAtlas].state, P[1].TableAtlas[navAtlas].anim);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 1, 0xffffff, -1, "NUM_IMG: %i",	P[1].TableAtlas[navAtlas].image);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 2, 0xffffff, -1, "Frame_Time: %i",	P[1].TableAtlas[navAtlas].frame_time);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 3, 0xffffff, -1, "XAlign: %i, YAlign: %i",	P[1].TableAtlas[navAtlas].x_align, P[1].TableAtlas[navAtlas].y_align);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 4, 0xffffff, -1, "X: %i, Y: %i",	P[1].TableAtlas[navAtlas].x, P[1].TableAtlas[navAtlas].y);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 5, 0xffffff, -1, "VSpeed: %i, HSpeed: %i",	P[1].TableAtlas[navAtlas].vspeed, P[1].TableAtlas[navAtlas].hspeed);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 6, 0xffffff, -1, "Gravity: %i, Friction: %i",	P[1].TableAtlas[navAtlas].gravity, P[1].TableAtlas[navAtlas].friction);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 7, 0xffffff, -1, "EnergyChange: %i, SpecialChange: %i",	P[1].TableAtlas[navAtlas].energy_change, P[1].TableAtlas[navAtlas].special_change);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 8, 0xffffff, -1, "Visible: %i, RoomLimit: %i",	P[1].TableAtlas[navAtlas].visible, P[1].TableAtlas[navAtlas].room_limit);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15* 9, 0xffffff, -1, "HitType: %i, ChangeState: %i",	P[1].TableAtlas[navAtlas].hit_type, P[1].TableAtlas[navAtlas].change_state);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15*10, 0xffffff, -1, "Freeze: %i, Color: %i",	P[1].TableAtlas[navAtlas].freeze, P[1].TableAtlas[navAtlas].color);
+                textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15*11, 0xffffff, -1, "HitStack: %i",	P[1].TableAtlas[navAtlas].hit_stack);
 
                 if (strcmp (P[1].HitStack,"Multi")==0){	textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15*15, 0xffffff, -1, "P[1].HitStack: MULTI");	}
                 if (strcmp (P[1].HitStack,"Single")==0){ textprintf_centre_ex(LayerHUDa, font_debug, 320, 50+15*15, 0xffffff, -1, "P[1].HitStack: SINGLE"); }

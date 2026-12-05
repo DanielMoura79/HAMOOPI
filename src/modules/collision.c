@@ -716,10 +716,10 @@ void Aplicar_HIT() {
     if (line < 0) {
         line = 0;
     }
-    if (P[2].TableAtlas[line][16] == 1) { strcpy(P[2].HitType_string, "Normal"); }
-    if (P[2].TableAtlas[line][16] == 2) { strcpy(P[2].HitType_string, "Fall"); }
-    if (P[2].TableAtlas[line][20] == 1) { strcpy(P[2].HitStack_string, "Single"); }
-    if (P[2].TableAtlas[line][20] == 2) { strcpy(P[2].HitStack_string, "Multi"); }
+    if (P[2].TableAtlas[line].hit_type == 1) { strcpy(P[2].HitType_string, "Normal"); }
+    if (P[2].TableAtlas[line].hit_type == 2) { strcpy(P[2].HitType_string, "Fall"); }
+    if (P[2].TableAtlas[line].hit_stack == 1) { strcpy(P[2].HitStack_string, "Single"); }
+    if (P[2].TableAtlas[line].hit_stack == 2) { strcpy(P[2].HitStack_string, "Multi"); }
 
     if (colisaoxP1 == 1 || colisaoxP1Fireball == 1) {
         //colisao contra P1 de uma fireball lançada pelo P2
@@ -1017,10 +1017,10 @@ void Aplicar_HIT() {
     if (line < 0) {
         line = 0;
     }
-    if (P[1].TableAtlas[line][16] == 1) { strcpy(P[1].HitType_string, "Normal"); }
-    if (P[1].TableAtlas[line][16] == 2) { strcpy(P[1].HitType_string, "Fall"); }
-    if (P[1].TableAtlas[line][20] == 1) { strcpy(P[1].HitStack_string, "Single"); }
-    if (P[1].TableAtlas[line][20] == 2) { strcpy(P[1].HitStack_string, "Multi"); }
+    if (P[1].TableAtlas[line].hit_type == 1) { strcpy(P[1].HitType_string, "Normal"); }
+    if (P[1].TableAtlas[line].hit_type == 2) { strcpy(P[1].HitType_string, "Fall"); }
+    if (P[1].TableAtlas[line].hit_stack == 1) { strcpy(P[1].HitStack_string, "Single"); }
+    if (P[1].TableAtlas[line].hit_stack == 2) { strcpy(P[1].HitStack_string, "Multi"); }
 
     if (colisaoxP2 == 1 || colisaoxP2Fireball == 1) {
         //colisao contra P2 de uma fireball lançada pelo P1
