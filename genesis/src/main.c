@@ -385,6 +385,12 @@ static void draw_energy(const char *name, s16 energy, u16 column) {
     VDP_drawText(line, column, 2);
 }
 
+/* char.ini Info Name. Desktop draws it at (48, 25) and right-aligned at x 592. */
+static void draw_names(void) {
+    VDP_drawText("RyuSSF2T", 3, 1);
+    VDP_drawText("RyuSSF2T", 29, 1);
+}
+
 int main(bool hard) {
     Fighter p1;
     Fighter p2;
@@ -565,6 +571,7 @@ int main(bool hard) {
         draw_announce();
         draw_energy("P1", p1.energy, 3);
         draw_energy("P2", p2.energy, 24);
+        draw_names();
         draw_special(&p1, 2, (u16)(bar_base + 2), 1, special_a);
         draw_special(&p2, 31, (u16)(bar_base + 2), 0, special_b);
         if (hit_ko() && hit_winner() == 1) {
