@@ -274,6 +274,16 @@ static void show_finish(Fighter *p1, Fighter *p2) {
         show_banner(&splash_ko, 96, 57, 1);
         return;
     }
+    if (time_up && final_timer >= 30 && final_timer < 180) {
+        /* Desktop draws the 300x100 TIME OVER at (170, 190). The 160x24 cell sits on that center. */
+        show_banner(&splash_time_over, 80, 108, 4);
+        return;
+    }
+    if (final_timer >= 200 && final_timer < 380 && p1->energy == p2->energy) {
+        /* Desktop draws the 300x100 DRAW at (170, 190). A draw skips ahead after frame 300. */
+        show_banner(&splash_draw, 80, 100, 3);
+        return;
+    }
     if (final_timer >= 200 && final_timer < 380 && perfect) {
         /* Desktop draws the 300x100 PERFECT at (170, 100). The 160x24 cell sits on that center. */
         show_banner(&splash_perfect, 80, 63, 2);
@@ -345,15 +355,11 @@ static void draw_clock(void) {
 static void draw_time_result(s16 energy_a, s16 energy_b) {
     int winner = round_point_winner(energy_a, energy_b);
 
-    VDP_drawText("TIME", 18, 4);
     if (winner == 1) {
         VDP_drawText("P1 WIN", 17, 6);
     }
     if (winner == 2) {
         VDP_drawText("P2 WIN", 17, 6);
-    }
-    if (winner == 0) {
-        VDP_drawText("DRAW", 18, 6);
     }
 }
 

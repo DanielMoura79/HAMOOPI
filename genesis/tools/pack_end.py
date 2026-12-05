@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Pack the KO and PERFECT splashes.
+"""Pack the KO, PERFECT, and TIME OVER splashes.
 
-Desktop draws spr_splash_ko.png (300x100) at (170, 120) and
-spr_splash_perfect.png (300x100) at (170, 100). The ROM keeps the brush
+Desktop draws spr_splash_ko.png (300x100) at (170, 120),
+spr_splash_perfect.png (300x100) at (170, 100), and
+spr_splash_time_over.png (300x100) at (170, 190). The ROM keeps the brush
 word, scaled into a cell that fits the ROUND sprite's tile block, and
 paints it with the palette 0 colors already loaded for the FIGHT splash.
 """
@@ -14,10 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_fight
 import pack_state
 
-# name, cell width, cell height. Both stay under the 141 tiles ROUND 1 holds.
+# name, cell width, cell height. Each stays under the 141 tiles ROUND 1 holds.
 ITEMS = (
     ("ko", 128, 56),
     ("perfect", 160, 24),
+    ("time_over", 160, 24),
 )
 
 
