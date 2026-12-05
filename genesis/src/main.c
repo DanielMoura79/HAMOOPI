@@ -41,6 +41,8 @@ static u8 ko_held;
 static u8 ko_pose;
 static Sprite *clock_tens;
 static Sprite *clock_ones;
+static Sprite *special_a;
+static Sprite *special_b;
 /* FadeVelocidade is 10. 255 reaches 0 in 26 steps, and the first veil is about 1/26. */
 #define FADE_FRAMES 26
 static u16 fade_pal[64];
@@ -341,19 +343,16 @@ static u16 special_stock(s16 value) {
     return 0;
 }
 
-static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_left) {
+static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_left, Sprite *digit) {
     u16 span = (BAR_PX / 2) / 8;
     u16 tiles = special_width(fighter->special);
     u16 start = from_left ? origin : (u16)(origin + span - tiles);
-    char mark[2];
 
     VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), origin, 3, span, 1);
     if (tiles > 0) {
         VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, tile), start, 3, tiles, 1);
     }
-    mark[0] = (char)('0' + special_stock(fighter->special));
-    mark[1] = 0;
-    VDP_drawText(mark, from_left ? (u16)(origin - 1) : (u16)(origin + span), 3);
+    SPR_setFrame(digit, (s16)special_stock(fighter->special));
 }
 
 static void draw_energy(const char *name, s16 energy, u16 column) {
@@ -436,6 +435,12 @@ int main(bool hard) {
     clock_ones = SPR_addSprite(&clock, 155, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_setAnim(clock_tens, 0);
     SPR_setAnim(clock_ones, 0);
+    /* Special stocks. Desktop draws spr_num at (10, 449) and (614, 449).
+       Row 3 is the bar. The 24px digit sits on the open side of each fill. */
+    special_a = SPR_addSprite(&clock, 64, 24, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    special_b = SPR_addSprite(&clock, 232, 24, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_setAnim(special_a, 0);
+    SPR_setAnim(special_b, 0);
     /* Portraits. Desktop draws them at (5, 5) and (602, 5). */
     SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
@@ -528,8 +533,8 @@ int main(bool hard) {
         draw_announce();
         draw_energy("P1", p1.energy, 3);
         draw_energy("P2", p2.energy, 24);
-        draw_special(&p1, 1, (u16)(bar_base + 2), 1);
-        draw_special(&p2, 32, (u16)(bar_base + 2), 0);
+        draw_special(&p1, 1, (u16)(bar_base + 2), 1, special_a);
+        draw_special(&p2, 32, (u16)(bar_base + 2), 0, special_b);
         if (hit_ko() && hit_winner() == 1) {
             VDP_drawText("P1 KO", 15, 4);
         }
