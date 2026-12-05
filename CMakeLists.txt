@@ -203,6 +203,7 @@ set(PLATFORM_BACKEND_SRC src/backend/platform_sdl3.c)
 # --- Biblioteca ---
 add_library(HAMOOPI_LIB STATIC
         src/modules/input.c
+        src/modules/chbox.c
         src/modules/collision.c
         src/modules/player.c
         src/modules/editor.c
@@ -241,6 +242,13 @@ endif()
 
 # --- Executável ---
 add_executable(HAMOOPI src/main.c)
+
+if(NOT NINTENDO_SWITCH)
+    enable_testing()
+    add_executable(HAMOOPI_CHBOX_TEST tests/chbox_test.c src/modules/chbox.c)
+    target_include_directories(HAMOOPI_CHBOX_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    add_test(NAME chbox COMMAND HAMOOPI_CHBOX_TEST)
+endif()
 
 if(WIN32)
     target_compile_definitions(HAMOOPI PRIVATE SDL_MAIN_HANDLED)
