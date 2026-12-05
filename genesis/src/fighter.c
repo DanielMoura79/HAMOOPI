@@ -13,6 +13,15 @@ enum { FULL_ENERGY = 1000 };
 #define MARGIN_X 30
 
 static s16 camera_x;
+/* play.c starts ShakeDist at 1 and flips it every pause frame. */
+static s8 shake_sign = 1;
+
+static s16 shake_px(const Fighter *fighter) {
+    if (fighter->shaking && fighter->hitpause > 0) {
+        return shake_sign;
+    }
+    return 0;
+}
 
 static const u16 next_state[][2] = {
         {101, 100}, {102, 100}, {103, 100}, {104, 100}, {105, 100}, {106, 100},
@@ -66,8 +75,14 @@ static void place(Fighter *fighter) {
     }
     SPR_setHFlip(fighter->sprite, flip);
     SPR_setPosition(fighter->sprite,
-                    fighter->x - pivot - camera_x,
+                    fighter->x - pivot - camera_x + shake_px(fighter),
                     (s16)(fighter->y_tenth / 10) - (s16)fighter->move->anchor_y);
+}
+
+void fighter_shake_prepare(Fighter *a, Fighter *b) {
+    if (a->hitpause > 0 || b->hitpause > 0) {
+        shake_sign = (s8)(-shake_sign);
+    }
 }
 
 void fighter_set_camera(s16 cam) {
@@ -112,7 +127,7 @@ void fighter_shadow_place(Fighter *fighter, int bitmap_flip) {
     SPR_setVisibility(fighter->shadow, VISIBLE);
     SPR_setHFlip(fighter->shadow, bitmap_flip);
     SPR_setPosition(fighter->shadow,
-                    fighter->x - pivot - camera_x,
+                    fighter->x - pivot - camera_x + shake_px(fighter),
                     (s16)(FLOOR_Y - visual + lift));
 }
 
@@ -735,6 +750,7 @@ void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow
     fighter->channel = channel;
     fighter->previous = 0;
     fighter->hitpause = 0;
+    fighter->shaking = 0;
     fighter->since_slot = 0;
     fighter->ball_on = 0;
     fighter->ball_x = 0;
@@ -893,6 +909,9 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_s
     follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;
+        if (fighter->hitpause == 0) {
+            fighter->shaking = 0;
+        }
         /* Light knock is (int)1.8, which is 1, times the attacker's facing. */
         if (fighter->hitpause == 1 && fighter->knock_armed) {
             fighter->hspeed = fighter->knock_hspeed;

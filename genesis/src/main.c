@@ -453,6 +453,7 @@ int main(bool hard) {
             s16 x2 = p2.x;
             s16 mid = (s16)((x1 + x2) / 2);
             int round_over = hit_ko() || time_up;
+            fighter_shake_prepare(&p1, &p2);
             fighter_update(&p1, joy1, mid, x2, p2.state, p2.energy, round_over);
             fighter_update(&p2, joy2, mid, x1, p1.state, p1.energy, round_over);
             {

@@ -183,6 +183,8 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     attacker->attack_live = 0;
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
+    attacker->shaking = 0;
+    defender->shaking = 1;
     fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
     spawn_at(attacker->x, (s16)(attacker->y_tenth / 10), attacker->lado,
              ryu_box(attacker->state, (u8)attacker->frame), tier);
@@ -259,6 +261,8 @@ static void apply_ball(Fighter *attacker, Fighter *defender) {
     attacker->ball_on = 0;
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
+    attacker->shaking = 0;
+    defender->shaking = 1;
     fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
     spawn_at(attacker->ball_x, attacker->ball_y, attacker->ball_lado,
              ryu_box(701, (u8)attacker->ball_frame), tier);

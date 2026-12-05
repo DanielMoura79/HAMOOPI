@@ -17,6 +17,8 @@ typedef struct Fighter {
     u16 timer;
     u16 previous;
     u16 hitpause;
+    /* Set on the fighter who was hit. The pause also sits on the attacker. */
+    u8 shaking;
     s16 x;
     s16 y_tenth;
     s16 hspeed;
@@ -55,6 +57,8 @@ typedef struct Fighter {
 void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow, s16 x, s8 lado, SoundPCMChannel channel);
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over);
 void fighter_set_camera(s16 cam);
+/* Flip the shared ±1 shake once when either pause is still running. */
+void fighter_shake_prepare(Fighter *a, Fighter *b);
 void fighter_place(Fighter *fighter);
 /* bitmap_flip mirrors the shadow art. The anchor still follows this fighter's lado. */
 void fighter_shadow_place(Fighter *fighter, int bitmap_flip);
