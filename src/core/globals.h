@@ -81,48 +81,6 @@ extern int MeioDaTela;
 extern int Qtde_HitBox;
 extern unsigned int HitPauseKO;
 
-// Hit box variables - Player 1
-extern int P1_HurtBox01x1, P1_HurtBox01y1, P1_HurtBox01x2, P1_HurtBox01y2;
-extern int P1_HurtBox02x1, P1_HurtBox02y1, P1_HurtBox02x2, P1_HurtBox02y2;
-extern int P1_HurtBox03x1, P1_HurtBox03y1, P1_HurtBox03x2, P1_HurtBox03y2;
-extern int P1_HurtBox04x1, P1_HurtBox04y1, P1_HurtBox04x2, P1_HurtBox04y2;
-extern int P1_HurtBox05x1, P1_HurtBox05y1, P1_HurtBox05x2, P1_HurtBox05y2;
-extern int P1_HurtBox06x1, P1_HurtBox06y1, P1_HurtBox06x2, P1_HurtBox06y2;
-extern int P1_HurtBox07x1, P1_HurtBox07y1, P1_HurtBox07x2, P1_HurtBox07y2;
-extern int P1_HurtBox08x1, P1_HurtBox08y1, P1_HurtBox08x2, P1_HurtBox08y2;
-extern int P1_HurtBox09x1, P1_HurtBox09y1, P1_HurtBox09x2, P1_HurtBox09y2;
-extern int P1_HitBox01x1, P1_HitBox01y1, P1_HitBox01x2, P1_HitBox01y2;
-extern int P1_HitBox02x1, P1_HitBox02y1, P1_HitBox02x2, P1_HitBox02y2;
-extern int P1_HitBox03x1, P1_HitBox03y1, P1_HitBox03x2, P1_HitBox03y2;
-extern int P1_HitBox04x1, P1_HitBox04y1, P1_HitBox04x2, P1_HitBox04y2;
-extern int P1_HitBox05x1, P1_HitBox05y1, P1_HitBox05x2, P1_HitBox05y2;
-extern int P1_HitBox06x1, P1_HitBox06y1, P1_HitBox06x2, P1_HitBox06y2;
-extern int P1_HitBox07x1, P1_HitBox07y1, P1_HitBox07x2, P1_HitBox07y2;
-extern int P1_HitBox08x1, P1_HitBox08y1, P1_HitBox08x2, P1_HitBox08y2;
-extern int P1_HitBox09x1, P1_HitBox09y1, P1_HitBox09x2, P1_HitBox09y2;
-extern int P1_HurtBox_tot, P1_HitBox_tot;
-
-// Hit box variables - Player 2
-extern int P2_HurtBox01x1, P2_HurtBox01y1, P2_HurtBox01x2, P2_HurtBox01y2;
-extern int P2_HurtBox02x1, P2_HurtBox02y1, P2_HurtBox02x2, P2_HurtBox02y2;
-extern int P2_HurtBox03x1, P2_HurtBox03y1, P2_HurtBox03x2, P2_HurtBox03y2;
-extern int P2_HurtBox04x1, P2_HurtBox04y1, P2_HurtBox04x2, P2_HurtBox04y2;
-extern int P2_HurtBox05x1, P2_HurtBox05y1, P2_HurtBox05x2, P2_HurtBox05y2;
-extern int P2_HurtBox06x1, P2_HurtBox06y1, P2_HurtBox06x2, P2_HurtBox06y2;
-extern int P2_HurtBox07x1, P2_HurtBox07y1, P2_HurtBox07x2, P2_HurtBox07y2;
-extern int P2_HurtBox08x1, P2_HurtBox08y1, P2_HurtBox08x2, P2_HurtBox08y2;
-extern int P2_HurtBox09x1, P2_HurtBox09y1, P2_HurtBox09x2, P2_HurtBox09y2;
-extern int P2_HitBox01x1, P2_HitBox01y1, P2_HitBox01x2, P2_HitBox01y2;
-extern int P2_HitBox02x1, P2_HitBox02y1, P2_HitBox02x2, P2_HitBox02y2;
-extern int P2_HitBox03x1, P2_HitBox03y1, P2_HitBox03x2, P2_HitBox03y2;
-extern int P2_HitBox04x1, P2_HitBox04y1, P2_HitBox04x2, P2_HitBox04y2;
-extern int P2_HitBox05x1, P2_HitBox05y1, P2_HitBox05x2, P2_HitBox05y2;
-extern int P2_HitBox06x1, P2_HitBox06y1, P2_HitBox06x2, P2_HitBox06y2;
-extern int P2_HitBox07x1, P2_HitBox07y1, P2_HitBox07x2, P2_HitBox07y2;
-extern int P2_HitBox08x1, P2_HitBox08y1, P2_HitBox08x2, P2_HitBox08y2;
-extern int P2_HitBox09x1, P2_HitBox09y1, P2_HitBox09x2, P2_HitBox09y2;
-extern int P2_HurtBox_tot, P2_HitBox_tot;
-
 // Fireball hit boxes
 extern int P1_Fireball_HurtBox01x1, P1_Fireball_HurtBox01y1, P1_Fireball_HurtBox01x2, P1_Fireball_HurtBox01y2;
 extern int P2_Fireball_HurtBox01x1, P2_Fireball_HurtBox01y1, P2_Fireball_HurtBox01x2, P2_Fireball_HurtBox01y2;

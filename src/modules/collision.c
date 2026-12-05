@@ -1,83 +1,19 @@
 #include "collision.h"
 
-static void apply_chbox_globals_from_cache(int player, int line, int sentinel,
-                                           int *hit_tot, int *hurt_tot,
-                                           int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS]) {
-    *hit_tot = 0;
-    *hurt_tot = 0;
-    for (int b = 0; b < CHBOX_SLOT_COUNT; b++) {
-        for (int c = 0; c < HITBOX_COORDS; c++) {
-            int v = (line >= 0) ? P[player].ChBoxCache[line][b][c] : sentinel;
-            *boxes[b][c] = v;
-        }
-        if (b < MAX_HITBOXES) {
-            if (*boxes[b][0] != sentinel) {
-                (*hit_tot)++;
-            }
-        } else {
-            if (*boxes[b][0] != sentinel) {
-                (*hurt_tot)++;
-            }
-        }
+static void format_state_chs(int player) {
+    if (P[player].IndexAnim < 10) {
+        sprintf(P[player].State_chs, "%i_0%i", P[player].State, P[player].IndexAnim);
+    } else {
+        sprintf(P[player].State_chs, "%i_%i", P[player].State, P[player].IndexAnim);
     }
 }
 
 void Draw_CHBoxes_P1() {
-    if (P[1].IndexAnim < 10) { sprintf(P[1].State_chs, "%i_0%i", P[1].State, P[1].IndexAnim); }
-    if (P[1].IndexAnim >= 10) { sprintf(P[1].State_chs, "%i_%i", P[1].State, P[1].IndexAnim); }
-
-    int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS] = {
-        {&P1_HitBox01x1, &P1_HitBox01y1, &P1_HitBox01x2, &P1_HitBox01y2},
-        {&P1_HitBox02x1, &P1_HitBox02y1, &P1_HitBox02x2, &P1_HitBox02y2},
-        {&P1_HitBox03x1, &P1_HitBox03y1, &P1_HitBox03x2, &P1_HitBox03y2},
-        {&P1_HitBox04x1, &P1_HitBox04y1, &P1_HitBox04x2, &P1_HitBox04y2},
-        {&P1_HitBox05x1, &P1_HitBox05y1, &P1_HitBox05x2, &P1_HitBox05y2},
-        {&P1_HitBox06x1, &P1_HitBox06y1, &P1_HitBox06x2, &P1_HitBox06y2},
-        {&P1_HitBox07x1, &P1_HitBox07y1, &P1_HitBox07x2, &P1_HitBox07y2},
-        {&P1_HitBox08x1, &P1_HitBox08y1, &P1_HitBox08x2, &P1_HitBox08y2},
-        {&P1_HitBox09x1, &P1_HitBox09y1, &P1_HitBox09x2, &P1_HitBox09y2},
-        {&P1_HurtBox01x1, &P1_HurtBox01y1, &P1_HurtBox01x2, &P1_HurtBox01y2},
-        {&P1_HurtBox02x1, &P1_HurtBox02y1, &P1_HurtBox02x2, &P1_HurtBox02y2},
-        {&P1_HurtBox03x1, &P1_HurtBox03y1, &P1_HurtBox03x2, &P1_HurtBox03y2},
-        {&P1_HurtBox04x1, &P1_HurtBox04y1, &P1_HurtBox04x2, &P1_HurtBox04y2},
-        {&P1_HurtBox05x1, &P1_HurtBox05y1, &P1_HurtBox05x2, &P1_HurtBox05y2},
-        {&P1_HurtBox06x1, &P1_HurtBox06y1, &P1_HurtBox06x2, &P1_HurtBox06y2},
-        {&P1_HurtBox07x1, &P1_HurtBox07y1, &P1_HurtBox07x2, &P1_HurtBox07y2},
-        {&P1_HurtBox08x1, &P1_HurtBox08y1, &P1_HurtBox08x2, &P1_HurtBox08y2},
-        {&P1_HurtBox09x1, &P1_HurtBox09y1, &P1_HurtBox09x2, &P1_HurtBox09y2},
-    };
-
-    int line = FindAtlasLine(1, P[1].State, P[1].IndexAnim);
-    apply_chbox_globals_from_cache(1, line, -5555, &P1_HitBox_tot, &P1_HurtBox_tot, boxes);
+    format_state_chs(1);
 }
 
 void Draw_CHBoxes_P2() {
-    if (P[2].IndexAnim < 10) { sprintf(P[2].State_chs, "%i_0%i", P[2].State, P[2].IndexAnim); }
-    if (P[2].IndexAnim >= 10) { sprintf(P[2].State_chs, "%i_%i", P[2].State, P[2].IndexAnim); }
-
-    int *boxes[CHBOX_SLOT_COUNT][HITBOX_COORDS] = {
-        {&P2_HitBox01x1, &P2_HitBox01y1, &P2_HitBox01x2, &P2_HitBox01y2},
-        {&P2_HitBox02x1, &P2_HitBox02y1, &P2_HitBox02x2, &P2_HitBox02y2},
-        {&P2_HitBox03x1, &P2_HitBox03y1, &P2_HitBox03x2, &P2_HitBox03y2},
-        {&P2_HitBox04x1, &P2_HitBox04y1, &P2_HitBox04x2, &P2_HitBox04y2},
-        {&P2_HitBox05x1, &P2_HitBox05y1, &P2_HitBox05x2, &P2_HitBox05y2},
-        {&P2_HitBox06x1, &P2_HitBox06y1, &P2_HitBox06x2, &P2_HitBox06y2},
-        {&P2_HitBox07x1, &P2_HitBox07y1, &P2_HitBox07x2, &P2_HitBox07y2},
-        {&P2_HitBox08x1, &P2_HitBox08y1, &P2_HitBox08x2, &P2_HitBox08y2},
-        {&P2_HitBox09x1, &P2_HitBox09y1, &P2_HitBox09x2, &P2_HitBox09y2},
-        {&P2_HurtBox01x1, &P2_HurtBox01y1, &P2_HurtBox01x2, &P2_HurtBox01y2},
-        {&P2_HurtBox02x1, &P2_HurtBox02y1, &P2_HurtBox02x2, &P2_HurtBox02y2},
-        {&P2_HurtBox03x1, &P2_HurtBox03y1, &P2_HurtBox03x2, &P2_HurtBox03y2},
-        {&P2_HurtBox04x1, &P2_HurtBox04y1, &P2_HurtBox04x2, &P2_HurtBox04y2},
-        {&P2_HurtBox05x1, &P2_HurtBox05y1, &P2_HurtBox05x2, &P2_HurtBox05y2},
-        {&P2_HurtBox06x1, &P2_HurtBox06y1, &P2_HurtBox06x2, &P2_HurtBox06y2},
-        {&P2_HurtBox07x1, &P2_HurtBox07y1, &P2_HurtBox07x2, &P2_HurtBox07y2},
-        {&P2_HurtBox08x1, &P2_HurtBox08y1, &P2_HurtBox08x2, &P2_HurtBox08y2},
-        {&P2_HurtBox09x1, &P2_HurtBox09y1, &P2_HurtBox09x2, &P2_HurtBox09y2},
-    };
-
-    int line = FindAtlasLine(2, P[2].State, P[2].IndexAnim);
-    apply_chbox_globals_from_cache(2, line, +5555, &P2_HitBox_tot, &P2_HurtBox_tot, boxes);
+    format_state_chs(2);
 }
 
 void Draw_CHBoxes_ED() {
@@ -259,20 +195,6 @@ void Draw_CHBoxes_ED() {
 // CHECAR COLISAO -------------------------------------------------------[**04]
 ///////////////////////////////////////////////////////////////////////////////
 
-/* Caixa local (espaço do sprite) ou já levada ao mundo. */
-typedef struct {
-    int x1;
-    int y1;
-    int x2;
-    int y2;
-} ChBox;
-
-/* Marca de "caixa ausente" gravada em chbox.ini. P1 usa negativo, P2 positivo. */
-enum {
-    CHBOX_MARK_P1 = -5555,
-    CHBOX_MARK_P2 = 5555
-};
-
 static ChBox chbox_make(int x1, int y1, int x2, int y2) {
     ChBox box;
     box.x1 = x1;
@@ -283,11 +205,11 @@ static ChBox chbox_make(int x1, int y1, int x2, int y2) {
 }
 
 /* A caixa só entra no teste se nenhum canto carrega a marca de ausência. */
-static int chbox_usable(const ChBox *box, int mark) {
+int chbox_usable(const ChBox *box, int mark) {
     return box->x1 != mark && box->y1 != mark && box->x2 != mark && box->y2 != mark;
 }
 
-static ChBox chbox_world(int px, int py, int lado, const ChBox *local) {
+ChBox chbox_world(int px, int py, int lado, const ChBox *local) {
     ChBox world;
     world.x1 = (px * 2) + (lado * local->x1) * 2;
     world.x2 = (px * 2) + (lado * local->x2) * 2;
@@ -297,7 +219,7 @@ static ChBox chbox_world(int px, int py, int lado, const ChBox *local) {
 }
 
 /* O código antigo só ordenava X. Y permanece como veio do ini. */
-static void chbox_order_x(ChBox *box, int clamp_left) {
+void chbox_order_x(ChBox *box, int clamp_left) {
     if (box->x1 > box->x2) {
         int swap = box->x1;
         box->x1 = box->x2;
@@ -308,59 +230,47 @@ static void chbox_order_x(ChBox *box, int clamp_left) {
     }
 }
 
-static int chbox_overlap(const ChBox *hurt, const ChBox *hit) {
+int chbox_overlap(const ChBox *hurt, const ChBox *hit) {
     return (hurt->x2 > hit->x1) &&
            (hurt->x1 < hit->x2) &&
            (hurt->y2 > hit->y1) &&
            (hurt->y1 < hit->y2);
 }
 
-static void load_p1_hitboxes(ChBox hit[MAX_HITBOXES]) {
-    hit[0] = chbox_make(P1_HitBox01x1, P1_HitBox01y1, P1_HitBox01x2, P1_HitBox01y2);
-    hit[1] = chbox_make(P1_HitBox02x1, P1_HitBox02y1, P1_HitBox02x2, P1_HitBox02y2);
-    hit[2] = chbox_make(P1_HitBox03x1, P1_HitBox03y1, P1_HitBox03x2, P1_HitBox03y2);
-    hit[3] = chbox_make(P1_HitBox04x1, P1_HitBox04y1, P1_HitBox04x2, P1_HitBox04y2);
-    hit[4] = chbox_make(P1_HitBox05x1, P1_HitBox05y1, P1_HitBox05x2, P1_HitBox05y2);
-    hit[5] = chbox_make(P1_HitBox06x1, P1_HitBox06y1, P1_HitBox06x2, P1_HitBox06y2);
-    hit[6] = chbox_make(P1_HitBox07x1, P1_HitBox07y1, P1_HitBox07x2, P1_HitBox07y2);
-    hit[7] = chbox_make(P1_HitBox08x1, P1_HitBox08y1, P1_HitBox08x2, P1_HitBox08y2);
-    hit[8] = chbox_make(P1_HitBox09x1, P1_HitBox09y1, P1_HitBox09x2, P1_HitBox09y2);
+int chbox_mark(int player) {
+    return (player == 1) ? CHBOX_MARK_P1 : CHBOX_MARK_P2;
 }
 
-static void load_p1_hurtboxes(ChBox hurt[MAX_HURTBOXES]) {
-    hurt[0] = chbox_make(P1_HurtBox01x1, P1_HurtBox01y1, P1_HurtBox01x2, P1_HurtBox01y2);
-    hurt[1] = chbox_make(P1_HurtBox02x1, P1_HurtBox02y1, P1_HurtBox02x2, P1_HurtBox02y2);
-    hurt[2] = chbox_make(P1_HurtBox03x1, P1_HurtBox03y1, P1_HurtBox03x2, P1_HurtBox03y2);
-    hurt[3] = chbox_make(P1_HurtBox04x1, P1_HurtBox04y1, P1_HurtBox04x2, P1_HurtBox04y2);
-    hurt[4] = chbox_make(P1_HurtBox05x1, P1_HurtBox05y1, P1_HurtBox05x2, P1_HurtBox05y2);
-    hurt[5] = chbox_make(P1_HurtBox06x1, P1_HurtBox06y1, P1_HurtBox06x2, P1_HurtBox06y2);
-    hurt[6] = chbox_make(P1_HurtBox07x1, P1_HurtBox07y1, P1_HurtBox07x2, P1_HurtBox07y2);
-    hurt[7] = chbox_make(P1_HurtBox08x1, P1_HurtBox08y1, P1_HurtBox08x2, P1_HurtBox08y2);
-    hurt[8] = chbox_make(P1_HurtBox09x1, P1_HurtBox09y1, P1_HurtBox09x2, P1_HurtBox09y2);
+int chbox_count_present(const ChBox *boxes, int count, int mark) {
+    int total = 0;
+    for (int i = 0; i < count; i++) {
+        if (boxes[i].x1 != mark) {
+            total++;
+        }
+    }
+    return total;
 }
 
-static void load_p2_hitboxes(ChBox hit[MAX_HITBOXES]) {
-    hit[0] = chbox_make(P2_HitBox01x1, P2_HitBox01y1, P2_HitBox01x2, P2_HitBox01y2);
-    hit[1] = chbox_make(P2_HitBox02x1, P2_HitBox02y1, P2_HitBox02x2, P2_HitBox02y2);
-    hit[2] = chbox_make(P2_HitBox03x1, P2_HitBox03y1, P2_HitBox03x2, P2_HitBox03y2);
-    hit[3] = chbox_make(P2_HitBox04x1, P2_HitBox04y1, P2_HitBox04x2, P2_HitBox04y2);
-    hit[4] = chbox_make(P2_HitBox05x1, P2_HitBox05y1, P2_HitBox05x2, P2_HitBox05y2);
-    hit[5] = chbox_make(P2_HitBox06x1, P2_HitBox06y1, P2_HitBox06x2, P2_HitBox06y2);
-    hit[6] = chbox_make(P2_HitBox07x1, P2_HitBox07y1, P2_HitBox07x2, P2_HitBox07y2);
-    hit[7] = chbox_make(P2_HitBox08x1, P2_HitBox08y1, P2_HitBox08x2, P2_HitBox08y2);
-    hit[8] = chbox_make(P2_HitBox09x1, P2_HitBox09y1, P2_HitBox09x2, P2_HitBox09y2);
+static void chbox_read_slot(int player, int line, int slot, int mark, ChBox *out) {
+    if (line < 0) {
+        *out = chbox_make(mark, mark, mark, mark);
+        return;
+    }
+    out->x1 = P[player].ChBoxCache[line][slot][0];
+    out->y1 = P[player].ChBoxCache[line][slot][1];
+    out->x2 = P[player].ChBoxCache[line][slot][2];
+    out->y2 = P[player].ChBoxCache[line][slot][3];
 }
 
-static void load_p2_hurtboxes(ChBox hurt[MAX_HURTBOXES]) {
-    hurt[0] = chbox_make(P2_HurtBox01x1, P2_HurtBox01y1, P2_HurtBox01x2, P2_HurtBox01y2);
-    hurt[1] = chbox_make(P2_HurtBox02x1, P2_HurtBox02y1, P2_HurtBox02x2, P2_HurtBox02y2);
-    hurt[2] = chbox_make(P2_HurtBox03x1, P2_HurtBox03y1, P2_HurtBox03x2, P2_HurtBox03y2);
-    hurt[3] = chbox_make(P2_HurtBox04x1, P2_HurtBox04y1, P2_HurtBox04x2, P2_HurtBox04y2);
-    hurt[4] = chbox_make(P2_HurtBox05x1, P2_HurtBox05y1, P2_HurtBox05x2, P2_HurtBox05y2);
-    hurt[5] = chbox_make(P2_HurtBox06x1, P2_HurtBox06y1, P2_HurtBox06x2, P2_HurtBox06y2);
-    hurt[6] = chbox_make(P2_HurtBox07x1, P2_HurtBox07y1, P2_HurtBox07x2, P2_HurtBox07y2);
-    hurt[7] = chbox_make(P2_HurtBox08x1, P2_HurtBox08y1, P2_HurtBox08x2, P2_HurtBox08y2);
-    hurt[8] = chbox_make(P2_HurtBox09x1, P2_HurtBox09y1, P2_HurtBox09x2, P2_HurtBox09y2);
+void chbox_load_current(int player, ChBox hit[MAX_HITBOXES], ChBox hurt[MAX_HURTBOXES]) {
+    int mark = chbox_mark(player);
+    int line = FindAtlasLine(player, P[player].State, P[player].IndexAnim);
+    for (int b = 0; b < MAX_HITBOXES; b++) {
+        chbox_read_slot(player, line, b, mark, &hit[b]);
+    }
+    for (int b = 0; b < MAX_HURTBOXES; b++) {
+        chbox_read_slot(player, line, MAX_HITBOXES + b, mark, &hurt[b]);
+    }
 }
 
 /*
@@ -427,10 +337,13 @@ void Checar_Colisao() {
     colisaoxP2 = 0;
     alturadohitp2 = 0;
 
-    load_p1_hitboxes(p1_hit);
-    load_p1_hurtboxes(p1_hurt);
-    load_p2_hitboxes(p2_hit);
-    load_p2_hurtboxes(p2_hurt);
+    int p1_hit_tot;
+    int p2_hit_tot;
+
+    chbox_load_current(1, p1_hit, p1_hurt);
+    chbox_load_current(2, p2_hit, p2_hurt);
+    p1_hit_tot = chbox_count_present(p1_hit, MAX_HITBOXES, CHBOX_MARK_P1);
+    p2_hit_tot = chbox_count_present(p2_hit, MAX_HITBOXES, CHBOX_MARK_P2);
 
     /* Contato físico: só a hurtbox 01 de cada lado, sem prender X em zero. */
     p2_body = chbox_world(P[2].x, P[2].y, P[2].Lado, &p2_hurt[0]);
@@ -451,14 +364,14 @@ void Checar_Colisao() {
     }
 
     /* Golpe de P2 em P1. A altura gravada é o índice da hitbox, não da hurtbox. */
-    test_attack(p2_hit, P2_HitBox_tot, CHBOX_MARK_P2,
+    test_attack(p2_hit, p2_hit_tot, CHBOX_MARK_P2,
                 P[2].x, P[2].y, P[2].Lado,
                 p1_hurt, CHBOX_MARK_P1,
                 P[1].x, P[1].y, P[1].Lado,
                 &colisaoxP1, &alturadohitp2);
 
     /* Golpe de P1 em P2. As marcas repetem o código antigo (+5555 na hit, -5555 na hurt). */
-    test_attack(p1_hit, P1_HitBox_tot, CHBOX_MARK_P2,
+    test_attack(p1_hit, p1_hit_tot, CHBOX_MARK_P2,
                 P[1].x, P[1].y, P[1].Lado,
                 p2_hurt, CHBOX_MARK_P1,
                 P[2].x, P[2].y, P[2].Lado,
@@ -478,6 +391,117 @@ void Checar_Colisao() {
     }
     if (colisaoxP2 == 1 && alturadohitp1 >= 1 && alturadohitp1 <= MAX_HITBOXES) {
         place_hit_spark(P[1].x, P[1].y, P[1].Lado, p1_hit, alturadohitp1, &P1_Hit_x, &P1_Hit_y);
+    }
+}
+
+
+static void chbox_screen(int px, int py, int lado, int cam_x, int cam_y, const ChBox *local,
+                         int *sx1, int *sy1, int *sx2, int *sy2) {
+    *sx1 = (px * 2) - cam_x + (lado * local->x1) * 2;
+    *sx2 = (px * 2) - cam_x + (lado * local->x2) * 2;
+    *sy1 = (py * 2) - cam_y + local->y1 * 2;
+    *sy2 = (py * 2) - cam_y + local->y2 * 2;
+}
+
+static void paint_box(BITMAP *dest, int x1, int y1, int x2, int y2, int color, int filled) {
+    if (filled) {
+        rectfill(dest, x1, y1, x2, y2, color);
+    } else {
+        rect(dest, x1, y1, x2, y2, color);
+    }
+}
+
+void draw_player_chboxes(BITMAP *dest, int player, int cam_x, int cam_y, int filled) {
+    ChBox hit[MAX_HITBOXES];
+    ChBox hurt[MAX_HURTBOXES];
+    int mark = chbox_mark(player);
+    int color_hurt = makecol(0, 0, 255);
+    int color_hit = makecol(255, 0, 0);
+
+    chbox_load_current(player, hit, hurt);
+    for (int i = 0; i < MAX_HURTBOXES; i++) {
+        int x1, y1, x2, y2;
+        if (hurt[i].x1 == mark) {
+            continue;
+        }
+        chbox_screen(P[player].x, P[player].y, P[player].Lado, cam_x, cam_y, &hurt[i], &x1, &y1, &x2, &y2);
+        paint_box(dest, x1, y1, x2, y2, color_hurt, filled);
+    }
+    for (int i = 0; i < MAX_HITBOXES; i++) {
+        int x1, y1, x2, y2;
+        if (hit[i].x1 == mark) {
+            continue;
+        }
+        chbox_screen(P[player].x, P[player].y, P[player].Lado, cam_x, cam_y, &hit[i], &x1, &y1, &x2, &y2);
+        paint_box(dest, x1, y1, x2, y2, color_hit, filled);
+    }
+}
+
+static void debug_box_text(BITMAP *dest, FONT *font, int align_right, int x, int y, int color,
+                           const char *text) {
+    if (align_right) {
+        textprintf_right_ex(dest, font, x, y, color, -1, "%s", text);
+    } else {
+        textprintf_ex(dest, font, x, y, color, -1, "%s", text);
+    }
+}
+
+static void debug_box_coords(BITMAP *dest, FONT *font, int align_right, int x, int y, int color,
+                             const char *label, int index, const ChBox *box) {
+    if (align_right) {
+        textprintf_right_ex(dest, font, x, y, color, -1, "%s%i: %i,%i,%i,%i",
+                            label, index, box->x1, box->y1, box->x2, box->y2);
+    } else {
+        textprintf_ex(dest, font, x, y, color, -1, "%s%i: %i,%i,%i,%i",
+                      label, index, box->x1, box->y1, box->x2, box->y2);
+    }
+}
+
+void debug_print_chboxes(BITMAP *dest, FONT *font, int player,
+                         int x, int y, int color, int align_right,
+                         int show_hit, int hit_color, const char *hit_label) {
+    ChBox hit[MAX_HITBOXES];
+    ChBox hurt[MAX_HURTBOXES];
+    int mark = chbox_mark(player);
+    int hurt_tot;
+    int hit_tot;
+
+    chbox_load_current(player, hit, hurt);
+    hurt_tot = chbox_count_present(hurt, MAX_HURTBOXES, mark);
+    hit_tot = chbox_count_present(hit, MAX_HITBOXES, mark);
+
+    if (align_right) {
+        textprintf_right_ex(dest, font, x, y + 10, color, -1, "HurtBox Total: %i", hurt_tot);
+        textprintf_right_ex(dest, font, x, y + 20, color, -1, "HitBox Total: %i", hit_tot);
+    } else {
+        textprintf_ex(dest, font, x, y + 10, color, -1, "HurtBox Total: %i", hurt_tot);
+        textprintf_ex(dest, font, x, y + 20, color, -1, "HitBox Total: %i", hit_tot);
+    }
+
+    for (int i = 0; i < MAX_HURTBOXES; i++) {
+        int line_y = y + (3 + i) * 10;
+        if (hurt[i].x1 != mark) {
+            debug_box_coords(dest, font, align_right, x, line_y, color, "HurtBox", i + 1, &hurt[i]);
+        } else {
+            debug_box_text(dest, font, align_right, x, line_y, color, "----");
+        }
+    }
+    for (int i = 0; i < MAX_HITBOXES; i++) {
+        int line_y = y + (12 + i) * 10;
+        if (hit[i].x1 != mark) {
+            if (align_right) {
+                textprintf_right_ex(dest, font, x, line_y, color, -1, "HitBox%i.: %i,%i,%i,%i",
+                                    i + 1, hit[i].x1, hit[i].y1, hit[i].x2, hit[i].y2);
+            } else {
+                textprintf_ex(dest, font, x, line_y, color, -1, "HitBox%i.: %i,%i,%i,%i",
+                              i + 1, hit[i].x1, hit[i].y1, hit[i].x2, hit[i].y2);
+            }
+        } else {
+            debug_box_text(dest, font, align_right, x, line_y, color, "----");
+        }
+    }
+    if (show_hit && hit_label) {
+        debug_box_text(dest, font, align_right, x, y + 21 * 10, hit_color, hit_label);
     }
 }
 

@@ -3639,7 +3639,6 @@ void GameLoop_GamePlayMode() {
     //define a prioridade de desenho, quem ataca é desenhado por cima do oponente
     for (int ind = 1; ind <= 2; ind++) {
         if (
-            /*P1_HitBox_tot>0 || */
             P[ind].State == 101 || P[ind].State == 102 || P[ind].State == 103 ||
             P[ind].State == 104 || P[ind].State == 105 || P[ind].State == 106 ||
             P[ind].State == 151 || P[ind].State == 152 || P[ind].State == 153 ||
@@ -3890,113 +3889,62 @@ void GameLoop_GamePlayMode() {
             //movimenta a fireball no Eixo X
             if (Fireball[ind].VSpeed > 0) { Fireball[ind].y += Fireball[ind].VSpeed; } //movimenta a fireball no Eixo Y
 
-            //Teste de colisao das Fireballs
-            //No momento testa apenas 1 Hitbox contra 1 Collision Box
-            //É necessario armazenar os valores em vetores, matriz bidimensional, para otimizar o codigo
+            //Teste de colisao das Fireballs. A hurtbox sai do cache; a hitbox da magia continua global.
+            {
+            ChBox p1_fb_hit[MAX_HITBOXES];
+            ChBox p1_fb_hurt[MAX_HURTBOXES];
+            ChBox p2_fb_hit[MAX_HITBOXES];
+            ChBox p2_fb_hurt[MAX_HURTBOXES];
+            ChBox fb1_local;
+            ChBox fb2_local;
+            ChBox fb1;
+            ChBox fb2;
 
-            int P1hb_HurtBox01x1 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox01x1) * 2;
-            int P1hb_HurtBox01x2 = ((P[1].x) * 2) + (P[1].Lado * P1_HurtBox01x2) * 2;
-            int P1hb_HurtBox01y1 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox01y1 * 2);
-            int P1hb_HurtBox01y2 = (AlturaPiso + (P[1].y * 2) + P1_HurtBox01y2 * 2);
-            int P1hb_HitBox01x1 = ((Fireball[1].x) * 2) + (Fireball[1].Direcao * P1_Fireball_HitBox01x1) * 2;
-            int P1hb_HitBox01x2 = ((Fireball[1].x) * 2) + (Fireball[1].Direcao * P1_Fireball_HitBox01x2) * 2;
-            int P1hb_HitBox01y1 = (AlturaPiso + (Fireball[1].y * 2) + P1_Fireball_HitBox01y1 * 2);
-            int P1hb_HitBox01y2 = (AlturaPiso + (Fireball[1].y * 2) + P1_Fireball_HitBox01y2 * 2);
-            int P2hb_HurtBox01x1 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox01x1) * 2;
-            int P2hb_HurtBox01x2 = ((P[2].x) * 2) + (P[2].Lado * P2_HurtBox01x2) * 2;
-            int P2hb_HurtBox01y1 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox01y1 * 2);
-            int P2hb_HurtBox01y2 = (AlturaPiso + (P[2].y * 2) + P2_HurtBox01y2 * 2);
-            int P2hb_HitBox01x1 = ((Fireball[2].x) * 2) + (Fireball[2].Direcao * P2_Fireball_HitBox01x1) * 2;
-            int P2hb_HitBox01x2 = ((Fireball[2].x) * 2) + (Fireball[2].Direcao * P2_Fireball_HitBox01x2) * 2;
-            int P2hb_HitBox01y1 = (AlturaPiso + (Fireball[2].y * 2) + P2_Fireball_HitBox01y1 * 2);
-            int P2hb_HitBox01y2 = (AlturaPiso + (Fireball[2].y * 2) + P2_Fireball_HitBox01y2 * 2);
+            chbox_load_current(1, p1_fb_hit, p1_fb_hurt);
+            chbox_load_current(2, p2_fb_hit, p2_fb_hurt);
+            (void)p1_fb_hit;
+            (void)p2_fb_hit;
 
-            //P1_Fireball x P2 HurtBox
+            fb1_local.x1 = P1_Fireball_HitBox01x1;
+            fb1_local.y1 = P1_Fireball_HitBox01y1;
+            fb1_local.x2 = P1_Fireball_HitBox01x2;
+            fb1_local.y2 = P1_Fireball_HitBox01y2;
+            fb2_local.x1 = P2_Fireball_HitBox01x1;
+            fb2_local.y1 = P2_Fireball_HitBox01y1;
+            fb2_local.x2 = P2_Fireball_HitBox01x2;
+            fb2_local.y2 = P2_Fireball_HitBox01y2;
+            fb1 = chbox_world(Fireball[1].x, Fireball[1].y, Fireball[1].Direcao, &fb1_local);
+            fb2 = chbox_world(Fireball[2].x, Fireball[2].y, Fireball[2].Direcao, &fb2_local);
+
             if (P[1].QtdeMagias > 0) {
-                temp1x = P1hb_HitBox01x1;
-                temp1y = P1hb_HitBox01y1;
-                temp2x = P1hb_HitBox01x2;
-                temp2y = P1hb_HitBox01y2;
-                if (temp1x <= temp2x) {
-                    P1hb_HitBox01x1 = temp1x;
-                    P1hb_HitBox01x2 = temp2x;
-                } else {
-                    P1hb_HitBox01x1 = temp2x;
-                    P1hb_HitBox01x2 = temp1x;
-                }
-                if (P1hb_HitBox01x1 < 0) { P1hb_HitBox01x1 = 0; }
-                //x1
+                ChBox hurt = chbox_world(P[2].x, P[2].y, P[2].Lado, &p2_fb_hurt[0]);
+                chbox_order_x(&fb1, 1);
                 if (colisaoxP2 == 0
                     && P1_Fireball_HitBox01x1 != 0 && P1_Fireball_HitBox01y1 != 0
                     && P1_Fireball_HitBox01x2 != 0 && P1_Fireball_HitBox01y2 != 0
-                    && P2_HurtBox01x1 != -5555 && P2_HurtBox01y1 != -5555
-                    && P2_HurtBox01x2 != -5555 && P2_HurtBox01y2 != -5555) {
-                    temp1x = P2hb_HurtBox01x1;
-                    temp1y = P2hb_HurtBox01y1;
-                    temp2x = P2hb_HurtBox01x2;
-                    temp2y = P2hb_HurtBox01y2;
-                    if (temp1x <= temp2x) {
-                        P2hb_HurtBox01x1 = temp1x;
-                        P2hb_HurtBox01x2 = temp2x;
-                    } else {
-                        P2hb_HurtBox01x1 = temp2x;
-                        P2hb_HurtBox01x2 = temp1x;
-                    }
-                    if (P2hb_HurtBox01x1 < 0) { P2hb_HurtBox01x1 = 0; }
-                    if ((P2hb_HurtBox01x1 + (P2hb_HurtBox01x2 - P2hb_HurtBox01x1) > P1hb_HitBox01x1) && (
-                            P2hb_HurtBox01x1 < P1hb_HitBox01x1 + (P1hb_HitBox01x2 - P1hb_HitBox01x1)) &&
-                        (P2hb_HurtBox01y1 + (P2hb_HurtBox01y2 - P2hb_HurtBox01y1) > P1hb_HitBox01y1) && (
-                            P2hb_HurtBox01y1 < P1hb_HitBox01y1 + (P1hb_HitBox01y2 - P1hb_HitBox01y1))) {
+                    && chbox_usable(&p2_fb_hurt[0], CHBOX_MARK_P1)) {
+                    chbox_order_x(&hurt, 1);
+                    if (chbox_overlap(&hurt, &fb1)) {
                         colisaoxP2Fireball = 1;
                         alturadohitp2 = 1;
-                    } else {
-                        /* nao acertou o P2 */
                     }
                 }
             }
 
-            //P2_Fireball x P1 HurtBox
             if (P[2].QtdeMagias > 0) {
-                temp1x = P2hb_HitBox01x1;
-                temp1y = P2hb_HitBox01y1;
-                temp2x = P2hb_HitBox01x2;
-                temp2y = P2hb_HitBox01y2;
-                if (temp1x <= temp2x) {
-                    P2hb_HitBox01x1 = temp1x;
-                    P2hb_HitBox01x2 = temp2x;
-                } else {
-                    P2hb_HitBox01x1 = temp2x;
-                    P2hb_HitBox01x2 = temp1x;
-                }
-                if (P2hb_HitBox01x1 < 0) { P2hb_HitBox01x1 = 0; }
-                //x1
+                ChBox hurt = chbox_world(P[1].x, P[1].y, P[1].Lado, &p1_fb_hurt[0]);
+                chbox_order_x(&fb2, 1);
                 if (colisaoxP1 == 0
                     && P2_Fireball_HitBox01x1 != 0 && P2_Fireball_HitBox01y1 != 0
                     && P2_Fireball_HitBox01x2 != 0 && P2_Fireball_HitBox01y2 != 0
-                    && P1_HurtBox01x1 != -5555 && P1_HurtBox01y1 != -5555
-                    && P1_HurtBox01x2 != -5555 && P1_HurtBox01y2 != -5555) {
-                    temp1x = P1hb_HurtBox01x1;
-                    temp1y = P1hb_HurtBox01y1;
-                    temp2x = P1hb_HurtBox01x2;
-                    temp2y = P1hb_HurtBox01y2;
-                    if (temp1x <= temp2x) {
-                        P1hb_HurtBox01x1 = temp1x;
-                        P1hb_HurtBox01x2 = temp2x;
-                    } else {
-                        P1hb_HurtBox01x1 = temp2x;
-                        P1hb_HurtBox01x2 = temp1x;
-                    }
-                    if (P1hb_HurtBox01x1 < 0) { P1hb_HurtBox01x1 = 0; }
-                    if ((P1hb_HurtBox01x1 + (P1hb_HurtBox01x2 - P1hb_HurtBox01x1) > P2hb_HitBox01x1) && (
-                            P1hb_HurtBox01x1 < P2hb_HitBox01x1 + (P2hb_HitBox01x2 - P2hb_HitBox01x1)) &&
-                        (P1hb_HurtBox01y1 + (P1hb_HurtBox01y2 - P1hb_HurtBox01y1) > P2hb_HitBox01y1) && (
-                            P1hb_HurtBox01y1 < P2hb_HitBox01y1 + (P2hb_HitBox01y2 - P2hb_HitBox01y1))) {
+                    && chbox_usable(&p1_fb_hurt[0], CHBOX_MARK_P1)) {
+                    chbox_order_x(&hurt, 1);
+                    if (chbox_overlap(&hurt, &fb2)) {
                         colisaoxP1Fireball = 1;
                         alturadohitp2 = 1;
-                    } else {
-                        /* nao acertou o P1 */
                     }
                 }
+            }
             }
 
             //som quando a magia acerta
@@ -4225,306 +4173,18 @@ void GameLoop_GamePlayMode() {
     }
 
     if (Draw_Box == 1) {
-        //Desenha Caixas
-        if (P1_HurtBox01x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox01x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox01x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox02x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox02x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox02x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox03x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox03x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox03x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox04x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox04x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox04x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox05x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox05x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox05x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox06x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox06x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox06x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox07x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox07x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox07x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox08x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox08x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox08x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox09x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox09x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox09x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y2*2), makecol(000,000,255));
-        }
-        if (P1_HitBox01x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox01x1)*2, ((P[1].y*2)-cam_y+P1_HitBox01y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox01x2)*2, ((P[1].y*2)-cam_y+P1_HitBox01y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox02x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox02x1)*2, ((P[1].y*2)-cam_y+P1_HitBox02y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox02x2)*2, ((P[1].y*2)-cam_y+P1_HitBox02y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox03x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox03x1)*2, ((P[1].y*2)-cam_y+P1_HitBox03y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox03x2)*2, ((P[1].y*2)-cam_y+P1_HitBox03y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox04x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox04x1)*2, ((P[1].y*2)-cam_y+P1_HitBox04y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox04x2)*2, ((P[1].y*2)-cam_y+P1_HitBox04y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox05x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox05x1)*2, ((P[1].y*2)-cam_y+P1_HitBox05y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox05x2)*2, ((P[1].y*2)-cam_y+P1_HitBox05y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox06x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox06x1)*2, ((P[1].y*2)-cam_y+P1_HitBox06y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox06x2)*2, ((P[1].y*2)-cam_y+P1_HitBox06y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox07x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox07x1)*2, ((P[1].y*2)-cam_y+P1_HitBox07y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox07x2)*2, ((P[1].y*2)-cam_y+P1_HitBox07y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox08x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox08x1)*2, ((P[1].y*2)-cam_y+P1_HitBox08y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox08x2)*2, ((P[1].y*2)-cam_y+P1_HitBox08y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox09x1 != -5555) {
-            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox09x1)*2, ((P[1].y*2)-cam_y+P1_HitBox09y1*2),
-                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox09x2)*2, ((P[1].y*2)-cam_y+P1_HitBox09y2*2), makecol(255,000,000));
-        }
-
-        if (P2_HurtBox01x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox01x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox01x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox02x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox02x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox02x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox03x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox03x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox03x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox04x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox04x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox04x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox05x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox05x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox05x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox06x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox06x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox06x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox07x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox07x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox07x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox08x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox08x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox08x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox09x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox09x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox09x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y2*2), makecol(000,000,255));
-        }
-        if (P2_HitBox01x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox01x1)*2, ((P[2].y*2)-cam_y+P2_HitBox01y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox01x2)*2, ((P[2].y*2)-cam_y+P2_HitBox01y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox02x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox02x1)*2, ((P[2].y*2)-cam_y+P2_HitBox02y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox02x2)*2, ((P[2].y*2)-cam_y+P2_HitBox02y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox03x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox03x1)*2, ((P[2].y*2)-cam_y+P2_HitBox03y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox03x2)*2, ((P[2].y*2)-cam_y+P2_HitBox03y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox04x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox04x1)*2, ((P[2].y*2)-cam_y+P2_HitBox04y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox04x2)*2, ((P[2].y*2)-cam_y+P2_HitBox04y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox05x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox05x1)*2, ((P[2].y*2)-cam_y+P2_HitBox05y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox05x2)*2, ((P[2].y*2)-cam_y+P2_HitBox05y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox06x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox06x1)*2, ((P[2].y*2)-cam_y+P2_HitBox06y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox06x2)*2, ((P[2].y*2)-cam_y+P2_HitBox06y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox07x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox07x1)*2, ((P[2].y*2)-cam_y+P2_HitBox07y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox07x2)*2, ((P[2].y*2)-cam_y+P2_HitBox07y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox08x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox08x1)*2, ((P[2].y*2)-cam_y+P2_HitBox08y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox08x2)*2, ((P[2].y*2)-cam_y+P2_HitBox08y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox09x1 != +5555) {
-            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox09x1)*2, ((P[2].y*2)-cam_y+P2_HitBox09y1*2),
-                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox09x2)*2, ((P[2].y*2)-cam_y+P2_HitBox09y2*2), makecol(255,000,000));
-        }
-    } //fim Draw_Box
+        draw_player_chboxes(bufferx, 1, cam_x, cam_y, 0);
+        draw_player_chboxes(bufferx, 2, cam_x, cam_y, 0);
+    }
 
     if (Draw_Box == 1) {
-        //desenha caixas com transparencia
         drawing_mode(DRAW_MODE_TRANS, 0, 0, 0);
         set_trans_blender(0, 0, 0, 77);
-        //Desenha Caixas
-        if (P1_HurtBox01x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox01x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox01x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox02x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox02x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox02x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox03x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox03x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox03x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox04x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox04x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox04x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox05x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox05x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox05x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox06x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox06x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox06x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox07x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox07x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox07x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox08x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox08x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox08x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y2*2), makecol(000,000,255));
-        }
-        if (P1_HurtBox09x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox09x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox09x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y2*2), makecol(000,000,255));
-        }
-        if (P1_HitBox01x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox01x1)*2, ((P[1].y*2)-cam_y+P1_HitBox01y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox01x2)*2, ((P[1].y*2)-cam_y+P1_HitBox01y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox02x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox02x1)*2, ((P[1].y*2)-cam_y+P1_HitBox02y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox02x2)*2, ((P[1].y*2)-cam_y+P1_HitBox02y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox03x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox03x1)*2, ((P[1].y*2)-cam_y+P1_HitBox03y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox03x2)*2, ((P[1].y*2)-cam_y+P1_HitBox03y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox04x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox04x1)*2, ((P[1].y*2)-cam_y+P1_HitBox04y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox04x2)*2, ((P[1].y*2)-cam_y+P1_HitBox04y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox05x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox05x1)*2, ((P[1].y*2)-cam_y+P1_HitBox05y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox05x2)*2, ((P[1].y*2)-cam_y+P1_HitBox05y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox06x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox06x1)*2, ((P[1].y*2)-cam_y+P1_HitBox06y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox06x2)*2, ((P[1].y*2)-cam_y+P1_HitBox06y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox07x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox07x1)*2, ((P[1].y*2)-cam_y+P1_HitBox07y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox07x2)*2, ((P[1].y*2)-cam_y+P1_HitBox07y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox08x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox08x1)*2, ((P[1].y*2)-cam_y+P1_HitBox08y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox08x2)*2, ((P[1].y*2)-cam_y+P1_HitBox08y2*2), makecol(255,000,000));
-        }
-        if (P1_HitBox09x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox09x1)*2, ((P[1].y*2)-cam_y+P1_HitBox09y1*2),
-                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox09x2)*2, ((P[1].y*2)-cam_y+P1_HitBox09y2*2), makecol(255,000,000));
-        }
-
-        if (P2_HurtBox01x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox01x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox01x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox02x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox02x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox02x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox03x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox03x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox03x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox04x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox04x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox04x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox05x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox05x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox05x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox06x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox06x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox06x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox07x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox07x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox07x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox08x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox08x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox08x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y2*2), makecol(000,000,255));
-        }
-        if (P2_HurtBox09x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox09x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox09x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y2*2), makecol(000,000,255));
-        }
-        if (P2_HitBox01x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox01x1)*2, ((P[2].y*2)-cam_y+P2_HitBox01y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox01x2)*2, ((P[2].y*2)-cam_y+P2_HitBox01y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox02x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox02x1)*2, ((P[2].y*2)-cam_y+P2_HitBox02y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox02x2)*2, ((P[2].y*2)-cam_y+P2_HitBox02y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox03x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox03x1)*2, ((P[2].y*2)-cam_y+P2_HitBox03y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox03x2)*2, ((P[2].y*2)-cam_y+P2_HitBox03y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox04x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox04x1)*2, ((P[2].y*2)-cam_y+P2_HitBox04y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox04x2)*2, ((P[2].y*2)-cam_y+P2_HitBox04y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox05x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox05x1)*2, ((P[2].y*2)-cam_y+P2_HitBox05y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox05x2)*2, ((P[2].y*2)-cam_y+P2_HitBox05y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox06x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox06x1)*2, ((P[2].y*2)-cam_y+P2_HitBox06y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox06x2)*2, ((P[2].y*2)-cam_y+P2_HitBox06y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox07x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox07x1)*2, ((P[2].y*2)-cam_y+P2_HitBox07y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox07x2)*2, ((P[2].y*2)-cam_y+P2_HitBox07y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox08x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox08x1)*2, ((P[2].y*2)-cam_y+P2_HitBox08y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox08x2)*2, ((P[2].y*2)-cam_y+P2_HitBox08y2*2), makecol(255,000,000));
-        }
-        if (P2_HitBox09x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox09x1)*2, ((P[2].y*2)-cam_y+P2_HitBox09y1*2),
-                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox09x2)*2, ((P[2].y*2)-cam_y+P2_HitBox09y2*2), makecol(255,000,000));
-        }
+        draw_player_chboxes(bufferx, 1, cam_x, cam_y, 1);
+        draw_player_chboxes(bufferx, 2, cam_x, cam_y, 1);
         drawing_mode(DRAW_MODE_SOLID, 0, 0, 0);
     }
+
 
     if (Draw_Debug == 1) {
         line(bufferx, 0, AlturaPiso*2 - cam_y, bufferx->w, AlturaPiso*2 - cam_y, makecol(020,020,020));
@@ -5873,557 +5533,14 @@ void GameLoop_GamePlayMode() {
     } //fim Draw_Debug
 
     if (Draw_Debug == 1) {
-        //Hit/Collision Box DATA_INFO
-        textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 1 * 10, makecol(000, 000, 000), -1, "HurtBox Total: %i",
-                            P1_HurtBox_tot);
-        textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 2 * 10, makecol(000, 000, 000), -1, "HitBox Total: %i",
-                            P1_HitBox_tot);
-        if (P1_HurtBox01x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 3 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox1: %i,%i,%i,%i", P1_HurtBox01x1, P1_HurtBox01y1, P1_HurtBox01x2,
-                                P1_HurtBox01y2);
-        }
-        if (P1_HurtBox02x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 4 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox2: %i,%i,%i,%i", P1_HurtBox02x1, P1_HurtBox02y1, P1_HurtBox02x2,
-                                P1_HurtBox02y2);
-        }
-        if (P1_HurtBox03x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 5 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox3: %i,%i,%i,%i", P1_HurtBox03x1, P1_HurtBox03y1, P1_HurtBox03x2,
-                                P1_HurtBox03y2);
-        }
-        if (P1_HurtBox04x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 6 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox4: %i,%i,%i,%i", P1_HurtBox04x1, P1_HurtBox04y1, P1_HurtBox04x2,
-                                P1_HurtBox04y2);
-        }
-        if (P1_HurtBox05x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 7 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox5: %i,%i,%i,%i", P1_HurtBox05x1, P1_HurtBox05y1, P1_HurtBox05x2,
-                                P1_HurtBox05y2);
-        }
-        if (P1_HurtBox06x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 8 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox6: %i,%i,%i,%i", P1_HurtBox06x1, P1_HurtBox06y1, P1_HurtBox06x2,
-                                P1_HurtBox06y2);
-        }
-        if (P1_HurtBox07x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 9 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox7: %i,%i,%i,%i", P1_HurtBox07x1, P1_HurtBox07y1, P1_HurtBox07x2,
-                                P1_HurtBox07y2);
-        }
-        if (P1_HurtBox08x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 10 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox8: %i,%i,%i,%i", P1_HurtBox08x1, P1_HurtBox08y1, P1_HurtBox08x2,
-                                P1_HurtBox08y2);
-        }
-        if (P1_HurtBox09x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 11 * 10, makecol(000, 000, 000), -1,
-                                "HurtBox9: %i,%i,%i,%i", P1_HurtBox09x1, P1_HurtBox09y1, P1_HurtBox09x2,
-                                P1_HurtBox09y2);
-        }
-        if (P1_HitBox01x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 12 * 10, makecol(000, 000, 000), -1,
-                                "HitBox1.: %i,%i,%i,%i", P1_HitBox01x1, P1_HitBox01y1, P1_HitBox01x2, P1_HitBox01y2);
-        }
-        if (P1_HitBox02x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 13 * 10, makecol(000, 000, 000), -1,
-                                "HitBox2.: %i,%i,%i,%i", P1_HitBox02x1, P1_HitBox02y1, P1_HitBox02x2, P1_HitBox02y2);
-        }
-        if (P1_HitBox03x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 14 * 10, makecol(000, 000, 000), -1,
-                                "HitBox3.: %i,%i,%i,%i", P1_HitBox03x1, P1_HitBox03y1, P1_HitBox03x2, P1_HitBox03y2);
-        }
-        if (P1_HitBox04x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 15 * 10, makecol(000, 000, 000), -1,
-                                "HitBox4.: %i,%i,%i,%i", P1_HitBox04x1, P1_HitBox04y1, P1_HitBox04x2, P1_HitBox04y2);
-        }
-        if (P1_HitBox05x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 16 * 10, makecol(000, 000, 000), -1,
-                                "HitBox5.: %i,%i,%i,%i", P1_HitBox05x1, P1_HitBox05y1, P1_HitBox05x2, P1_HitBox05y2);
-        }
-        if (P1_HitBox06x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 17 * 10, makecol(000, 000, 000), -1,
-                                "HitBox6.: %i,%i,%i,%i", P1_HitBox06x1, P1_HitBox06y1, P1_HitBox06x2, P1_HitBox06y2);
-        }
-        if (P1_HitBox07x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 18 * 10, makecol(000, 000, 000), -1,
-                                "HitBox7.: %i,%i,%i,%i", P1_HitBox07x1, P1_HitBox07y1, P1_HitBox07x2, P1_HitBox07y2);
-        }
-        if (P1_HitBox08x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 19 * 10, makecol(000, 000, 000), -1,
-                                "HitBox8.: %i,%i,%i,%i", P1_HitBox08x1, P1_HitBox08y1, P1_HitBox08x2, P1_HitBox08y2);
-        }
-        if (P1_HitBox09x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 20 * 10, makecol(000, 000, 000), -1,
-                                "HitBox9.: %i,%i,%i,%i", P1_HitBox09x1, P1_HitBox09y1, P1_HitBox09x2, P1_HitBox09y2);
-        }
-        if (P1_HurtBox01x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 3 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox02x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 4 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox03x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 5 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox04x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 6 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox05x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 7 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox06x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 8 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox07x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 9 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox08x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 10 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HurtBox09x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 11 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox01x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 12 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox02x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 13 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox03x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 14 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox04x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 15 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox05x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 16 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox06x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 17 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox07x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 18 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox08x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 19 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P1_HitBox09x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 20 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (colisaoxP1 == 1) {
-            textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 21 * 10, makecol(000, 000, 000), -1, "COLISAOxP1!!!");
-        }
-        textprintf_ex(LayerHUDa, font_10, 401, 131 + 1 * 10, makecol(000, 000, 000), -1, "HurtBox Total: %i",
-                      P2_HurtBox_tot);
-        textprintf_ex(LayerHUDa, font_10, 401, 131 + 2 * 10, makecol(000, 000, 000), -1, "HitBox Total: %i",
-                      P2_HitBox_tot);
-        if (P2_HurtBox01x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 3 * 10, makecol(000, 000, 000), -1, "HurtBox1: %i,%i,%i,%i",
-                          P2_HurtBox01x1, P2_HurtBox01y1, P2_HurtBox01x2, P2_HurtBox01y2);
-        }
-        if (P2_HurtBox02x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 4 * 10, makecol(000, 000, 000), -1, "HurtBox2: %i,%i,%i,%i",
-                          P2_HurtBox02x1, P2_HurtBox02y1, P2_HurtBox02x2, P2_HurtBox02y2);
-        }
-        if (P2_HurtBox03x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 5 * 10, makecol(000, 000, 000), -1, "HurtBox3: %i,%i,%i,%i",
-                          P2_HurtBox03x1, P2_HurtBox03y1, P2_HurtBox03x2, P2_HurtBox03y2);
-        }
-        if (P2_HurtBox04x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 6 * 10, makecol(000, 000, 000), -1, "HurtBox4: %i,%i,%i,%i",
-                          P2_HurtBox04x1, P2_HurtBox04y1, P2_HurtBox04x2, P2_HurtBox04y2);
-        }
-        if (P2_HurtBox05x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 7 * 10, makecol(000, 000, 000), -1, "HurtBox5: %i,%i,%i,%i",
-                          P2_HurtBox05x1, P2_HurtBox05y1, P2_HurtBox05x2, P2_HurtBox05y2);
-        }
-        if (P2_HurtBox06x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 8 * 10, makecol(000, 000, 000), -1, "HurtBox6: %i,%i,%i,%i",
-                          P2_HurtBox06x1, P2_HurtBox06y1, P2_HurtBox06x2, P2_HurtBox06y2);
-        }
-        if (P2_HurtBox07x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 9 * 10, makecol(000, 000, 000), -1, "HurtBox7: %i,%i,%i,%i",
-                          P2_HurtBox07x1, P2_HurtBox07y1, P2_HurtBox07x2, P2_HurtBox07y2);
-        }
-        if (P2_HurtBox08x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 10 * 10, makecol(000, 000, 000), -1, "HurtBox8: %i,%i,%i,%i",
-                          P2_HurtBox08x1, P2_HurtBox08y1, P2_HurtBox08x2, P2_HurtBox08y2);
-        }
-        if (P2_HurtBox09x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 11 * 10, makecol(000, 000, 000), -1, "HurtBox9: %i,%i,%i,%i",
-                          P2_HurtBox09x1, P2_HurtBox09y1, P2_HurtBox09x2, P2_HurtBox09y2);
-        }
-        if (P2_HitBox01x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 12 * 10, makecol(000, 000, 000), -1, "HitBox1.: %i,%i,%i,%i",
-                          P2_HitBox01x1, P2_HitBox01y1, P2_HitBox01x2, P2_HitBox01y2);
-        }
-        if (P2_HitBox02x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 13 * 10, makecol(000, 000, 000), -1, "HitBox2.: %i,%i,%i,%i",
-                          P2_HitBox02x1, P2_HitBox02y1, P2_HitBox02x2, P2_HitBox02y2);
-        }
-        if (P2_HitBox03x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 14 * 10, makecol(000, 000, 000), -1, "HitBox3.: %i,%i,%i,%i",
-                          P2_HitBox03x1, P2_HitBox03y1, P2_HitBox03x2, P2_HitBox03y2);
-        }
-        if (P2_HitBox04x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 15 * 10, makecol(000, 000, 000), -1, "HitBox4.: %i,%i,%i,%i",
-                          P2_HitBox04x1, P2_HitBox04y1, P2_HitBox04x2, P2_HitBox04y2);
-        }
-        if (P2_HitBox05x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 16 * 10, makecol(000, 000, 000), -1, "HitBox5.: %i,%i,%i,%i",
-                          P2_HitBox05x1, P2_HitBox05y1, P2_HitBox05x2, P2_HitBox05y2);
-        }
-        if (P2_HitBox06x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 17 * 10, makecol(000, 000, 000), -1, "HitBox6.: %i,%i,%i,%i",
-                          P2_HitBox06x1, P2_HitBox06y1, P2_HitBox06x2, P2_HitBox06y2);
-        }
-        if (P2_HitBox07x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 18 * 10, makecol(000, 000, 000), -1, "HitBox7.: %i,%i,%i,%i",
-                          P2_HitBox07x1, P2_HitBox07y1, P2_HitBox07x2, P2_HitBox07y2);
-        }
-        if (P2_HitBox08x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 19 * 10, makecol(000, 000, 000), -1, "HitBox8.: %i,%i,%i,%i",
-                          P2_HitBox08x1, P2_HitBox08y1, P2_HitBox08x2, P2_HitBox08y2);
-        }
-        if (P2_HitBox09x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 20 * 10, makecol(000, 000, 000), -1, "HitBox9.: %i,%i,%i,%i",
-                          P2_HitBox09x1, P2_HitBox09y1, P2_HitBox09x2, P2_HitBox09y2);
-        }
-        if (P2_HurtBox01x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 3 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox02x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 4 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox03x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 5 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox04x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 6 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox05x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 7 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox06x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 8 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox07x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 9 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox08x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 10 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HurtBox09x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 11 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox01x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 12 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox02x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 13 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox03x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 14 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox04x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 15 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox05x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 16 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox06x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 17 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox07x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 18 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox08x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 19 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (P2_HitBox09x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 20 * 10, makecol(000, 000, 000), -1, "----");
-        }
-        if (colisaoxP2 == 1) {
-            textprintf_ex(LayerHUDa, font_10, 401, 131 + 21 * 10, makecol(000, 000, 000), -1, "COLISAOxP2!!!");
-        }
-        textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 1 * 10, makecol(255, 255, 255), -1, "HurtBox Total: %i",
-                            P1_HurtBox_tot);
-        textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 2 * 10, makecol(255, 255, 255), -1, "HitBox Total: %i",
-                            P1_HitBox_tot);
-        if (P1_HurtBox01x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 3 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox1: %i,%i,%i,%i", P1_HurtBox01x1, P1_HurtBox01y1, P1_HurtBox01x2,
-                                P1_HurtBox01y2);
-        }
-        if (P1_HurtBox02x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 4 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox2: %i,%i,%i,%i", P1_HurtBox02x1, P1_HurtBox02y1, P1_HurtBox02x2,
-                                P1_HurtBox02y2);
-        }
-        if (P1_HurtBox03x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 5 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox3: %i,%i,%i,%i", P1_HurtBox03x1, P1_HurtBox03y1, P1_HurtBox03x2,
-                                P1_HurtBox03y2);
-        }
-        if (P1_HurtBox04x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 6 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox4: %i,%i,%i,%i", P1_HurtBox04x1, P1_HurtBox04y1, P1_HurtBox04x2,
-                                P1_HurtBox04y2);
-        }
-        if (P1_HurtBox05x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 7 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox5: %i,%i,%i,%i", P1_HurtBox05x1, P1_HurtBox05y1, P1_HurtBox05x2,
-                                P1_HurtBox05y2);
-        }
-        if (P1_HurtBox06x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 8 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox6: %i,%i,%i,%i", P1_HurtBox06x1, P1_HurtBox06y1, P1_HurtBox06x2,
-                                P1_HurtBox06y2);
-        }
-        if (P1_HurtBox07x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 9 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox7: %i,%i,%i,%i", P1_HurtBox07x1, P1_HurtBox07y1, P1_HurtBox07x2,
-                                P1_HurtBox07y2);
-        }
-        if (P1_HurtBox08x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 10 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox8: %i,%i,%i,%i", P1_HurtBox08x1, P1_HurtBox08y1, P1_HurtBox08x2,
-                                P1_HurtBox08y2);
-        }
-        if (P1_HurtBox09x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 11 * 10, makecol(255, 255, 255), -1,
-                                "HurtBox9: %i,%i,%i,%i", P1_HurtBox09x1, P1_HurtBox09y1, P1_HurtBox09x2,
-                                P1_HurtBox09y2);
-        }
-        if (P1_HitBox01x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 12 * 10, makecol(255, 255, 255), -1,
-                                "HitBox1.: %i,%i,%i,%i", P1_HitBox01x1, P1_HitBox01y1, P1_HitBox01x2, P1_HitBox01y2);
-        }
-        if (P1_HitBox02x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 13 * 10, makecol(255, 255, 255), -1,
-                                "HitBox2.: %i,%i,%i,%i", P1_HitBox02x1, P1_HitBox02y1, P1_HitBox02x2, P1_HitBox02y2);
-        }
-        if (P1_HitBox03x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 14 * 10, makecol(255, 255, 255), -1,
-                                "HitBox3.: %i,%i,%i,%i", P1_HitBox03x1, P1_HitBox03y1, P1_HitBox03x2, P1_HitBox03y2);
-        }
-        if (P1_HitBox04x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 15 * 10, makecol(255, 255, 255), -1,
-                                "HitBox4.: %i,%i,%i,%i", P1_HitBox04x1, P1_HitBox04y1, P1_HitBox04x2, P1_HitBox04y2);
-        }
-        if (P1_HitBox05x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 16 * 10, makecol(255, 255, 255), -1,
-                                "HitBox5.: %i,%i,%i,%i", P1_HitBox05x1, P1_HitBox05y1, P1_HitBox05x2, P1_HitBox05y2);
-        }
-        if (P1_HitBox06x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 17 * 10, makecol(255, 255, 255), -1,
-                                "HitBox6.: %i,%i,%i,%i", P1_HitBox06x1, P1_HitBox06y1, P1_HitBox06x2, P1_HitBox06y2);
-        }
-        if (P1_HitBox07x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 18 * 10, makecol(255, 255, 255), -1,
-                                "HitBox7.: %i,%i,%i,%i", P1_HitBox07x1, P1_HitBox07y1, P1_HitBox07x2, P1_HitBox07y2);
-        }
-        if (P1_HitBox08x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 19 * 10, makecol(255, 255, 255), -1,
-                                "HitBox8.: %i,%i,%i,%i", P1_HitBox08x1, P1_HitBox08y1, P1_HitBox08x2, P1_HitBox08y2);
-        }
-        if (P1_HitBox09x1 != -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 20 * 10, makecol(255, 255, 255), -1,
-                                "HitBox9.: %i,%i,%i,%i", P1_HitBox09x1, P1_HitBox09y1, P1_HitBox09x2, P1_HitBox09y2);
-        }
-        if (P1_HurtBox01x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 3 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox02x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 4 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox03x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 5 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox04x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 6 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox05x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 7 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox06x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 8 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox07x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 9 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox08x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 10 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HurtBox09x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 11 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox01x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 12 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox02x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 13 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox03x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 14 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox04x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 15 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox05x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 16 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox06x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 17 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox07x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 18 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox08x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 19 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P1_HitBox09x1 == -5555) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 20 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (colisaoxP1 == 1) {
-            textprintf_right_ex(LayerHUDa, font_10, 240, 130 + 21 * 10, makecol(255, 255, 000), -1, "COLISAOxP1!!!");
-        }
-        textprintf_ex(LayerHUDa, font_10, 400, 130 + 1 * 10, makecol(255, 255, 255), -1, "HurtBox Total: %i",
-                      P2_HurtBox_tot);
-        textprintf_ex(LayerHUDa, font_10, 400, 130 + 2 * 10, makecol(255, 255, 255), -1, "HitBox Total: %i",
-                      P2_HitBox_tot);
-        if (P2_HurtBox01x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 3 * 10, makecol(255, 255, 255), -1, "HurtBox1: %i,%i,%i,%i",
-                          P2_HurtBox01x1, P2_HurtBox01y1, P2_HurtBox01x2, P2_HurtBox01y2);
-        }
-        if (P2_HurtBox02x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 4 * 10, makecol(255, 255, 255), -1, "HurtBox2: %i,%i,%i,%i",
-                          P2_HurtBox02x1, P2_HurtBox02y1, P2_HurtBox02x2, P2_HurtBox02y2);
-        }
-        if (P2_HurtBox03x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 5 * 10, makecol(255, 255, 255), -1, "HurtBox3: %i,%i,%i,%i",
-                          P2_HurtBox03x1, P2_HurtBox03y1, P2_HurtBox03x2, P2_HurtBox03y2);
-        }
-        if (P2_HurtBox04x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 6 * 10, makecol(255, 255, 255), -1, "HurtBox4: %i,%i,%i,%i",
-                          P2_HurtBox04x1, P2_HurtBox04y1, P2_HurtBox04x2, P2_HurtBox04y2);
-        }
-        if (P2_HurtBox05x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 7 * 10, makecol(255, 255, 255), -1, "HurtBox5: %i,%i,%i,%i",
-                          P2_HurtBox05x1, P2_HurtBox05y1, P2_HurtBox05x2, P2_HurtBox05y2);
-        }
-        if (P2_HurtBox06x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 8 * 10, makecol(255, 255, 255), -1, "HurtBox6: %i,%i,%i,%i",
-                          P2_HurtBox06x1, P2_HurtBox06y1, P2_HurtBox06x2, P2_HurtBox06y2);
-        }
-        if (P2_HurtBox07x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 9 * 10, makecol(255, 255, 255), -1, "HurtBox7: %i,%i,%i,%i",
-                          P2_HurtBox07x1, P2_HurtBox07y1, P2_HurtBox07x2, P2_HurtBox07y2);
-        }
-        if (P2_HurtBox08x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 10 * 10, makecol(255, 255, 255), -1, "HurtBox8: %i,%i,%i,%i",
-                          P2_HurtBox08x1, P2_HurtBox08y1, P2_HurtBox08x2, P2_HurtBox08y2);
-        }
-        if (P2_HurtBox09x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 11 * 10, makecol(255, 255, 255), -1, "HurtBox9: %i,%i,%i,%i",
-                          P2_HurtBox09x1, P2_HurtBox09y1, P2_HurtBox09x2, P2_HurtBox09y2);
-        }
-        if (P2_HitBox01x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 12 * 10, makecol(255, 255, 255), -1, "HitBox1.: %i,%i,%i,%i",
-                          P2_HitBox01x1, P2_HitBox01y1, P2_HitBox01x2, P2_HitBox01y2);
-        }
-        if (P2_HitBox02x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 13 * 10, makecol(255, 255, 255), -1, "HitBox2.: %i,%i,%i,%i",
-                          P2_HitBox02x1, P2_HitBox02y1, P2_HitBox02x2, P2_HitBox02y2);
-        }
-        if (P2_HitBox03x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 14 * 10, makecol(255, 255, 255), -1, "HitBox3.: %i,%i,%i,%i",
-                          P2_HitBox03x1, P2_HitBox03y1, P2_HitBox03x2, P2_HitBox03y2);
-        }
-        if (P2_HitBox04x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 15 * 10, makecol(255, 255, 255), -1, "HitBox4.: %i,%i,%i,%i",
-                          P2_HitBox04x1, P2_HitBox04y1, P2_HitBox04x2, P2_HitBox04y2);
-        }
-        if (P2_HitBox05x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 16 * 10, makecol(255, 255, 255), -1, "HitBox5.: %i,%i,%i,%i",
-                          P2_HitBox05x1, P2_HitBox05y1, P2_HitBox05x2, P2_HitBox05y2);
-        }
-        if (P2_HitBox06x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 17 * 10, makecol(255, 255, 255), -1, "HitBox6.: %i,%i,%i,%i",
-                          P2_HitBox06x1, P2_HitBox06y1, P2_HitBox06x2, P2_HitBox06y2);
-        }
-        if (P2_HitBox07x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 18 * 10, makecol(255, 255, 255), -1, "HitBox7.: %i,%i,%i,%i",
-                          P2_HitBox07x1, P2_HitBox07y1, P2_HitBox07x2, P2_HitBox07y2);
-        }
-        if (P2_HitBox08x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 19 * 10, makecol(255, 255, 255), -1, "HitBox8.: %i,%i,%i,%i",
-                          P2_HitBox08x1, P2_HitBox08y1, P2_HitBox08x2, P2_HitBox08y2);
-        }
-        if (P2_HitBox09x1 != +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 20 * 10, makecol(255, 255, 255), -1, "HitBox9.: %i,%i,%i,%i",
-                          P2_HitBox09x1, P2_HitBox09y1, P2_HitBox09x2, P2_HitBox09y2);
-        }
-        if (P2_HurtBox01x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 3 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox02x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 4 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox03x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 5 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox04x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 6 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox05x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 7 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox06x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 8 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox07x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 9 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox08x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 10 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HurtBox09x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 11 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox01x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 12 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox02x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 13 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox03x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 14 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox04x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 15 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox05x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 16 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox06x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 17 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox07x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 18 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox08x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 19 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (P2_HitBox09x1 == +5555) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 20 * 10, makecol(255, 255, 255), -1, "----");
-        }
-        if (colisaoxP2 == 1) {
-            textprintf_ex(LayerHUDa, font_10, 400, 130 + 21 * 10, makecol(255, 255, 000), -1, "COLISAOxP2!!!");
-        }
+        debug_print_chboxes(LayerHUDa, font_10, 1, 241, 131, makecol(0, 0, 0), 1,
+                            colisaoxP1 == 1, makecol(0, 0, 0), "COLISAOxP1!!!");
+        debug_print_chboxes(LayerHUDa, font_10, 2, 401, 131, makecol(0, 0, 0), 0,
+                            colisaoxP2 == 1, makecol(0, 0, 0), "COLISAOxP2!!!");
+        debug_print_chboxes(LayerHUDa, font_10, 1, 240, 130, makecol(255, 255, 255), 1,
+                            colisaoxP1 == 1, makecol(255, 255, 0), "COLISAOxP1!!!");
+        debug_print_chboxes(LayerHUDa, font_10, 2, 400, 130, makecol(255, 255, 255), 0,
+                            colisaoxP2 == 1, makecol(255, 255, 0), "COLISAOxP2!!!");
 
         textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 22 * 10, makecol(000, 000, 000), -1, "MomentoDoP1: %i",
                             MomentoDoP1);
