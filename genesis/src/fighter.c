@@ -77,6 +77,11 @@ static void enter(Fighter *fighter, u16 id) {
         fighter->gravity = 3;
         fighter->hspeed = -1;
     }
+    if (id == 570) {
+        fighter->v_tenth = -60;
+        fighter->gravity = 3;
+        fighter->hspeed = -2;
+    }
     if (fighter->lado < 0) {
         fighter->hspeed = (s16)(-fighter->hspeed);
     }
@@ -253,6 +258,10 @@ void fighter_hurt(Fighter *fighter) {
         return;
     }
     enter(fighter, 501);
+}
+
+void fighter_ko(Fighter *fighter) {
+    enter(fighter, 570);
 }
 
 void fighter_update(Fighter *fighter, u16 joy) {

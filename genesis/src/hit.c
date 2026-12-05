@@ -118,7 +118,11 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     attacker->attack_live = 0;
     attacker->hitpause = LIGHT_PAUSE;
     defender->hitpause = LIGHT_PAUSE;
-    fighter_hurt(defender);
+    if (defender->energy == 0) {
+        fighter_ko(defender);
+    } else {
+        fighter_hurt(defender);
+    }
     defender->knock_hspeed = attacker->lado;
     defender->knock_armed = 1;
 }
