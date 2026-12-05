@@ -16,6 +16,10 @@
 /* SETUP.ini default is 3 rounds. EndRoundT waits 500 frames before the next one. */
 #define ROUND_TOTAL 3
 #define END_ROUND_WAIT 500
+/* play.c locks the pads until timer_rounds reaches 250. ROUND is 30..149, FIGHT is 150..249. */
+#define INTRO_END 250
+#define INTRO_ROUND 30
+#define INTRO_FIGHT 150
 
 static s16 round_time = CLOCK_START;
 static int time_up;
@@ -24,10 +28,11 @@ static int wins_a;
 static int wins_b;
 static int final_timer;
 static int match_over;
+static u16 intro_frame;
 
-/* A KO already on screen adds the frame back, so the later subtract leaves the clock still. */
-static void clock_tick(int ko_now) {
-    if (ko_now) {
+/* A KO or the round intro adds the frame back, so the later subtract leaves the clock still. */
+static void clock_tick(int hold) {
+    if (hold) {
         round_time++;
     } else if (round_time == 60) {
         round_time = 0;
@@ -77,6 +82,7 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     final_timer = 0;
     time_up = 0;
     round_time = CLOCK_START;
+    intro_frame = 0;
     hit_clear();
     hit_spark_clear();
     fighter_init(p1, p1->sprite, p1->ball, (STAGE_W / 2) - 80, 1, p1->channel);
@@ -85,6 +91,40 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     VDP_clearText(15, 4, 12);
     VDP_clearText(15, 6, 12);
     VDP_clearText(15, 8, 12);
+}
+
+/* The splash bitmaps use thousands of colors. The words use the font. */
+static void announce_tick(void) {
+    if (intro_frame < INTRO_END) {
+        intro_frame++;
+    }
+    if (intro_frame == INTRO_ROUND && round_now == 1) {
+        SND_PCM4_startPlay(round1, sizeof(round1), SOUND_PCM_CH1, FALSE);
+    }
+    if (intro_frame == INTRO_ROUND && round_now == 2) {
+        SND_PCM4_startPlay(round2, sizeof(round2), SOUND_PCM_CH1, FALSE);
+    }
+    if (intro_frame == INTRO_ROUND && round_now == 3) {
+        SND_PCM4_startPlay(round3, sizeof(round3), SOUND_PCM_CH1, FALSE);
+    }
+    if (intro_frame == INTRO_FIGHT) {
+        SND_PCM4_startPlay(fight, sizeof(fight), SOUND_PCM_CH1, FALSE);
+    }
+}
+
+static void draw_announce(void) {
+    char line[10];
+    if (intro_frame >= INTRO_ROUND && intro_frame < INTRO_FIGHT) {
+        sprintf(line, "ROUND %d", round_now);
+        VDP_drawText(line, 16, 12);
+        return;
+    }
+    if (intro_frame >= INTRO_FIGHT && intro_frame < INTRO_END) {
+        VDP_clearText(16, 12, 8);
+        VDP_drawText("FIGHT", 17, 12);
+        return;
+    }
+    VDP_clearText(16, 12, 8);
 }
 
 static void draw_pips(int wins, u16 column) {
@@ -265,11 +305,12 @@ int main(bool hard) {
     SYS_enableInts();
 
     while (TRUE) {
-        clock_tick(hit_ko());
+        announce_tick();
+        clock_tick(hit_ko() || intro_frame < INTRO_END);
         joy1 = JOY_readJoypad(JOY_1);
         joy2 = JOY_readJoypad(JOY_2);
         hit_resolve(&p1, &p2);
-        if (hit_ko() || time_up) {
+        if (hit_ko() || time_up || intro_frame < INTRO_END) {
             joy1 = 0;
             joy2 = 0;
         }
@@ -303,6 +344,7 @@ int main(bool hard) {
         draw_pips(wins_b, (u16)(40 - 1 - round_wins_needed(ROUND_TOTAL)));
         draw_bar(&p2, 24, bar_base, bar_base + 1);
         draw_clock();
+        draw_announce();
         draw_energy("P1", p1.energy, 2);
         draw_energy("P2", p2.energy, 24);
         if (hit_ko() && hit_winner() == 1) {

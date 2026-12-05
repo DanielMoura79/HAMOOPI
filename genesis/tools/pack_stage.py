@@ -138,6 +138,10 @@ def pack():
         'WAV hit3 "../../data/sounds/hitlvl3.wav" PCM4\n'
         'WAV hadou "../../data/chars/RyuSSF2T/700.wav" PCM4\n'
         'WAV shoryu "../../data/chars/RyuSSF2T/720.wav" PCM4\n'
+        'WAV round1 "../../data/sounds/round1.wav" PCM4\n'
+        'WAV round2 "../../data/sounds/round2.wav" PCM4\n'
+        'WAV round3 "../../data/sounds/round3.wav" PCM4\n'
+        'WAV fight "../../data/sounds/fight.wav" PCM4\n'
     )
     print(f"stage: {CROP_W}x{CROP_H}, {min(len(counts), 16)} colors, from {len(counts)}")
 
