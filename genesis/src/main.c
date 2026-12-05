@@ -1,5 +1,6 @@
 #include <genesis.h>
 
+#include "clock.h"
 #include "fighter.h"
 #include "hit.h"
 #include "hit_spark.h"
@@ -38,6 +39,8 @@ static u16 intro_frame;
 static u16 ko_hold;
 static u8 ko_held;
 static u8 ko_pose;
+static Sprite *clock_tens;
+static Sprite *clock_ones;
 /* FadeVelocidade is 10. 255 reaches 0 in 26 steps, and the first veil is about 1/26. */
 #define FADE_FRAMES 26
 static u16 fade_pal[64];
@@ -215,14 +218,15 @@ static void show_marks(Sprite **marks) {
 }
 
 static void draw_clock(void) {
-    char line[3];
     int shown = round_time / 60;
     int tens = shown / 10;
-
-    line[0] = (char)('0' + tens);
-    line[1] = (char)('0' + (shown - tens * 10));
-    line[2] = 0;
-    VDP_drawText(line, 19, 0);
+    int ones;
+    if (tens > 9) {
+        tens = 9;
+    }
+    ones = shown - tens * 10;
+    SPR_setFrame(clock_tens, (s16)tens);
+    SPR_setFrame(clock_ones, (s16)ones);
 }
 
 static void draw_time_result(s16 energy_a, s16 energy_b) {
@@ -427,6 +431,11 @@ int main(bool hard) {
     for (pip_i = 0; pip_i < 4; pip_i++) {
         SPR_addSprite(&pip_mold, pip_x[pip_i], 22, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     }
+    /* Clock digits. Desktop draws spr_num at (290, 0) and (310, 0). */
+    clock_tens = SPR_addSprite(&clock, 145, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    clock_ones = SPR_addSprite(&clock, 155, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_setAnim(clock_tens, 0);
+    SPR_setAnim(clock_ones, 0);
     /* Portraits. Desktop draws them at (5, 5) and (602, 5). */
     SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
