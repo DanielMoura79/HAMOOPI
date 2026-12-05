@@ -276,6 +276,34 @@ void fighter_ko(Fighter *fighter) {
     enter(fighter, 570);
 }
 
+/* Hurtboxes overlap: each side steps 1. A wall passes that step to the other. */
+void fighter_separate(Fighter *p1, Fighter *p2) {
+    if (p1->x <= p2->x) {
+        p1->x = (s16)(p1->x - 1);
+        p2->x = (s16)(p2->x + 1);
+        if (p1->x <= MARGIN_X) {
+            p1->x = MARGIN_X;
+            p2->x = (s16)(p2->x + 1);
+        }
+        if (p2->x >= SCREEN_W - MARGIN_X) {
+            p1->x = (s16)(p1->x - 1);
+            p2->x = SCREEN_W - MARGIN_X;
+        }
+    }
+    if (p1->x > p2->x) {
+        p1->x = (s16)(p1->x + 1);
+        p2->x = (s16)(p2->x - 1);
+        if (p2->x <= MARGIN_X) {
+            p2->x = MARGIN_X;
+            p1->x = (s16)(p1->x + 1);
+        }
+        if (p1->x >= SCREEN_W - MARGIN_X) {
+            p2->x = (s16)(p2->x - 1);
+            p1->x = SCREEN_W - MARGIN_X;
+        }
+    }
+}
+
 void fighter_update(Fighter *fighter, u16 joy, s16 mid) {
     follow_red(fighter);
     if (fighter->hitpause > 0) {
@@ -285,6 +313,7 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid) {
             fighter->hspeed = fighter->knock_hspeed;
             fighter->knock_armed = 0;
         }
+        place(fighter);
         return;
     }
     read_controls(fighter, joy, mid);

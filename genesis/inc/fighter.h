@@ -32,5 +32,6 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
 void fighter_update(Fighter *fighter, u16 joy, s16 mid);
 void fighter_hurt(Fighter *fighter);
 void fighter_ko(Fighter *fighter);
+void fighter_separate(Fighter *p1, Fighter *p2);
 
 #endif

@@ -83,6 +83,43 @@ static int strike(Fighter *attacker, int attacker_id, Fighter *defender, int def
     return 0;
 }
 
+static int bodies_touch(Fighter *p1, Fighter *p2) {
+    const RyuBox *box_a;
+    const RyuBox *box_b;
+    ChBox local_a;
+    ChBox local_b;
+    ChBox world_a;
+    ChBox world_b;
+
+    if (ko) {
+        return 0;
+    }
+    box_a = ryu_box(p1->state, (u8)p1->frame);
+    box_b = ryu_box(p2->state, (u8)p2->frame);
+    fill_box(&local_a,
+             box_a && box_a->hurt_on,
+             CHBOX_MARK_P1,
+             box_a ? box_a->ux1 : 0,
+             box_a ? box_a->uy1 : 0,
+             box_a ? box_a->ux2 : 0,
+             box_a ? box_a->uy2 : 0);
+    fill_box(&local_b,
+             box_b && box_b->hurt_on,
+             CHBOX_MARK_P2,
+             box_b ? box_b->ux1 : 0,
+             box_b ? box_b->uy1 : 0,
+             box_b ? box_b->ux2 : 0,
+             box_b ? box_b->uy2 : 0);
+    if (!chbox_usable(&local_a, CHBOX_MARK_P1) || !chbox_usable(&local_b, CHBOX_MARK_P2)) {
+        return 0;
+    }
+    world_a = box_world(p1->x, (s16)(p1->y_tenth / 10), p1->lado, &local_a);
+    world_b = box_world(p2->x, (s16)(p2->y_tenth / 10), p2->lado, &local_b);
+    chbox_order_x(&world_a, 0);
+    chbox_order_x(&world_b, 0);
+    return chbox_overlap(&world_a, &world_b);
+}
+
 static void award(Fighter *p1, Fighter *p2) {
     int wins_a = 0;
     int wins_b = 0;
@@ -137,6 +174,9 @@ void hit_resolve(Fighter *p1, Fighter *p2) {
         apply_strike(p2, p1);
     }
     award(p1, p2);
+    if (bodies_touch(p1, p2)) {
+        fighter_separate(p1, p2);
+    }
 }
 
 int hit_ko(void) {
