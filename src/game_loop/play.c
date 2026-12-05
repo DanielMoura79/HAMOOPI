@@ -1,6 +1,7 @@
 #include "play.h"
 #include "../modules/collision.h"
 #include "../modules/special_input.h"
+#include "../modules/round.h"
 #include "../core/utils.h"
 
 void gameplay_release_hud_alias(void) {
@@ -131,7 +132,7 @@ static void gameplay_update_round(void) {
     }
 
     //interrompe o relogio da luta em caso de KO
-    if (P[1].Energy == 0 || P[2].Energy == 0) {
+    if (round_is_ko(P[1].Energy, P[2].Energy)) {
         RoundTime++;
         timer_final_de_rounds++;
         desabilita_players = 1;
@@ -152,16 +153,7 @@ static void gameplay_update_round(void) {
         RoundAtual++;
 
         //sair da luta
-        int sairDaLuta = 0;
-        if (RoundAtual > RoundTotal) { sairDaLuta = 1; }
-        for (int ind = 1; ind <= 2; ind++) {
-            if (P[ind].Round_Wins >= 1 && RoundTotal == 1) { sairDaLuta = 1; }
-            if (P[ind].Round_Wins >= 2 && RoundTotal == 2) { sairDaLuta = 1; }
-            if (P[ind].Round_Wins >= 2 && RoundTotal == 3) { sairDaLuta = 1; }
-            if (P[ind].Round_Wins >= 3 && RoundTotal == 4) { sairDaLuta = 1; }
-            if (P[ind].Round_Wins >= 3 && RoundTotal == 5) { sairDaLuta = 1; }
-        }
-        if (RoundAtual > RoundTotal) { sairDaLuta = 1; }
+        int sairDaLuta = round_match_is_over(RoundAtual, RoundTotal, P[1].Round_Wins, P[2].Round_Wins);
 
         if (sairDaLuta == 1) {
             sairDaLuta = 0;
@@ -171,15 +163,15 @@ static void gameplay_update_round(void) {
             timer_final_de_rounds = 0;
             scene = SCENE_SELECT_CHAR;
             if (ModoHistoria == 0) { strcpy(ChoiceBG, ""); }
-            if (P[1].Round_Wins > P[2].Round_Wins) {
+            if (round_match_winner(P[1].Round_Wins, P[2].Round_Wins) == 1) {
                 P[1].Wins++;
                 P[2].Loses++;
             }
-            if (P[1].Round_Wins < P[2].Round_Wins) {
+            if (round_match_winner(P[1].Round_Wins, P[2].Round_Wins) == 2) {
                 P[2].Wins++;
                 P[1].Loses++;
             }
-            if (P[1].Round_Wins == P[2].Round_Wins) {
+            if (round_match_winner(P[1].Round_Wins, P[2].Round_Wins) == 0) {
                 P[1].Draws++;
                 P[2].Draws++;
             }
@@ -5134,13 +5126,13 @@ static void gameplay_draw_frame(void) {
         }
 
         if (timer_final_de_rounds == 1) {
-            if (P[1].Energy > P[2].Energy) {
+            if (round_point_winner(P[1].Energy, P[2].Energy) == 1) {
                 P[1].Round_Wins++;
-                if (P[1].Energy == 1000) { P[1].Perfects++; }
+                if (round_point_is_perfect(P[1].Energy)) { P[1].Perfects++; }
             }
-            if (P[1].Energy < P[2].Energy) {
+            if (round_point_winner(P[1].Energy, P[2].Energy) == 2) {
                 P[2].Round_Wins++;
-                if (P[2].Energy == 1000) { P[2].Perfects++; }
+                if (round_point_is_perfect(P[2].Energy)) { P[2].Perfects++; }
             }
         }
     }

@@ -1,5 +1,6 @@
 #include "collision.h"
 #include "player.h"
+#include "round.h"
 
 static void format_state_chs(int player) {
     if (P[player].IndexAnim < 10) {
@@ -316,7 +317,7 @@ void Checar_Colisao() {
     if (chbox_usable(&p2_hurt[0], CHBOX_MARK_P2) && chbox_usable(&p1_hurt[0], CHBOX_MARK_P1)) {
         contatofisico = chbox_overlap(&p1_body, &p2_body) ? 1 : 0;
     }
-    if (P[1].Energy == 0 || P[2].Energy == 0) {
+    if (round_is_ko(P[1].Energy, P[2].Energy)) {
         contatofisico = 0;
     }
     if (p1_hurt[0].x1 == CHBOX_MARK_P1) {

@@ -205,6 +205,7 @@ add_library(HAMOOPI_LIB STATIC
         src/modules/input.c
         src/modules/chbox.c
         src/modules/special_input.c
+        src/modules/round.c
         src/modules/collision.c
         src/modules/player.c
         src/modules/editor.c
@@ -253,6 +254,10 @@ if(NOT NINTENDO_SWITCH)
     add_executable(HAMOOPI_SPECIAL_INPUT_TEST tests/special_input_test.c src/modules/special_input.c)
     target_include_directories(HAMOOPI_SPECIAL_INPUT_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
     add_test(NAME special_input COMMAND HAMOOPI_SPECIAL_INPUT_TEST)
+
+    add_executable(HAMOOPI_ROUND_TEST tests/round_test.c src/modules/round.c)
+    target_include_directories(HAMOOPI_ROUND_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    add_test(NAME round COMMAND HAMOOPI_ROUND_TEST)
 endif()
 
 if(WIN32)
