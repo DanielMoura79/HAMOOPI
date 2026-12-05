@@ -138,7 +138,11 @@ int main(bool hard) {
     Fighter p2;
     Sprite *s1;
     Sprite *s2;
+    Sprite *b1;
+    Sprite *b2;
     const RyuMove *idle = &ryu_moves[0];
+    const RyuMove *shot = &ryu_moves[0];
+    u16 move_i;
     u16 bar_base;
     u16 joy1;
     u16 joy2;
@@ -161,11 +165,19 @@ int main(bool hard) {
     load_solid(bar_base, 0x11111111);
     load_solid(bar_base + 1, 0x22222222);
     SPR_init();
+    for (move_i = 0; move_i < ryu_move_count; move_i++) {
+        if (ryu_moves[move_i].state == 701) {
+            shot = &ryu_moves[move_i];
+        }
+    }
     PAL_setPalette(PAL2, idle->sprite->palette->data, DMA);
+    PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
     s1 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     s2 = SPR_addSprite(idle->sprite, 0, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    fighter_init(&p1, s1, 80, 1, SOUND_PCM_CH1);
-    fighter_init(&p2, s2, 240, -1, SOUND_PCM_CH2);
+    b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
+    b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
+    fighter_init(&p1, s1, b1, 80, 1, SOUND_PCM_CH1);
+    fighter_init(&p2, s2, b2, 240, -1, SOUND_PCM_CH2);
     SYS_enableInts();
 
     while (TRUE) {

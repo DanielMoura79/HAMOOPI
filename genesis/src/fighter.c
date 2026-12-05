@@ -1,6 +1,7 @@
 #include "fighter.h"
 
 #include "stage.h"
+#include "../../src/modules/special_input.h"
 
 /* Same full bar as MAX_ENERGY in src/core/constants.h. */
 enum { FULL_ENERGY = 1000 };
@@ -26,6 +27,7 @@ static const u16 next_state[][2] = {
         {606, 100},
         {607, 100},
         {608, 200},
+        {700, 100},
 };
 
 static const RyuMove *find_move(u16 id) {
@@ -141,11 +143,206 @@ static int crouching_ready(const Fighter *fighter) {
     return fighter->state == 200 || fighter->state == 601;
 }
 
-static void read_controls(Fighter *fighter, u16 joy, s16 mid, s16 other_x) {
-    u16 pressed = joy & (u16)~fighter->previous;
-    u16 released = fighter->previous & (u16)~joy;
+static int numpad_dir(u16 joy) {
+    int down = (joy & BUTTON_DOWN) != 0;
+    int up = (joy & BUTTON_UP) != 0;
+    int left = (joy & BUTTON_LEFT) != 0;
+    int right = (joy & BUTTON_RIGHT) != 0;
+    if (down && right) {
+        return 3;
+    }
+    if (down && left) {
+        return 1;
+    }
+    if (up && right) {
+        return 9;
+    }
+    if (up && left) {
+        return 7;
+    }
+    if (down) {
+        return 2;
+    }
+    if (up) {
+        return 8;
+    }
+    if (left) {
+        return 4;
+    }
+    if (right) {
+        return 6;
+    }
+    return 0;
+}
+
+static int pressed_button(u16 pressed) {
+    if (pressed & BUTTON_A) {
+        return 1;
+    }
+    if (pressed & BUTTON_B) {
+        return 2;
+    }
+    if (pressed & BUTTON_C) {
+        return 3;
+    }
+    if (pressed & BUTTON_X) {
+        return 4;
+    }
+    if (pressed & BUTTON_Y) {
+        return 5;
+    }
+    if (pressed & BUTTON_Z) {
+        return 6;
+    }
+    return 0;
+}
+
+static void push_slot(Fighter *fighter, int dir, int button) {
+    int i;
+    for (i = 16; i >= 2; i--) {
+        fighter->dir_slot[i] = fighter->dir_slot[i - 1];
+        fighter->bt_slot[i] = fighter->bt_slot[i - 1];
+        fighter->age_slot[i] = fighter->age_slot[i - 1];
+    }
+    fighter->dir_slot[1] = (s16)dir;
+    fighter->bt_slot[1] = (s16)button;
+    fighter->age_slot[1] = fighter->since_slot;
+    if (fighter->age_slot[1] > 999) {
+        fighter->age_slot[1] = 999;
+    }
+    fighter->since_slot = 0;
+}
+
+/* A new press records the numpad direction. Releasing half of a diagonal records the key that stays. */
+static void note_input(Fighter *fighter, u16 joy, u16 pressed, u16 released) {
+    int button = pressed_button(pressed);
+    if ((released & BUTTON_DOWN) && (joy & BUTTON_RIGHT)) {
+        push_slot(fighter, 6, 0);
+    }
+    if ((released & BUTTON_DOWN) && (joy & BUTTON_LEFT)) {
+        push_slot(fighter, 4, 0);
+    }
+    if ((released & BUTTON_RIGHT) && (joy & BUTTON_DOWN)) {
+        push_slot(fighter, 2, 0);
+    }
+    if ((released & BUTTON_LEFT) && (joy & BUTTON_DOWN)) {
+        push_slot(fighter, 2, 0);
+    }
+    if ((released & BUTTON_UP) && (joy & BUTTON_RIGHT)) {
+        push_slot(fighter, 6, 0);
+    }
+    if ((released & BUTTON_UP) && (joy & BUTTON_LEFT)) {
+        push_slot(fighter, 4, 0);
+    }
+    if ((released & BUTTON_RIGHT) && (joy & BUTTON_UP)) {
+        push_slot(fighter, 8, 0);
+    }
+    if ((released & BUTTON_LEFT) && (joy & BUTTON_UP)) {
+        push_slot(fighter, 8, 0);
+    }
+    if ((pressed & (BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT)) || button) {
+        push_slot(fighter, numpad_dir(joy), button);
+    }
+}
+
+/* Momento 1 among the packed states: the hadoken is grounded. */
+static int grounded_special(const Fighter *fighter) {
+    u16 state = fighter->state;
+    return state == 100 || state == 410 || state == 420 || state == 602
+        || state == 603 || state == 604 || state == 605 || state == 606 || state == 607
+        || state == 101 || state == 102 || state == 103 || state == 104 || state == 105 || state == 106
+        || state == 151 || state == 152 || state == 154 || state == 155 || state == 156;
+}
+
+/* special.ini [700] is down, down-forward, forward, any punch. The buffer stores the punch last. */
+static int hadoken_ready(const Fighter *fighter) {
+    static const int pattern[] = {-7, 6, 3, 2};
+    int step;
+    u16 elapsed = 0;
+    if (!grounded_special(fighter)) {
+        return 0;
+    }
+    for (step = 0; step < 4; step++) {
+        int want = pattern[step];
+        if (fighter->lado < 0) {
+            want = special_input_mirror_step(want);
+        }
+        if (!special_input_step_matches(fighter->dir_slot[step + 1], fighter->bt_slot[step + 1], want)) {
+            return 0;
+        }
+        elapsed = (u16)(elapsed + fighter->age_slot[step + 1]);
+    }
+    if (elapsed > 105) {
+        return 0;
+    }
+    if (fighter->bt_slot[1] == 2) {
+        return 2;
+    }
+    if (fighter->bt_slot[1] == 3) {
+        return 3;
+    }
+    return 1;
+}
+
+/* The projectile waits on frame 0 until the throw pose reaches ThrowFireball. */
+static void arm_ball(Fighter *fighter, u16 tier) {
+    fighter->ball_on = 1;
+    fighter->ball_lado = fighter->lado;
+    fighter->ball_x = (s16)(fighter->x + (107 * fighter->lado));
+    fighter->ball_y = (s16)((fighter->y_tenth / 10) - 63);
+    fighter->ball_hspeed = 4;
+    fighter->ball_frame = 0;
+    fighter->ball_timer = 0;
+    fighter->ball_tier = tier;
+    SND_PCM4_startPlay(hadou, sizeof(hadou), fighter->channel, FALSE);
+}
+
+static void place_ball(Fighter *fighter) {
+    const RyuMove *shot = find_move(701);
+    int flip = fighter->ball_lado < 0;
+    s16 pivot = (s16)shot->anchor_x;
+    if (fighter->ball_on == 0) {
+        SPR_setVisibility(fighter->ball, HIDDEN);
+        return;
+    }
+    if (flip) {
+        pivot = (s16)shot->cell_w - pivot;
+    }
+    SPR_setVisibility(fighter->ball, VISIBLE);
+    SPR_setHFlip(fighter->ball, flip);
+    SPR_setAnimAndFrame(fighter->ball, 0, fighter->ball_frame);
+    SPR_setPosition(fighter->ball, fighter->ball_x - pivot, fighter->ball_y - (s16)shot->anchor_y);
+}
+
+static void projectile(Fighter *fighter) {
+    const RyuMove *shot = find_move(701);
+    if (fighter->ball_on == 1 && fighter->state == 700 && fighter->frame == 3) {
+        fighter->ball_on = 2;
+    }
+    if (fighter->ball_on == 1 && fighter->state != 700) {
+        fighter->ball_on = 0;
+    }
+    if (fighter->ball_on == 2) {
+        fighter->ball_x = (s16)(fighter->ball_x + (fighter->ball_hspeed * fighter->ball_lado));
+        if (fighter->ball_x < -300 || fighter->ball_x > SCREEN_W + 300) {
+            fighter->ball_on = 0;
+        }
+        if (fighter->ball_on == 2 && fighter->ball_timer >= shot->time[fighter->ball_frame]) {
+            fighter->ball_timer = 0;
+            fighter->ball_frame++;
+            if (fighter->ball_frame >= shot->frames) {
+                fighter->ball_frame = 0;
+            }
+        }
+        if (fighter->ball_on == 2) {
+            fighter->ball_timer++;
+        }
+    }
+    place_ball(fighter);
+}
+
+static void read_controls(Fighter *fighter, u16 joy, u16 pressed, u16 released, s16 mid, s16 other_x) {
     s16 gap = (s16)(fighter->x - other_x);
-    fighter->previous = joy;
     if (gap < 0) {
         gap = (s16)(-gap);
     }
@@ -373,14 +570,30 @@ static void follow_red(Fighter *fighter) {
     }
 }
 
-void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChannel channel) {
+void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado, SoundPCMChannel channel) {
+    int slot;
     fighter->sprite = sprite;
+    fighter->ball = ball;
     fighter->x = x;
     fighter->y_tenth = FLOOR_TENTH;
     fighter->lado = lado;
     fighter->channel = channel;
     fighter->previous = 0;
     fighter->hitpause = 0;
+    fighter->since_slot = 0;
+    fighter->ball_on = 0;
+    fighter->ball_x = 0;
+    fighter->ball_y = 0;
+    fighter->ball_hspeed = 0;
+    fighter->ball_lado = lado;
+    fighter->ball_frame = 0;
+    fighter->ball_timer = 0;
+    fighter->ball_tier = 0;
+    for (slot = 0; slot <= 16; slot++) {
+        fighter->dir_slot[slot] = 0;
+        fighter->bt_slot[slot] = 0;
+        fighter->age_slot[slot] = 0;
+    }
     fighter->energy = FULL_ENERGY;
     fighter->red_energy = FULL_ENERGY;
     fighter->red_sleep = 60;
@@ -396,7 +609,10 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
     fighter->gravity = 0;
     SPR_setDefinition(fighter->sprite, fighter->move->sprite);
     SPR_setAnimAndFrame(fighter->sprite, 0, 0);
+    SPR_setDefinition(fighter->ball, find_move(701)->sprite);
+    SPR_setAnimAndFrame(fighter->ball, 0, 0);
     place(fighter);
+    place_ball(fighter);
 }
 
 void fighter_hurt(Fighter *fighter, u16 tier) {
@@ -475,6 +691,19 @@ void fighter_separate(Fighter *p1, Fighter *p2) {
 }
 
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over) {
+    u16 pressed = joy & (u16)~fighter->previous;
+    u16 released = fighter->previous & (u16)~joy;
+    int tier;
+    fighter->previous = joy;
+    if (fighter->since_slot < 999) {
+        fighter->since_slot++;
+    }
+    note_input(fighter, joy, pressed, released);
+    tier = hadoken_ready(fighter);
+    if (pressed && tier) {
+        enter(fighter, 700);
+        arm_ball(fighter, (u16)tier);
+    }
     follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;
@@ -484,16 +713,18 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_s
             fighter->knock_armed = 0;
         }
         round_end(fighter, other_state, other_energy, round_over);
+        projectile(fighter);
         place(fighter);
         return;
     }
-    read_controls(fighter, joy, mid, other_x);
+    read_controls(fighter, joy, pressed, released, mid, other_x);
     round_end(fighter, other_state, other_energy, round_over);
     physics(fighter);
     /* 255 holds the frame. 611 and 616 end on it, and 200 is a single frame of 255. */
     if (fighter->move->time[fighter->frame] < 255 && fighter->timer >= fighter->move->time[fighter->frame]) {
         step_anim(fighter);
     }
+    projectile(fighter);
     place(fighter);
     fighter->timer++;
 }

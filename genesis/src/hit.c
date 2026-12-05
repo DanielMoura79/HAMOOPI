@@ -178,14 +178,94 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     defender->knock_armed = 1;
 }
 
+static int ball_touch(Fighter *attacker, Fighter *defender, int defender_id) {
+    const RyuBox *local;
+    ChBox hit_local;
+    ChBox hurt_local;
+    ChBox hit;
+    ChBox hurt;
+    s16 feet_y;
+    if (attacker->ball_on != 2 || defender->energy <= 0 || defender->state == 570) {
+        return 0;
+    }
+    if (defender->state == 550 || defender->state == 551 || defender->state == 552) {
+        return 0;
+    }
+    local = ryu_box(701, (u8)attacker->ball_frame);
+    fill_box(&hit_local,
+             local && local->hit_on,
+             CHBOX_MARK_P2,
+             local ? local->hx1 : 0,
+             local ? local->hy1 : 0,
+             local ? local->hx2 : 0,
+             local ? local->hy2 : 0);
+    local = ryu_box(defender->state, (u8)defender->frame);
+    fill_box(&hurt_local,
+             local && local->hurt_on,
+             chbox_mark(defender_id),
+             local ? local->ux1 : 0,
+             local ? local->uy1 : 0,
+             local ? local->ux2 : 0,
+             local ? local->uy2 : 0);
+    if (!chbox_usable(&hit_local, CHBOX_MARK_P2) || !chbox_usable(&hurt_local, CHBOX_MARK_P1)) {
+        return 0;
+    }
+    hit = box_world(attacker->ball_x, attacker->ball_y, attacker->ball_lado, &hit_local);
+    chbox_order_x(&hit, 1);
+    feet_y = (s16)(defender->y_tenth / 10);
+    hurt = box_world(defender->x, feet_y, defender->lado, &hurt_local);
+    chbox_order_x(&hurt, 1);
+    return chbox_overlap(&hurt, &hit);
+}
+
+static void apply_ball(Fighter *attacker, Fighter *defender) {
+    u16 tier = attacker->ball_tier;
+    s16 damage = LIGHT_DAMAGE;
+    s16 knock = 1;
+    if (ko || defender->energy <= 0) {
+        return;
+    }
+    if (tier == 2) {
+        damage = MEDIUM_DAMAGE;
+        knock = 2;
+    }
+    if (tier == 3) {
+        damage = STRONG_DAMAGE;
+        knock = 2;
+    }
+    defender->energy = (s16)(defender->energy - damage);
+    if (defender->energy < 0) {
+        defender->energy = 0;
+    }
+    attacker->ball_on = 0;
+    attacker->hitpause = LIGHT_PAUSE;
+    defender->hitpause = LIGHT_PAUSE;
+    fighter_play_hit(tier, attacker->channel == SOUND_PCM_CH1 ? SOUND_PCM_CH3 : SOUND_PCM_CH4);
+    if (defender->energy == 0) {
+        fighter_ko(defender);
+    } else {
+        fighter_hurt(defender, tier);
+    }
+    defender->knock_hspeed = (s16)(knock * attacker->ball_lado);
+    defender->knock_armed = 1;
+}
+
 void hit_resolve(Fighter *p1, Fighter *p2) {
     int p1_hits = strike(p1, 1, p2, 2);
     int p2_hits = strike(p2, 2, p1, 1);
+    int p1_ball = ball_touch(p1, p2, 2);
+    int p2_ball = ball_touch(p2, p1, 1);
     if (p1_hits) {
         apply_strike(p1, p2);
     }
     if (p2_hits) {
         apply_strike(p2, p1);
+    }
+    if (p1_ball) {
+        apply_ball(p1, p2);
+    }
+    if (p2_ball) {
+        apply_ball(p2, p1);
     }
     award(p1, p2);
     if (bodies_touch(p1, p2)) {

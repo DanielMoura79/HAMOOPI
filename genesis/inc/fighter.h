@@ -26,9 +26,23 @@ typedef struct Fighter {
     s8 lado;
     s16 knock_hspeed;
     SoundPCMChannel channel;
+    /* Newest input is slot 1. Ages are the frames since the previous slot. */
+    s16 dir_slot[17];
+    s16 bt_slot[17];
+    u16 age_slot[17];
+    u16 since_slot;
+    Sprite *ball;
+    u8 ball_on;
+    s16 ball_x;
+    s16 ball_y;
+    s16 ball_hspeed;
+    s8 ball_lado;
+    u16 ball_frame;
+    u16 ball_timer;
+    u16 ball_tier;
 } Fighter;
 
-void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChannel channel);
+void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado, SoundPCMChannel channel);
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over);
 /* 0 is not an attack. 1, 2 and 3 are light, medium and strong. */
 u16 fighter_attack_tier(u16 state);

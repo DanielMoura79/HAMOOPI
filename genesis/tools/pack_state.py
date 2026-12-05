@@ -294,12 +294,42 @@ def write_boxes(folder, loaded):
     )
 
 
+def own_palette(state):
+    colors = []
+    seen = set()
+    for _width, _height, pixels in state["frames"]:
+        for pixel in pixels:
+            if not opaque(pixel):
+                continue
+            rgb = pixel[:3]
+            if rgb not in seen:
+                seen.add(rgb)
+                colors.append(rgb)
+    if len(colors) > 15:
+        raise SystemExit(f"state {state['state']} uses {len(colors)} colors; the Genesis palette holds 15")
+    palette = [(0, 0, 0)] + colors
+    while len(palette) < 16:
+        palette.append((0, 0, 0))
+    return palette, {rgb: i + 1 for i, rgb in enumerate(colors)}
+
+
 def pack(char_name, states):
     folder = CHARS / char_name
-    loaded = [load_state(folder, state) for state in states]
+    own = set()
+    names = []
+    for token in states:
+        if token.startswith("own:"):
+            name = token.split(":", 1)[1]
+            own.add(name)
+            names.append(name)
+        else:
+            names.append(token)
+    loaded = [load_state(folder, state) for state in names]
     colors = []
     seen = set()
     for state in loaded:
+        if state["state"] in own:
+            continue
         for _width, _height, pixels in state["frames"]:
             for pixel in pixels:
                 if not opaque(pixel):
@@ -325,9 +355,13 @@ def pack(char_name, states):
     table_lines = []
     for state in loaded:
         box = cell_box(state)
-        sheet_w, sheet = paint(state, box, color_index)
+        sheet_palette = palette
+        sheet_index = color_index
+        if state["state"] in own:
+            sheet_palette, sheet_index = own_palette(state)
+        sheet_w, sheet = paint(state, box, sheet_index)
         name = f"ryu_{state['state']}"
-        write_indexed(gfx / f"{name}.png", sheet_w, box["cell_h"], sheet, palette)
+        write_indexed(gfx / f"{name}.png", sheet_w, box["cell_h"], sheet, sheet_palette)
         tiles_w = box["cell_w"] // 8
         tiles_h = box["cell_h"] // 8
         res_lines.append(f'SPRITE {name} "gfx/{name}.png" {tiles_w} {tiles_h} NONE 0\n')
@@ -346,7 +380,7 @@ def pack(char_name, states):
                 name=name,
             )
         )
-        print(f"{char_name} {state['state']}: {len(state['frames'])} frames, {box['cell_w']}x{box['cell_h']}, {len(colors)} colors")
+        print(f"{char_name} {state['state']}: {len(state['frames'])} frames, {box['cell_w']}x{box['cell_h']}, {len(sheet_index)} colors")
 
     (OUT_RES / "ryu.res").write_text("".join(res_lines))
     stale = OUT_INC / "ryu_100.h"

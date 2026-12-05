@@ -135,6 +135,7 @@ def pack():
         'WAV hit1 "../../data/sounds/hitlvl1.wav" PCM4\n'
         'WAV hit2 "../../data/sounds/hitlvl2.wav" PCM4\n'
         'WAV hit3 "../../data/sounds/hitlvl3.wav" PCM4\n'
+        'WAV hadou "../../data/chars/RyuSSF2T/700.wav" PCM4\n'
     )
     print(f"stage: {CROP_W}x{CROP_H}, {min(len(counts), 16)} colors, from {len(counts)}")
 
