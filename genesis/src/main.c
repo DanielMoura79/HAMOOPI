@@ -24,8 +24,8 @@
 
 #define BAR_PX 120
 #define BAR_TILES (BAR_PX / 8)
-/* The wing's slot starts 5 pixels down. Row 1 (y 8) sits inside it.
- * Desktop draws the energy pixels at y 12..25 of the 40-pixel bar. */
+/* Desktop energy pixels are y 12..25 of the 40-pixel bar. The wing is at y 2,
+ * so its slot (local y 5..14) wraps row 1. */
 #define LIFE_ROW 1
 /* The special frame's hollow sits on this row, at the bottom of the 224-tall screen. */
 #define SPECIAL_ROW 26
@@ -654,9 +654,10 @@ int main(bool hard) {
     SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_setHFlip(face2, TRUE);
-    /* Life-bar wings. Desktop draws spr_bg_bar centered at y 0. The clock owns the middle. */
-    SPR_addSprite(&hud_bar_l, 22, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    SPR_addSprite(&hud_bar_r, 185, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    /* Life-bar wings. Desktop draws spr_bg_bar centered at y 0. The clock owns the middle.
+     * y 2 puts the slot around the row-1 fill. At y 0 the color hung below the frame. */
+    SPR_addSprite(&hud_bar_l, 22, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_addSprite(&hud_bar_r, 185, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     /* Live pad. Desktop draws these icons in the input history. */
     {
         static const s16 dir_x[2] = { 16, 290 };
