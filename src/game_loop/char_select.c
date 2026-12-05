@@ -48,6 +48,14 @@ void GameLoop_SelectCharMode()
         }
     }
 
+    //apos escolher, o cursor do jogador fica travado
+    int p1_locked = strcmp(ChoiceP1, "") != 0;
+    int p2_locked = strcmp(ChoiceP2, "") != 0;
+    int p1_right = P[1].key_RIGHT_pressed == 1 && !p1_locked;
+    int p1_left = P[1].key_LEFT_pressed == 1 && !p1_locked;
+    int p2_right = P[2].key_RIGHT_pressed == 1 && !p2_locked;
+    int p2_left = P[2].key_LEFT_pressed == 1 && !p2_locked;
+
     if (timermenus == 15) {
         if (key[KEY_ESC]) {
             play_sample(back, 255, 128, 1000, 0);
@@ -65,10 +73,10 @@ void GameLoop_SelectCharMode()
         if (key[KEY_ALT] && key[KEY_F4]) { sair = 1; }
 
         //seleciona o personagem P1
-        if (P[1].key_RIGHT_pressed == 1 && NumPersonagensEscolhidos < 2) { SelectCharP1ID++; }
-        if (P[1].key_LEFT_pressed == 1 && NumPersonagensEscolhidos < 2) { SelectCharP1ID--; }
+        if (p1_right && NumPersonagensEscolhidos < 2) { SelectCharP1ID++; }
+        if (p1_left && NumPersonagensEscolhidos < 2) { SelectCharP1ID--; }
         char SelectCharP1Caminho[99];
-        if (P[1].key_RIGHT_pressed == 1 && (strcmp(ChoiceP1, "") == 0)) {
+        if (p1_right && (strcmp(ChoiceP1, "") == 0)) {
             play_sample(cursor, 255, 128, 1000, 0);
             if (SelectCharP1ID > Qtde_Personagens_Instalados) SelectCharP1ID = 1;
             if (SelectCharP1ID == 1) {
@@ -98,7 +106,7 @@ void GameLoop_SelectCharMode()
             P1BIGDisplay = load_bitmap(P1BIGDisplaystring, NULL);
             if (!P1BIGDisplay) { P1BIGDisplay = load_bitmap("data/system/000_00.png", NULL); }
         }
-        if (P[1].key_LEFT_pressed == 1 && (strcmp(ChoiceP1, "") == 0)) {
+        if (p1_left && (strcmp(ChoiceP1, "") == 0)) {
             play_sample(cursor, 255, 128, 1000, 0);
             if (SelectCharP1ID < 1) SelectCharP1ID = Qtde_Personagens_Instalados;
             if (SelectCharP1ID == 8) {
@@ -130,9 +138,9 @@ void GameLoop_SelectCharMode()
         }
 
         //seleciona o personagem P2
-        if (P[2].key_RIGHT_pressed == 1 && NumPersonagensEscolhidos < 2) { SelectCharP2ID++; }
-        if (P[2].key_LEFT_pressed == 1 && NumPersonagensEscolhidos < 2) { SelectCharP2ID--; }
-        if (P[2].key_RIGHT_pressed == 1 && (strcmp(ChoiceP2, "") == 0)) {
+        if (p2_right && NumPersonagensEscolhidos < 2) { SelectCharP2ID++; }
+        if (p2_left && NumPersonagensEscolhidos < 2) { SelectCharP2ID--; }
+        if (p2_right && (strcmp(ChoiceP2, "") == 0)) {
             play_sample(cursor, 255, 128, 1000, 0);
             if (SelectCharP2ID > Qtde_Personagens_Instalados) SelectCharP2ID = 1;
             if (SelectCharP2ID == 1) {
@@ -162,7 +170,7 @@ void GameLoop_SelectCharMode()
             P2BIGDisplay = load_bitmap(P2BIGDisplaystring, NULL);
             if (!P2BIGDisplay) { P2BIGDisplay = load_bitmap("data/system/000_00.png", NULL); }
         }
-        if (P[2].key_LEFT_pressed == 1 && (strcmp(ChoiceP2, "") == 0)) {
+        if (p2_left && (strcmp(ChoiceP2, "") == 0)) {
             play_sample(cursor, 255, 128, 1000, 0);
             if (SelectCharP2ID < 1) SelectCharP2ID = Qtde_Personagens_Instalados;
             if (SelectCharP2ID == 8) {
@@ -323,7 +331,7 @@ void GameLoop_SelectCharMode()
 
     //escolha dos personagens
     //p1
-    if (timermenus >= 15 && NumPersonagensEscolhidos < 2 && (
+    if (timermenus >= 15 && NumPersonagensEscolhidos < 2 && !p1_locked && (
             P[1].key_BT1_pressed == 1 || P[1].key_BT2_pressed == 1 || P[1].key_BT3_pressed == 1 || P[1].
             key_SELECT_pressed == 1 ||
             P[1].key_BT4_pressed == 1 || P[1].key_BT5_pressed == 1 || P[1].key_BT6_pressed == 1 || P[1].
@@ -466,7 +474,7 @@ void GameLoop_SelectCharMode()
         }
     }
     //p2
-    if (timermenus >= 15 && NumPersonagensEscolhidos < 2 && (
+    if (timermenus >= 15 && NumPersonagensEscolhidos < 2 && !p2_locked && (
             P[2].key_BT1_pressed == 1 || P[2].key_BT2_pressed == 1 || P[2].key_BT3_pressed == 1 || P[2].
             key_SELECT_pressed == 1 ||
             P[2].key_BT4_pressed == 1 || P[2].key_BT5_pressed == 1 || P[2].key_BT6_pressed == 1 || P[2].
