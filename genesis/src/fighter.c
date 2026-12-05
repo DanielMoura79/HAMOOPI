@@ -13,6 +13,9 @@ enum { FULL_ENERGY = 1000 };
 
 static const u16 next_state[][2] = {
         {101, 100},
+        {201, 200},
+        {601, 200},
+        {602, 100},
         {603, 310},
         {604, 300},
         {605, 320},
@@ -20,6 +23,7 @@ static const u16 next_state[][2] = {
         {552, 100},
         {606, 100},
         {607, 100},
+        {608, 200},
 };
 
 static const RyuMove *find_move(u16 id) {
@@ -44,8 +48,8 @@ static u16 state_after(u16 id) {
 }
 
 static void place(Fighter *fighter) {
-    /* 607 plays facing the old way. Lado is already the new side. */
-    int flip = fighter->state == 607 ? fighter->lado > 0 : fighter->lado < 0;
+    /* 607 and 608 play facing the old way. Lado is already the new side. */
+    int flip = (fighter->state == 607 || fighter->state == 608) ? fighter->lado > 0 : fighter->lado < 0;
     s16 pivot = (s16)fighter->move->anchor_x;
     if (flip) {
         pivot = (s16)fighter->move->cell_w - pivot;
@@ -91,7 +95,7 @@ static void enter(Fighter *fighter, u16 id) {
     SPR_setDefinition(fighter->sprite, fighter->move->sprite);
     SPR_setAnimAndFrame(fighter->sprite, 0, 0);
     place(fighter);
-    if (id == 101) {
+    if (id == 101 || id == 201) {
         SND_PCM4_startPlay(punch, sizeof(punch), fighter->channel, FALSE);
     }
 }
@@ -105,6 +109,9 @@ static void read_controls(Fighter *fighter, u16 joy, s16 mid) {
         && (pressed & BUTTON_A)) {
         enter(fighter, 101);
     }
+    if ((fighter->state == 200 || fighter->state == 601) && (pressed & BUTTON_A)) {
+        enter(fighter, 201);
+    }
     if (fighter->state == 100 && fighter->lado == 1 && (joy & BUTTON_LEFT)) {
         enter(fighter, 410);
     }
@@ -116,6 +123,9 @@ static void read_controls(Fighter *fighter, u16 joy, s16 mid) {
     }
     if (fighter->state == 100 && fighter->lado == -1 && (joy & BUTTON_LEFT)) {
         enter(fighter, 420);
+    }
+    if ((fighter->state == 100 || fighter->state == 410 || fighter->state == 420) && (joy & BUTTON_DOWN)) {
+        enter(fighter, 601);
     }
     if (fighter->state == 410 && fighter->lado == 1 && (joy & BUTTON_UP) && (joy & BUTTON_LEFT)
         && !(joy & BUTTON_RIGHT)) {
@@ -140,6 +150,14 @@ static void read_controls(Fighter *fighter, u16 joy, s16 mid) {
         && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
         enter(fighter, 606);
     }
+    if (fighter->state == 606 && (joy & BUTTON_DOWN)) {
+        if ((fighter->lado == 1 && fighter->x > mid) || (fighter->lado == -1 && fighter->x < mid)) {
+            fighter->lado = (s8)(-fighter->lado);
+            enter(fighter, 608);
+        } else {
+            enter(fighter, 601);
+        }
+    }
     if (fighter->state == 550 && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
         enter(fighter, 551);
     }
@@ -158,6 +176,9 @@ static void read_controls(Fighter *fighter, u16 joy, s16 mid) {
     if (fighter->state == 420 && fighter->lado == -1 && (released & BUTTON_LEFT)) {
         enter(fighter, 100);
     }
+    if (fighter->state == 200 && !(joy & BUTTON_DOWN)) {
+        enter(fighter, 602);
+    }
     /* Midpoint of the two fighters. Crossing it while idle or walking forward turns. */
     if ((fighter->state == 100 || fighter->state == 420) && fighter->lado == 1 && fighter->x > mid) {
         fighter->lado = -1;
@@ -166,6 +187,14 @@ static void read_controls(Fighter *fighter, u16 joy, s16 mid) {
     if ((fighter->state == 100 || fighter->state == 420) && fighter->lado == -1 && fighter->x < mid) {
         fighter->lado = 1;
         enter(fighter, 607);
+    }
+    if (fighter->state == 200 && fighter->lado == 1 && fighter->x > mid) {
+        fighter->lado = -1;
+        enter(fighter, 608);
+    }
+    if (fighter->state == 200 && fighter->lado == -1 && fighter->x < mid) {
+        fighter->lado = 1;
+        enter(fighter, 608);
     }
 }
 
