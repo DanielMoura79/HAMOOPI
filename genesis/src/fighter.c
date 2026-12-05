@@ -17,6 +17,7 @@ static const u16 next_state[][2] = {
         {604, 300},
         {605, 320},
         {501, 100},
+        {552, 100},
         {606, 100},
 };
 
@@ -60,11 +61,21 @@ static void enter(Fighter *fighter, u16 id) {
     fighter->hspeed = fighter->move->hspeed;
     fighter->v_tenth = fighter->move->vspeed_tenth;
     fighter->gravity = fighter->move->gravity_tenth;
-    /* char.ini leaves 507 without speeds. player_state fills the air tumble. */
+    /* char.ini leaves these without speeds. player_state fills them. */
     if (id == 507 && fighter->v_tenth == 0 && fighter->gravity == 0) {
         fighter->v_tenth = -80;
         fighter->gravity = 5;
         fighter->hspeed = -4;
+    }
+    if (id == 550 && fighter->v_tenth == 0 && fighter->gravity == 0) {
+        fighter->v_tenth = -80;
+        fighter->gravity = 5;
+        fighter->hspeed = -1;
+    }
+    if (id == 551 && fighter->v_tenth == 0 && fighter->gravity == 0) {
+        fighter->v_tenth = -10;
+        fighter->gravity = 3;
+        fighter->hspeed = -1;
     }
     if (fighter->lado < 0) {
         fighter->hspeed = (s16)(-fighter->hspeed);
@@ -120,6 +131,12 @@ static void read_controls(Fighter *fighter, u16 joy) {
     if ((fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || fighter->state == 507)
         && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
         enter(fighter, 606);
+    }
+    if (fighter->state == 550 && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
+        enter(fighter, 551);
+    }
+    if (fighter->state == 551 && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
+        enter(fighter, 552);
     }
     if (fighter->state == 410 && fighter->lado == 1 && (released & BUTTON_LEFT)) {
         enter(fighter, 100);
@@ -223,9 +240,16 @@ void fighter_init(Fighter *fighter, Sprite *sprite, s16 x, s8 lado, SoundPCMChan
 }
 
 void fighter_hurt(Fighter *fighter) {
-    /* 300/310/320 are the jump states. A second hit restarts the same tumble. */
-    if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || fighter->state == 507) {
+    /* 300/310/320 are the jump states. A hit during 507 knocks them down. */
+    if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320) {
         enter(fighter, 507);
+        return;
+    }
+    if (fighter->state == 507) {
+        enter(fighter, 550);
+        return;
+    }
+    if (fighter->state == 550 || fighter->state == 551 || fighter->state == 552) {
         return;
     }
     enter(fighter, 501);

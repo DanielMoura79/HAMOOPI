@@ -106,7 +106,9 @@ static void award(Fighter *p1, Fighter *p2) {
 }
 
 static void apply_strike(Fighter *attacker, Fighter *defender) {
-    if (!attacker->attack_live || ko) {
+    /* 550/551/552 have no standing or air momento, so a jab does not connect. */
+    if (!attacker->attack_live || ko
+        || defender->state == 550 || defender->state == 551 || defender->state == 552) {
         return;
     }
     defender->energy = (s16)(defender->energy - LIGHT_DAMAGE);
