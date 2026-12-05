@@ -4227,149 +4227,149 @@ void GameLoop_GamePlayMode() {
     if (Draw_Box == 1) {
         //Desenha Caixas
         if (P1_HurtBox01x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox01x1)*2, ((P[1].y*2)+P1_HurtBox01y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox01x2)*2, ((P[1].y*2)+P1_HurtBox01y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox01x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox01x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox02x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox02x1)*2, ((P[1].y*2)+P1_HurtBox02y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox02x2)*2, ((P[1].y*2)+P1_HurtBox02y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox02x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox02x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox03x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox03x1)*2, ((P[1].y*2)+P1_HurtBox03y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox03x2)*2, ((P[1].y*2)+P1_HurtBox03y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox03x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox03x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox04x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox04x1)*2, ((P[1].y*2)+P1_HurtBox04y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox04x2)*2, ((P[1].y*2)+P1_HurtBox04y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox04x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox04x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox05x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox05x1)*2, ((P[1].y*2)+P1_HurtBox05y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox05x2)*2, ((P[1].y*2)+P1_HurtBox05y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox05x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox05x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox06x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox06x1)*2, ((P[1].y*2)+P1_HurtBox06y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox06x2)*2, ((P[1].y*2)+P1_HurtBox06y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox06x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox06x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox07x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox07x1)*2, ((P[1].y*2)+P1_HurtBox07y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox07x2)*2, ((P[1].y*2)+P1_HurtBox07y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox07x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox07x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox08x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox08x1)*2, ((P[1].y*2)+P1_HurtBox08y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox08x2)*2, ((P[1].y*2)+P1_HurtBox08y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox08x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox08x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox09x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HurtBox09x1)*2, ((P[1].y*2)+P1_HurtBox09y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HurtBox09x2)*2, ((P[1].y*2)+P1_HurtBox09y2*2), makecol(000,000,255));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox09x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HurtBox09x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y2*2), makecol(000,000,255));
         }
         if (P1_HitBox01x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox01x1)*2, ((P[1].y*2)+P1_HitBox01y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox01x2)*2, ((P[1].y*2)+P1_HitBox01y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox01x1)*2, ((P[1].y*2)-cam_y+P1_HitBox01y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox01x2)*2, ((P[1].y*2)-cam_y+P1_HitBox01y2*2), makecol(255,000,000));
         }
         if (P1_HitBox02x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox02x1)*2, ((P[1].y*2)+P1_HitBox02y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox02x2)*2, ((P[1].y*2)+P1_HitBox02y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox02x1)*2, ((P[1].y*2)-cam_y+P1_HitBox02y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox02x2)*2, ((P[1].y*2)-cam_y+P1_HitBox02y2*2), makecol(255,000,000));
         }
         if (P1_HitBox03x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox03x1)*2, ((P[1].y*2)+P1_HitBox03y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox03x2)*2, ((P[1].y*2)+P1_HitBox03y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox03x1)*2, ((P[1].y*2)-cam_y+P1_HitBox03y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox03x2)*2, ((P[1].y*2)-cam_y+P1_HitBox03y2*2), makecol(255,000,000));
         }
         if (P1_HitBox04x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox04x1)*2, ((P[1].y*2)+P1_HitBox04y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox04x2)*2, ((P[1].y*2)+P1_HitBox04y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox04x1)*2, ((P[1].y*2)-cam_y+P1_HitBox04y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox04x2)*2, ((P[1].y*2)-cam_y+P1_HitBox04y2*2), makecol(255,000,000));
         }
         if (P1_HitBox05x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox05x1)*2, ((P[1].y*2)+P1_HitBox05y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox05x2)*2, ((P[1].y*2)+P1_HitBox05y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox05x1)*2, ((P[1].y*2)-cam_y+P1_HitBox05y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox05x2)*2, ((P[1].y*2)-cam_y+P1_HitBox05y2*2), makecol(255,000,000));
         }
         if (P1_HitBox06x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox06x1)*2, ((P[1].y*2)+P1_HitBox06y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox06x2)*2, ((P[1].y*2)+P1_HitBox06y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox06x1)*2, ((P[1].y*2)-cam_y+P1_HitBox06y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox06x2)*2, ((P[1].y*2)-cam_y+P1_HitBox06y2*2), makecol(255,000,000));
         }
         if (P1_HitBox07x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox07x1)*2, ((P[1].y*2)+P1_HitBox07y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox07x2)*2, ((P[1].y*2)+P1_HitBox07y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox07x1)*2, ((P[1].y*2)-cam_y+P1_HitBox07y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox07x2)*2, ((P[1].y*2)-cam_y+P1_HitBox07y2*2), makecol(255,000,000));
         }
         if (P1_HitBox08x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox08x1)*2, ((P[1].y*2)+P1_HitBox08y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox08x2)*2, ((P[1].y*2)+P1_HitBox08y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox08x1)*2, ((P[1].y*2)-cam_y+P1_HitBox08y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox08x2)*2, ((P[1].y*2)-cam_y+P1_HitBox08y2*2), makecol(255,000,000));
         }
         if (P1_HitBox09x1 != -5555) {
-            rect(bufferx, (P[1].x*2)+(P[1].Lado*P1_HitBox09x1)*2, ((P[1].y*2)+P1_HitBox09y1*2),
-                 (P[1].x*2)+(P[1].Lado*P1_HitBox09x2)*2, ((P[1].y*2)+P1_HitBox09y2*2), makecol(255,000,000));
+            rect(bufferx, (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox09x1)*2, ((P[1].y*2)-cam_y+P1_HitBox09y1*2),
+                 (P[1].x*2)-cam_x+(P[1].Lado*P1_HitBox09x2)*2, ((P[1].y*2)-cam_y+P1_HitBox09y2*2), makecol(255,000,000));
         }
 
         if (P2_HurtBox01x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox01x1)*2, ((P[2].y*2)+P2_HurtBox01y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox01x2)*2, ((P[2].y*2)+P2_HurtBox01y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox01x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox01x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox02x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox02x1)*2, ((P[2].y*2)+P2_HurtBox02y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox02x2)*2, ((P[2].y*2)+P2_HurtBox02y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox02x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox02x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox03x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox03x1)*2, ((P[2].y*2)+P2_HurtBox03y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox03x2)*2, ((P[2].y*2)+P2_HurtBox03y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox03x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox03x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox04x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox04x1)*2, ((P[2].y*2)+P2_HurtBox04y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox04x2)*2, ((P[2].y*2)+P2_HurtBox04y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox04x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox04x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox05x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox05x1)*2, ((P[2].y*2)+P2_HurtBox05y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox05x2)*2, ((P[2].y*2)+P2_HurtBox05y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox05x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox05x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox06x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox06x1)*2, ((P[2].y*2)+P2_HurtBox06y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox06x2)*2, ((P[2].y*2)+P2_HurtBox06y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox06x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox06x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox07x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox07x1)*2, ((P[2].y*2)+P2_HurtBox07y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox07x2)*2, ((P[2].y*2)+P2_HurtBox07y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox07x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox07x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox08x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox08x1)*2, ((P[2].y*2)+P2_HurtBox08y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox08x2)*2, ((P[2].y*2)+P2_HurtBox08y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox08x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox08x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox09x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HurtBox09x1)*2, ((P[2].y*2)+P2_HurtBox09y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HurtBox09x2)*2, ((P[2].y*2)+P2_HurtBox09y2*2), makecol(000,000,255));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox09x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HurtBox09x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y2*2), makecol(000,000,255));
         }
         if (P2_HitBox01x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox01x1)*2, ((P[2].y*2)+P2_HitBox01y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox01x2)*2, ((P[2].y*2)+P2_HitBox01y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox01x1)*2, ((P[2].y*2)-cam_y+P2_HitBox01y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox01x2)*2, ((P[2].y*2)-cam_y+P2_HitBox01y2*2), makecol(255,000,000));
         }
         if (P2_HitBox02x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox02x1)*2, ((P[2].y*2)+P2_HitBox02y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox02x2)*2, ((P[2].y*2)+P2_HitBox02y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox02x1)*2, ((P[2].y*2)-cam_y+P2_HitBox02y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox02x2)*2, ((P[2].y*2)-cam_y+P2_HitBox02y2*2), makecol(255,000,000));
         }
         if (P2_HitBox03x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox03x1)*2, ((P[2].y*2)+P2_HitBox03y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox03x2)*2, ((P[2].y*2)+P2_HitBox03y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox03x1)*2, ((P[2].y*2)-cam_y+P2_HitBox03y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox03x2)*2, ((P[2].y*2)-cam_y+P2_HitBox03y2*2), makecol(255,000,000));
         }
         if (P2_HitBox04x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox04x1)*2, ((P[2].y*2)+P2_HitBox04y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox04x2)*2, ((P[2].y*2)+P2_HitBox04y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox04x1)*2, ((P[2].y*2)-cam_y+P2_HitBox04y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox04x2)*2, ((P[2].y*2)-cam_y+P2_HitBox04y2*2), makecol(255,000,000));
         }
         if (P2_HitBox05x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox05x1)*2, ((P[2].y*2)+P2_HitBox05y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox05x2)*2, ((P[2].y*2)+P2_HitBox05y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox05x1)*2, ((P[2].y*2)-cam_y+P2_HitBox05y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox05x2)*2, ((P[2].y*2)-cam_y+P2_HitBox05y2*2), makecol(255,000,000));
         }
         if (P2_HitBox06x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox06x1)*2, ((P[2].y*2)+P2_HitBox06y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox06x2)*2, ((P[2].y*2)+P2_HitBox06y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox06x1)*2, ((P[2].y*2)-cam_y+P2_HitBox06y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox06x2)*2, ((P[2].y*2)-cam_y+P2_HitBox06y2*2), makecol(255,000,000));
         }
         if (P2_HitBox07x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox07x1)*2, ((P[2].y*2)+P2_HitBox07y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox07x2)*2, ((P[2].y*2)+P2_HitBox07y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox07x1)*2, ((P[2].y*2)-cam_y+P2_HitBox07y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox07x2)*2, ((P[2].y*2)-cam_y+P2_HitBox07y2*2), makecol(255,000,000));
         }
         if (P2_HitBox08x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox08x1)*2, ((P[2].y*2)+P2_HitBox08y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox08x2)*2, ((P[2].y*2)+P2_HitBox08y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox08x1)*2, ((P[2].y*2)-cam_y+P2_HitBox08y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox08x2)*2, ((P[2].y*2)-cam_y+P2_HitBox08y2*2), makecol(255,000,000));
         }
         if (P2_HitBox09x1 != +5555) {
-            rect(bufferx, (P[2].x*2)+(P[2].Lado*P2_HitBox09x1)*2, ((P[2].y*2)+P2_HitBox09y1*2),
-                 (P[2].x*2)+(P[2].Lado*P2_HitBox09x2)*2, ((P[2].y*2)+P2_HitBox09y2*2), makecol(255,000,000));
+            rect(bufferx, (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox09x1)*2, ((P[2].y*2)-cam_y+P2_HitBox09y1*2),
+                 (P[2].x*2)-cam_x+(P[2].Lado*P2_HitBox09x2)*2, ((P[2].y*2)-cam_y+P2_HitBox09y2*2), makecol(255,000,000));
         }
     } //fim Draw_Box
 
@@ -4379,165 +4379,165 @@ void GameLoop_GamePlayMode() {
         set_trans_blender(0, 0, 0, 77);
         //Desenha Caixas
         if (P1_HurtBox01x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox01x1)*2, ((P[1].y*2)+P1_HurtBox01y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox01x2)*2, ((P[1].y*2)+P1_HurtBox01y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox01x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox01x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox01y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox02x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox02x1)*2, ((P[1].y*2)+P1_HurtBox02y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox02x2)*2, ((P[1].y*2)+P1_HurtBox02y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox02x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox02x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox02y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox03x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox03x1)*2, ((P[1].y*2)+P1_HurtBox03y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox03x2)*2, ((P[1].y*2)+P1_HurtBox03y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox03x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox03x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox03y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox04x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox04x1)*2, ((P[1].y*2)+P1_HurtBox04y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox04x2)*2, ((P[1].y*2)+P1_HurtBox04y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox04x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox04x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox04y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox05x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox05x1)*2, ((P[1].y*2)+P1_HurtBox05y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox05x2)*2, ((P[1].y*2)+P1_HurtBox05y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox05x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox05x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox05y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox06x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox06x1)*2, ((P[1].y*2)+P1_HurtBox06y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox06x2)*2, ((P[1].y*2)+P1_HurtBox06y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox06x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox06x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox06y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox07x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox07x1)*2, ((P[1].y*2)+P1_HurtBox07y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox07x2)*2, ((P[1].y*2)+P1_HurtBox07y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox07x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox07x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox07y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox08x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox08x1)*2, ((P[1].y*2)+P1_HurtBox08y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox08x2)*2, ((P[1].y*2)+P1_HurtBox08y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox08x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox08x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox08y2*2), makecol(000,000,255));
         }
         if (P1_HurtBox09x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HurtBox09x1)*2, ((P[1].y*2)+P1_HurtBox09y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HurtBox09x2)*2, ((P[1].y*2)+P1_HurtBox09y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox09x1)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HurtBox09x2)*2, ((P[1].y*2)-cam_y+P1_HurtBox09y2*2), makecol(000,000,255));
         }
         if (P1_HitBox01x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox01x1)*2, ((P[1].y*2)+P1_HitBox01y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox01x2)*2, ((P[1].y*2)+P1_HitBox01y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox01x1)*2, ((P[1].y*2)-cam_y+P1_HitBox01y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox01x2)*2, ((P[1].y*2)-cam_y+P1_HitBox01y2*2), makecol(255,000,000));
         }
         if (P1_HitBox02x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox02x1)*2, ((P[1].y*2)+P1_HitBox02y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox02x2)*2, ((P[1].y*2)+P1_HitBox02y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox02x1)*2, ((P[1].y*2)-cam_y+P1_HitBox02y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox02x2)*2, ((P[1].y*2)-cam_y+P1_HitBox02y2*2), makecol(255,000,000));
         }
         if (P1_HitBox03x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox03x1)*2, ((P[1].y*2)+P1_HitBox03y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox03x2)*2, ((P[1].y*2)+P1_HitBox03y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox03x1)*2, ((P[1].y*2)-cam_y+P1_HitBox03y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox03x2)*2, ((P[1].y*2)-cam_y+P1_HitBox03y2*2), makecol(255,000,000));
         }
         if (P1_HitBox04x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox04x1)*2, ((P[1].y*2)+P1_HitBox04y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox04x2)*2, ((P[1].y*2)+P1_HitBox04y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox04x1)*2, ((P[1].y*2)-cam_y+P1_HitBox04y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox04x2)*2, ((P[1].y*2)-cam_y+P1_HitBox04y2*2), makecol(255,000,000));
         }
         if (P1_HitBox05x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox05x1)*2, ((P[1].y*2)+P1_HitBox05y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox05x2)*2, ((P[1].y*2)+P1_HitBox05y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox05x1)*2, ((P[1].y*2)-cam_y+P1_HitBox05y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox05x2)*2, ((P[1].y*2)-cam_y+P1_HitBox05y2*2), makecol(255,000,000));
         }
         if (P1_HitBox06x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox06x1)*2, ((P[1].y*2)+P1_HitBox06y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox06x2)*2, ((P[1].y*2)+P1_HitBox06y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox06x1)*2, ((P[1].y*2)-cam_y+P1_HitBox06y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox06x2)*2, ((P[1].y*2)-cam_y+P1_HitBox06y2*2), makecol(255,000,000));
         }
         if (P1_HitBox07x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox07x1)*2, ((P[1].y*2)+P1_HitBox07y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox07x2)*2, ((P[1].y*2)+P1_HitBox07y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox07x1)*2, ((P[1].y*2)-cam_y+P1_HitBox07y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox07x2)*2, ((P[1].y*2)-cam_y+P1_HitBox07y2*2), makecol(255,000,000));
         }
         if (P1_HitBox08x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox08x1)*2, ((P[1].y*2)+P1_HitBox08y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox08x2)*2, ((P[1].y*2)+P1_HitBox08y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox08x1)*2, ((P[1].y*2)-cam_y+P1_HitBox08y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox08x2)*2, ((P[1].y*2)-cam_y+P1_HitBox08y2*2), makecol(255,000,000));
         }
         if (P1_HitBox09x1 != -5555) {
-            rectfill(bufferx, ((P[1].x)*2)+(P[1].Lado*P1_HitBox09x1)*2, ((P[1].y*2)+P1_HitBox09y1*2),
-                     ((P[1].x)*2)+(P[1].Lado*P1_HitBox09x2)*2, ((P[1].y*2)+P1_HitBox09y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox09x1)*2, ((P[1].y*2)-cam_y+P1_HitBox09y1*2),
+                     ((P[1].x)*2)-cam_x+(P[1].Lado*P1_HitBox09x2)*2, ((P[1].y*2)-cam_y+P1_HitBox09y2*2), makecol(255,000,000));
         }
 
         if (P2_HurtBox01x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox01x1)*2, ((P[2].y*2)+P2_HurtBox01y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox01x2)*2, ((P[2].y*2)+P2_HurtBox01y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox01x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox01x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox01y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox02x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox02x1)*2, ((P[2].y*2)+P2_HurtBox02y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox02x2)*2, ((P[2].y*2)+P2_HurtBox02y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox02x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox02x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox02y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox03x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox03x1)*2, ((P[2].y*2)+P2_HurtBox03y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox03x2)*2, ((P[2].y*2)+P2_HurtBox03y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox03x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox03x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox03y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox04x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox04x1)*2, ((P[2].y*2)+P2_HurtBox04y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox04x2)*2, ((P[2].y*2)+P2_HurtBox04y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox04x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox04x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox04y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox05x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox05x1)*2, ((P[2].y*2)+P2_HurtBox05y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox05x2)*2, ((P[2].y*2)+P2_HurtBox05y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox05x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox05x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox05y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox06x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox06x1)*2, ((P[2].y*2)+P2_HurtBox06y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox06x2)*2, ((P[2].y*2)+P2_HurtBox06y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox06x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox06x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox06y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox07x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox07x1)*2, ((P[2].y*2)+P2_HurtBox07y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox07x2)*2, ((P[2].y*2)+P2_HurtBox07y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox07x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox07x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox07y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox08x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox08x1)*2, ((P[2].y*2)+P2_HurtBox08y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox08x2)*2, ((P[2].y*2)+P2_HurtBox08y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox08x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox08x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox08y2*2), makecol(000,000,255));
         }
         if (P2_HurtBox09x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HurtBox09x1)*2, ((P[2].y*2)+P2_HurtBox09y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HurtBox09x2)*2, ((P[2].y*2)+P2_HurtBox09y2*2), makecol(000,000,255));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox09x1)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HurtBox09x2)*2, ((P[2].y*2)-cam_y+P2_HurtBox09y2*2), makecol(000,000,255));
         }
         if (P2_HitBox01x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox01x1)*2, ((P[2].y*2)+P2_HitBox01y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox01x2)*2, ((P[2].y*2)+P2_HitBox01y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox01x1)*2, ((P[2].y*2)-cam_y+P2_HitBox01y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox01x2)*2, ((P[2].y*2)-cam_y+P2_HitBox01y2*2), makecol(255,000,000));
         }
         if (P2_HitBox02x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox02x1)*2, ((P[2].y*2)+P2_HitBox02y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox02x2)*2, ((P[2].y*2)+P2_HitBox02y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox02x1)*2, ((P[2].y*2)-cam_y+P2_HitBox02y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox02x2)*2, ((P[2].y*2)-cam_y+P2_HitBox02y2*2), makecol(255,000,000));
         }
         if (P2_HitBox03x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox03x1)*2, ((P[2].y*2)+P2_HitBox03y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox03x2)*2, ((P[2].y*2)+P2_HitBox03y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox03x1)*2, ((P[2].y*2)-cam_y+P2_HitBox03y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox03x2)*2, ((P[2].y*2)-cam_y+P2_HitBox03y2*2), makecol(255,000,000));
         }
         if (P2_HitBox04x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox04x1)*2, ((P[2].y*2)+P2_HitBox04y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox04x2)*2, ((P[2].y*2)+P2_HitBox04y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox04x1)*2, ((P[2].y*2)-cam_y+P2_HitBox04y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox04x2)*2, ((P[2].y*2)-cam_y+P2_HitBox04y2*2), makecol(255,000,000));
         }
         if (P2_HitBox05x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox05x1)*2, ((P[2].y*2)+P2_HitBox05y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox05x2)*2, ((P[2].y*2)+P2_HitBox05y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox05x1)*2, ((P[2].y*2)-cam_y+P2_HitBox05y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox05x2)*2, ((P[2].y*2)-cam_y+P2_HitBox05y2*2), makecol(255,000,000));
         }
         if (P2_HitBox06x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox06x1)*2, ((P[2].y*2)+P2_HitBox06y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox06x2)*2, ((P[2].y*2)+P2_HitBox06y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox06x1)*2, ((P[2].y*2)-cam_y+P2_HitBox06y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox06x2)*2, ((P[2].y*2)-cam_y+P2_HitBox06y2*2), makecol(255,000,000));
         }
         if (P2_HitBox07x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox07x1)*2, ((P[2].y*2)+P2_HitBox07y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox07x2)*2, ((P[2].y*2)+P2_HitBox07y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox07x1)*2, ((P[2].y*2)-cam_y+P2_HitBox07y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox07x2)*2, ((P[2].y*2)-cam_y+P2_HitBox07y2*2), makecol(255,000,000));
         }
         if (P2_HitBox08x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox08x1)*2, ((P[2].y*2)+P2_HitBox08y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox08x2)*2, ((P[2].y*2)+P2_HitBox08y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox08x1)*2, ((P[2].y*2)-cam_y+P2_HitBox08y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox08x2)*2, ((P[2].y*2)-cam_y+P2_HitBox08y2*2), makecol(255,000,000));
         }
         if (P2_HitBox09x1 != +5555) {
-            rectfill(bufferx, ((P[2].x)*2)+(P[2].Lado*P2_HitBox09x1)*2, ((P[2].y*2)+P2_HitBox09y1*2),
-                     ((P[2].x)*2)+(P[2].Lado*P2_HitBox09x2)*2, ((P[2].y*2)+P2_HitBox09y2*2), makecol(255,000,000));
+            rectfill(bufferx, ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox09x1)*2, ((P[2].y*2)-cam_y+P2_HitBox09y1*2),
+                     ((P[2].x)*2)-cam_x+(P[2].Lado*P2_HitBox09x2)*2, ((P[2].y*2)-cam_y+P2_HitBox09y2*2), makecol(255,000,000));
         }
         drawing_mode(DRAW_MODE_SOLID, 0, 0, 0);
     }
 
     if (Draw_Debug == 1) {
-        line(bufferx, 0, AlturaPiso*2, bufferx->w, AlturaPiso*2, makecol(020,020,020));
-        circlefill(bufferx, P[1].x*2, P[1].y*2, 3, makecol(000,000,000));
-        circlefill(bufferx, P[1].x*2, P[1].y*2, 1, makecol(255,255,255));
-        circlefill(bufferx, P[2].x*2, P[2].y*2, 3, makecol(000,000,000));
-        circlefill(bufferx, P[2].x*2, P[2].y*2, 1, makecol(255,255,255));
-        textprintf_centre_ex(bufferx, font_debug, MeioDaTela * 2 + 1, AlturaPiso * 2 - 20 + 1, makecol(000, 000, 000),
+        line(bufferx, 0, AlturaPiso*2 - cam_y, bufferx->w, AlturaPiso*2 - cam_y, makecol(020,020,020));
+        circlefill(bufferx, P[1].x*2 - cam_x, P[1].y*2 - cam_y, 3, makecol(000,000,000));
+        circlefill(bufferx, P[1].x*2 - cam_x, P[1].y*2 - cam_y, 1, makecol(255,255,255));
+        circlefill(bufferx, P[2].x*2 - cam_x, P[2].y*2 - cam_y, 3, makecol(000,000,000));
+        circlefill(bufferx, P[2].x*2 - cam_x, P[2].y*2 - cam_y, 1, makecol(255,255,255));
+        textprintf_centre_ex(bufferx, font_debug, MeioDaTela * 2 - cam_x + 1, AlturaPiso * 2 - cam_y - 20 + 1, makecol(000, 000, 000),
                              -1, "%i", abs(P[1].x - P[2].x));
-        textprintf_centre_ex(bufferx, font_debug, MeioDaTela * 2, AlturaPiso * 2 - 20, makecol(255, 255, 255), -1, "%i",
+        textprintf_centre_ex(bufferx, font_debug, MeioDaTela * 2 - cam_x, AlturaPiso * 2 - cam_y - 20, makecol(255, 255, 255), -1, "%i",
                              abs(P[1].x - P[2].x));
-        circlefill(bufferx, MeioDaTela*2, AlturaPiso*2, 3, makecol(255,000,000));
-        circlefill(bufferx, MeioDaTela*2, AlturaPiso*2, 1, makecol(255,255,255));
+        circlefill(bufferx, MeioDaTela*2 - cam_x, AlturaPiso*2 - cam_y, 3, makecol(255,000,000));
+        circlefill(bufferx, MeioDaTela*2 - cam_x, AlturaPiso*2 - cam_y, 1, makecol(255,255,255));
     }
 
     /*
