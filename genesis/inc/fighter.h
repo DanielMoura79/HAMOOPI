@@ -23,6 +23,7 @@ typedef struct Fighter {
     s16 energy;
     s16 red_energy;
     s16 red_sleep;
+    s16 special;
     u16 gravity;
     u8 attack_live;
     u8 knock_armed;

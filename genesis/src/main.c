@@ -85,8 +85,15 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     intro_frame = 0;
     hit_clear();
     hit_spark_clear();
-    fighter_init(p1, p1->sprite, p1->ball, (STAGE_W / 2) - 80, 1, p1->channel);
-    fighter_init(p2, p2->sprite, p2->ball, (STAGE_W / 2) + 80, -1, p2->channel);
+    {
+        /* A new round refills energy. The special gauge stays where it was. */
+        s16 special_a = p1->special;
+        s16 special_b = p2->special;
+        fighter_init(p1, p1->sprite, p1->ball, (STAGE_W / 2) - 80, 1, p1->channel);
+        fighter_init(p2, p2->sprite, p2->ball, (STAGE_W / 2) + 80, -1, p2->channel);
+        p1->special = special_a;
+        p2->special = special_b;
+    }
     center_camera(p1, p2);
     VDP_clearText(15, 4, 12);
     VDP_clearText(15, 6, 12);
@@ -235,6 +242,47 @@ static void draw_bar(const Fighter *fighter, u16 column, u16 red_tile, u16 front
     }
 }
 
+/* Desktop width is (Special * 250) / 2000. Stocks change at 333, 666, and 999. */
+static u16 special_width(s16 value) {
+    u16 width;
+    if (value <= 0) {
+        return 0;
+    }
+    width = (u16)((value * BAR_PX) / 2000);
+    if (width > BAR_PX / 2) {
+        width = BAR_PX / 2;
+    }
+    return width / 8;
+}
+
+static u16 special_stock(s16 value) {
+    if (value >= 999) {
+        return 3;
+    }
+    if (value >= 666) {
+        return 2;
+    }
+    if (value >= 333) {
+        return 1;
+    }
+    return 0;
+}
+
+static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_left) {
+    u16 span = (BAR_PX / 2) / 8;
+    u16 tiles = special_width(fighter->special);
+    u16 start = from_left ? origin : (u16)(origin + span - tiles);
+    char mark[2];
+
+    VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), origin, 3, span, 1);
+    if (tiles > 0) {
+        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, tile), start, 3, tiles, 1);
+    }
+    mark[0] = (char)('0' + special_stock(fighter->special));
+    mark[1] = 0;
+    VDP_drawText(mark, from_left ? (u16)(origin - 1) : (u16)(origin + span), 3);
+}
+
 static void draw_energy(const char *name, s16 energy, u16 column) {
     char line[16];
 
@@ -273,6 +321,7 @@ int main(bool hard) {
     VDP_setBackgroundColor(16);
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0xC02020));
     PAL_setColor(2, RGB24_TO_VDPCOLOR(0xF0D040));
+    PAL_setColor(12, RGB24_TO_VDPCOLOR(0xB3D7FF));
     {
         u16 color_i;
         for (color_i = 0; color_i < SPARK_RGB_COUNT; color_i++) {
@@ -282,6 +331,7 @@ int main(bool hard) {
     bar_base = TILE_USER_INDEX + stage.tileset->numTile;
     load_solid(bar_base, 0x11111111);
     load_solid(bar_base + 1, 0x22222222);
+    load_solid(bar_base + 2, 0xCCCCCCCC);
     /* Default pool is 420 tiles. Two strong sparks are 141 tiles each. */
     SPR_initEx(768);
     for (move_i = 0; move_i < ryu_move_count; move_i++) {
@@ -347,6 +397,8 @@ int main(bool hard) {
         draw_announce();
         draw_energy("P1", p1.energy, 2);
         draw_energy("P2", p2.energy, 24);
+        draw_special(&p1, 1, (u16)(bar_base + 2), 1);
+        draw_special(&p2, 32, (u16)(bar_base + 2), 0);
         if (hit_ko() && hit_winner() == 1) {
             VDP_drawText("P1 KO", 15, 4);
         }

@@ -707,6 +707,7 @@ void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, s16 x, s8 lado
     }
     fighter->energy = FULL_ENERGY;
     fighter->red_energy = FULL_ENERGY;
+    fighter->special = FULL_ENERGY;
     fighter->red_sleep = 60;
     fighter->attack_live = 1;
     fighter->knock_armed = 0;
