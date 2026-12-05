@@ -666,9 +666,14 @@ volatile char* platform_get_key_state(void) {
     float mx = 0;
     float my = 0;
     SDL_MouseButtonFlags mouse_state = SDL_GetMouseState(&mx, &my);
-    if (g_window_w > 0 && g_window_h > 0) {
-        platform_mouse_x = (int)mx * g_back_w / g_window_w;
-        platform_mouse_y = (int)my * g_back_h / g_window_h;
+    int win_w = g_window_w;
+    int win_h = g_window_h;
+    if (g_window) {
+        SDL_GetWindowSize(g_window, &win_w, &win_h);
+    }
+    if (win_w > 0 && win_h > 0) {
+        platform_mouse_x = (int)mx * g_back_w / win_w;
+        platform_mouse_y = (int)my * g_back_h / win_h;
     } else {
         platform_mouse_x = mx;
         platform_mouse_y = my;
@@ -2410,10 +2415,17 @@ static int ensure_gpu_sprite_slot(const PlatformGpuSprite *spr) {
 }
 
 static void draw_gpu_sprites(const PlatformGpuSprite *sprites, int sprite_count, int cam_w, int cam_h) {
-    const int win_w = (g_window_w > 0) ? g_window_w : cam_w;
-    const int win_h = (g_window_h > 0) ? g_window_h : cam_h;
+    int win_w = (g_window_w > 0) ? g_window_w : cam_w;
+    int win_h = (g_window_h > 0) ? g_window_h : cam_h;
     if (!sprites || sprite_count <= 0 || cam_w < 1 || cam_h < 1) {
         return;
+    }
+    /* The output can differ from the requested size (browser CSS, resizes). */
+    int out_w = 0;
+    int out_h = 0;
+    if (SDL_GetCurrentRenderOutputSize(g_renderer, &out_w, &out_h) && out_w > 0 && out_h > 0) {
+        win_w = out_w;
+        win_h = out_h;
     }
     for (int i = 0; i < sprite_count; i++) {
         const PlatformGpuSprite *spr = &sprites[i];

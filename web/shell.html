@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>HAMOOPI</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: #ddd;
+      font-family: system-ui, sans-serif;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* SDL adopts the CSS size as the window size and stretches the 640x480
+       backbuffer into it, so keep the canvas at 4:3. */
+    #canvas {
+      display: block;
+      width: min(100vw, calc(100vh * 4 / 3));
+      height: min(100vh, calc(100vw * 3 / 4));
+      image-rendering: pixelated;
+      outline: none;
+      border: 0;
+    }
+    #status {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    #status[hidden] {
+      display: none;
+    }
+    #progress {
+      width: min(60vw, 320px);
+      height: 6px;
+      accent-color: #ff6a00;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="status">
+    <div id="status-text">Loading...</div>
+    <progress id="progress" max="100" value="0"></progress>
+  </div>
+
+  <script>
+    var statusBox = document.getElementById('status');
+    var statusText = document.getElementById('status-text');
+    var progress = document.getElementById('progress');
+    var canvas = document.getElementById('canvas');
+
+    canvas.addEventListener('webglcontextlost', function (e) {
+      statusText.textContent = 'WebGL context lost. Reload the page.';
+      statusBox.hidden = false;
+      e.preventDefault();
+    }, false);
+
+    // Keyboard input goes to the canvas; give it focus on any click.
+    window.addEventListener('pointerdown', function () { canvas.focus(); });
+
+    var Module = {
+      canvas: canvas,
+      print: function (text) { console.log(text); },
+      printErr: function (text) { console.error(text); },
+      setStatus: function (text) {
+        // Emscripten reports "Downloading data... (loaded/total)".
+        var m = text.match(/\((\d+(?:\.\d+)?)\/(\d+)\)/);
+        if (m) {
+          progress.value = 100 * parseFloat(m[1]) / parseFloat(m[2]);
+        }
+        if (text) {
+          statusText.textContent = text.replace(/\s*\(.*\)$/, '');
+          statusBox.hidden = false;
+        } else {
+          statusBox.hidden = true;
+          canvas.focus();
+        }
+      },
+      totalDependencies: 0,
+      monitorRunDependencies: function (left) {
+        this.totalDependencies = Math.max(this.totalDependencies, left);
+        if (!left) {
+          Module.setStatus('');
+        }
+      }
+    };
+
+    window.onerror = function () {
+      statusText.textContent = 'Something went wrong. See the browser console.';
+      statusBox.hidden = false;
+      progress.hidden = true;
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
