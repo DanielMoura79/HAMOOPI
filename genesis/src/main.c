@@ -15,6 +15,7 @@
 #include "shadow_pal.h"
 #include "spark.h"
 #include "spark_pal.h"
+#include "splash_fight.h"
 #include "stage.h"
 #include "../../src/modules/round.h"
 
@@ -40,6 +41,7 @@ static int wins_b;
 static int final_timer;
 static int match_over;
 static u16 intro_frame;
+static Sprite *splash;
 /* HitPauseKO is 500 ms. At 60 Hz that is 30 blanks before the KO pose. */
 #define KO_HOLD 30
 static u16 ko_hold;
@@ -210,7 +212,7 @@ static void draw_match(Fighter *p1, Fighter *p2) {
     begin_round(p1, p2);
 }
 
-/* The splash bitmaps use thousands of colors. The words use the font. */
+/* ROUND stays on the font. FIGHT is spr_splash_fight.png, scaled into palette 0. */
 static void announce_tick(void) {
     /* play.c arms the black veil when timer_rounds is 0, then the same frame starts clearing it. */
     if (intro_frame == 0) {
@@ -236,15 +238,19 @@ static void announce_tick(void) {
 static void draw_announce(void) {
     char line[10];
     if (intro_frame >= INTRO_ROUND && intro_frame < INTRO_FIGHT) {
+        SPR_setVisibility(splash, HIDDEN);
         sprintf(line, "ROUND %d", round_now);
         VDP_drawText(line, 16, 12);
         return;
     }
     if (intro_frame >= INTRO_FIGHT && intro_frame < INTRO_END) {
-        VDP_clearText(16, 12, 8);
-        VDP_drawText("FIGHT", 17, 12);
+        if (intro_frame == INTRO_FIGHT) {
+            VDP_clearText(16, 12, 8);
+        }
+        SPR_setVisibility(splash, VISIBLE);
         return;
     }
+    SPR_setVisibility(splash, HIDDEN);
     VDP_clearText(16, 12, 8);
 }
 
@@ -505,6 +511,8 @@ int main(bool hard) {
     PAL_setColor(2, RGB24_TO_VDPCOLOR(0xF0D040));
     PAL_setColor(12, RGB24_TO_VDPCOLOR(0xB3D7FF));
     PAL_setColor(SHADOW_COLOR_INDEX, RGB24_TO_VDPCOLOR(SHADOW_RGB));
+    /* FIGHT outline. Palette 0 index 14 was free. */
+    PAL_setColor(14, RGB24_TO_VDPCOLOR(0x000000));
     {
         u16 color_i;
         for (color_i = 0; color_i < SPARK_RGB_COUNT; color_i++) {
@@ -519,6 +527,9 @@ int main(bool hard) {
     load_gradient((u16)(bar_base + 3 + LIFE_TILES), life_red, LIFE_TILES);
     /* Default pool is 420 tiles. Sparks, both fighters, and both shadows share it. */
     SPR_initEx(1024);
+    /* Desktop draws the 400x150 splash at (120, 100). The 160x48 cell sits on that center. */
+    splash = SPR_addSprite(&splash_fight, 80, 58, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
+    SPR_setVisibility(splash, HIDDEN);
     for (move_i = 0; move_i < ryu_move_count; move_i++) {
         if (ryu_moves[move_i].state == 701) {
             shot = &ryu_moves[move_i];
