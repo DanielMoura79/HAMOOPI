@@ -124,13 +124,16 @@ static void enter(Fighter *fighter, u16 id) {
 }
 
 u16 fighter_attack_tier(u16 state) {
-    if (state == 101 || state == 104 || state == 151 || state == 154 || state == 201 || state == 204) {
+    if (state == 101 || state == 104 || state == 151 || state == 154 || state == 201 || state == 204
+        || state == 301 || state == 304 || state == 321 || state == 324) {
         return 1;
     }
-    if (state == 102 || state == 105 || state == 152 || state == 155 || state == 202 || state == 205) {
+    if (state == 102 || state == 105 || state == 152 || state == 155 || state == 202 || state == 205
+        || state == 302 || state == 305 || state == 322 || state == 325) {
         return 2;
     }
-    if (state == 103 || state == 106 || state == 156 || state == 203 || state == 206) {
+    if (state == 103 || state == 106 || state == 156 || state == 203 || state == 206
+        || state == 303 || state == 306 || state == 323 || state == 326) {
         return 3;
     }
     return 0;
@@ -369,6 +372,22 @@ static void projectile(Fighter *fighter) {
     place_ball(fighter);
 }
 
+static int air_attack(u16 state) {
+    return (state >= 301 && state <= 306) || (state >= 321 && state <= 326);
+}
+
+/* The jump speeds are already facing the right way. enter() would replace them. */
+static void enter_air(Fighter *fighter, u16 id) {
+    s16 hspeed = fighter->hspeed;
+    s16 v_tenth = fighter->v_tenth;
+    u16 gravity = fighter->gravity;
+    enter(fighter, id);
+    fighter->hspeed = hspeed;
+    fighter->v_tenth = v_tenth;
+    fighter->gravity = gravity;
+    fighter->attack_live = 1;
+}
+
 static void read_controls(Fighter *fighter, u16 joy, u16 pressed, u16 released, s16 mid, s16 other_x) {
     s16 gap = (s16)(fighter->x - other_x);
     if (gap < 0) {
@@ -461,9 +480,46 @@ static void read_controls(Fighter *fighter, u16 joy, u16 pressed, u16 released, 
         && !(joy & BUTTON_LEFT)) {
         enter(fighter, 605);
     }
-    if ((fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || fighter->state == 507)
+    if ((fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || fighter->state == 507
+         || air_attack(fighter->state))
         && fighter->y_tenth >= FLOOR_TENTH && fighter->v_tenth >= 0) {
         enter(fighter, 606);
+    }
+    if (fighter->state == 300 && (pressed & BUTTON_A)) {
+        enter_air(fighter, 301);
+    }
+    if (fighter->state == 300 && (pressed & BUTTON_B)) {
+        enter_air(fighter, 302);
+    }
+    if (fighter->state == 300 && (pressed & BUTTON_C)) {
+        enter_air(fighter, 303);
+    }
+    if (fighter->state == 300 && (pressed & BUTTON_X)) {
+        enter_air(fighter, 304);
+    }
+    if (fighter->state == 300 && (pressed & BUTTON_Y)) {
+        enter_air(fighter, 305);
+    }
+    if (fighter->state == 300 && (pressed & BUTTON_Z)) {
+        enter_air(fighter, 306);
+    }
+    if ((fighter->state == 310 || fighter->state == 320) && (pressed & BUTTON_A)) {
+        enter_air(fighter, 321);
+    }
+    if ((fighter->state == 310 || fighter->state == 320) && (pressed & BUTTON_B)) {
+        enter_air(fighter, 322);
+    }
+    if ((fighter->state == 310 || fighter->state == 320) && (pressed & BUTTON_C)) {
+        enter_air(fighter, 323);
+    }
+    if ((fighter->state == 310 || fighter->state == 320) && (pressed & BUTTON_X)) {
+        enter_air(fighter, 324);
+    }
+    if ((fighter->state == 310 || fighter->state == 320) && (pressed & BUTTON_Y)) {
+        enter_air(fighter, 325);
+    }
+    if ((fighter->state == 310 || fighter->state == 320) && (pressed & BUTTON_Z)) {
+        enter_air(fighter, 326);
     }
     if (fighter->state == 606 && (joy & BUTTON_DOWN)) {
         if ((fighter->lado == 1 && fighter->x > mid) || (fighter->lado == -1 && fighter->x < mid)) {
@@ -522,7 +578,7 @@ static int other_posed(u16 state) {
 static int time_loss_blocked(u16 state) {
     return state == 616 || state == 570 || state == 571 || state == 572
         || state == 550 || state == 551 || state == 552
-        || state == 300 || state == 310 || state == 320;
+        || state == 300 || state == 310 || state == 320 || air_attack(state);
 }
 
 static void round_end(Fighter *fighter, u16 other_state, s16 other_energy, int round_over) {
@@ -585,8 +641,9 @@ static void shoryu_speed(Fighter *fighter) {
 
 static void step_anim(Fighter *fighter) {
     u16 dest;
-    /* 720 is HitStack Single, so a later frame does not arm another hit. */
-    if (fighter->state != 720) {
+    /* 720 and the light air attacks are HitStack Single. */
+    if (fighter->state != 720 && fighter->state != 301 && fighter->state != 321
+        && fighter->state != 304 && fighter->state != 324) {
         fighter->attack_live = 1;
     }
     fighter->timer = 0;
@@ -672,8 +729,8 @@ void fighter_hurt(Fighter *fighter, u16 tier) {
     int low = fighter->state == 200 || fighter->state == 601 || fighter->state == 608
         || (fighter->state >= 201 && fighter->state <= 206)
         || (fighter->state >= 504 && fighter->state <= 506);
-    /* 300/310/320 are the jump states. A hit during 507 knocks them down. */
-    if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320) {
+    /* A hit in the jump, including an air attack, tumbles. A second hit knocks down. */
+    if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || air_attack(fighter->state)) {
         enter(fighter, 507);
         return;
     }

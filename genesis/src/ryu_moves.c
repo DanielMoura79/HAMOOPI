@@ -21,8 +21,20 @@ static const u8 ryu_204_time[] = { 3, 3, 3 };
 static const u8 ryu_205_time[] = { 2, 2, 5, 3, 3 };
 static const u8 ryu_206_time[] = { 4, 5, 5, 6, 8 };
 static const u8 ryu_300_time[] = { 6, 6, 4, 6, 255, 255 };
+static const u8 ryu_301_time[] = { 2, 255 };
+static const u8 ryu_302_time[] = { 2, 2, 16, 3, 3, 255 };
+static const u8 ryu_303_time[] = { 2, 2, 7, 3, 3, 255 };
+static const u8 ryu_304_time[] = { 2, 255 };
+static const u8 ryu_305_time[] = { 4, 10, 5, 4, 255 };
+static const u8 ryu_306_time[] = { 2, 3, 4, 3, 2, 2, 255 };
 static const u8 ryu_310_time[] = { 15, 3, 3, 3, 3, 99 };
 static const u8 ryu_320_time[] = { 13, 5, 3, 3, 3, 5, 99 };
+static const u8 ryu_321_time[] = { 2, 255 };
+static const u8 ryu_322_time[] = { 2, 2, 3, 6, 3, 3, 255 };
+static const u8 ryu_323_time[] = { 2, 2, 7, 3, 3, 255 };
+static const u8 ryu_324_time[] = { 2, 2, 255 };
+static const u8 ryu_325_time[] = { 2, 2, 11, 2, 3, 2, 255 };
+static const u8 ryu_326_time[] = { 2, 2, 5, 3, 2, 2, 255 };
 static const u8 ryu_410_time[] = { 4, 4, 4, 4, 4, 4 };
 static const u8 ryu_420_time[] = { 4, 4, 4, 4, 4, 4 };
 static const u8 ryu_501_time[] = { 4, 8 };
@@ -71,8 +83,20 @@ const RyuMove ryu_moves[] = {
     { 205, 5, 53, 64, 152, 0, 0, 0, ryu_205_time, &ryu_205 },
     { 206, 5, 40, 61, 128, 0, 0, 0, ryu_206_time, &ryu_206 },
     { 300, 6, 31, 110, 64, 0, -120, 6, ryu_300_time, &ryu_300 },
+    { 301, 2, 27, 94, 88, 0, 0, 0, ryu_301_time, &ryu_301 },
+    { 302, 6, 34, 109, 96, 0, 0, 0, ryu_302_time, &ryu_302 },
+    { 303, 6, 34, 109, 96, 0, 0, 0, ryu_303_time, &ryu_303 },
+    { 304, 2, 34, 99, 80, 0, 0, 0, ryu_304_time, &ryu_304 },
+    { 305, 5, 34, 110, 80, 0, 0, 0, ryu_305_time, &ryu_305 },
+    { 306, 7, 32, 110, 112, 0, 0, 0, ryu_306_time, &ryu_306 },
     { 310, 6, 60, 107, 128, -3, -120, 6, ryu_310_time, &ryu_310 },
     { 320, 7, 60, 110, 128, 3, -120, 6, ryu_320_time, &ryu_320 },
+    { 321, 2, 27, 94, 88, 0, 0, 0, ryu_321_time, &ryu_321 },
+    { 322, 7, 35, 110, 96, 0, 0, 0, ryu_322_time, &ryu_322 },
+    { 323, 6, 34, 109, 96, 0, 0, 0, ryu_323_time, &ryu_323 },
+    { 324, 3, 40, 92, 80, 0, 0, 0, ryu_324_time, &ryu_324 },
+    { 325, 7, 33, 110, 112, 0, 0, 0, ryu_325_time, &ryu_325 },
+    { 326, 7, 33, 110, 112, 0, 0, 0, ryu_326_time, &ryu_326 },
     { 410, 6, 32, 92, 64, -2, 0, 0, ryu_410_time, &ryu_410 },
     { 420, 6, 35, 92, 72, 2, 0, 0, ryu_420_time, &ryu_420 },
     { 501, 2, 39, 90, 72, 0, 0, 0, ryu_501_time, &ryu_501 },
