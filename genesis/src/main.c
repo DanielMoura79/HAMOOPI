@@ -5,6 +5,7 @@
 #include "clock.h"
 #include "fighter.h"
 #include "hit.h"
+#include "life_bar.h"
 #include "hit_spark.h"
 #include "pips.h"
 #include "portrait.h"
@@ -285,6 +286,19 @@ static void load_solid(u16 index, u32 pixel) {
     VDP_loadTileData(tile, index, 1, CPU);
 }
 
+/* Each entry is one tile row. The eight rows of the tile repeat it. */
+static void load_gradient(u16 index, const u32 *words, u16 count) {
+    u32 tile[8];
+    u16 i;
+    u16 row;
+    for (i = 0; i < count; i++) {
+        for (row = 0; row < 8; row++) {
+            tile[row] = words[i];
+        }
+        VDP_loadTileData(tile, (u16)(index + i), 1, CPU);
+    }
+}
+
 static u16 bar_width(s16 value) {
     u16 width;
     if (value <= 0) {
@@ -309,16 +323,21 @@ static u16 red_width(s16 value) {
     return width / 8;
 }
 
-static void draw_bar(const Fighter *fighter, u16 column, u16 red_tile, u16 front_tile) {
+/* P2 keeps the bright end on the left. P1 mirrors it and keeps that end on the right. */
+static void paint_life(u16 column, u16 count, u16 tile, int from_left) {
+    u16 i;
+    for (i = 0; i < count && i < BAR_TILES; i++) {
+        u16 x = from_left ? (u16)(column + i) : (u16)(column + BAR_TILES - 1 - i);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, from_left ? FALSE : TRUE, (u16)(tile + i)), x, 0);
+    }
+}
+
+static void draw_bar(const Fighter *fighter, u16 column, u16 red_tile, u16 front_tile, int from_left) {
     u16 red = red_width(fighter->red_energy);
     u16 front = bar_width(fighter->energy);
     VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), column, 0, BAR_TILES, 1);
-    if (red > 0) {
-        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, red_tile), column, 0, red, 1);
-    }
-    if (front > 0) {
-        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, front_tile), column, 0, front, 1);
-    }
+    paint_life(column, red, red_tile, from_left);
+    paint_life(column, front, front_tile, from_left);
 }
 
 /* Desktop width is (Special * 250) / 2000. Stocks change at 333, 666, and 999. */
@@ -416,6 +435,8 @@ int main(bool hard) {
     load_solid(bar_base, 0x11111111);
     load_solid(bar_base + 1, 0x22222222);
     load_solid(bar_base + 2, 0xCCCCCCCC);
+    load_gradient((u16)(bar_base + 3), life_front, LIFE_TILES);
+    load_gradient((u16)(bar_base + 3 + LIFE_TILES), life_red, LIFE_TILES);
     /* Default pool is 420 tiles. Sparks, both fighters, and both shadows share it. */
     SPR_initEx(1024);
     for (move_i = 0; move_i < ryu_move_count; move_i++) {
@@ -538,8 +559,8 @@ int main(bool hard) {
         }
         round_flow(&p1, &p2);
         show_marks(marks);
-        draw_bar(&p1, 3, bar_base, bar_base + 1);
-        draw_bar(&p2, 22, bar_base, bar_base + 1);
+        draw_bar(&p1, 3, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 0);
+        draw_bar(&p2, 22, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 1);
         draw_clock();
         draw_announce();
         draw_energy("P1", p1.energy, 3);
