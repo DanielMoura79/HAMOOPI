@@ -77,7 +77,7 @@ extern int p1_select, p2_select;
 extern int p1_start, p2_start;
 
 // Game state
-extern int desabilita_players;
+extern int players_disabled;
 extern GameScene scene;
 
 // Mouse and function key states
@@ -103,10 +103,10 @@ extern int P2_Fireball_HitBox01x1, P2_Fireball_HitBox01y1, P2_Fireball_HitBox01x
 // Hit detection variables
 extern int P1_Hit_x, P1_Hit_y;
 extern int P2_Hit_x, P2_Hit_y;
-extern int colisaoxP1, alturadohitp2;
-extern int colisaoxP2, alturadohitp1;
-extern int colisaoxP1Fireball;
-extern int colisaoxP2Fireball;
+extern int hit_on_p1, alturadohitp2;
+extern int hit_on_p2, alturadohitp1;
+extern int fireball_hit_on_p1;
+extern int fireball_hit_on_p2;
 extern int temp1x, temp1y, temp2x, temp2y;
 extern int HitPause1, HitPause2, HitPause3;
 extern int P1_DMG1, P1_DMG2, P1_DMG3;
@@ -123,10 +123,10 @@ extern int PlaySoundHitLvl2;
 extern int PlaySoundHitLvl3;
 
 // Color palette variables
-extern char P1_Pallete_string[40];
-extern char P2_Pallete_string[40];
-extern BITMAP *P1_Pallete;
-extern BITMAP *P2_Pallete;
+extern char p1_palette_path[40];
+extern char p2_palette_path[40];
+extern BITMAP *p1_palette;
+extern BITMAP *p2_palette;
 extern int P1_ContadorDeCor;
 extern int P2_ContadorDeCor;
 
@@ -265,7 +265,7 @@ extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input
         *ed_mode2_off, *bt_reset_input, *bt_up_1, *bt_up_2, *bt_up_3, *bt_down_1, *bt_down_2, *bt_down_3, *bt_left_1, *
         bt_left_2, *bt_left_3, *bt_right_1, *bt_right_2, *bt_right_3, *bt_1, *bt_2, *bt_3, *bt_ss_1, *bt_ss_2, *bt_ss_3,
         *P1_Sombra, *P2_Sombra, *P1_Sombra_Aux, *P2_Sombra_Aux, *P1_energy_flip, *P1_energy_red_fli, *ED_Spr, *ED_Mini,
-        *P1_Spr_Aux, *P2_Spr_Aux, *ED_Spr_Aux, *HitSparkspr, *HitSpark_Aux, *P1_Pallete, *P2_Pallete;
+        *P1_Spr_Aux, *P2_Spr_Aux, *ED_Spr_Aux, *HitSparkspr, *HitSpark_Aux, *p1_palette, *p2_palette;
 
 extern int FD_P1_Status, FD_P1_Startup, FD_P1_Active, FD_P1_Recovery, FD_P1_Active_IN, FD_P1_Active_OUT, FD_P1_HitBox01,
         FD_P1_HitBox01x1, FD_P2_Status, FD_P2_Startup, FD_P2_Active, FD_P2_Recovery, FD_P2_Active_IN, FD_P2_Active_OUT,
@@ -287,11 +287,11 @@ extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input
         , *bt_down_3, *bt_left_1, *bt_left_2, *bt_left_3, *bt_right_1, *bt_right_2, *bt_right_3, *bt_1, *bt_2, *bt_3, *
         bt_ss_1, *bt_ss_2, *bt_ss_3, *P1_Sombra, *P2_Sombra, *P1_Sombra_Aux, *P2_Sombra_Aux, *P1_energy_flip, *
         P1_energy_red_flip, *ED_Spr, *ED_Mini, *P1_Spr_Aux, *P2_Spr_Aux, *ED_Spr_Aux, *HitSparkspr, *HitSpark_Aux, *
-        P1_Pallete, *P2_Pallete;
+        p1_palette, *p2_palette;
 extern MIDI *bgm_versus_mode, *bgm_apresentacao;
 extern int NumPersonagensEscolhidos, SelectCharTimerAnim, ModoMapaTimerAnim, Estagio_Atual, MapPosX, MapPosY, MapCenterX
         , MapCenterY;
-extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], P1_Pallete_string[40], P2_Pallete_string[40];
+extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], p1_palette_path[40], p2_palette_path[40];
 extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *P1BIGDisplay2x, *P2BIGDisplay2x, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_test_2x, *bg_hamoopi[9];
 extern char Lista_de_Personagens_Instalados[9][50], Lista_de_Personagens_ArcadeMode[9][50], Lista_de_Cenarios_Instalados
         [9][50], Lista_de_Cenarios_ArcadeMode[9][50];

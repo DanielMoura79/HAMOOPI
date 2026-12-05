@@ -296,9 +296,9 @@ void check_collision() {
     ChBox p1_body;
     ChBox p2_body;
 
-    colisaoxP1 = 0;
+    hit_on_p1 = 0;
     alturadohitp1 = 0;
-    colisaoxP2 = 0;
+    hit_on_p2 = 0;
     alturadohitp2 = 0;
 
     int p1_hit_tot;
@@ -332,28 +332,28 @@ void check_collision() {
                 P[2].x, P[2].y, P[2].Lado,
                 p1_hurt, CHBOX_MARK_P1,
                 P[1].x, P[1].y, P[1].Lado,
-                &colisaoxP1, &alturadohitp2);
+                &hit_on_p1, &alturadohitp2);
 
     /* Golpe de P1 em P2. As marcas repetem o código antigo (+5555 na hit, -5555 na hurt). */
     test_attack(p1_hit, p1_hit_tot, CHBOX_MARK_P2,
                 P[1].x, P[1].y, P[1].Lado,
                 p2_hurt, CHBOX_MARK_P1,
                 P[2].x, P[2].y, P[2].Lado,
-                &colisaoxP2, &alturadohitp1);
+                &hit_on_p2, &alturadohitp1);
 
-    if (colisaoxP1 == 1 && AHitP2 == 1) {
+    if (hit_on_p1 == 1 && AHitP2 == 1) {
         P[2].Special += P[2].SpecialChange;
         P[1].EnergyRedBarSleep = 60;
     }
-    if (colisaoxP2 == 1 && AHitP1 == 1) {
+    if (hit_on_p2 == 1 && AHitP1 == 1) {
         P[1].Special += P[1].SpecialChange;
         P[2].EnergyRedBarSleep = 60;
     }
 
-    if (colisaoxP1 == 1 && alturadohitp2 >= 1 && alturadohitp2 <= MAX_HITBOXES) {
+    if (hit_on_p1 == 1 && alturadohitp2 >= 1 && alturadohitp2 <= MAX_HITBOXES) {
         place_hit_spark(P[2].x, P[2].y, P[2].Lado, p2_hit, alturadohitp2, &P2_Hit_x, &P2_Hit_y);
     }
-    if (colisaoxP2 == 1 && alturadohitp1 >= 1 && alturadohitp1 <= MAX_HITBOXES) {
+    if (hit_on_p2 == 1 && alturadohitp1 >= 1 && alturadohitp1 <= MAX_HITBOXES) {
         place_hit_spark(P[1].x, P[1].y, P[1].Lado, p1_hit, alturadohitp1, &P1_Hit_x, &P1_Hit_y);
     }
 }
@@ -519,8 +519,8 @@ static void hit_read_posture(void) {
         P[1].State == 413 || P[1].State == 416 ||
         P[1].State == 423 || P[1].State == 426) { ForcaDoGolpeP1 = 3; }
 
-    if (colisaoxP2 == 1 && AHitP1 == 1)new_hitbox(Qtde_HitBox + 1);
-    if (colisaoxP1 == 1 && AHitP2 == 1)new_hitbox(Qtde_HitBox + 1);
+    if (hit_on_p2 == 1 && AHitP1 == 1)new_hitbox(Qtde_HitBox + 1);
+    if (hit_on_p1 == 1 && AHitP2 == 1)new_hitbox(Qtde_HitBox + 1);
 
     if (
         P[1].State == 100 ||
@@ -689,9 +689,9 @@ static void hit_land_on_p1(void) {
     if (P[2].TableAtlas[line].hit_stack == 1) { strcpy(P[2].HitStack_string, "Single"); }
     if (P[2].TableAtlas[line].hit_stack == 2) { strcpy(P[2].HitStack_string, "Multi"); }
 
-    if (colisaoxP1 == 1 || colisaoxP1Fireball == 1) {
+    if (hit_on_p1 == 1 || fireball_hit_on_p1 == 1) {
         //colisao contra P1 de uma fireball lançada pelo P2
-        if (colisaoxP1Fireball == 1) {
+        if (fireball_hit_on_p1 == 1) {
             if (P[2].TotalDeFramesMov[702] > -1) {
                 Fireball[2].State = 702;
                 char P2_Caminho[99];
@@ -704,13 +704,13 @@ static void hit_land_on_p1(void) {
                 Fireball[2].IndexAnim = 0; //dan
                 Fireball[2].VSpeed = 0;
                 Fireball[2].HSpeed = 0;
-                colisaoxP1Fireball = 0;
+                fireball_hit_on_p1 = 0;
                 P2_Fireball_HitBox01x1 = +5555;
                 P2_Fireball_HitBox01y1 = +5555;
                 P2_Fireball_HitBox01x2 = +5555;
                 P2_Fireball_HitBox01y2 = +5555;
             } else {
-                colisaoxP1Fireball = 0;
+                fireball_hit_on_p1 = 0;
                 Fireball[2].Ativa = 0;
                 Fireball[2].x = -999;
                 Fireball[2].y = -999;
@@ -992,9 +992,9 @@ static void hit_land_on_p2(void) {
     if (P[1].TableAtlas[line].hit_stack == 1) { strcpy(P[1].HitStack_string, "Single"); }
     if (P[1].TableAtlas[line].hit_stack == 2) { strcpy(P[1].HitStack_string, "Multi"); }
 
-    if (colisaoxP2 == 1 || colisaoxP2Fireball == 1) {
+    if (hit_on_p2 == 1 || fireball_hit_on_p2 == 1) {
         //colisao contra P2 de uma fireball lançada pelo P1
-        if (colisaoxP2Fireball == 1) {
+        if (fireball_hit_on_p2 == 1) {
             if (P[1].TotalDeFramesMov[702] > -1) {
                 Fireball[1].State = 702;
                 char P1_Caminho[99];
@@ -1007,13 +1007,13 @@ static void hit_land_on_p2(void) {
                 Fireball[1].IndexAnim = 0; //dan
                 Fireball[1].VSpeed = 0;
                 Fireball[1].HSpeed = 0;
-                colisaoxP2Fireball = 0;
+                fireball_hit_on_p2 = 0;
                 P1_Fireball_HitBox01x1 = -5555;
                 P1_Fireball_HitBox01y1 = -5555;
                 P1_Fireball_HitBox01x2 = -5555;
                 P1_Fireball_HitBox01y2 = -5555;
             } else {
-                colisaoxP2Fireball = 0;
+                fireball_hit_on_p2 = 0;
                 Fireball[1].Ativa = 0;
                 Fireball[1].x = -999;
                 Fireball[1].y = -999;

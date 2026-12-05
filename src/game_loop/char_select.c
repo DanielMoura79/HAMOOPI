@@ -353,9 +353,9 @@ void GameLoop_SelectCharMode()
         set_config_file(SelectCharP1Caminho);
         P[1].Type = get_config_int("Info", "Type", 1);
         //verifica se o personagem possui paleta de cores
-        sprintf(P1_Pallete_string, "data/chars/%s/pallete.png", ChoiceP1);
-        P1_Pallete = load_bitmap(P1_Pallete_string, NULL);
-        if (!P1_Pallete) { P[1].PossuiPaletaDeCor = 0; } else { P[1].PossuiPaletaDeCor = 1; }
+        sprintf(p1_palette_path, "data/chars/%s/pallete.png", ChoiceP1);
+        p1_palette = load_bitmap(p1_palette_path, NULL);
+        if (!p1_palette) { P[1].PossuiPaletaDeCor = 0; } else { P[1].PossuiPaletaDeCor = 1; }
         //define a cor do personagem, se ele tiver paleta de cores
         if (P[1].PossuiPaletaDeCor == 1) {
             if (P[1].key_BT1_pressed == 1) { P[1].DefineCorDaPaleta = 0; }
@@ -496,9 +496,9 @@ void GameLoop_SelectCharMode()
         set_config_file(SelectCharP2Caminho);
         P[2].Type = get_config_int("Info", "Type", 1);
         //verifica se o personagem possui paleta de cores
-        sprintf(P2_Pallete_string, "data/chars/%s/pallete.png", ChoiceP2);
-        P2_Pallete = load_bitmap(P2_Pallete_string, NULL);
-        if (!P2_Pallete) { P[2].PossuiPaletaDeCor = 0; } else { P[2].PossuiPaletaDeCor = 1; }
+        sprintf(p2_palette_path, "data/chars/%s/pallete.png", ChoiceP2);
+        p2_palette = load_bitmap(p2_palette_path, NULL);
+        if (!p2_palette) { P[2].PossuiPaletaDeCor = 0; } else { P[2].PossuiPaletaDeCor = 1; }
         //define a cor do personagem, se ele tiver paleta de cores
         if (P[2].PossuiPaletaDeCor == 1) {
             if (P[2].key_BT1_pressed == 1) { P[2].DefineCorDaPaleta = 0; }

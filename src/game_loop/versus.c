@@ -19,7 +19,7 @@ void GameLoop_TelaDeVersus() {
     if ((P[1].key_START_pressed == 1 || P[2].key_START_pressed == 1) && timermenus >= 15) {
         TelaDeVersusTimer = 350 - numtemp;
         zeraListaDeInputs();
-        desabilita_players = 1;
+        players_disabled = 1;
     }
 
     if (TelaDeVersusTimer == 350 - numtemp) {
@@ -29,7 +29,7 @@ void GameLoop_TelaDeVersus() {
     }
     if (TelaDeVersusTimer > 350) {
         iniciaRound = 1;
-        desabilita_players = 0;
+        players_disabled = 0;
     }
 
     if (iniciaRound == 1) {

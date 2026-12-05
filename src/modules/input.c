@@ -158,7 +158,7 @@ static void poll_button(int *pressed, int *hold, int *released, int *status, int
 }
 
 static void poll_player(int player) {
-    if (desabilita_players == 0 && P[player].Pode_Mexer == 1) {
+    if (players_disabled == 0 && P[player].Pode_Mexer == 1) {
         poll_button(&P[player].key_UP_pressed, &P[player].key_UP_hold, &P[player].key_UP_released, &P[player].key_UP_status, pad_down(player, 0));
         poll_button(&P[player].key_DOWN_pressed, &P[player].key_DOWN_hold, &P[player].key_DOWN_released, &P[player].key_DOWN_status, pad_down(player, 1));
         poll_button(&P[player].key_LEFT_pressed, &P[player].key_LEFT_hold, &P[player].key_LEFT_released, &P[player].key_LEFT_status, pad_down(player, 2));

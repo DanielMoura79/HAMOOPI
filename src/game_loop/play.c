@@ -99,7 +99,7 @@ static void fill_move_frame_data(int player, int *startup, int *active, int *rec
 static void gameplay_update_round(void) {
     //inicio de round
     if (timer_rounds == 0) {
-        desabilita_players = 1;
+        players_disabled = 1;
         FadeCtr = 255;
         FadeIN = 0;
         FadeOUT = 1;
@@ -121,12 +121,12 @@ static void gameplay_update_round(void) {
 
     //timer_rounds é um contador de frames crescente utilizado em animacoes
     timer_rounds++;
-    if (timer_rounds >= 250) { desabilita_players = 0; } else { RoundTime++; }
+    if (timer_rounds >= 250) { players_disabled = 0; } else { RoundTime++; }
 
     //final de round //RoundTime é um contador de frames decrescente utilizado pelo relogio da luta
     if (RoundTime == 60) { RoundTime = 0; } //segundo zero nao conta
     if (RoundTime == 0) {
-        desabilita_players = 1;
+        players_disabled = 1;
         if (timer_final_de_rounds == 0) { zeraListaDeInputs(); }
         timer_final_de_rounds++;
     }
@@ -135,7 +135,7 @@ static void gameplay_update_round(void) {
     if (round_is_ko(P[1].Energy, P[2].Energy)) {
         RoundTime++;
         timer_final_de_rounds++;
-        desabilita_players = 1;
+        players_disabled = 1;
         zeraListaDeInputs();
     }
     //SlowDown no final do Round Apos o hit que causou o KO
@@ -157,7 +157,7 @@ static void gameplay_update_round(void) {
 
         if (sairDaLuta == 1) {
             sairDaLuta = 0;
-            desabilita_players = 0;
+            players_disabled = 0;
             timermenus = 0;
             timer_rounds = 0;
             timer_final_de_rounds = 0;
@@ -264,7 +264,7 @@ static void gameplay_system_keys(void) {
             play_sample(back, 255, 128, 1000, 0);
             Ctrl_FPS = 60;
             //install_int_ex(tempo, BPS_TO_TIMER(60));
-            desabilita_players = 0;
+            players_disabled = 0;
             timermenus = 0;
             timer_rounds = 0;
             timer_final_de_rounds = 0;
@@ -2297,13 +2297,13 @@ static void gameplay_frame_world(void) {
             if (P[1].QtdeMagias > 0) {
                 ChBox hurt = chbox_world(P[2].x, P[2].y, P[2].Lado, &p2_fb_hurt[0]);
                 chbox_order_x(&fb1, 1);
-                if (colisaoxP2 == 0
+                if (hit_on_p2 == 0
                     && P1_Fireball_HitBox01x1 != 0 && P1_Fireball_HitBox01y1 != 0
                     && P1_Fireball_HitBox01x2 != 0 && P1_Fireball_HitBox01y2 != 0
                     && chbox_usable(&p2_fb_hurt[0], CHBOX_MARK_P1)) {
                     chbox_order_x(&hurt, 1);
                     if (chbox_overlap(&hurt, &fb1)) {
-                        colisaoxP2Fireball = 1;
+                        fireball_hit_on_p2 = 1;
                         alturadohitp2 = 1;
                     }
                 }
@@ -2312,13 +2312,13 @@ static void gameplay_frame_world(void) {
             if (P[2].QtdeMagias > 0) {
                 ChBox hurt = chbox_world(P[1].x, P[1].y, P[1].Lado, &p1_fb_hurt[0]);
                 chbox_order_x(&fb2, 1);
-                if (colisaoxP1 == 0
+                if (hit_on_p1 == 0
                     && P2_Fireball_HitBox01x1 != 0 && P2_Fireball_HitBox01y1 != 0
                     && P2_Fireball_HitBox01x2 != 0 && P2_Fireball_HitBox01y2 != 0
                     && chbox_usable(&p1_fb_hurt[0], CHBOX_MARK_P1)) {
                     chbox_order_x(&hurt, 1);
                     if (chbox_overlap(&hurt, &fb2)) {
-                        colisaoxP1Fireball = 1;
+                        fireball_hit_on_p1 = 1;
                         alturadohitp2 = 1;
                     }
                 }
@@ -2326,12 +2326,12 @@ static void gameplay_frame_world(void) {
             }
 
             //som quando a magia acerta
-            if (colisaoxP1Fireball == 1) {
+            if (fireball_hit_on_p1 == 1) {
                 if (ForcaDoGolpeP2 == 1) { play_sample(hitlvl1, 255, 128, 1000, 0); }
                 if (ForcaDoGolpeP2 == 2) { play_sample(hitlvl2, 255, 128, 1000, 0); }
                 if (ForcaDoGolpeP2 == 3) { play_sample(hitlvl3, 255, 128, 1000, 0); }
             }
-            if (colisaoxP2Fireball == 1) {
+            if (fireball_hit_on_p2 == 1) {
                 if (ForcaDoGolpeP1 == 1) { play_sample(hitlvl1, 255, 128, 1000, 0); }
                 if (ForcaDoGolpeP1 == 2) { play_sample(hitlvl2, 255, 128, 1000, 0); }
                 if (ForcaDoGolpeP1 == 3) { play_sample(hitlvl3, 255, 128, 1000, 0); }
@@ -3914,13 +3914,13 @@ static void gameplay_frame_overlay(void) {
 
     if (Draw_Debug == 1) {
         debug_print_chboxes(LayerHUDa, font_10, 1, 241, 131, makecol(0, 0, 0), 1,
-                            colisaoxP1 == 1, makecol(0, 0, 0), "COLISAOxP1!!!");
+                            hit_on_p1 == 1, makecol(0, 0, 0), "COLISAOxP1!!!");
         debug_print_chboxes(LayerHUDa, font_10, 2, 401, 131, makecol(0, 0, 0), 0,
-                            colisaoxP2 == 1, makecol(0, 0, 0), "COLISAOxP2!!!");
+                            hit_on_p2 == 1, makecol(0, 0, 0), "COLISAOxP2!!!");
         debug_print_chboxes(LayerHUDa, font_10, 1, 240, 130, makecol(255, 255, 255), 1,
-                            colisaoxP1 == 1, makecol(255, 255, 0), "COLISAOxP1!!!");
+                            hit_on_p1 == 1, makecol(255, 255, 0), "COLISAOxP1!!!");
         debug_print_chboxes(LayerHUDa, font_10, 2, 400, 130, makecol(255, 255, 255), 0,
-                            colisaoxP2 == 1, makecol(255, 255, 0), "COLISAOxP2!!!");
+                            hit_on_p2 == 1, makecol(255, 255, 0), "COLISAOxP2!!!");
 
         textprintf_right_ex(LayerHUDa, font_10, 241, 131 + 22 * 10, makecol(000, 000, 000), -1, "MomentoDoP1: %i",
                             MomentoDoP1);

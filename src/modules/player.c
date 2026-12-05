@@ -311,8 +311,8 @@ void load_players() {
         char p2_pal_path[128];
         snprintf(p1_pal_path, sizeof(p1_pal_path), "data/chars/%s/pallete.png", P[1].Name);
         snprintf(p2_pal_path, sizeof(p2_pal_path), "data/chars/%s/pallete.png", P[2].Name);
-        BITMAP *P1_Pallete = load_bitmap(p1_pal_path, NULL);
-        BITMAP *P2_Pallete = load_bitmap(p2_pal_path, NULL);
+        BITMAP *p1_palette = load_bitmap(p1_pal_path, NULL);
+        BITMAP *p2_palette = load_bitmap(p2_pal_path, NULL);
 
         for (int indState = 100; indState <= 999; indState++) {
             P[indPlayer].TotalDeFramesMov[indState] = -1;
@@ -368,22 +368,22 @@ void load_players() {
 
                     if (indPlayer == 1) {
                         /*P1 PALETA DE COR*/
-                        if (P[1].PossuiPaletaDeCor == 1 && P1_Pallete) {
+                        if (P[1].PossuiPaletaDeCor == 1 && p1_palette) {
                             int x, y;
                             //etapa0: conta a quantidade de cores da paleta
                             for (int ind = 0; ind < 32; ind++) {
                                 P1_ContadorDeCor = 0;
                                 for (int ind = 0; ind < 32; ind++) {
-                                    if (getpixel(P1_Pallete, ind, 0) != makecol(255, 0, 255)) { P1_ContadorDeCor++; }
+                                    if (getpixel(p1_palette, ind, 0) != makecol(255, 0, 255)) { P1_ContadorDeCor++; }
                                 }
                             }
                             //etapa1: pega as duas cores
                             for (int ind = 0; ind < P1_ContadorDeCor; ind++) {
-                                P1_COR_ORIGINAL = getpixel(P1_Pallete, ind, 0); //cor0
+                                P1_COR_ORIGINAL = getpixel(p1_palette, ind, 0); //cor0
                                 P1_COR_ORIGINAL_R = getr(P1_COR_ORIGINAL);
                                 P1_COR_ORIGINAL_G = getg(P1_COR_ORIGINAL);
                                 P1_COR_ORIGINAL_B = getb(P1_COR_ORIGINAL);
-                                P1_COR_ALTERNATIVA = getpixel(P1_Pallete, ind, P[1].DefineCorDaPaleta); //cor escolhida
+                                P1_COR_ALTERNATIVA = getpixel(p1_palette, ind, P[1].DefineCorDaPaleta); //cor escolhida
                                 P1_COR_ALTERNATIVA_R = getr(P1_COR_ALTERNATIVA);
                                 P1_COR_ALTERNATIVA_G = getg(P1_COR_ALTERNATIVA);
                                 P1_COR_ALTERNATIVA_B = getb(P1_COR_ALTERNATIVA);
@@ -409,22 +409,22 @@ void load_players() {
 
                     if (indPlayer == 2) {
                         /*P2 PALETA DE COR*/
-                        if (P[2].PossuiPaletaDeCor == 1 && P2_Pallete) {
+                        if (P[2].PossuiPaletaDeCor == 1 && p2_palette) {
                             int x, y;
                             //etapa0: conta a quantidade de cores da paleta
                             for (int ind = 0; ind < 32; ind++) {
                                 P2_ContadorDeCor = 0;
                                 for (int ind = 0; ind < 32; ind++) {
-                                    if (getpixel(P2_Pallete, ind, 0) != makecol(255, 0, 255)) { P2_ContadorDeCor++; }
+                                    if (getpixel(p2_palette, ind, 0) != makecol(255, 0, 255)) { P2_ContadorDeCor++; }
                                 }
                             }
                             //etapa1: pega as duas cores
                             for (int ind = 0; ind < P2_ContadorDeCor; ind++) {
-                                P2_COR_ORIGINAL = getpixel(P2_Pallete, ind, 0); //cor0
+                                P2_COR_ORIGINAL = getpixel(p2_palette, ind, 0); //cor0
                                 P2_COR_ORIGINAL_R = getr(P2_COR_ORIGINAL);
                                 P2_COR_ORIGINAL_G = getg(P2_COR_ORIGINAL);
                                 P2_COR_ORIGINAL_B = getb(P2_COR_ORIGINAL);
-                                P2_COR_ALTERNATIVA = getpixel(P2_Pallete, ind, P[2].DefineCorDaPaleta); //cor escolhida
+                                P2_COR_ALTERNATIVA = getpixel(p2_palette, ind, P[2].DefineCorDaPaleta); //cor escolhida
                                 P2_COR_ALTERNATIVA_R = getr(P2_COR_ALTERNATIVA);
                                 P2_COR_ALTERNATIVA_G = getg(P2_COR_ALTERNATIVA);
                                 P2_COR_ALTERNATIVA_B = getb(P2_COR_ALTERNATIVA);
@@ -512,8 +512,8 @@ void load_players() {
         if (indPlayer == 1) { player_state(1, 100, 0, P[indPlayer].QtdeFrames); }
         if (indPlayer == 2) { player_state(2, 100, 0, P[indPlayer].QtdeFrames); }
 
-        destroy_bitmap(P1_Pallete);
-        destroy_bitmap(P2_Pallete);
+        destroy_bitmap(p1_palette);
+        destroy_bitmap(p2_palette);
     }
 
     //cria o char vazio
@@ -1021,22 +1021,22 @@ void new_fireball(int Player) {
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void new_hitbox(int Qtde_HitBoxes) {
-    //if ( colisaoxP2==1 ){
+    //if ( hit_on_p2==1 ){
     Qtde_HitBox++;
 
     //SONS DE HIT
-    if (colisaoxP1 == 1) {
+    if (hit_on_p1 == 1) {
         if (ForcaDoGolpeP2 == 1) { PlaySoundHitLvl1 = 1; }
         if (ForcaDoGolpeP2 == 2) { PlaySoundHitLvl2 = 1; }
         if (ForcaDoGolpeP2 == 3) { PlaySoundHitLvl3 = 1; }
     }
-    if (colisaoxP2 == 1) {
+    if (hit_on_p2 == 1) {
         if (ForcaDoGolpeP1 == 1) { PlaySoundHitLvl1 = 1; }
         if (ForcaDoGolpeP1 == 2) { PlaySoundHitLvl2 = 1; }
         if (ForcaDoGolpeP1 == 3) { PlaySoundHitLvl3 = 1; }
     }
 
-    if (colisaoxP2 == 1) {
+    if (hit_on_p2 == 1) {
         HitSpark[Qtde_HitBoxes].x = P1_Hit_x;
         HitSpark[Qtde_HitBoxes].y = P1_Hit_y;
         if (ForcaDoGolpeP1 == 1) {
@@ -1052,7 +1052,7 @@ void new_hitbox(int Qtde_HitBoxes) {
             HitSpark[Qtde_HitBox].XAlign = -65;
         }
     }
-    if (colisaoxP1 == 1) {
+    if (hit_on_p1 == 1) {
         HitSpark[Qtde_HitBoxes].x = P2_Hit_x;
         HitSpark[Qtde_HitBoxes].y = P2_Hit_y;
         if (ForcaDoGolpeP2 == 1) {

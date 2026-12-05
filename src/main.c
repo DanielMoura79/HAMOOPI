@@ -125,8 +125,8 @@ char ChoiceBG[50];
 int NumPersonagensEscolhidos = 0;
 char P1BIGDisplaystring[40] = "";
 char P2BIGDisplaystring[40] = "";
-char P1_Pallete_string[40] = "";
-char P2_Pallete_string[40] = "";
+char p1_palette_path[40] = "";
+char p2_palette_path[40] = "";
 int SelectCharTimerAnim = 0;
 int EditModeTime = 0;
 int Draw_Debug = 0;
@@ -155,7 +155,7 @@ int MapCenterY;
 int MapPosX;
 int MapPosY;
 
-int desabilita_players = 0;
+int players_disabled = 0;
 unsigned int HitPauseKO = 500;
 int key_Mouse_L_pressed, key_Mouse_L_hold, key_Mouse_L_released, key_Mouse_L_status;
 int key_Mouse_R_pressed, key_Mouse_R_hold, key_Mouse_R_released, key_Mouse_R_status;
@@ -222,12 +222,12 @@ int P1_Hit_x = 0;
 int P1_Hit_y = 0;
 int P2_Hit_x = 0;
 int P2_Hit_y = 0;
-int colisaoxP1 = 0;
+int hit_on_p1 = 0;
 int alturadohitp2 = 0;
-int colisaoxP2 = 0;
+int hit_on_p2 = 0;
 int alturadohitp1 = 0;
-int colisaoxP1Fireball = 0;
-int colisaoxP2Fireball = 0;
+int fireball_hit_on_p1 = 0;
+int fireball_hit_on_p2 = 0;
 int temp1x, temp1y, temp2x, temp2y; //usado para corrigir os HBoxes
 int HitPause1 = 15;
 int HitPause2 = 15;
@@ -554,8 +554,8 @@ BITMAP *P2_Spr_Aux = NULL;
 BITMAP *ED_Spr_Aux = NULL;
 BITMAP *HitSparkspr = NULL;
 BITMAP *HitSpark_Aux = NULL;
-BITMAP *P1_Pallete = NULL;
-BITMAP *P2_Pallete = NULL;
+BITMAP *p1_palette = NULL;
+BITMAP *p2_palette = NULL;
 
 //musicas e efeitos
 SAMPLE *intro = NULL;
@@ -923,13 +923,13 @@ int create_render_buffers() {
     CREATE_BITMAP_CHECKED(ED_Spr_Aux, SPRITE_SIZE, SPRITE_SIZE);
     CREATE_BITMAP_CHECKED(HitSparkspr, 260, 260);
     CREATE_BITMAP_CHECKED(HitSpark_Aux, 130, 130);
-    CREATE_BITMAP_CHECKED(P1_Pallete, 32, 10);
-    CREATE_BITMAP_CHECKED(P2_Pallete, 32, 10);
+    CREATE_BITMAP_CHECKED(p1_palette, 32, 10);
+    CREATE_BITMAP_CHECKED(p2_palette, 32, 10);
     
     clear_to_color(HitSparkspr, COLOR_TRANSPARENT);
     clear_to_color(HitSpark_Aux, COLOR_TRANSPARENT);
-    clear_to_color(P1_Pallete, COLOR_TRANSPARENT);
-    clear_to_color(P2_Pallete, COLOR_TRANSPARENT);
+    clear_to_color(p1_palette, COLOR_TRANSPARENT);
+    clear_to_color(p2_palette, COLOR_TRANSPARENT);
     
     return 0;
 }
