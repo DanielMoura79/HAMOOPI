@@ -2,6 +2,7 @@
 
 #include "bar_sp.h"
 #include "hud_bar.h"
+#include "input.h"
 #include "clock.h"
 #include "fighter.h"
 #include "hit.h"
@@ -257,24 +258,64 @@ static void draw_time_result(s16 energy_a, s16 energy_b) {
     }
 }
 
-static char mark(u16 joy, u16 button) {
-    return (joy & button) ? '*' : '-';
+/* Numpad 8, 9, 6, 3, 2, 1, 4, 7 are frames 0 through 7. */
+static Sprite *held_dir[2];
+static Sprite *held_btn[2][6];
+static const u16 attack_btn[6] = {
+    BUTTON_A, BUTTON_B, BUTTON_C, BUTTON_X, BUTTON_Y, BUTTON_Z
+};
+
+static s16 held_direction(u16 joy) {
+    int up = (joy & BUTTON_UP) != 0;
+    int down = (joy & BUTTON_DOWN) != 0;
+    int left = (joy & BUTTON_LEFT) != 0;
+    int right = (joy & BUTTON_RIGHT) != 0;
+    if (up && right) {
+        return 1;
+    }
+    if (up && left) {
+        return 7;
+    }
+    if (down && right) {
+        return 3;
+    }
+    if (down && left) {
+        return 5;
+    }
+    if (up) {
+        return 0;
+    }
+    if (right) {
+        return 2;
+    }
+    if (down) {
+        return 4;
+    }
+    if (left) {
+        return 6;
+    }
+    return -1;
 }
 
-static void draw_pad(const char *name, u16 joy, u16 row) {
-    char line[40];
-
-    sprintf(line, "%s U%c D%c L%c R%c A%c B%c C%c S%c",
-            name,
-            mark(joy, BUTTON_UP),
-            mark(joy, BUTTON_DOWN),
-            mark(joy, BUTTON_LEFT),
-            mark(joy, BUTTON_RIGHT),
-            mark(joy, BUTTON_A),
-            mark(joy, BUTTON_B),
-            mark(joy, BUTTON_C),
-            mark(joy, BUTTON_START));
-    VDP_drawText(line, 2, row);
+static void draw_held(void) {
+    u16 joy[2];
+    u16 player;
+    u16 button;
+    joy[0] = JOY_readJoypad(JOY_1);
+    joy[1] = JOY_readJoypad(JOY_2);
+    for (player = 0; player < 2; player++) {
+        s16 frame = held_direction(joy[player]);
+        if (frame < 0) {
+            SPR_setVisibility(held_dir[player], HIDDEN);
+        } else {
+            SPR_setFrame(held_dir[player], frame);
+            SPR_setVisibility(held_dir[player], VISIBLE);
+        }
+        for (button = 0; button < 6; button++) {
+            int down = (joy[player] & attack_btn[button]) != 0;
+            SPR_setVisibility(held_btn[player][button], down ? VISIBLE : HIDDEN);
+        }
+    }
 }
 
 static void load_solid(u16 index, u32 pixel) {
@@ -483,6 +524,28 @@ int main(bool hard) {
     /* Life-bar wings. Desktop draws spr_bg_bar centered at y 0. The clock owns the middle. */
     SPR_addSprite(&hud_bar_l, 22, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_addSprite(&hud_bar_r, 185, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    /* Live pad. Desktop draws these icons in the input history. */
+    {
+        static const s16 dir_x[2] = { 16, 290 };
+        static const s16 btn_x[2][6] = {
+            { 32, 48, 64, 80, 96, 112 },
+            { 274, 258, 242, 226, 210, 194 }
+        };
+        u16 player;
+        u16 button;
+        for (player = 0; player < 2; player++) {
+            held_dir[player] = SPR_addSprite(&input, dir_x[player], 184, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+            SPR_setAnim(held_dir[player], 0);
+            SPR_setVisibility(held_dir[player], HIDDEN);
+            for (button = 0; button < 6; button++) {
+                held_btn[player][button] = SPR_addSprite(&input, btn_x[player][button], 184,
+                                                        TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+                SPR_setAnim(held_btn[player][button], 0);
+                SPR_setFrame(held_btn[player][button], (s16)(8 + button));
+                SPR_setVisibility(held_btn[player][button], HIDDEN);
+            }
+        }
+    }
     /* Sparks are next, still in front of the fighters. */
     k1 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     k2 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
@@ -589,8 +652,7 @@ int main(bool hard) {
         if (time_up && !hit_ko()) {
             draw_time_result(p1.energy, p2.energy);
         }
-        draw_pad("P1", JOY_readJoypad(JOY_1), 24);
-        draw_pad("P2", JOY_readJoypad(JOY_2), 23);
+        draw_held();
         SPR_update();
         SYS_doVBlankProcess();
     }
