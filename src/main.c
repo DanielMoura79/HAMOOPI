@@ -104,7 +104,7 @@ int p1_start, p2_start;
 int op_sound_volume = DEFAULT_SOUND_VOLUME;
 int op_sfx_volume = DEFAULT_SFX_VOLUME;
 char IDIOMA[3];
-int IntroMode = 1;
+GameScene scene = SCENE_INTRO;
 int IntroTimer = 0;
 float AnimIntroTimer = 0; //animacao de intro timer
 float AnimTransTimer = -1; //animacao de transicao timer
@@ -112,17 +112,11 @@ int CtrlAnimIntro[16];
 int CtrlAnimTrans[30];
 float EndRoundSlowDown = 60;
 int EndRoundT = 500; //tempo de espera até reinciar os rounds
-int DonationScreen = 0;
-int ApresentacaoMode = 0;
 int menu_op = 1;
-int OptionsMode = 0;
 int options_op = 1;
 int op_desenhar_sombras = 1;
 int op_ShowFrameData = 0;
-int GamePlayMode = 0;
-int TelaDeVersus = 0;
 int TelaDeVersusTimer = 0;
-int SelectCharMode = 0;
 int SelectCharP1ID = 0;
 int SelectCharP2ID = 0;
 char ChoiceP1[50];
@@ -134,7 +128,6 @@ char P2BIGDisplaystring[40] = "";
 char P1_Pallete_string[40] = "";
 char P2_Pallete_string[40] = "";
 int SelectCharTimerAnim = 0;
-int EditMode = 0;
 int EditModeTime = 0;
 int Draw_Debug = 0;
 int Draw_Input = 0;
@@ -147,7 +140,6 @@ float FadeVelocidade = 10;
 //modo historia e versus
 int ModoHistoria = 0;
 int difficulty = 3;
-int ModoMapa = 0;
 int ModoMapaTimerAnim = 0;
 int Qtde_HitBox = 0;
 char Lista_de_Personagens_Instalados[9][50];
@@ -1580,41 +1572,41 @@ int main() {
         }
         set_volume(op_sfx_volume, op_sound_volume); //volume //set_volume(int digi_volume, int midi_volume);
 
-        if (IntroMode == 1) {
+        if (scene == SCENE_INTRO) {
             GameLoop_IntroMode();
         }
 
-        if (DonationScreen == 1) {
+        if (scene == SCENE_DONATION) {
             GameLoop_DonationScreen();
         }
 
-        if (ApresentacaoMode == 1) {
+        if (scene == SCENE_PRESENTATION) {
             GameLoop_ApresentacaoMode();
         }
 
-        if (OptionsMode == 1) {
+        if (scene == SCENE_OPTIONS) {
             GameLoop_OptionsMode();
         }
 
-        if (SelectCharMode == 1) {
+        if (scene == SCENE_SELECT_CHAR) {
             GameLoop_SelectCharMode();
         }
 
-        if (ModoMapa == 1) {
+        if (scene == SCENE_STAGE) {
             GameLoop_ModoMapa();
         }
 
-        if (TelaDeVersus == 1) {
+        if (scene == SCENE_VERSUS) {
             GameLoop_TelaDeVersus();
         }
 
-        if (GamePlayMode == 1) {
+        if (scene == SCENE_GAMEPLAY) {
             GameLoop_GamePlayMode();
         }
 
-        if (EditMode == 1) {
+        if (scene == SCENE_EDIT) {
             GameLoop_EditMode();
-        } //fim if (EditMode==1)
+        }
 
         ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         // FINALIZACOES ------------------------------------------------------------------------------------------------------------------------------ [**10] //
@@ -1650,7 +1642,7 @@ int main() {
         }
 
         //efeito animação de Introducao (AnimIntro)
-        if (ApresentacaoMode == 1) {
+        if (scene == SCENE_PRESENTATION) {
             if (AnimIntroTimer != -1) {
                 for (int ind = 0; ind < 16; ind++) {
                     if (ind == floor(AnimIntroTimer)) {
@@ -1695,7 +1687,7 @@ int main() {
         //////////////////////////////
         // Present logical frame (GPU scales to window)
         //////////////////////////////
-        if (GamePlayMode == 0) {
+        if (scene != SCENE_GAMEPLAY) {
             present_bitmap(bufferx);
         } else if (Present_UseGpuStage) {
             present_stage(bg_test_2x, Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h,

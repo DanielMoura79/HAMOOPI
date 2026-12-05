@@ -10,8 +10,7 @@ void GameLoop_OptionsMode() {
             FadeIN = 0;
             FadeOUT = 1;
             menu_op = 1;
-            ApresentacaoMode = 1;
-            OptionsMode = 0;
+            scene = SCENE_PRESENTATION;
             salvardados = 1;
         }
         if (key[KEY_ALT] && key[KEY_F4]) { sair = 1; }
@@ -22,8 +21,7 @@ void GameLoop_OptionsMode() {
             FadeIN = 0;
             FadeOUT = 1;
             menu_op = 1;
-            ApresentacaoMode = 1;
-            OptionsMode = 0;
+            scene = SCENE_PRESENTATION;
             salvardados = 1;
         }
         if (P[1].key_UP_pressed == 1) {

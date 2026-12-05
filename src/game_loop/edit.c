@@ -1,7 +1,7 @@
 #include "edit.h"
 
 void GameLoop_EditMode() {
-    if (key[KEY_ESC] && EditMode == 1) {
+    if (key[KEY_ESC] && scene == SCENE_EDIT) {
         play_sample(back, 255, 128, 1000, 0);
         FadeCtr = 255;
         FadeIN = 0;
@@ -11,8 +11,7 @@ void GameLoop_EditMode() {
             ED_save_charini();
         }
         timermenus = 0;
-        ApresentacaoMode = 1;
-        EditMode = 0;
+        scene = SCENE_PRESENTATION;
         rest(100);
     }
 

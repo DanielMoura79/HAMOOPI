@@ -8,6 +8,20 @@
 // Global variable declarations for HAMOOPI game engine
 // These are defined in HAMOOPI.c and accessible to all modules
 
+/* One screen is active. The main loop checks these in order, so a change
+   to a later screen still runs in the same frame. */
+typedef enum GameScene {
+    SCENE_INTRO = 0,
+    SCENE_DONATION,
+    SCENE_PRESENTATION,
+    SCENE_OPTIONS,
+    SCENE_SELECT_CHAR,
+    SCENE_STAGE,
+    SCENE_VERSUS,
+    SCENE_GAMEPLAY,
+    SCENE_EDIT
+} GameScene;
+
 // Key mapping macros (defined in HAMOOPI.c)
 #ifndef P1_UP
 #define P1_UP     ( key[ p1_up     ] )
@@ -64,8 +78,7 @@ extern int p1_start, p2_start;
 
 // Game state
 extern int desabilita_players;
-extern int GamePlayMode;
-extern int EditMode;
+extern GameScene scene;
 
 // Mouse and function key states
 extern int key_Mouse_L_pressed, key_Mouse_L_hold, key_Mouse_L_released, key_Mouse_L_status;
@@ -197,8 +210,7 @@ extern int P2_Fireball_FrameTimes[11];
 extern int P2_Fireball_FrameTime;
 
 // game_play
-extern int FadeIN, FadeOUT, FadeCtr, sair, IntroTimer, DonationScreen, ApresentacaoMode, IntroMode, SelectCharMode,
-        OptionsMode;
+extern int FadeIN, FadeOUT, FadeCtr, sair, IntroTimer;
 extern char IDIOMA[3];
 // presentation
 extern int menu_op, options_op;
@@ -209,7 +221,7 @@ extern char ChoiceBG[50];
 extern char versao[45];
 
 // game_play
-extern int timer_rounds, RoundTime, timer_final_de_rounds, EndRoundT, RoundAtual, RoundTotal, ModoHistoria, ModoMapa, SelectCharMode, EditModeTime;
+extern int timer_rounds, RoundTime, timer_final_de_rounds, EndRoundT, RoundAtual, RoundTotal, ModoHistoria, EditModeTime;
 extern BITMAP *P1_1, *P2_1, *P2_1_flip, *bg_test, *bg_test_2x;
 extern MIDI *bgm_select_screen;
 extern SAMPLE *back;
@@ -283,7 +295,7 @@ extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], P1_Pallete_string[40
 extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *P1BIGDisplay2x, *P2BIGDisplay2x, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_test_2x, *bg_hamoopi[9];
 extern char Lista_de_Personagens_Instalados[9][50], Lista_de_Personagens_ArcadeMode[9][50], Lista_de_Cenarios_Instalados
         [9][50], Lista_de_Cenarios_ArcadeMode[9][50];
-extern int Qtde_Personagens_Instalados, Qtde_Cenarios_Instalados, SelectCharP1ID, SelectCharP2ID, SelectBGID, TelaDeVersusTimer, TelaDeVersus, ModoFullscreen, WindowResX, WindowResY, op_sfx_volume, op_sound_volume, WindowResNumber;
+extern int Qtde_Personagens_Instalados, Qtde_Cenarios_Instalados, SelectCharP1ID, SelectCharP2ID, SelectBGID, TelaDeVersusTimer, ModoFullscreen, WindowResX, WindowResY, op_sfx_volume, op_sound_volume, WindowResNumber;
 extern SAMPLE *cursor, *choice, *intro, *confirm;
 extern float AnimTransTimer;
 extern int ED_MovimentaPivot, ED_alertsave2, ED_io, SelectBGID;

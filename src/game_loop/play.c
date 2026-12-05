@@ -167,8 +167,7 @@ static void gameplay_update_round(void) {
             timermenus = 0;
             timer_rounds = 0;
             timer_final_de_rounds = 0;
-            SelectCharMode = 1;
-            GamePlayMode = 0;
+            scene = SCENE_SELECT_CHAR;
             if (ModoHistoria == 0) { strcpy(ChoiceBG, ""); }
             if (P[1].Round_Wins > P[2].Round_Wins) {
                 P[1].Wins++;
@@ -275,8 +274,7 @@ static void gameplay_system_keys(void) {
             timermenus = 0;
             timer_rounds = 0;
             timer_final_de_rounds = 0;
-            SelectCharMode = 1;
-            GamePlayMode = 0;
+            scene = SCENE_SELECT_CHAR;
             if (ModoHistoria == 0) { strcpy(ChoiceBG, ""); }
             play_midi(bgm_select_screen, 1); //bgm
             timer_rounds = 0;

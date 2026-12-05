@@ -7,8 +7,7 @@ void GameLoop_ModoMapa() {
         play_sample(back, 255, 128, 1000, 0);
         timermenus = 0;
         menu_op = 1;
-        ModoMapa = 0;
-        SelectCharMode = 1;
+        scene = SCENE_SELECT_CHAR;
         ModoHistoria = 1;
         strcpy(ChoiceP1, "");
         strcpy(ChoiceP2, "-P2CPU-");

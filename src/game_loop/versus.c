@@ -7,8 +7,7 @@ void GameLoop_TelaDeVersus() {
     if (key[KEY_ESC]) {
         play_sample(back, 255, 128, 1000, 0);
         timermenus = 0;
-        SelectCharMode = 1;
-        TelaDeVersus = 0;
+        scene = SCENE_SELECT_CHAR;
         if (ModoHistoria == 0) { strcpy(ChoiceBG, ""); }
         play_midi(bgm_select_screen, 1); //bgm
     }
@@ -36,8 +35,7 @@ void GameLoop_TelaDeVersus() {
     if (iniciaRound == 1) {
         iniciaRound = 0;
         timermenus = 0;
-        TelaDeVersus = 0;
-        GamePlayMode = 1;
+        scene = SCENE_GAMEPLAY;
         RoundAtual = 1;
         zeraListaDeInputs();
         LOAD_PLAYERS();

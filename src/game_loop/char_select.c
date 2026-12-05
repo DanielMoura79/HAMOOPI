@@ -65,8 +65,7 @@ void GameLoop_SelectCharMode()
             timermenus = 0;
             NumPersonagensEscolhidos = 0;
             menu_op = 1;
-            ApresentacaoMode = 1;
-            SelectCharMode = 0;
+            scene = SCENE_PRESENTATION;
             ModoHistoria = 0;
             play_midi(bgm_apresentacao, 1); //bgm
         }
@@ -819,8 +818,7 @@ void GameLoop_SelectCharMode()
             timermenus = 0;
             NumPersonagensEscolhidos = 0;
             menu_op = 1;
-            ModoMapa = 1;
-            SelectCharMode = 0;
+            scene = SCENE_STAGE;
         }
 
         if (strcmp(ChoiceBG, "") == 0 &&
@@ -909,8 +907,7 @@ void GameLoop_SelectCharMode()
                 timermenus = 0;
                 NumPersonagensEscolhidos = 0;
                 menu_op = 1;
-                TelaDeVersus = 1;
-                SelectCharMode = 0;
+                scene = SCENE_VERSUS;
             }
         }
     }
