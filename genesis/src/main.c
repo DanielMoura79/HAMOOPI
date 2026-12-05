@@ -16,6 +16,7 @@
 #include "spark.h"
 #include "spark_pal.h"
 #include "splash_fight.h"
+#include "splash_round.h"
 #include "stage.h"
 #include "../../src/modules/round.h"
 
@@ -42,6 +43,8 @@ static int final_timer;
 static int match_over;
 static u16 intro_frame;
 static Sprite *splash;
+static Sprite *round_mark;
+static u16 round_shown;
 /* HitPauseKO is 500 ms. At 60 Hz that is 30 blanks before the KO pose. */
 #define KO_HOLD 30
 static u16 ko_hold;
@@ -212,7 +215,25 @@ static void draw_match(Fighter *p1, Fighter *p2) {
     begin_round(p1, p2);
 }
 
-/* ROUND stays on the font. FIGHT is spr_splash_fight.png, scaled into palette 0. */
+/* ROUND 1-3 and FIGHT are the splash pictures, painted with palette 0. */
+static void show_round_mark(void) {
+    static const SpriteDefinition *art[3] = {
+        &splash_round1, &splash_round2, &splash_round3
+    };
+    u16 which = 1;
+    if (round_now == 2) {
+        which = 2;
+    }
+    if (round_now >= 3) {
+        which = 3;
+    }
+    if (which != round_shown) {
+        SPR_setDefinition(round_mark, art[which - 1]);
+        round_shown = which;
+    }
+    SPR_setVisibility(round_mark, VISIBLE);
+}
+
 static void announce_tick(void) {
     /* play.c arms the black veil when timer_rounds is 0, then the same frame starts clearing it. */
     if (intro_frame == 0) {
@@ -236,17 +257,16 @@ static void announce_tick(void) {
 }
 
 static void draw_announce(void) {
-    char line[10];
     if (intro_frame >= INTRO_ROUND && intro_frame < INTRO_FIGHT) {
         SPR_setVisibility(splash, HIDDEN);
-        sprintf(line, "ROUND %d", round_now);
-        VDP_drawText(line, 16, 12);
-        return;
-    }
-    if (intro_frame >= INTRO_FIGHT && intro_frame < INTRO_END) {
-        if (intro_frame == INTRO_FIGHT) {
+        if (intro_frame == INTRO_ROUND) {
             VDP_clearText(16, 12, 8);
         }
+        show_round_mark();
+        return;
+    }
+    SPR_setVisibility(round_mark, HIDDEN);
+    if (intro_frame >= INTRO_FIGHT && intro_frame < INTRO_END) {
         SPR_setVisibility(splash, VISIBLE);
         return;
     }
@@ -530,6 +550,10 @@ int main(bool hard) {
     /* Desktop draws the 400x150 splash at (120, 100). The 160x48 cell sits on that center. */
     splash = SPR_addSprite(&splash_fight, 80, 58, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
     SPR_setVisibility(splash, HIDDEN);
+    /* Desktop draws the 300x210 round splash at (170, 80). The 128x96 cell sits on that center. */
+    round_mark = SPR_addSprite(&splash_round1, 96, 44, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
+    SPR_setVisibility(round_mark, HIDDEN);
+    round_shown = 1;
     for (move_i = 0; move_i < ryu_move_count; move_i++) {
         if (ryu_moves[move_i].state == 701) {
             shot = &ryu_moves[move_i];

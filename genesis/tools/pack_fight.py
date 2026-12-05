@@ -150,20 +150,20 @@ def opaque_box(width, height, pixels):
             right = max(right, x + 1)
             bottom = max(bottom, y + 1)
     if not found:
-        raise SystemExit("FIGHT splash has no opaque pixels")
+        raise SystemExit("splash has no opaque pixels")
     return left, top, right, bottom
 
 
-def scale_box(width, height, pixels, box):
+def scale_box(width, height, pixels, box, cell_w=CELL_W, cell_h=CELL_H):
     left, top, right, bottom = box
     src_w = right - left
     src_h = bottom - top
-    fit = min(CELL_W / src_w, CELL_H / src_h)
+    fit = min(cell_w / src_w, cell_h / src_h)
     dest_w = max(1, int(src_w * fit))
     dest_h = max(1, int(src_h * fit))
-    origin_x = (CELL_W - dest_w) // 2
-    origin_y = (CELL_H - dest_h) // 2
-    cell = bytearray(CELL_W * CELL_H)
+    origin_x = (cell_w - dest_w) // 2
+    origin_y = (cell_h - dest_h) // 2
+    cell = bytearray(cell_w * cell_h)
     for y in range(dest_h):
         for x in range(dest_w):
             x0 = left + int(x * src_w / dest_w)
@@ -188,7 +188,7 @@ def scale_box(width, height, pixels, box):
             if count * 2 < (x1 - x0) * (y1 - y0):
                 continue
             rgb = (total[0] // count, total[1] // count, total[2] // count)
-            cell[(origin_y + y) * CELL_W + (origin_x + x)] = nearest(rgb)
+            cell[(origin_y + y) * cell_w + (origin_x + x)] = nearest(rgb)
     return cell, dest_w, dest_h
 
 
