@@ -3,6 +3,7 @@
 #include "fighter.h"
 #include "hit.h"
 #include "hit_spark.h"
+#include "portrait.h"
 #include "ryu_moves.h"
 #include "shadow.h"
 #include "shadow_pal.h"
@@ -353,6 +354,7 @@ int main(bool hard) {
     Sprite *k2;
     Sprite *h1;
     Sprite *h2;
+    Sprite *face2;
     const RyuMove *idle = &ryu_moves[0];
     const RyuMove *shot = &ryu_moves[0];
     u16 move_i;
@@ -396,7 +398,11 @@ int main(bool hard) {
     }
     PAL_setPalette(PAL2, idle->sprite->palette->data, DMA);
     PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
-    /* Added first so the sparks sit in front of the fighters. */
+    /* Added first so the portraits sit in front of the fight. Desktop draws them at (5, 5) and (602, 5). */
+    SPR_addSprite(&portrait, 2, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    face2 = SPR_addSprite(&portrait, 301, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_setHFlip(face2, TRUE);
+    /* Sparks are next, still in front of the fighters. */
     k1 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     k2 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     hit_spark_init(k1, k2);
@@ -460,13 +466,14 @@ int main(bool hard) {
             }
         }
         round_flow(&p1, &p2);
-        draw_bar(&p1, 1, bar_base, bar_base + 1);
-        draw_pips(wins_a, 1);
-        draw_pips(wins_b, (u16)(40 - 1 - round_wins_needed(ROUND_TOTAL)));
-        draw_bar(&p2, 24, bar_base, bar_base + 1);
+        /* The 16px faces own the corners, so the bars and pips start beside them. */
+        draw_bar(&p1, 3, bar_base, bar_base + 1);
+        draw_pips(wins_a, 3);
+        draw_pips(wins_b, (u16)(37 - round_wins_needed(ROUND_TOTAL)));
+        draw_bar(&p2, 22, bar_base, bar_base + 1);
         draw_clock();
         draw_announce();
-        draw_energy("P1", p1.energy, 2);
+        draw_energy("P1", p1.energy, 3);
         draw_energy("P2", p2.energy, 24);
         draw_special(&p1, 1, (u16)(bar_base + 2), 1);
         draw_special(&p2, 32, (u16)(bar_base + 2), 0);
