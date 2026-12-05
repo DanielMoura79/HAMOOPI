@@ -22,8 +22,14 @@
 
 #define BAR_PX 120
 #define BAR_TILES (BAR_PX / 8)
+/* The wing's slot starts 5 pixels down. Row 1 (y 8) sits inside it.
+ * Desktop draws the energy pixels at y 12..25 of the 40-pixel bar. */
+#define LIFE_ROW 1
 /* The special frame's hollow sits on this row, at the bottom of the 224-tall screen. */
 #define SPECIAL_ROW 26
+/* Desktop names are at y 25, under the life bar. Badges are at y 45, under the names. */
+#define NAME_ROW 2
+#define PIP_Y 26
 /* play.c stores 99*60+59. The draw subtracts one frame, and 60 snaps to 0. */
 #define CLOCK_START (99 * 60 + 59)
 /* SETUP.ini default is 3 rounds. EndRoundT waits 500 frames before the next one. */
@@ -228,7 +234,7 @@ static void show_round_mark(void) {
         which = 3;
     }
     if (which != round_shown) {
-        SPR_setDefinition(round_mark, art[which - 1]);
+        sprite_set_definition(round_mark, art[which - 1]);
         round_shown = which;
     }
     SPR_setVisibility(round_mark, VISIBLE);
@@ -423,21 +429,33 @@ static u16 red_width(s16 value) {
     return width / 8;
 }
 
-/* P2 keeps the bright end on the left. P1 mirrors it and keeps that end on the right. */
-static void paint_life(u16 column, u16 count, u16 tile, int from_left) {
-    u16 i;
-    for (i = 0; i < count && i < BAR_TILES; i++) {
-        u16 x = from_left ? (u16)(column + i) : (u16)(column + BAR_TILES - 1 - i);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, from_left ? FALSE : TRUE, (u16)(tile + i)), x, 0);
-    }
-}
+/* One upload per change. A tile-by-tile rewrite every frame overflows the DMA queue on a hit. */
+static u16 life_front_shown[2] = { 0xFFFF, 0xFFFF };
+static u16 life_red_shown[2] = { 0xFFFF, 0xFFFF };
 
+/* P2 keeps the bright end on the left. P1 mirrors it and keeps that end on the right. */
 static void draw_bar(const Fighter *fighter, u16 column, u16 red_tile, u16 front_tile, int from_left) {
     u16 red = red_width(fighter->red_energy);
     u16 front = bar_width(fighter->energy);
-    VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), column, 0, BAR_TILES, 1);
-    paint_life(column, red, red_tile, from_left);
-    paint_life(column, front, front_tile, from_left);
+    u16 row[BAR_TILES];
+    u16 i;
+    if (front == life_front_shown[from_left] && red == life_red_shown[from_left]) {
+        return;
+    }
+    life_front_shown[from_left] = front;
+    life_red_shown[from_left] = red;
+    for (i = 0; i < BAR_TILES; i++) {
+        row[i] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0);
+    }
+    for (i = 0; i < red && i < BAR_TILES; i++) {
+        u16 x = from_left ? i : (u16)(BAR_TILES - 1 - i);
+        row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, from_left ? FALSE : TRUE, (u16)(red_tile + i));
+    }
+    for (i = 0; i < front && i < BAR_TILES; i++) {
+        u16 x = from_left ? i : (u16)(BAR_TILES - 1 - i);
+        row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, from_left ? FALSE : TRUE, (u16)(front_tile + i));
+    }
+    VDP_setTileMapDataRow(BG_A, row, LIFE_ROW, column, BAR_TILES, CPU);
 }
 
 /* Desktop width is (Special * 250) / 2000. Stocks change at 333, 666, and 999. */
@@ -466,29 +484,34 @@ static u16 special_stock(s16 value) {
     return 0;
 }
 
+static u16 special_shown[2] = { 0xFFFF, 0xFFFF };
+
 static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_left, Sprite *digit) {
     u16 span = (BAR_PX / 2) / 8;
     u16 tiles = special_width(fighter->special);
-    u16 start = from_left ? origin : (u16)(origin + span - tiles);
-
-    VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0), origin, SPECIAL_ROW, span, 1);
-    if (tiles > 0) {
-        VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, tile), start, SPECIAL_ROW, tiles, 1);
+    u16 row[8];
+    u16 i;
+    u16 stock = special_stock(fighter->special);
+    SPR_setFrame(digit, (s16)stock);
+    if (tiles == special_shown[from_left]) {
+        return;
     }
-    SPR_setFrame(digit, (s16)special_stock(fighter->special));
-}
-
-static void draw_energy(const char *name, s16 energy, u16 column) {
-    char line[16];
-
-    sprintf(line, "%s %4d", name, energy);
-    VDP_drawText(line, column, 2);
+    special_shown[from_left] = tiles;
+    for (i = 0; i < span; i++) {
+        row[i] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0);
+    }
+    for (i = 0; i < tiles && i < span; i++) {
+        u16 x = from_left ? i : (u16)(span - 1 - i);
+        row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, tile);
+    }
+    VDP_setTileMapDataRow(BG_A, row, SPECIAL_ROW, origin, span, CPU);
 }
 
 /* char.ini Info Name. Desktop draws it at (48, 25) and right-aligned at x 592. */
 static void draw_names(void) {
-    VDP_drawText("RyuSSF2T", 3, 1);
-    VDP_drawText("RyuSSF2T", 29, 1);
+    VDP_drawText("RyuSSF2T", 3, NAME_ROW);
+    /* Nine letters end at x 296, just before the portrait at x 301. */
+    VDP_drawText("RyuSSF2T", 28, NAME_ROW);
 }
 
 int main(bool hard) {
@@ -545,8 +568,10 @@ int main(bool hard) {
     load_solid(bar_base + 2, 0xCCCCCCCC);
     load_gradient((u16)(bar_base + 3), life_front, LIFE_TILES);
     load_gradient((u16)(bar_base + 3 + LIFE_TILES), life_red, LIFE_TILES);
-    /* Default pool is 420 tiles. Sparks, both fighters, and both shadows share it. */
-    SPR_initEx(1024);
+    /* Plane maps start at 0xC000, so the font is tile 1440. Tiles 16..309 are the stage and the bars.
+     * A pool of 1600 wraps under the font and overwrites the stage. 1130 starts at tile 310 and
+     * still holds both fighters, both shadows, both hadokens, and both strong sparks. */
+    SPR_initEx(1130);
     /* Desktop draws the 400x150 splash at (120, 100). The 160x48 cell sits on that center. */
     splash = SPR_addSprite(&splash_fight, 80, 58, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
     SPR_setVisibility(splash, HIDDEN);
@@ -565,11 +590,11 @@ int main(bool hard) {
     PAL_setColors(0, fade_black, 64, CPU);
     /* Win marks sit on the rings. Added first so both sit in front of the fight. */
     for (pip_i = 0; pip_i < 4; pip_i++) {
-        marks[pip_i] = SPR_addSprite(&pip_win, pip_x[pip_i], 22, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+        marks[pip_i] = SPR_addSprite(&pip_win, pip_x[pip_i], PIP_Y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
         SPR_setVisibility(marks[pip_i], HIDDEN);
     }
     for (pip_i = 0; pip_i < 4; pip_i++) {
-        SPR_addSprite(&pip_mold, pip_x[pip_i], 22, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+        SPR_addSprite(&pip_mold, pip_x[pip_i], PIP_Y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     }
     /* Clock digits. Desktop draws spr_num at (290, 0) and (310, 0). */
     clock_tens = SPR_addSprite(&clock, 145, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
@@ -629,6 +654,7 @@ int main(bool hard) {
     fighter_init(&p2, s2, b2, h2, (STAGE_W / 2) + 80, -1, SOUND_PCM_CH2);
     center_camera(&p1, &p2);
     SYS_enableInts();
+    draw_names();
 
     while (TRUE) {
         if (ko_hold > 0) {
@@ -703,9 +729,6 @@ int main(bool hard) {
         draw_bar(&p2, 22, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 1);
         draw_clock();
         draw_announce();
-        draw_energy("P1", p1.energy, 3);
-        draw_energy("P2", p2.energy, 24);
-        draw_names();
         draw_special(&p1, 2, (u16)(bar_base + 2), 1, special_a);
         draw_special(&p2, 31, (u16)(bar_base + 2), 0, special_b);
         if (hit_ko() && hit_winner() == 1) {

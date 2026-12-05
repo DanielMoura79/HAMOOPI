@@ -67,6 +67,8 @@ void fighter_shadow_place(Fighter *fighter, int bitmap_flip);
 /* 0 is not an attack. 1, 2 and 3 are light, medium and strong. */
 u16 fighter_attack_tier(u16 state);
 void fighter_play_hit(u16 tier, SoundPCMChannel channel);
+/* Retries after a defrag. A failed swap frees the old tiles first, so the next pose can show another sprite's tiles. */
+void sprite_set_definition(Sprite *sprite, const SpriteDefinition *def);
 void fighter_hurt(Fighter *fighter, u16 tier, u16 attacker_state);
 void fighter_fall(Fighter *fighter);
 void fighter_ko(Fighter *fighter);

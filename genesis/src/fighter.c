@@ -45,6 +45,14 @@ static const u16 next_state[][2] = {
         {720, 100},
 };
 
+void sprite_set_definition(Sprite *sprite, const SpriteDefinition *def) {
+    if (SPR_setDefinition(sprite, def)) {
+        return;
+    }
+    SPR_defragVRAM();
+    SPR_setDefinition(sprite, def);
+}
+
 static const RyuMove *find_move(u16 id) {
     u16 i;
     for (i = 0; i < ryu_move_count; i++) {
@@ -110,7 +118,7 @@ void fighter_shadow_place(Fighter *fighter, int bitmap_flip) {
         return;
     }
     if (fighter->shadow_state != fighter->state) {
-        SPR_setDefinition(fighter->shadow, sh->sprite);
+        sprite_set_definition(fighter->shadow, sh->sprite);
         fighter->shadow_state = fighter->state;
         fighter->shadow_frame = 0xFFFF;
     }
@@ -165,7 +173,7 @@ static void enter(Fighter *fighter, u16 id) {
     if (fighter->lado < 0) {
         fighter->hspeed = (s16)(-fighter->hspeed);
     }
-    SPR_setDefinition(fighter->sprite, fighter->move->sprite);
+    sprite_set_definition(fighter->sprite, fighter->move->sprite);
     SPR_setAnimAndFrame(fighter->sprite, 0, 0);
     place(fighter);
     if (fighter_attack_tier(id) == 1) {
@@ -793,9 +801,9 @@ void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow
     fighter->hspeed = 0;
     fighter->v_tenth = 0;
     fighter->gravity = 0;
-    SPR_setDefinition(fighter->sprite, fighter->move->sprite);
+    sprite_set_definition(fighter->sprite, fighter->move->sprite);
     SPR_setAnimAndFrame(fighter->sprite, 0, 0);
-    SPR_setDefinition(fighter->ball, find_move(701)->sprite);
+    sprite_set_definition(fighter->ball, find_move(701)->sprite);
     SPR_setAnimAndFrame(fighter->ball, 0, 0);
     place(fighter);
     place_ball(fighter);

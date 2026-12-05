@@ -1,5 +1,6 @@
 #include "hit_spark.h"
 
+#include "fighter.h"
 #include "spark.h"
 #include "spark_anim.h"
 
@@ -117,7 +118,7 @@ void hit_spark_place(s16 camera_x) {
             }
         }
         if (slot->def_dirty) {
-            SPR_setDefinition(slot->sprite, slot->def);
+            sprite_set_definition(slot->sprite, slot->def);
             slot->def_dirty = 0;
         }
         SPR_setVisibility(slot->sprite, VISIBLE);
