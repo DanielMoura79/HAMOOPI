@@ -1,22 +1,14 @@
 #!/usr/bin/env python3
-"""Pack the live pad icons.
+"""Draw the Genesis live input icons and debug markers in palette 0."""
 
-Desktop draws spr_input_0 through spr_input_13, each 18x18, in the input
-history. The history covers the fight, and show_inputs defaults off. The ROM
-shows the direction and the six attack buttons that are held. Half of 18 is
-9, in a 16x16 cell. Index 0 and near-black stay transparent. The pixels use
-palette 0, which already has the white and the blue.
-"""
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import pack_pips
 import pack_state
 
-COUNT = 14
 CELL = 16
+BLACK = 14  # Index 0 is transparent.
+WHITE = 15
+GOLD = 11
+CYAN = 12
+CORAL = 4
 PAL0 = [
     (0x00, 0x00, 0x00),
     (0xC0, 0x20, 0x20),
@@ -37,61 +29,83 @@ PAL0 = [
 ]
 
 
-def nearest(color):
-    best_i = 1
-    best_d = None
-    for index in range(1, 14):
-        rgb = PAL0[index]
-        dist = sum((color[n] - rgb[n]) ** 2 for n in range(3))
-        if best_d is None or dist < best_d:
-            best_d = dist
-            best_i = index
-    return best_i
+# Hand-drawn at the displayed resolution. The remaining directions are
+# quarter-turns of these two glyphs, in the order used by held_direction.
+UP = (
+    "...##...",
+    "..####..",
+    ".######.",
+    "########",
+    "...##...",
+    "...##...",
+    "...##...",
+    "...##...",
+)
+UP_RIGHT = (
+    "..######",
+    "...#####",
+    "....####",
+    "...#####",
+    "..###.##",
+    ".###...#",
+    ".##.....",
+    "........",
+)
+BUTTONS = (
+    ("..##..", ".####.", "##..##", "##..##", "######", "##..##", "##..##", "##..##"),  # A
+    ("#####.", "##..##", "##..##", "#####.", "##..##", "##..##", "##..##", "#####."),  # B
+    (".####.", "##..##", "##....", "##....", "##....", "##....", "##..##", ".####."),  # C
+    ("##..##", "##..##", ".####.", "..##..", "..##..", ".####.", "##..##", "##..##"),  # X
+    ("##..##", "##..##", "##..##", ".####.", "..##..", "..##..", "..##..", "..##.."),  # Y
+    ("######", "######", "....##", "...##.", "..##..", ".##...", "######", "######"),  # Z
+)
 
 
-def shrink(width, height, pixels, transparent):
-    out_w = width // 2
-    out_h = height // 2
-    indices = bytearray(CELL * CELL)
-    opaque = 0
-    for y in range(out_h):
-        for x in range(out_w):
-            acc = [0, 0, 0]
-            count = 0
-            for oy in range(2):
-                for ox in range(2):
-                    src = (y * 2 + oy) * width + (x * 2 + ox)
-                    if transparent[src]:
-                        continue
-                    color = pixels[src]
-                    if color[0] < 16 and color[1] < 16 and color[2] < 16:
-                        continue
-                    count += 1
-                    acc[0] += color[0]
-                    acc[1] += color[1]
-                    acc[2] += color[2]
-            if count == 0:
-                continue
-            color = (acc[0] // count, acc[1] // count, acc[2] // count)
-            indices[y * CELL + x] = nearest(color)
-            opaque += 1
-    return indices, opaque
+def rotate(glyph):
+    return tuple("".join(column) for column in zip(*reversed(glyph)))
+
+
+def draw_icon(glyph, accent):
+    cell = bytearray(CELL * CELL)
+    # Three centered layers give the keycap an opaque outline and a thin rim.
+    for inset, corner, color in ((1, 2, BLACK), (2, 1, accent), (3, 1, BLACK)):
+        size = CELL - 2 * inset
+        for row in range(size):
+            trim = max(0, corner - min(row, size - 1 - row))
+            start = (inset + row) * CELL + inset + trim
+            width = size - 2 * trim
+            cell[start:start + width] = bytes([color]) * width
+
+    left = (CELL - len(glyph[0])) // 2
+    top = (CELL - len(glyph)) // 2
+    for row, line in enumerate(glyph):
+        for column, pixel in enumerate(line):
+            if pixel == "#":
+                cell[(top + row) * CELL + left + column] = WHITE
+    return cell
 
 
 def pack():
-    sheet = bytearray(CELL * COUNT * CELL)
-    for number in range(COUNT):
-        path = pack_state.ROOT / "data" / "system" / f"spr_input_{number}.png"
-        width, height, pixels, transparent = pack_pips.read_indexed(path)
-        cell, opaque = shrink(width, height, pixels, transparent)
+    directions = []
+    cardinal, diagonal = UP, UP_RIGHT
+    for _ in range(4):
+        directions.extend((cardinal, diagonal))
+        cardinal, diagonal = rotate(cardinal), rotate(diagonal)
+
+    icons = [draw_icon(glyph, CYAN) for glyph in directions]
+    # The two button rows use distinct rims while keeping every label white.
+    icons.extend(draw_icon(glyph, GOLD) for glyph in BUTTONS[:3])
+    icons.extend(draw_icon(glyph, CORAL) for glyph in BUTTONS[3:])
+    sheet_width = CELL * len(icons)
+    sheet = bytearray(sheet_width * CELL)
+    for number, cell in enumerate(icons):
         for y in range(CELL):
             src = y * CELL
-            dst = y * (CELL * COUNT) + number * CELL
+            dst = y * sheet_width + number * CELL
             sheet[dst:dst + CELL] = cell[src:src + CELL]
-        print(f"input {number}: opaque {opaque}")
     gfx = pack_state.OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
-    pack_state.write_indexed(gfx / "input.png", CELL * COUNT, CELL, sheet, PAL0)
+    pack_state.write_indexed(gfx / "input.png", sheet_width, CELL, sheet, PAL0)
     # The same corner is flipped in hardware and shared by all the debug boxes.
     corners = bytearray(8 * 3 * 8)
     for frame, color in enumerate((12, 3, 11)):
