@@ -17,6 +17,18 @@ UI_PALETTE = [
     (22, 54, 110), (60, 108, 195), (142, 201, 129), (218, 218, 169),
     (0, 144, 252), (252, 0, 36), (164, 164, 164), (255, 255, 255),
 ]
+VS_BACKDROP_PALETTE = [
+    (0, 0, 0), (0, 0, 0), (36, 36, 36), (72, 72, 72),
+    (36, 0, 0), (72, 36, 36), (108, 36, 0), (144, 36, 0),
+    (180, 36, 0), (216, 36, 0), (252, 36, 0), (252, 72, 0),
+    (252, 108, 0), (252, 144, 36), (252, 180, 72), (252, 216, 144),
+]
+VS_EMBLEM_PALETTE = [
+    (0, 0, 0), (0, 0, 0), (36, 0, 0), (72, 0, 0),
+    (108, 0, 0), (144, 0, 0), (180, 0, 0), (216, 0, 0),
+    (252, 36, 0), (252, 72, 0), (252, 108, 0), (252, 144, 36),
+    (252, 180, 72), (252, 216, 108), (252, 252, 180), (255, 255, 255),
+]
 
 
 def paeth(a, b, c):
@@ -167,6 +179,20 @@ def write_art(gfx, symbol, width, height, pixels, palette):
     pack_state.write_indexed(gfx / f"{symbol}.png", width, height, indices, palette)
 
 
+def write_versus(gfx, system):
+    backdrop = resize(system / "VS_SCREEN.png", 320, 224)
+    write_art(gfx, "versus_backdrop", 320, 224, backdrop, VS_BACKDROP_PALETTE)
+
+    # The desktop places the 250x200 emblem at (195, 20) on its 640x480 screen.
+    # Pad its scaled image to 128x96 so the plane can draw it at (96, 8).
+    emblem = resize(system / "vs_icon.png", 125, 93)
+    emblem_cell = [(0, 0, 0, 0)] * (128 * 96)
+    for y in range(93):
+        start = (y + 1) * 128 + 2
+        emblem_cell[start:start + 125] = emblem[y * 125:(y + 1) * 125]
+    write_art(gfx, "versus_emblem", 128, 96, emblem_cell, VS_EMBLEM_PALETTE)
+
+
 def main():
     gfx = pack_state.OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
@@ -186,6 +212,12 @@ def main():
         cell = f" {width // 8} {height // 8}" if kind == "SPRITE" else ""
         timer = " 0" if kind == "SPRITE" else ""
         lines.append(f'{kind} {symbol} "gfx/{symbol}.png"{cell} NONE{timer}\n')
+
+    write_versus(gfx, system)
+    lines.extend((
+        'IMAGE versus_backdrop "gfx/versus_backdrop.png" NONE\n',
+        'IMAGE versus_emblem "gfx/versus_emblem.png" NONE\n',
+    ))
 
     for number, name in enumerate(ROSTER, start=1):
         folder = pack_state.CHARS / name

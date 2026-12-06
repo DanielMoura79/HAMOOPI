@@ -6,6 +6,8 @@ SPRITE select_cursor_b "gfx/select_cursor_b.png" 4 4 NONE 0
 SPRITE select_mark_a "gfx/select_mark_a.png" 2 1 NONE 0
 SPRITE select_mark_b "gfx/select_mark_b.png" 2 1 NONE 0
 SPRITE select_map_marker "gfx/select_map_marker.png" 2 2 NONE 0
+IMAGE versus_backdrop "gfx/versus_backdrop.png" NONE
+IMAGE versus_emblem "gfx/versus_emblem.png" NONE
 SPRITE select_mini1 "gfx/select_mini1.png" 4 4 NONE 0
 SPRITE select_portrait1 "gfx/select_portrait1.png" 16 15 NONE 0
 SPRITE select_mini2 "gfx/select_mini2.png" 4 4 NONE 0

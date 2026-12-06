@@ -9,6 +9,9 @@
 #define SELECT_READY 15
 /* Both locks hold this long so the choice mark stays on screen. */
 #define SELECT_HOLD 30
+/* Desktop holds the matchup for 350 frames, or until a fresh Start press. */
+#define VERSUS_FRAMES 350
+#define VERSUS_FADE 57
 
 static const char *const roster_name[ROSTER] = {
     "Char Template!",
@@ -82,6 +85,61 @@ static void draw_stage(Sprite *marker, u16 slot) {
     VDP_clearText(0, 26, 40);
     draw_centered(stage_name[slot], 26);
     SPR_setPosition(marker, stage_x[slot] - 8, stage_y[slot] - 8);
+}
+
+static void show_versus(u16 slot_a, u16 slot_b) {
+    const SpriteDefinition *left = roster_portrait[slot_a];
+    const SpriteDefinition *right = roster_portrait[slot_b];
+    u16 emblem_tile = TILE_USER_INDEX + versus_backdrop.tileset->numTile;
+
+    SYS_disableInts();
+    VDP_init();
+    VDP_setEnable(FALSE);
+    VDP_setScreenWidth320();
+    VDP_setScreenHeight224();
+    VDP_setPlaneSize(64, 32, TRUE);
+    VDP_setTextPlane(BG_A);
+    VDP_setTextPalette(PAL0);
+    VDP_setTextPriority(TRUE);
+    VDP_setBackgroundColor(0);
+
+    SPR_initEx(left->maxNumTile + right->maxNumTile);
+    if (emblem_tile + versus_emblem.tileset->numTile > TILE_SPRITE_INDEX) {
+        SYS_die("Versus art exceeds VRAM");
+    }
+    VDP_drawImageEx(BG_B, &versus_backdrop,
+                    TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, FALSE);
+    VDP_drawImageEx(BG_A, &versus_emblem,
+                    TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, emblem_tile), 12, 1, FALSE, FALSE);
+    /* ResComp pads IMAGE palettes to 64 entries. Copy only the assigned bank. */
+    PAL_setPalette(PAL1, versus_backdrop.palette->data, CPU);
+    PAL_setPalette(PAL0, versus_emblem.palette->data, CPU);
+    PAL_setPalette(PAL2, left->palette->data, CPU);
+    PAL_setPalette(PAL3, right->palette->data, CPU);
+    SPR_addSprite(left, 2, 65, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_addSprite(right, 189, 65, TILE_ATTR(PAL3, FALSE, FALSE, TRUE));
+
+    /* The ROM starts at selection and has no match history yet. */
+    VDP_drawText(roster_name[slot_a], (20 - strlen(roster_name[slot_a])) / 2, 25);
+    VDP_drawText(roster_name[slot_b], (60 - strlen(roster_name[slot_b])) / 2, 25);
+    SYS_enableInts();
+    SPR_update();
+    SYS_doVBlankProcess();
+    SPR_update();
+    SYS_doVBlankProcess();
+    VDP_setEnable(TRUE);
+
+    u16 start = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
+    for (u16 frame = 0; frame < VERSUS_FRAMES - VERSUS_FADE; frame++) {
+        SYS_doVBlankProcess();
+        u16 next_start = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
+        if (frame >= SELECT_READY && next_start && !start) {
+            break;
+        }
+        start = next_start;
+    }
+    PAL_fadeOutAll(VERSUS_FADE, FALSE);
+    SPR_end();
 }
 
 void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *stage) {
@@ -261,4 +319,5 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
     *picked_b = slot_b;
     *stage = stage_slot;
     SPR_end();
+    show_versus(slot_a, slot_b);
 }
