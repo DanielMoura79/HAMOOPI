@@ -1,1 +1,1 @@
-SPRITE clock "gfx/clock.png" 3 3 NONE 0
+SPRITE clock "gfx/clock.png" 2 2 NONE 0

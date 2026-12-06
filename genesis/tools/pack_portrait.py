@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the in-game mini portrait.
-
-Desktop draws data/chars/RyuSSF2T/000_01.png at (5, 5) and the flipped copy
-at (602, 5) on the doubled HUD. Half of that is a 16x16 face at (2, 2) and
-(301, 2). The face is painted with the Ryu palette already loaded in PAL2.
-"""
+"""Pack framed 16x16 Ryu portraits using the shared fight palette."""
 
 import struct
 import sys
@@ -15,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_state
 
 ROOT = pack_state.ROOT
-SRC = ROOT / "data" / "chars" / "RyuSSF2T" / "000_01.png"
+CHARS = ROOT / "data" / "chars"
 PALETTE_PNG = ROOT / "genesis" / "res" / "gfx" / "ryu_100.png"
 
 
@@ -118,34 +113,30 @@ def nearest(color, palette):
 
 
 def pack():
-    width, height, pixels, _plte = read_png(SRC)
     _pw, _ph, _pp, palette = read_png(PALETTE_PNG)
     if palette is None or len(palette) < 16:
         raise SystemExit("ryu_100.png has no 16-color palette")
     palette = palette[:16]
-    if width % 2 or height % 2:
-        raise SystemExit(f"{SRC} must have even dimensions")
-    out_w = width // 2
-    out_h = height // 2
-    indices = bytearray(out_w * out_h)
-    for y in range(out_h):
-        for x in range(out_w):
-            acc = [0, 0, 0]
-            for oy in range(2):
-                for ox in range(2):
-                    src = pixels[(y * 2 + oy) * width + (x * 2 + ox)]
-                    acc[0] += src[0]
-                    acc[1] += src[1]
-                    acc[2] += src[2]
-            color = (acc[0] // 4, acc[1] // 4, acc[2] // 4)
-            indices[y * out_w + x] = nearest(color, palette)
+    cell = 16
+    edge = nearest((180, 162, 132), palette)
     gfx = pack_state.OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
-    pack_state.write_indexed(gfx / "portrait.png", out_w, out_h, indices, palette)
-    (pack_state.OUT_RES / "portrait.res").write_text(
-        f'SPRITE portrait "gfx/portrait.png" {out_w // 8} {out_h // 8} NONE 0\n'
-    )
-    print(f"portrait: {width}x{height} -> {out_w}x{out_h}, Ryu palette")
+    lines = []
+    for name, folder in (("portrait", "RyuSSF2T"), ("portrait_hd", "RyuHD")):
+        width, height, pixels, _plte = read_png(CHARS / folder / "000_01.png")
+        indices = bytearray([edge]) * (cell * cell)
+        inner = cell - 2
+        # Average each source area inside the inset, keeping the bezel visible.
+        for y in range(inner):
+            y0, y1 = y * height // inner, (y + 1) * height // inner
+            for x in range(inner):
+                x0, x1 = x * width // inner, (x + 1) * width // inner
+                area = [pixels[sy * width + sx] for sy in range(y0, y1) for sx in range(x0, x1)]
+                color = tuple(sum(channel) // len(area) for channel in zip(*area))
+                indices[(y + 1) * cell + x + 1] = nearest(color, palette)
+        pack_state.write_indexed(gfx / f"{name}.png", cell, cell, indices, palette)
+        lines.append(f'SPRITE {name} "gfx/{name}.png" 2 2 NONE 0\n')
+    (pack_state.OUT_RES / "portrait.res").write_text("".join(lines))
 
 
 if __name__ == "__main__":

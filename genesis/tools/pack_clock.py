@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the round-clock digits.
-
-Desktop draws spr_num_0.png through spr_num_9.png, each 40x40, at
-(290, 0) and (310, 0) on the doubled HUD. Half of that is 20x20 at
-(145, 0) and (155, 0). Index 0 is transparent. The digits use the Ryu
-palette already loaded in PAL2.
-"""
+"""Pack readable, pixel-aligned round-clock and special-stock digits."""
 
 import struct
 import sys
@@ -16,8 +10,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_pips
 import pack_state
 
-ROOT = pack_state.ROOT
-DIGITS = [ROOT / "data" / "system" / f"spr_num_{n}.png" for n in range(10)]
+DIGITS = (
+    ("01110", "11011", "11011", "11011", "11011", "11011", "01110"),
+    ("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
+    ("01110", "11011", "00011", "00110", "01100", "11000", "11111"),
+    ("11110", "00011", "00011", "01110", "00011", "00011", "11110"),
+    ("00011", "00111", "01111", "11011", "11111", "00011", "00011"),
+    ("11111", "11000", "11000", "11110", "00011", "11011", "01110"),
+    ("01110", "11000", "11000", "11110", "11011", "11011", "01110"),
+    ("11111", "00011", "00011", "00110", "00110", "01100", "01100"),
+    ("01110", "11011", "11011", "01110", "11011", "11011", "01110"),
+    ("01110", "11011", "11011", "01111", "00011", "00011", "01110"),
+)
 
 
 def paeth(a, b, c):
@@ -90,44 +94,25 @@ def read_rgba(path):
     return width, height, pixels, transparent
 
 
-def read_digit(path):
-    data = Path(path).read_bytes()
-    pos = 8
-    color_type = None
-    while pos < len(data):
-        length = struct.unpack(">I", data[pos:pos + 4])[0]
-        tag = data[pos + 4:pos + 8]
-        chunk = data[pos + 8:pos + 8 + length]
-        pos += 12 + length
-        if tag == b"IHDR":
-            color_type = chunk[9]
-            break
-    if color_type == 3:
-        return pack_pips.read_indexed(path)
-    return read_rgba(path)
-
-
 def pack():
-    palette = pack_pips.load_palette()
-    cell = 24
-    sheet = bytearray(cell * 10 * cell)
-    for number, path in enumerate(DIGITS):
-        width, height, pixels, transparent = read_digit(path)
-        tile, tile_h, indices, opaque = pack_pips.shrink(width, height, pixels, transparent, palette)
-        if tile != cell or tile_h != cell:
-            raise SystemExit(f"{path.name} packed to {tile}x{tile_h}, expected {cell}")
-        for y in range(cell):
-            src = y * cell
-            dst = y * (cell * 10) + number * cell
-            sheet[dst:dst + cell] = indices[src:src + cell]
-        print(f"clock {number}: opaque {opaque}")
+    cell = 16
+    stride = cell * len(DIGITS)
+    sheet = bytearray([1]) * (stride * cell)
+    sheet[:stride] = bytes([10]) * stride
+    sheet[-stride:] = bytes([4]) * stride
+    for number, glyph in enumerate(DIGITS):
+        for row, pixels in enumerate(glyph):
+            # A 2x bitmap keeps the strokes sharp at native resolution.
+            color = 7 if row <= 1 else 8 if row < 5 else 15
+            for col, pixel in enumerate(pixels):
+                if pixel == "1":
+                    start = (1 + row * 2) * stride + number * cell + 3 + col * 2
+                    sheet[start:start + 2] = bytes([color, color])
+                    sheet[start + stride:start + stride + 2] = bytes([color, color])
     gfx = pack_state.OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
-    pack_state.write_indexed(gfx / "clock.png", cell * 10, cell, sheet, palette)
-    (pack_state.OUT_RES / "clock.res").write_text(
-        f'SPRITE clock "gfx/clock.png" {cell // 8} {cell // 8} NONE 0\n'
-    )
-    print(f"clock: 10 frames, {cell}x{cell}")
+    pack_state.write_indexed(gfx / "clock.png", stride, cell, sheet, pack_pips.load_palette())
+    (pack_state.OUT_RES / "clock.res").write_text('SPRITE clock "gfx/clock.png" 2 2 NONE 0\n')
 
 
 if __name__ == "__main__":

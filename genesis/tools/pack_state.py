@@ -510,18 +510,32 @@ def pack(char_name, states, stem="ryu"):
     if stem != "ryu" and face.exists():
         fw, fh, pixels = load_frame(face)
         cell = 16
-        sheet = bytearray(cell * cell)
-        for y in range(cell):
-            sy = y * fh // cell
-            for x in range(cell):
-                sx = x * fw // cell
+        face_palette = palette[:]
+        face_colors = color_index.copy()
+        border_color = (180, 162, 132)
+        if border_color not in face_colors and len(face_colors) < 15:
+            face_colors[border_color] = len(face_colors) + 1
+            face_palette[face_colors[border_color]] = border_color
+        border = face_colors.get(border_color, 15)
+        sheet = bytearray([border]) * (cell * cell)
+        for y in range(1, cell - 1):
+            sy = (y - 1) * fh // (cell - 2)
+            for x in range(1, cell - 1):
+                sx = (x - 1) * fw // (cell - 2)
                 pixel = pixels[sy * fw + sx]
                 if not opaque(pixel):
+                    sheet[y * cell + x] = 0
                     continue
                 rgb = pixel[:3]
-                if rgb in color_index:
-                    sheet[y * cell + x] = color_index[rgb]
-        write_indexed(gfx / f"{stem}_face.png", cell, cell, sheet, palette)
+                if rgb not in face_colors and len(face_colors) < 15:
+                    face_colors[rgb] = len(face_colors) + 1
+                    face_palette[face_colors[rgb]] = rgb
+                index = face_colors.get(rgb)
+                if index is None:
+                    closest = min(face_colors, key=lambda color: sum((a - b) ** 2 for a, b in zip(color, rgb)))
+                    index = face_colors[closest]
+                sheet[y * cell + x] = index
+        write_indexed(gfx / f"{stem}_face.png", cell, cell, sheet, face_palette)
         res_lines.append(f'SPRITE {stem}_face "gfx/{stem}_face.png" 2 2 NONE 0\n')
 
     (OUT_RES / f"{stem}.res").write_text("".join(res_lines))

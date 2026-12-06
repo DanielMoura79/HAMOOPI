@@ -26,6 +26,7 @@
 
 #define BAR_PX 120
 #define BAR_TILES (BAR_PX / 8)
+#define SPECIAL_TILES 7
 /* Desktop energy pixels are y 12..25 of the 40-pixel bar. The wing is at y 2,
  * so its slot (local y 5..14) wraps row 1. */
 #define LIFE_ROW 1
@@ -33,7 +34,7 @@
 #define SPECIAL_ROW 26
 /* Desktop names are at y 25, under the life bar. Badges are at y 45, under the names. */
 #define NAME_ROW 2
-#define PIP_Y 26
+#define PIP_Y 28
 /* play.c stores 99*60+59. The draw subtracts one frame, and 60 snaps to 0. */
 #define CLOCK_START (99 * 60 + 59)
 /* SETUP.ini default is 3 rounds. EndRoundT waits 500 frames before the next one. */
@@ -425,94 +426,89 @@ static void draw_held(void) {
     }
 }
 
-static void load_solid(u16 index, u32 pixel) {
-    u32 tile[8];
-    u16 row;
-    for (row = 0; row < 8; row++) {
-        tile[row] = pixel;
-    }
-    VDP_loadTileData(tile, index, 1, CPU);
-}
-
-/* Each entry is one tile row. The eight rows of the tile repeat it. */
-static void load_gradient(u16 index, const u32 *words, u16 count) {
-    u32 tile[8];
-    u16 i;
-    u16 row;
-    for (i = 0; i < count; i++) {
-        for (row = 0; row < 8; row++) {
-            tile[row] = words[i];
-        }
-        VDP_loadTileData(tile, (u16)(index + i), 1, CPU);
-    }
-}
-
-static u16 bar_width(s16 value) {
-    u16 width;
+static u16 meter_width(s16 value, u16 width) {
     if (value <= 0) {
         return 0;
     }
-    width = (u16)((((value * 100) / 1000) / 100) * BAR_PX);
-    if (width > BAR_PX) {
-        width = BAR_PX;
-    }
-    return width / 8;
+    return value >= 1000 ? width : (u16)(((u32)value * width) / 1000);
 }
 
-static u16 red_width(s16 value) {
-    u16 width;
-    if (value <= 0) {
+/* Bars use the same tile patterns on both sides, with P1 flipped toward the clock. */
+static u32 fill_mask(u16 width, u16 tile) {
+    u16 start = tile * 8;
+    if (width <= start) {
         return 0;
     }
-    width = (u16)((value * BAR_PX) / 1000);
-    if (width > BAR_PX) {
-        width = BAR_PX;
+    if (width >= start + 8) {
+        return 0xFFFFFFFFUL;
     }
-    return width / 8;
+    return 0xFFFFFFFFUL << ((start + 8 - width) * 4);
 }
 
-/* One upload per change. A tile-by-tile rewrite every frame overflows the DMA queue on a hit. */
 static u16 life_front_shown[2] = { 0xFFFF, 0xFFFF };
 static u16 life_red_shown[2] = { 0xFFFF, 0xFFFF };
 
-/* P2 keeps the bright end on the left. P1 mirrors it and keeps that end on the right. */
-static void draw_bar(const Fighter *fighter, u16 column, u16 red_tile, u16 front_tile, int from_left) {
-    u16 red = red_width(fighter->red_energy);
-    u16 front = bar_width(fighter->energy);
+static void draw_bar(const Fighter *fighter, u16 column, u16 first_tile, bool from_left) {
+    u16 front = meter_width(fighter->energy, BAR_PX);
+    u16 red = meter_width(fighter->red_energy, BAR_PX);
+    u16 previous_front = life_front_shown[from_left];
+    u16 previous_red = life_red_shown[from_left];
     u16 row[BAR_TILES];
-    u16 i;
-    if (front == life_front_shown[from_left] && red == life_red_shown[from_left]) {
+
+    if (front == previous_front && red == previous_red) {
         return;
     }
     life_front_shown[from_left] = front;
     life_red_shown[from_left] = red;
-    for (i = 0; i < BAR_TILES; i++) {
-        row[i] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0);
+    for (u16 i = 0; i < BAR_TILES; i++) {
+        u32 front_mask = fill_mask(front, i);
+        u32 red_mask = fill_mask(red, i) & ~front_mask;
+        if (previous_front != 0xFFFF) {
+            u32 old_front = fill_mask(previous_front, i);
+            u32 old_red = fill_mask(previous_red, i) & ~old_front;
+            if (front_mask == old_front && red_mask == old_red) {
+                continue;
+            }
+        }
+        const u32 life_color[8] = {
+            0x99999999, 0x88888888, 0xBBBBBBBB, 0xBBBBBBBB,
+            0x22222222, 0x22222222, life_front[i], 0x11111111
+        };
+        const u32 damage_color[8] = {
+            life_red[i], 0x77777777, 0x33333333, 0x33333333,
+            0x33333333, 0x11111111, 0x11111111, 0xEEEEEEEE
+        };
+        u32 tile[8];
+        for (u16 y = 0; y < 8; y++) {
+            tile[y] = (life_color[y] & front_mask) |
+                      (damage_color[y] & red_mask) |
+                      (0xEEEEEEEEUL & ~(front_mask | red_mask));
+        }
+        VDP_loadTileData(tile, first_tile + i, 1, CPU);
     }
-    for (i = 0; i < red && i < BAR_TILES; i++) {
-        u16 x = from_left ? i : (u16)(BAR_TILES - 1 - i);
-        row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, from_left ? FALSE : TRUE, (u16)(red_tile + i));
+
+    if (previous_front == 0xFFFF) {
+        for (u16 i = 0; i < BAR_TILES; i++) {
+            u16 x = from_left ? i : BAR_TILES - 1 - i;
+            row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, !from_left, first_tile + i);
+        }
+        VDP_setTileMapDataRow(BG_A, row, LIFE_ROW, column, BAR_TILES, CPU);
     }
-    for (i = 0; i < front && i < BAR_TILES; i++) {
-        u16 x = from_left ? i : (u16)(BAR_TILES - 1 - i);
-        row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, from_left ? FALSE : TRUE, (u16)(front_tile + i));
-    }
-    VDP_setTileMapDataRow(BG_A, row, LIFE_ROW, column, BAR_TILES, CPU);
 }
 
-/* Desktop width is (Special * 250) / 2000. Stocks change at 333, 666, and 999. */
-static u16 special_width(s16 value) {
-    u16 width;
-    if (value <= 0) {
-        return 0;
+static void load_special_tile(u16 index, u32 mask) {
+    const u32 colors[8] = {
+        0xAAAAAAAA, 0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC,
+        0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, 0xEEEEEEEE
+    };
+    u32 tile[8];
+    for (u16 y = 0; y < 8; y++) {
+        tile[y] = colors[y] & mask;
     }
-    width = (u16)((value * BAR_PX) / 2000);
-    if (width > BAR_PX / 2) {
-        width = BAR_PX / 2;
-    }
-    return width / 8;
+    VDP_loadTileData(tile, index, 1, CPU);
 }
 
+/* Desktop's three stock marks change at 333, 666, and 999. */
 static u16 special_stock(s16 value) {
     if (value >= 999) {
         return 3;
@@ -528,25 +524,25 @@ static u16 special_stock(s16 value) {
 
 static u16 special_shown[2] = { 0xFFFF, 0xFFFF };
 
-static void draw_special(const Fighter *fighter, u16 origin, u16 tile, int from_left, Sprite *digit) {
-    u16 span = (BAR_PX / 2) / 8;
-    u16 tiles = special_width(fighter->special);
-    u16 row[8];
-    u16 i;
-    u16 stock = special_stock(fighter->special);
-    SPR_setFrame(digit, (s16)stock);
-    if (tiles == special_shown[from_left]) {
+static void draw_special(const Fighter *fighter, u16 origin, u16 tile, bool from_left, Sprite *digit) {
+    u16 width = meter_width(fighter->special, SPECIAL_TILES * 8);
+    u16 whole = width / 8;
+    u16 row[SPECIAL_TILES];
+    u16 edge = tile + 1 + from_left;
+    SPR_setFrame(digit, (s16)special_stock(fighter->special));
+    if (width == special_shown[from_left]) {
         return;
     }
-    special_shown[from_left] = tiles;
-    for (i = 0; i < span; i++) {
-        row[i] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, 0);
+    special_shown[from_left] = width;
+    if (width % 8) {
+        load_special_tile(edge, fill_mask(width, whole));
     }
-    for (i = 0; i < tiles && i < span; i++) {
-        u16 x = from_left ? i : (u16)(span - 1 - i);
-        row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, tile);
+    for (u16 i = 0; i < SPECIAL_TILES; i++) {
+        u16 index = i < whole ? tile : (i == whole && width % 8 ? edge : 0);
+        u16 x = from_left ? i : SPECIAL_TILES - 1 - i;
+        row[x] = TILE_ATTR_FULL(PAL0, TRUE, FALSE, !from_left, index);
     }
-    VDP_setTileMapDataRow(BG_A, row, SPECIAL_ROW, origin, span, CPU);
+    VDP_setTileMapDataRow(BG_A, row, SPECIAL_ROW, origin, SPECIAL_TILES, CPU);
 }
 
 /* char.ini Info Name. Desktop draws it at (48, 25) and right-aligned at x 592. */
@@ -555,25 +551,15 @@ static char picked_b[16];
 static u16 picked_slot_a;
 static u16 picked_slot_b;
 static u16 picked_stage;
+static const SpriteDefinition *const hud_portraits[] = { &tpl_face, &portrait_hd, &portrait };
 
 static u8 picked_kind(u16 slot) {
     return slot == 0 ? 0 : 1;
 }
 
-static void draw_one_name(const char *name, int from_right) {
-    char shown[13];
-    u16 n = 0;
-    u16 column = 3;
-    while (name[n] != 0 && n < 12) {
-        shown[n] = name[n];
-        n++;
-    }
-    shown[n] = 0;
-    /* Twelve letters end at x 296, just before the portrait at x 301. */
-    if (from_right) {
-        column = (u16)(37 - n);
-    }
-    VDP_drawText(shown, column, NAME_ROW);
+static void draw_one_name(const char *name, bool from_right) {
+    u16 column = from_right ? 37 - strlen(name) : 3;
+    VDP_drawText(name, column, NAME_ROW);
 }
 
 static void draw_names(void) {
@@ -618,6 +604,7 @@ int main(bool hard) {
     VDP_setPlaneSize(64, 32, TRUE);
     VDP_setTextPlane(BG_A);
     VDP_setTextPalette(PAL0);
+    VDP_setTextPriority(TRUE);
     VDP_setBackgroundColor(0);
     Z80_loadDriver(Z80_DRIVER_PCM4, TRUE);
     chosen = &stage;
@@ -631,10 +618,11 @@ int main(bool hard) {
     VDP_setBackgroundColor(16);
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0xC02020));
     PAL_setColor(2, RGB24_TO_VDPCOLOR(0xF0D040));
-    PAL_setColor(12, RGB24_TO_VDPCOLOR(0xB3D7FF));
+    PAL_setColor(12, RGB24_TO_VDPCOLOR(0x66CCFF));
     PAL_setColor(SHADOW_COLOR_INDEX, RGB24_TO_VDPCOLOR(SHADOW_RGB));
     /* FIGHT outline. Palette 0 index 14 was free. */
     PAL_setColor(14, RGB24_TO_VDPCOLOR(0x000000));
+    PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
     {
         u16 color_i;
         for (color_i = 0; color_i < SPARK_RGB_COUNT; color_i++) {
@@ -642,11 +630,7 @@ int main(bool hard) {
         }
     }
     bar_base = TILE_USER_INDEX + chosen->tileset->numTile;
-    load_solid(bar_base, 0x11111111);
-    load_solid(bar_base + 1, 0x22222222);
-    load_solid(bar_base + 2, 0xCCCCCCCC);
-    load_gradient((u16)(bar_base + 3), life_front, LIFE_TILES);
-    load_gradient((u16)(bar_base + 3 + LIFE_TILES), life_red, LIFE_TILES);
+    load_special_tile(bar_base + 2 * LIFE_TILES, 0xFFFFFFFFUL);
     /* Plane maps start at 0xC000, so the font is tile 1440. Tiles 16..309 are the stage and the bars.
      * A pool of 1600 wraps under the font and overwrites the stage. 1130 starts at tile 310 and
      * still holds both fighters, both shadows, both hadokens, and both strong sparks. */
@@ -663,10 +647,10 @@ int main(bool hard) {
     idle_a = fighter_move(kind_a, 100);
     idle_b = fighter_move(kind_b, 100);
     shot = fighter_move(1, 701);
-    /* The HUD stays on the Ryu palette. Char Template uses palette 3. */
+    /* The Ryu portraits share the fight palette. Template adds portrait colors in its unused entries. */
     PAL_setPalette(PAL2, fighter_move(1, 100)->sprite->palette->data, DMA);
     if (kind_a == 0 || kind_b == 0) {
-        PAL_setPalette(PAL3, fighter_move(0, 100)->sprite->palette->data, DMA);
+        PAL_setPalette(PAL3, tpl_face.palette->data, DMA);
         ball_pal = PAL2;
     } else {
         PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
@@ -682,30 +666,29 @@ int main(bool hard) {
     for (pip_i = 0; pip_i < 4; pip_i++) {
         SPR_addSprite(&pip_mold, pip_x[pip_i], PIP_Y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     }
-    /* Clock digits. Desktop draws spr_num at (290, 0) and (310, 0). */
-    clock_tens = SPR_addSprite(&clock, 145, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    clock_ones = SPR_addSprite(&clock, 155, 0, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    /* Separate both digits across the 32-pixel gap between the bars. */
+    clock_tens = SPR_addSprite(&clock, 144, 2, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+    clock_ones = SPR_addSprite(&clock, 160, 2, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
     SPR_setAnim(clock_tens, 0);
     SPR_setAnim(clock_ones, 0);
     /* Special stocks sit on the frame knobs. Desktop draws spr_num at (10, 449) and (614, 449). */
-    special_a = SPR_addSprite(&clock, 5, 204, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
-    special_b = SPR_addSprite(&clock, 307, 204, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+    special_a = SPR_addSprite(&clock, 0, 204, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+    special_b = SPR_addSprite(&clock, 304, 204, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
     SPR_setAnim(special_a, 0);
     SPR_setAnim(special_b, 0);
-    /* Special frame. Desktop draws spr_bg_bar_sp at (0, 440) and the flip at (480, 440). */
-    SPR_addSprite(&bar_sp, 0, 200, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
-    frame2 = SPR_addSprite(&bar_sp, 240, 200, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+    /* Special bezels align with the fill on tile row 26. */
+    SPR_addSprite(&bar_sp, 0, 204, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    frame2 = SPR_addSprite(&bar_sp, 240, 204, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_setHFlip(frame2, TRUE);
     /* Portraits. Desktop draws them at (5, 5) and (602, 5). */
-    SPR_addSprite(kind_a == 0 ? &tpl_face : &portrait, 2, 2,
+    SPR_addSprite(hud_portraits[picked_slot_a], 2, 2,
                   TILE_ATTR(kind_a == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
-    face2 = SPR_addSprite(kind_b == 0 ? &tpl_face : &portrait, 301, 2,
+    face2 = SPR_addSprite(hud_portraits[picked_slot_b], 302, 2,
                           TILE_ATTR(kind_b == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
     SPR_setHFlip(face2, TRUE);
-    /* Life-bar wings. Desktop draws spr_bg_bar centered at y 0. The clock owns the middle.
-     * y 2 puts the slot around the row-1 fill. At y 0 the color hung below the frame. */
-    SPR_addSprite(&hud_bar_l, 22, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
-    SPR_addSprite(&hud_bar_r, 185, 2, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    /* Both bezels leave a four-pixel border around their 120-pixel fill. */
+    SPR_addSprite(&hud_bar_l, 20, 4, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    SPR_addSprite(&hud_bar_r, 172, 4, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     /* Live pad. Desktop draws these icons in the input history. */
     {
         static const s16 dir_x[2] = { 16, 290 };
@@ -816,8 +799,8 @@ int main(bool hard) {
         round_flow(&p1, &p2);
         draw_match(&p1, &p2);
         show_marks(marks);
-        draw_bar(&p1, 3, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 0);
-        draw_bar(&p2, 22, (u16)(bar_base + 3 + LIFE_TILES), (u16)(bar_base + 3), 1);
+        draw_bar(&p1, 3, bar_base, FALSE);
+        draw_bar(&p2, 22, bar_base + LIFE_TILES, TRUE);
         draw_clock();
         draw_announce();
         if (match_over) {
@@ -825,8 +808,8 @@ int main(bool hard) {
         } else {
             show_finish(&p1, &p2);
         }
-        draw_special(&p1, 2, (u16)(bar_base + 2), 1, special_a);
-        draw_special(&p2, 31, (u16)(bar_base + 2), 0, special_b);
+        draw_special(&p1, 2, bar_base + 2 * LIFE_TILES, TRUE, special_a);
+        draw_special(&p2, 31, bar_base + 2 * LIFE_TILES, FALSE, special_b);
         if (time_up && !hit_ko()) {
             draw_time_result(p1.energy, p2.energy);
         }
