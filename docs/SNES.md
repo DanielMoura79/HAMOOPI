@@ -36,3 +36,5 @@ Matches are local two-player and default to three rounds. The two Ryu slots have
 Before either fighter is confirmed, press **Up + Start** on Player 1's controller. Use **Up / Down** to pick a setting and **Left / Right** to change it. The menu supports 1–5 rounds, 10–99 seconds, and starting health and special meter for both players.
 
 Press **Start** to save to cartridge SRAM or **B** to cancel. In an emulator, persistence follows the emulator's save RAM support. The game uses the [shared defaults](../README.md#match-settings) when the save is missing, corrupt, or uses an unsupported version.
+
+Use the [match settings tool](../tools/match-settings/README.md) to transfer values between the desktop's `SETUP.ini` and a SNES SRAM file.

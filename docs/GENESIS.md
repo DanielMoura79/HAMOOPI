@@ -41,6 +41,8 @@ Before either fighter is confirmed, press **Up + Start** on Player 1's controlle
 
 Press **Start** to save to cartridge SRAM or **B** to cancel. In an emulator, persistence follows the emulator's save RAM support. The game uses the [shared defaults](../README.md#match-settings) when the save is missing, corrupt, or uses an unsupported version.
 
+Use the [match settings tool](../tools/match-settings/README.md) to transfer values between the desktop's `SETUP.ini` and a Genesis SRAM file.
+
 ## Debug panels
 
 Press **Start + Down** on either controller to cycle through status, collision boxes, input history and frame data, then return to the regular HUD. The status panel reports presented FPS and simulation steps per second separately. The frame data panel shows startup, active and recovery durations.

@@ -37,6 +37,8 @@ Desktop, Switch, WebAssembly, Genesis, and SNES share the settings for round cou
 
 The defaults are three rounds, 99 seconds, 1000 health and zero special meter. A rematch reapplies these starting settings. Between rounds of the same match, health refills and special meter carries over. Display, audio, and controller bindings are configured by each platform.
 
+Use [the match settings tool](tools/match-settings/README.md) to import and export settings between `SETUP.ini` and Genesis or SNES SRAM saves.
+
 ### Build with Docker
 
 Run these commands from the repository root with Docker running.
