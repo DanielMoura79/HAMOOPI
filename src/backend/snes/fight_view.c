@@ -1,6 +1,5 @@
 #include "fight_view.h"
 
-#include "../../game_data/combat/roster.h"
 #include "../../presentation/combat_pose.h"
 #include "../../presentation/impact_animation.h"
 
@@ -8,7 +7,9 @@ typedef struct {
     SnesSprite *body;
     SnesSprite *ball;
     SnesSprite *shadow;
-    const FightMove *move;
+    const CombatPoseAnchor *anchors;
+    const SnesSpriteDefinition *const *definitions;
+    u16 move_index;
 } FighterSprites;
 
 extern const SnesSpriteDefinition *const ryu_sprites[];
@@ -16,41 +17,43 @@ extern const SnesSpriteDefinition *const tpl_sprites[];
 
 static FighterSprites sprites[2];
 static CombatView camera = {0, 1, {0, 0}};
+static const CombatPoseAnchor *projectile_anchor;
 static ImpactAnimation animations[IMPACT_SLOTS];
 static SnesSprite *impact_sprites;
 
-void fight_view_bind(u8 player, SnesSprite *body, SnesSprite *projectile, SnesSprite *shadow) {
+void fight_view_bind(u8 player, u8 kind, SnesSprite *body, SnesSprite *projectile, SnesSprite *shadow) {
     FighterSprites *view = &sprites[player];
     view->body = body;
     view->ball = projectile;
     view->shadow = shadow;
-    view->move = 0;
+    view->anchors = combat_pose_anchors(kind);
+    view->definitions = kind == 0 ? tpl_sprites : ryu_sprites;
+    view->move_index = 0xffff;
+    projectile_anchor = combat_projectile_anchor();
 }
 
-void fighter_shake_prepare(const Fighter *a, const Fighter *b) {
+void fight_view_prepare(const FighterRead *a, const FighterRead *b) {
     combat_view_prepare(&camera, a, b);
 }
 
-void fighter_set_camera(s16 cam) {
+void fight_view_set_camera(s16 cam) {
     camera.camera_x = cam;
 }
 
-s16 fighter_camera(void) {
+s16 fight_view_camera(void) {
     return camera.camera_x;
 }
 
-void fighter_place(const Fighter *fighter) {
-    FighterSprites *view = &sprites[fighter->player];
-    const FightMove *move = fighter->move;
-    const SnesSpriteDefinition *const *table;
+void fight_view_place(u8 player, const FighterRead *fighter) {
+    FighterSprites *view = &sprites[player];
+    u16 move_index = fighter->move_index;
     CombatPose pose;
 
-    if (view->move != move) {
-        table = fighter->moveset == &tpl_moveset ? tpl_sprites : ryu_sprites;
-        view->body->definition = table[combat_pose_index(fighter->moveset, move)];
-        view->move = move;
+    if (view->move_index != move_index) {
+        view->body->definition = view->definitions[move_index];
+        view->move_index = move_index;
     }
-    combat_pose_body(fighter, &camera, &pose);
+    combat_pose_body(fighter, &view->anchors[move_index], &camera, &pose);
     view->body->frame = fighter->frame;
     view->body->flipped = pose.flipped;
     view->body->x = pose.x;
@@ -58,12 +61,12 @@ void fighter_place(const Fighter *fighter) {
 
     view->shadow->visible = 1;
     view->shadow->x = fighter->x - camera.camera_x - 16;
-    view->shadow->y = 196 + camera.air_travel[fighter->player] / 60;
+    view->shadow->y = 196 + camera.air_travel[player] / 60;
 
-    view->ball->visible = fighter->ball_on == 2;
+    view->ball->visible = fighter->projectile.visible;
     if (view->ball->visible) {
-        combat_pose_projectile(fighter, &camera, &pose);
-        view->ball->frame = fighter->ball_frame;
+        combat_pose_projectile(&fighter->projectile, projectile_anchor, &camera, &pose);
+        view->ball->frame = fighter->projectile.frame;
         view->ball->flipped = pose.flipped;
         view->ball->x = pose.x;
         view->ball->y = pose.y;

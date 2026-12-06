@@ -225,7 +225,7 @@ extern int timer_rounds, RoundTime, timer_final_de_rounds, EndRoundT, RoundAtual
 extern BITMAP *P1_1, *P2_1, *P2_1_flip, *bg_test, *bg_test_2x;
 extern MIDI *bgm_select_screen;
 extern SAMPLE *back;
-extern int Ctrl_FPS, Draw_Debug, Draw_Input, Draw_Box, ativa_especial, bta, btb, btc;
+extern int Ctrl_FPS, Draw_Debug, Draw_Input, Draw_Box, bta, btb, btc;
 extern int ZoomMaximoAtingido, Zoom_eixo, VScreen_FatorZoom;
 extern float VScreen_w, VScreen_h, VScreen_x, VScreen_y, VScreen_x2, VScreen_y2;
 extern int Present_Cam_x, Present_Cam_y, Present_Cam_w, Present_Cam_h, Present_UseGpuStage;
@@ -267,8 +267,8 @@ extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input
         *P1_Sombra, *P2_Sombra, *P1_Sombra_Aux, *P2_Sombra_Aux, *P1_energy_flip, *P1_energy_red_fli, *ED_Spr, *ED_Mini,
         *P1_Spr_Aux, *P2_Spr_Aux, *ED_Spr_Aux, *HitSparkspr, *HitSpark_Aux, *p1_palette, *p2_palette;
 
-extern int FD_P1_Status, FD_P1_Startup, FD_P1_Active, FD_P1_Recovery, FD_P1_Active_IN, FD_P1_Active_OUT, FD_P1_HitBox01,
-        FD_P1_HitBox01x1, FD_P2_Status, FD_P2_Startup, FD_P2_Active, FD_P2_Recovery, FD_P2_Active_IN, FD_P2_Active_OUT,
+extern int FD_P1_Status, FD_P1_Startup, FD_P1_Active, FD_P1_Recovery, FD_P1_HitBox01,
+        FD_P1_HitBox01x1, FD_P2_Status, FD_P2_Startup, FD_P2_Active, FD_P2_Recovery,
         FD_P2_HitBox01x1;
 extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input_4, *spr_input_5, *spr_input_6, *
         spr_input_7, *spr_input_8, *spr_input_9, *spr_input_10, *spr_input_11, *spr_input_12, *spr_input_13, *

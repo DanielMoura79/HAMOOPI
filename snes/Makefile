@@ -14,10 +14,10 @@ endif
 
 compile: image
 	docker run --rm --user "$$(id -u):$$(id -g)" \
-		-v "$(REPO):/workdir" -w /workdir/snes "$(DOCKER_IMAGE)" make rom
+		-v "$(REPO):/workdir" "$(DOCKER_IMAGE)"
 
 image:
-	docker build -t "$(DOCKER_IMAGE)" "$(ROOT)"
+	docker build -t "$(DOCKER_IMAGE)" - < "$(ROOT)/Dockerfile.snes"
 
 # The ROM build also works with a local PVSnesLib 4.8.0 installation and Pillow 10.1+.
 rom:

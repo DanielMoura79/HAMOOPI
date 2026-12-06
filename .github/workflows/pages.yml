@@ -21,9 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build with Dockerfile.wasm
+      - name: Build with web/Dockerfile.wasm
         run: |
-          docker build -f Dockerfile.wasm -t hamoopi-wasm .
+          docker build -f web/Dockerfile.wasm -t hamoopi-wasm .
           docker run --rm -v "$PWD":/src -w /src hamoopi-wasm
 
       - name: Stage site

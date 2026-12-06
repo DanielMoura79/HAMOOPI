@@ -172,6 +172,49 @@ def background(resources, name, path, wide):
     return f"const Background {name} = {{ {tile_symbol}, {map_symbol}, {palette}, {len(char_data)}, {int(wide)} }};"
 
 
+def banner(resources, name, image):
+    # Keep the overlay within the SNES text layer and the per-frame DMA budget.
+    image.thumbnail((136, 40), Image.Resampling.NEAREST)
+    width, height = (image.width + 7) // 8, (image.height + 7) // 8
+    pixels = Image.new("P", (width * 8, height * 8))
+    pixels.paste(image, ((pixels.width - image.width) // 2, (pixels.height - image.height) // 2))
+    data = b"".join(tile_data(pixels.crop((x, y, x + 8, y + 8)))
+                    for y in range(0, pixels.height, 8) for x in range(0, pixels.width, 8))
+    tiles = resources.blob(f"{name}_tiles", data)
+    palette = resources.blob(f"{name}_palette", indexed_palette(image).ljust(32, bytes(1)), "u16")
+    return f"const BannerArt {name} = {{ {tiles}, {palette}, {width}, {height} }};"
+
+
+def fighter_slots(entries):
+    strip = Image.new("RGBA", (112, 24))
+    for index, (_, _, path, *_) in enumerate(entries):
+        image = Image.open(GENESIS / path)
+        # Applying the alpha before resizing preserves each console sprite's transparent index.
+        mask = Image.frombytes("L", image.size, bytes(255 if color else 0 for color in image.getdata()))
+        sprite = image.convert("RGBA")
+        sprite.putalpha(mask)
+        strip.alpha_composite(sprite.resize((24, 24), Image.Resampling.NEAREST), (4 + index * 40, 0))
+    colors = strip.convert("RGB").quantize(colors=15, dither=Image.Dither.NONE)
+    result = Image.new("P", strip.size)
+    result.putpalette([0, 0, 0] + colors.getpalette()[:45])
+    result.putdata([index + 1 if alpha else 0 for index, alpha in zip(colors.getdata(), strip.getchannel("A").getdata())])
+    return result
+
+
+def banners(resources):
+    groups = ("splash_round", "splash_fight", "splash_end", "splash_win", "select_mini")
+    lines = []
+    for group in groups:
+        for kind, name, path, *_ in manifest(group):
+            if (group == "select_mini" and name != "versus_emblem") or kind not in ("SPRITE", "IMAGE"):
+                continue
+            image = Image.open(GENESIS / path)
+            lines.append(banner(resources, name, image.crop(image.getbbox())))
+    miniatures = [entry for entry in manifest("select_mini") if entry[1].startswith("select_mini")]
+    lines.append(banner(resources, "select_fighters", fighter_slots(miniatures)))
+    resources.source("banners", ["platform_snes.h"], lines)
+
+
 def interface(resources):
     font = ImageFont.load_default_imagefont()
     glyphs = bytearray(TILE_BYTES)
@@ -273,6 +316,7 @@ def main():
                if kind == "IMAGE" and name not in ("select_slot", "select_stage_banner", "versus_emblem")]
     resources.source("screens", ["platform_snes.h"], screens)
     interface(resources)
+    banners(resources)
     audio(resources)
     resources.finish()
 

@@ -6,7 +6,7 @@ Play online: https://humbertodias.github.io/hamoopi/
 Emscripten build with Docker produces `HAMOOPI.html`, `.js`, `.wasm` and `.data` (`data/` and `SETUP.ini` preloaded) in `build-wasm/`.
 
 ```bash
-docker build -f Dockerfile.wasm -t hamoopi-wasm .
+docker build -f web/Dockerfile.wasm -t hamoopi-wasm .
 docker run --rm -v "$PWD":/src -w /src hamoopi-wasm
 ```
 

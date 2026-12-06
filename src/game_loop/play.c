@@ -1,9 +1,9 @@
 #include "play.h"
-#include "../core/combat/fight_state.h"
 #include "../modules/collision.h"
-#include "../core/combat/special_input.h"
-#include "../core/combat/round.h"
+#include "../core/combat/match.h"
 #include "../desktop/utils.h"
+#include "../desktop/combat.h"
+#include "../presentation/match_display.h"
 
 void gameplay_release_hud_alias(void) {
     if (!Present_HudAliased || !LayerHUDa) {
@@ -30,74 +30,7 @@ static void gameplay_alias_hud(void) {
     Present_HudAliased = 1;
 }
 
-/* Frame times are stored as ini value minus 1 when the state starts. */
-static int stored_frame_time(int player, int anim) {
-    if (anim < 0 || anim > 29) {
-        return DEFAULT_FRAME_TIME;
-    }
-    if (player == 1) {
-        return P1_FrameTimes[anim] + 1;
-    }
-    return P2_FrameTimes[anim] + 1;
-}
-
-static void advance_anim_frames(int player, int *atuador, int *hit_change) {
-    int *times = (player == 1) ? P1_FrameTimes : P2_FrameTimes;
-    int *current = (player == 1) ? &P1_FrameTime : &P2_FrameTime;
-    int anim;
-    for (anim = 0; anim <= 28; anim++) {
-        if (P[player].IndexAnim == anim) {
-            if (frame_count > P[player].StartFrame + times[anim]) {
-                *atuador = 1;
-                P[player].IndexAnim++;
-                *current = times[anim + 1];
-                P[player].StartFrame = frame_count;
-                if (player == 1) {
-                    draw_chboxes_p1();
-                } else {
-                    draw_chboxes_p2();
-                }
-                if (strcmp(P[player].HitStack, "Multi") == 0) {
-                    *hit_change = 1;
-                }
-            }
-        }
-    }
-}
-
-static void fill_move_frame_data(int player, int *startup, int *active, int *recovery, int *active_in, int *active_out) {
-    const int sentinel = (player == 1) ? -5555 : 5555;
-    const int total = P[player].TotalFrames;
-    const int state = P[player].State;
-    *startup = 0;
-    *active = 0;
-    *recovery = 0;
-    *active_in = -1;
-    *active_out = -1;
-    for (int anim = 0; anim <= total; anim++) {
-        const int line = FindAtlasLine(player, state, anim);
-        if (line < 0) {
-            continue;
-        }
-        if (P[player].ChBoxCache[line][0][0] != sentinel) {
-            if (*active_in < 0) {
-                *active_in = anim;
-            }
-            *active_out = anim;
-        }
-    }
-    for (int anim = 0; anim <= *active_in - 1; anim++) {
-        *startup += stored_frame_time(player, anim);
-    }
-    for (int anim = *active_out + 1; anim <= total; anim++) {
-        *recovery += stored_frame_time(player, anim);
-    }
-    for (int anim = *active_in; anim <= *active_out; anim++) {
-        *active += stored_frame_time(player, anim);
-    }
-}
-
-static void gameplay_update_round(void) {
+static void gameplay_intro_visuals(void) {
     //inicio de round
     if (timer_rounds == 0) {
         players_disabled = 1;
@@ -120,142 +53,6 @@ static void gameplay_update_round(void) {
         }
     }
 
-    //timer_rounds é um contador de frames crescente utilizado em animacoes
-    timer_rounds++;
-    if (timer_rounds >= 250) { players_disabled = 0; } else { RoundTime++; }
-
-    //final de round //RoundTime é um contador de frames decrescente utilizado pelo relogio da luta
-    if (RoundTime == 60) { RoundTime = 0; } //segundo zero nao conta
-    if (RoundTime == 0) {
-        players_disabled = 1;
-        if (timer_final_de_rounds == 0) { zeraListaDeInputs(); }
-        timer_final_de_rounds++;
-    }
-
-    //interrompe o relogio da luta em caso de KO
-    if (round_is_ko(P[1].Energy, P[2].Energy)) {
-        RoundTime++;
-        timer_final_de_rounds++;
-        players_disabled = 1;
-        zeraListaDeInputs();
-    }
-    //SlowDown no final do Round Apos o hit que causou o KO
-    if (EndRoundSlowDown < END_ROUND_SLOWDOWN_MAX) {
-        if (EndRoundSlowDown == 1) { EndRoundSlowDown = 15; } //ajuste do valor definido na hora do hit. ref Mov 570
-        if (timer_final_de_rounds <= 50) { EndRoundSlowDown += 0.2; }
-        if (timer_final_de_rounds > 50) { EndRoundSlowDown += 1; }
-        if (EndRoundSlowDown > END_ROUND_SLOWDOWN_MAX) { EndRoundSlowDown = END_ROUND_SLOWDOWN_MAX; }
-        Ctrl_FPS = floor(EndRoundSlowDown);
-        //install_int_ex(tempo, BPS_TO_TIMER(Ctrl_FPS));
-    }
-
-    if (timer_final_de_rounds >= EndRoundT) {
-        //reinicia rounds ou sai da luta
-        RoundAtual++;
-
-        //sair da luta
-        int sairDaLuta = round_match_is_over(RoundAtual, RoundTotal, P[1].Round_Wins, P[2].Round_Wins);
-
-        if (sairDaLuta == 1) {
-            sairDaLuta = 0;
-            players_disabled = 0;
-            timermenus = 0;
-            timer_rounds = 0;
-            timer_final_de_rounds = 0;
-            scene = SCENE_SELECT_CHAR;
-            if (ModoHistoria == 0) { strcpy(ChoiceBG, ""); }
-            if (round_match_winner(P[1].Round_Wins, P[2].Round_Wins) == 1) {
-                P[1].Wins++;
-                P[2].Loses++;
-            }
-            if (round_match_winner(P[1].Round_Wins, P[2].Round_Wins) == 2) {
-                P[2].Wins++;
-                P[1].Loses++;
-            }
-            if (round_match_winner(P[1].Round_Wins, P[2].Round_Wins) == 0) {
-                P[1].Draws++;
-                P[2].Draws++;
-            }
-            P[1].Round_Wins = 0;
-            P[2].Round_Wins = 0;
-            play_midi(bgm_select_screen, 1); //bgm
-            timer_rounds = 0;
-            timer_final_de_rounds = 0;
-            set_config_file("SETUP.ini");
-            RoundTime = get_config_int("CONFIG", "time", 99);
-            RoundTime = RoundTime * 60 + 59;
-            //desliga as fireballs
-            Fireball[1].Ativa = 0;
-            Fireball[2].Ativa = 0;
-            P[1].QtdeMagias = 0;
-            P[2].QtdeMagias = 0;
-            //posicao dos players
-            P[1].x = bg_test->w / 2 - 80;
-            P[2].x = bg_test->w / 2 + 80;
-            AlturaPiso = bg_test->h - 20;
-            P[1].y = AlturaPiso;
-            P[2].y = AlturaPiso;
-            MeioDaTela = (P[1].x + P[2].x) / 2;
-            //define estado inicial
-            P[1].Lado = 1;
-            P[2].Lado = -1;
-            P[1].Energy = MAX_ENERGY;
-            P[2].Energy = MAX_ENERGY;
-            P[1].EnergyRedBar = MAX_ENERGY;
-            P[2].EnergyRedBar = MAX_ENERGY;
-            P[1].Color = -1;
-            P[2].Color = -1;
-            P[1].Visible = 1;
-            P[2].Visible = 1;
-            P[1].RoomLimit = 1;
-            P[2].RoomLimit = 1;
-            P[1].StartFrame = frame_count;
-            player_state(1, 100, 0, P[1].TotalDeFramesMov[100]);
-            draw_chboxes_p1();
-            P[2].StartFrame = frame_count;
-            player_state(2, 100, 0, P[2].TotalDeFramesMov[100]);
-            draw_chboxes_p2();
-        }
-
-        /*reinicia a luta*/
-        timer_rounds = 0;
-        timer_final_de_rounds = 0;
-        set_config_file("SETUP.ini");
-        RoundTime = get_config_int("CONFIG", "time", 99);
-        RoundTime = RoundTime * 60 + 59;
-        //desliga as fireballs
-        Fireball[1].Ativa = 0;
-        Fireball[2].Ativa = 0;
-        P[1].QtdeMagias = 0;
-        P[2].QtdeMagias = 0;
-        //posicao dos players
-        P[1].x = bg_test->w / 2 - 80;
-        P[2].x = bg_test->w / 2 + 80;
-        AlturaPiso = bg_test->h - 20;
-        P[1].y = AlturaPiso;
-        P[2].y = AlturaPiso;
-        MeioDaTela = (P[1].x + P[2].x) / 2;
-        //define estado inicial
-        P[1].Lado = 1;
-        P[2].Lado = -1;
-        P[1].Energy = MAX_ENERGY;
-        P[2].Energy = MAX_ENERGY;
-        P[1].EnergyRedBar = MAX_ENERGY;
-        P[2].EnergyRedBar = MAX_ENERGY;
-        P[1].Color = -1;
-        P[2].Color = -1;
-        P[1].Visible = 1;
-        P[2].Visible = 1;
-        P[1].RoomLimit = 1;
-        P[2].RoomLimit = 1;
-        P[1].StartFrame = frame_count;
-        player_state(1, 100, 0, P[1].TotalDeFramesMov[100]);
-        draw_chboxes_p1();
-        P[2].StartFrame = frame_count;
-        player_state(2, 100, 0, P[2].TotalDeFramesMov[100]);
-        draw_chboxes_p2();
-    }
-
 }
 
 static void gameplay_system_keys(void) {
@@ -267,46 +64,11 @@ static void gameplay_system_keys(void) {
             //install_int_ex(tempo, BPS_TO_TIMER(60));
             players_disabled = 0;
             timermenus = 0;
-            timer_rounds = 0;
-            timer_final_de_rounds = 0;
             scene = SCENE_SELECT_CHAR;
             if (ModoHistoria == 0) { strcpy(ChoiceBG, ""); }
-            play_midi(bgm_select_screen, 1); //bgm
-            timer_rounds = 0;
-            timer_final_de_rounds = 0;
-            set_config_file("SETUP.ini");
-            RoundTime = get_config_int("CONFIG", "time", 99);
-            RoundTime = RoundTime * 60 + 59;
-            //desliga as fireballs
-            Fireball[1].Ativa = 0;
-            Fireball[2].Ativa = 0;
-            P[1].QtdeMagias = 0;
-            P[2].QtdeMagias = 0;
-            //posicao dos players
-            P[1].x = bg_test->w / 2 - 80;
-            P[2].x = bg_test->w / 2 + 80;
-            AlturaPiso = bg_test->h - 20;
-            P[1].y = AlturaPiso;
-            P[2].y = AlturaPiso;
-            //define estado inicial
-            P[1].Lado = 1;
-            P[2].Lado = -1;
-            P[1].Energy = MAX_ENERGY;
-            P[2].Energy = MAX_ENERGY;
-            P[1].EnergyRedBar = MAX_ENERGY;
-            P[2].EnergyRedBar = MAX_ENERGY;
-            P[1].Color = -1;
-            P[2].Color = -1;
-            P[1].Visible = 1;
-            P[2].Visible = 1;
-            P[1].RoomLimit = 1;
-            P[2].RoomLimit = 1;
-            P[1].StartFrame = frame_count;
-            player_state(1, 100, 0, P[1].TotalDeFramesMov[100]);
-            draw_chboxes_p1();
-            P[2].StartFrame = frame_count;
-            player_state(2, 100, 0, P[2].TotalDeFramesMov[100]);
-            draw_chboxes_p2();
+            play_midi(bgm_select_screen, 1);
+            desktop_combat_leave();
+            return;
         }
         if (key[KEY_ALT] && key[KEY_F4]) { sair = 1; }
         if (key_F1_status == 1 && Draw_Debug == 0) { Draw_Debug = 1; } else if (key_F1_status == 1 && Draw_Debug == 1) {
@@ -321,20 +83,16 @@ static void gameplay_system_keys(void) {
         if (key_F4_status == 1 && op_ShowFrameData == 0) { op_ShowFrameData = 1; } else if (
             key_F4_status == 1 && op_ShowFrameData == 1) { op_ShowFrameData = 0; }
         if (key[KEY_F5]) {
-            P[1].Energy += -10;
-            P[1].Special += -10;
+            desktop_combat_adjust_gauges(1, -10);
         }
         if (key[KEY_F6]) {
-            P[1].Energy += 10;
-            P[1].Special += 10;
+            desktop_combat_adjust_gauges(1, 10);
         }
         if (key[KEY_F7]) {
-            P[2].Energy += -10;
-            P[2].Special += -10;
+            desktop_combat_adjust_gauges(2, -10);
         }
         if (key[KEY_F8]) {
-            P[2].Energy += 10;
-            P[2].Special += 10;
+            desktop_combat_adjust_gauges(2, 10);
         }
         if (key[KEY_F9]) {
             Ctrl_FPS = 1;
@@ -355,1417 +113,6 @@ static void gameplay_system_keys(void) {
             //install_int_ex(tempo, BPS_TO_TIMER(60));
         }
     }
-
-    if (P[1].Special < 0) { P[1].Special = 0; }
-    if (P[1].Special > MAX_SPECIAL) { P[1].Special = MAX_SPECIAL; }
-    if (P[2].Special < 0) { P[2].Special = 0; }
-    if (P[2].Special > MAX_SPECIAL) { P[2].Special = MAX_SPECIAL; }
-    if (P[1].Energy < 0) { P[1].Energy = 0; }
-    if (P[1].Energy > MAX_ENERGY) { P[1].Energy = MAX_ENERGY; }
-    if (P[2].Energy < 0) { P[2].Energy = 0; }
-    if (P[2].Energy > MAX_ENERGY) { P[2].Energy = MAX_ENERGY; }
-
-}
-
-static void gameplay_resolve_hits(void) {
-    /*COLISAO*/
-    check_collision();
-    apply_hit();
-
-    //controle dos especiais
-    for (int ind = 1; ind <= 2; ind++) {
-        P[ind].PodeTestarEspecial = 0;
-        if (
-            P[ind].key_LEFT_pressed == 1 ||
-            P[ind].key_RIGHT_pressed == 1 ||
-            P[ind].key_UP_pressed == 1 ||
-            P[ind].key_DOWN_pressed == 1 ||
-            P[ind].key_BT1_pressed == 1 ||
-            P[ind].key_BT2_pressed == 1 ||
-            P[ind].key_BT3_pressed == 1 ||
-            P[ind].key_BT4_pressed == 1 ||
-            P[ind].key_BT5_pressed == 1 ||
-            P[ind].key_BT6_pressed == 1 ||
-            P[ind].key_SELECT_pressed == 1 ||
-            P[ind].key_START_pressed == 1
-        ) { P[ind].PodeTestarEspecial = 1; }
-    }
-}
-
-/* Stamp the frame clock, remember this as the move start, enter the state, and play its sample. */
-static void enter_attack(int player, int state, SAMPLE *sound) {
-    P[player].StartFrame = frame_count;
-    P[player].MovStartFrame = P[player].StartFrame;
-    player_state(player, state, 0, P[player].TotalDeFramesMov[state]);
-    play_sample(sound, 255, 128, 1000, 0);
-}
-
-/* Stamp the frame clock and enter the state. The move-start clock stays as it was. */
-static void enter_state(int player, int state) {
-    P[player].StartFrame = frame_count;
-    player_state(player, state, 0, P[player].TotalDeFramesMov[state]);
-}
-
-static void gameplay_state_machine(void) {
-    ///////////////////////////////////////////////////////////////////////////
-    // MAQUINA DE ESTADOS - FSM -----------------------------------------[**05]
-    ///////////////////////////////////////////////////////////////////////////
-
-    //Faz a transicao de um estado para outro e define o comportamento dos personagens.
-    //Um pre requisito para ativar os movimentos é ter as imagens correspondentes na pasta do personagem.
-
-    for (int ind = 1; ind <= 2; ind++) {
-        int other;
-        if (ind == 1) { other = 2; }
-        if (ind == 2) { other = 1; }
-
-        //---
-        /*
-                        //MAGIAS - ESPECIAIS//
-                        P[1].slot[x] << Armazena os direcionais
-                        P[1].bt_slot[x] << Armazena os botoes pressionados
-
-                        DIRECIONAIS - SAO BASEADOS NO TECLADO NUMERICO!!!
-                        >Cima           (UP)         = 8
-                        >Cima+Direita   (UP+RIGHT)   = 9
-                        >Direita        (RIGHT)      = 6
-                        >Direita+Baixo  (RIGHT+DOWN) = 3
-                        >Baixo          (DOWN)       = 2
-                        >Baixo+Esquerda (DOWN+LEFT)  = 1
-                        >Esquerda       (LEFT)       = 4
-                        >Esquerda+Cima  (LEFT+UP)    = 7
-
-                        BOTOES
-                        >Soco Fraco  - LP = 1
-                        >Soco Medio  - MP = 2
-                        >Soco Forte  - HP = 3
-                        >Chute Fraco - LK = 4
-                        >Chute Medio - MK = 5
-                        >Chute Forte - HK = 6
-                        >Any Punch        = 7
-                        >Any Kick         = 8
-                    */
-
-        //inverte array de inputs, abastece "Special_Inputs_Ord"
-        for (int indxx = 0; indxx <= 9; indxx++) {
-            int a = 0;
-            int b = P[ind].Special_Inputs[indxx][0] + 1;
-            for (int indx = 1; indx <= P[ind].Special_Inputs[indxx][0]; indx++) {
-                a++;
-                b--;
-                P[ind].Special_Inputs_Ord[indxx][a] = P[ind].Special_Inputs[indxx][b];
-            }
-            P[ind].Special_Inputs_Ord[indxx][0] = P[ind].Special_Inputs[indxx][0];
-        }
-
-        //inverte os direcionais
-        for (int indx = 0; indx <= 9; indx++) {
-            if (P[ind].Lado == -1) {
-                for (int inds = 1; inds <= P[ind].Special_Inputs_Ord[indx][0]; inds++) {
-                    P[ind].Special_Inputs_Ord[indx][inds] =
-                            special_input_mirror_step(P[ind].Special_Inputs_Ord[indx][inds]);
-                }
-            }
-        }
-
-        //zera variaveis
-        ativa_especial = 0;
-        int especial_ativado = -1;
-
-        int AtivadorDeMagia = 0;
-        int AtivadorDeMagiaNumeroDoEspecial = 0;
-
-        //testa os inputs dos especiais
-        for (int esp = 0; esp <= 9; esp++) {
-            ativa_especial = 0;
-            for (int indx = 1; indx <= 16; indx++) {
-                if (P[ind].Special_Inputs_Ord[esp][0] >= indx) {
-                    if (special_input_step_matches(P[ind].slot[indx], P[ind].bt_slot[indx],
-                                                   P[ind].Special_Inputs_Ord[esp][indx])) {
-                        ativa_especial++;
-                    } else {
-                        ativa_especial = 0;
-                    }
-                    if (P[ind].Special_Inputs_Ord[esp][0] == ativa_especial) {
-                        //força do golpe
-                        if (ind == 1) {
-                            if (P[1].bt_slot[1] * -1 == -1 || P[1].bt_slot[1] * -1 == -4) {
-                                ForcaDoGolpeP1 = 1;
-                                P[1].Special_Version = 1;
-                            }
-                        }
-                        if (ind == 1) {
-                            if (P[1].bt_slot[1] * -1 == -2 || P[1].bt_slot[1] * -1 == -5) {
-                                ForcaDoGolpeP1 = 2;
-                                P[1].Special_Version = 2;
-                            }
-                        }
-                        if (ind == 1) {
-                            if (P[1].bt_slot[1] * -1 == -3 || P[1].bt_slot[1] * -1 == -6) {
-                                ForcaDoGolpeP1 = 3;
-                                P[1].Special_Version = 3;
-                            }
-                        }
-                        if (ind == 2) {
-                            if (P[2].bt_slot[1] * -1 == -1 || P[2].bt_slot[1] * -1 == -4) {
-                                ForcaDoGolpeP2 = 1;
-                                P[2].Special_Version = 1;
-                            }
-                        }
-                        if (ind == 2) {
-                            if (P[2].bt_slot[1] * -1 == -2 || P[2].bt_slot[1] * -1 == -5) {
-                                ForcaDoGolpeP2 = 2;
-                                P[2].Special_Version = 2;
-                            }
-                        }
-                        if (ind == 2) {
-                            if (P[2].bt_slot[1] * -1 == -3 || P[2].bt_slot[1] * -1 == -6) {
-                                ForcaDoGolpeP2 = 3;
-                                P[2].Special_Version = 3;
-                            }
-                        }
-                        especial_ativado = esp;
-                    }
-
-                    //Implementa os Especiais / MAGIAS
-                    if (P[ind].PodeTestarEspecial == 1) {
-                        for (int indx = 0; indx <= 9; indx++) {
-                            int num;
-                            if (indx == 0) { num = 700; }
-                            if (indx == 1) { num = 710; }
-                            if (indx == 2) { num = 720; }
-                            if (indx == 3) { num = 730; }
-                            if (indx == 4) { num = 740; }
-                            if (indx == 5) { num = 750; }
-                            if (indx == 6) { num = 760; }
-                            if (indx == 7) { num = 770; }
-                            if (indx == 8) { num = 780; }
-                            if (indx == 9) { num = 790; }
-                            if (especial_ativado == indx) {
-                                if (P[ind].TotalDeFramesMov[num] > -1 && P[ind].State != num) {
-                                    // validacao evita soltar especial no ar
-                                    // MomentoDoP...==1 significa que o Player esta de Pé
-                                    // solucao temporaria
-                                    int validacao = 0;
-                                    if (ind == 1 && MomentoDoP1 == 1) { validacao = 1; }
-                                    if (ind == 2 && MomentoDoP2 == 1) { validacao = 1; }
-                                    if (validacao == 1) {
-                                        //tudo ok para soltar a magia, mas antes, preciso verificar se
-                                        //todos os comandos feitos pelo jogador foram realizados dentro do tempo de 1,5 segundos
-
-                                        //primeiro preciso saber quantos inputs tem o especial em questão
-                                        int totaldeinputs = 0;
-                                        if (num == 700) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[0][0] + P[ind].Special_Inputs_b[0][0];
-                                        }
-                                        if (num == 710) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[1][0] + P[ind].Special_Inputs_b[1][0];
-                                        }
-                                        if (num == 720) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[2][0] + P[ind].Special_Inputs_b[2][0];
-                                        }
-                                        if (num == 730) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[3][0] + P[ind].Special_Inputs_b[3][0];
-                                        }
-                                        if (num == 740) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[4][0] + P[ind].Special_Inputs_b[4][0];
-                                        }
-                                        if (num == 750) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[5][0] + P[ind].Special_Inputs_b[5][0];
-                                        }
-                                        if (num == 760) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[6][0] + P[ind].Special_Inputs_b[6][0];
-                                        }
-                                        if (num == 770) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[7][0] + P[ind].Special_Inputs_b[7][0];
-                                        }
-                                        if (num == 780) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[8][0] + P[ind].Special_Inputs_b[8][0];
-                                        }
-                                        if (num == 790) {
-                                            totaldeinputs =
-                                                    P[ind].Special_Inputs_c[9][0] + P[ind].Special_Inputs_b[9][0];
-                                        }
-                                        //depois preciso somar o total de tempo dos inputs inseridos
-                                        int totaldetempodosinputs = 0;
-                                        for (int ttime = 1; ttime <= totaldeinputs; ttime++) {
-                                            totaldetempodosinputs += P[ind].t_slot[ttime];
-                                        }
-                                        //agora, ativo o especial se o tempo for menor a 1,5 segundos (90 frames +15 de canja rs)
-                                        if (totaldetempodosinputs <= 105) {
-                                            AtivadorDeMagia = 1;
-                                            AtivadorDeMagiaNumeroDoEspecial = num;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        //executa o audio do golpe especial
-        if (AtivadorDeMagia == 1) {
-            //inicializa a magia
-            P[ind].QtdeMagias = 0;
-            P[ind].StartFrame = frame_count;
-            P[ind].MovStartFrame = P[ind].StartFrame;
-            player_state(ind, AtivadorDeMagiaNumeroDoEspecial, 0,
-                         P[ind].TotalDeFramesMov[AtivadorDeMagiaNumeroDoEspecial]);
-            Fireball[ind].StartFrame = frame_count;
-            new_fireball(ind);
-
-            //som da magia
-            for (int iii = 700; iii <= 890; iii += 10) {
-                char txtaudio[50] = "";
-                if (P[ind].State == iii && P[ind].TotalDeFramesMov[P[ind].State] > 0) {
-                    sprintf(txtaudio, "data/chars/%s/%i.wav", P[ind].Name, P[ind].State);
-                    SAMPLE *snd = load_sample(txtaudio);
-                    if (snd) { play_sample(snd, 255, 128, 1000, 0); }
-                    AtivadorDeMagia = 0;
-                    //destroy_sample(snd);
-                }
-            }
-        }
-
-        //---
-
-        int standing_buttons[] = {
-            P[ind].key_BT1_pressed, P[ind].key_BT2_pressed, P[ind].key_BT3_pressed,
-            P[ind].key_BT4_pressed, P[ind].key_BT5_pressed, P[ind].key_BT6_pressed,
-        };
-        for (int button = 1; button <= 6; button++) {
-            if (standing_buttons[button - 1] != 1) {
-                continue;
-            }
-            int dest = fight_state_standing_attack(P[ind].State, button, abs(P[1].x - P[2].x),
-                                                  P[ind].TotalDeFramesMov[150 + button] != -1);
-            if (dest && P[ind].TotalDeFramesMov[dest] > -1) {
-                int tier = (button - 1) % 3;
-                enter_attack(ind, dest, tier == 0 ? attacklvl1 : tier == 1 ? attacklvl2 : attacklvl3);
-                break;
-            }
-        }
-        /*211 Soco Fraco Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT1_pressed == 1
-            && (P[ind].TotalDeFramesMov[211] > -1)) {
-            enter_attack(ind, 211, attacklvl1);
-        }
-        /*211 Soco Fraco Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT1_pressed == 1
-            && (P[ind].TotalDeFramesMov[211] > -1)) {
-            enter_attack(ind, 211, attacklvl1);
-        }
-        /*212 Soco Medio Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT2_pressed == 1
-            && (P[ind].TotalDeFramesMov[212] > -1)) {
-            enter_attack(ind, 212, attacklvl2);
-        }
-        /*212 Soco Medio Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT2_pressed == 1
-            && (P[ind].TotalDeFramesMov[212] > -1)) {
-            enter_attack(ind, 212, attacklvl2);
-        }
-        /*213 Soco Forte Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT3_pressed == 1
-            && (P[ind].TotalDeFramesMov[213] > -1)) {
-            enter_attack(ind, 213, attacklvl3);
-        }
-        /*213 Soco Forte Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT3_pressed == 1
-            && (P[ind].TotalDeFramesMov[213] > -1)) {
-            enter_attack(ind, 213, attacklvl3);
-        }
-        /*214 Chute Fraco Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT4_pressed == 1
-            && (P[ind].TotalDeFramesMov[214] > -1)) {
-            enter_attack(ind, 214, attacklvl1);
-        }
-        /*214 Chute Fraco Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT4_pressed == 1
-            && (P[ind].TotalDeFramesMov[214] > -1)) {
-            enter_attack(ind, 214, attacklvl1);
-        }
-        /*215 Chute Medio Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT5_pressed == 1
-            && (P[ind].TotalDeFramesMov[215] > -1)) {
-            enter_attack(ind, 215, attacklvl2);
-        }
-        /*215 Chute Medio Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT5_pressed == 1
-            && (P[ind].TotalDeFramesMov[215] > -1)) {
-            enter_attack(ind, 215, attacklvl2);
-        }
-        /*216 Chute Forte Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT6_pressed == 1
-            && (P[ind].TotalDeFramesMov[216] > -1)) {
-            enter_attack(ind, 216, attacklvl3);
-        }
-        /*216 Chute Forte Abaixado + Tras*/
-        if ((P[ind].State == 200 || P[ind].State == 210)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT6_pressed == 1
-            && (P[ind].TotalDeFramesMov[216] > -1)) {
-            enter_attack(ind, 216, attacklvl3);
-        }
-        /*221 Soco Fraco Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT1_pressed == 1
-            && (P[ind].TotalDeFramesMov[221] > -1)) {
-            enter_attack(ind, 221, attacklvl1);
-        }
-        /*221 Soco Fraco Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT1_pressed == 1
-            && (P[ind].TotalDeFramesMov[221] > -1)) {
-            enter_attack(ind, 221, attacklvl1);
-        }
-        /*222 Soco Medio Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT2_pressed == 1 && (P[ind].TotalDeFramesMov[222] > -1)) {
-            enter_attack(ind, 222, attacklvl2);
-        }
-        /*222 Soco Medio Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT2_pressed == 1
-            && (P[ind].TotalDeFramesMov[222] > -1)) {
-            enter_attack(ind, 222, attacklvl2);
-        }
-        /*223 Soco Forte Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT3_pressed == 1
-            && (P[ind].TotalDeFramesMov[223] > -1)) {
-            enter_attack(ind, 223, attacklvl3);
-        }
-        /*223 Soco Forte Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT3_pressed == 1
-            && (P[ind].TotalDeFramesMov[223] > -1)) {
-            enter_attack(ind, 223, attacklvl3);
-        }
-        /*224 Chute Fraco Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT4_pressed == 1
-            && (P[ind].TotalDeFramesMov[224] > -1)) {
-            enter_attack(ind, 224, attacklvl1);
-        }
-        /*224 Chute Fraco Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT4_pressed == 1
-            && (P[ind].TotalDeFramesMov[224] > -1)) {
-            enter_attack(ind, 224, attacklvl1);
-        }
-        /*225 Chute Medio Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT5_pressed == 1 && (P[ind].TotalDeFramesMov[225] > -1)) {
-            enter_attack(ind, 225, attacklvl2);
-        }
-        /*225 Chute Medio Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT5_pressed == 1
-            && (P[ind].TotalDeFramesMov[225] > -1)) {
-            enter_attack(ind, 225, attacklvl2);
-        }
-        /*226 Chute Forte Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && P[ind].key_BT6_pressed == 1
-            && (P[ind].TotalDeFramesMov[226] > -1)) {
-            enter_attack(ind, 226, attacklvl3);
-        }
-        /*226 Chute Forte Abaixado + Frente*/
-        if ((P[ind].State == 200 || P[ind].State == 220)
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && P[ind].key_BT6_pressed == 1
-            && (P[ind].TotalDeFramesMov[226] > -1)) {
-            enter_attack(ind, 226, attacklvl3);
-        }
-        /*201 Soco Fraco Abaixado*/
-        if ((P[ind].State == 200 || P[ind].State == 601)
-            && P[ind].key_BT1_pressed == 1
-            && (P[ind].TotalDeFramesMov[201] > -1)) {
-            enter_attack(ind, 201, attacklvl1);
-        }
-        /*202 Soco Medio Abaixado*/
-        if ((P[ind].State == 200 || P[ind].State == 601)
-            && P[ind].key_BT2_pressed == 1
-            && (P[ind].TotalDeFramesMov[202] > -1)) {
-            enter_attack(ind, 202, attacklvl2);
-        }
-        /*203 Soco Forte Abaixado*/
-        if ((P[ind].State == 200 || P[ind].State == 601)
-            && P[ind].key_BT3_pressed == 1
-            && (P[ind].TotalDeFramesMov[203] > -1)) {
-            enter_attack(ind, 203, attacklvl3);
-        }
-        /*204 Chute Fraco Abaixado*/
-        if ((P[ind].State == 200 || P[ind].State == 601)
-            && P[ind].key_BT4_pressed == 1
-            && (P[ind].TotalDeFramesMov[204] > -1)) {
-            enter_attack(ind, 204, attacklvl1);
-        }
-        /*205 Chute Medio Abaixado*/
-        if ((P[ind].State == 200 || P[ind].State == 601)
-            && P[ind].key_BT5_pressed == 1
-            && (P[ind].TotalDeFramesMov[205] > -1)) {
-            enter_attack(ind, 205, attacklvl2);
-        }
-        /*206 Chute Forte Abaixado*/
-        if ((P[ind].State == 200 || P[ind].State == 601)
-            && P[ind].key_BT6_pressed == 1
-            && (P[ind].TotalDeFramesMov[206] > -1)) {
-            enter_attack(ind, 206, attacklvl3);
-        }
-        /*210 Baixo e Tras*/
-        if (P[ind].State == 200
-            && P[ind].Lado == 1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && (P[ind].TotalDeFramesMov[210] > -1)) {
-            enter_state(ind, 210);
-        }
-        /*210 Baixo e Tras*/
-        if (P[ind].State == 200
-            && P[ind].Lado == -1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && (P[ind].TotalDeFramesMov[210] > -1)) {
-            enter_state(ind, 210);
-        }
-        /*220 Baixo e Frente*/
-        if (P[ind].State == 200
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && (P[ind].TotalDeFramesMov[220] > -1)) {
-            enter_state(ind, 220);
-        }
-        /*220 Baixo e Frente*/
-        if (P[ind].State == 200
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && (P[ind].TotalDeFramesMov[220] > -1)) {
-            enter_state(ind, 220);
-        }
-        /*410 Andando para Tras*/
-        if (P[ind].State == 100
-            && P[ind].Lado == 1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && (P[ind].TotalDeFramesMov[410] > -1)) {
-            enter_state(ind, 410);
-        }
-        /*410 Andando para Tras*/
-        if (P[ind].State == 100
-            && P[ind].Lado == -1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && (P[ind].TotalDeFramesMov[410] > -1)) {
-            enter_state(ind, 410);
-        }
-        /*420 Andando para Frente*/
-        if (P[ind].State == 100
-            && P[ind].Lado == 1
-            && (P[ind].key_RIGHT_pressed == 1 || P[ind].key_RIGHT_hold == 1)
-            && (P[ind].TotalDeFramesMov[420] > -1)) {
-            enter_state(ind, 420);
-        }
-        /*420 Andando para Frente*/
-        if (P[ind].State == 100
-            && P[ind].Lado == -1
-            && (P[ind].key_LEFT_pressed == 1 || P[ind].key_LEFT_hold == 1)
-            && (P[ind].TotalDeFramesMov[420] > -1)) {
-            enter_state(ind, 420);
-        }
-        /*507 End Reversao Aerea 507->606*/
-        if (P[ind].State == 507
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[606] > -1)) {
-            enter_state(ind, 606);
-        }
-        /*507 End Reversao Aerea 507->100*/
-        if (P[ind].State == 507
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[100] > -1)) {
-            enter_state(ind, 100);
-        }
-        /*551 End Queda*/
-        if (P[ind].State == 550
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[550] > -1)) {
-            enter_state(ind, 551);
-        }
-        /*552 End Queda continuacao*/
-        if (P[ind].State == 551
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[551] > -1)) {
-            enter_state(ind, 552);
-        }
-        /*571 End Queda p/ KO*/
-        if (P[ind].State == 570
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[570] > -1)) {
-            enter_state(ind, 571);
-        }
-        /*572 End Queda p/ KO continuacao*/
-        if (P[ind].State == 571
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[571] > -1)) {
-            enter_state(ind, 572);
-        }
-        /*601 Abaixando*/
-        if (P[ind].State == 100
-            && (P[ind].key_DOWN_pressed == 1 || P[ind].key_DOWN_hold == 1)
-            && (P[ind].TotalDeFramesMov[601] > -1)) {
-            enter_state(ind, 601);
-        }
-        /*601 Abaixando*/
-        if (P[ind].State == 410
-            && (P[ind].key_DOWN_pressed == 1 || P[ind].key_DOWN_hold == 1)
-            && (P[ind].TotalDeFramesMov[601] > -1)) {
-            enter_state(ind, 601);
-        }
-        /*601 Abaixando*/
-        if (P[ind].State == 420
-            && (P[ind].key_DOWN_pressed == 1 || P[ind].key_DOWN_hold == 1)
-            && (P[ind].TotalDeFramesMov[601] > -1)) {
-            enter_state(ind, 601);
-        }
-        /*601/608 Abaixando/Virando de Lado abaixado*/
-        if (P[ind].State == 606 && P[ind].key_DOWN_status > 0) {
-            int a = 1;
-            if (a == 1 && P[ind].Lado == 1 && P[ind].x < MeioDaTela && (P[ind].TotalDeFramesMov[601] > -1)) {
-                a = 0;
-                AHitP1 = 1;
-                enter_state(ind, 601);
-            }
-            if (a == 1 && P[ind].Lado == 1 && P[ind].x > MeioDaTela && (P[ind].TotalDeFramesMov[608] > -1)) {
-                a = 0;
-                AHitP1 = 1;
-                P[ind].Lado = -1;
-                enter_state(ind, 608);
-            }
-            if (a == 1 && P[ind].Lado == -1 && P[ind].x > MeioDaTela && (P[ind].TotalDeFramesMov[601] > -1)) {
-                a = 0;
-                AHitP1 = 1;
-                enter_state(ind, 601);
-            }
-            if (a == 1 && P[ind].Lado == -1 && P[ind].x < MeioDaTela && (P[ind].TotalDeFramesMov[608] > -1)) {
-                a = 0;
-                AHitP1 = 1;
-                P[ind].Lado = 1;
-                enter_state(ind, 608);
-            }
-        }
-        /*602 Levantando*/
-        if (P[ind].State == 200
-            && (P[ind].key_DOWN_released == 1 || P[ind].key_DOWN_hold == 0)
-            && (P[ind].TotalDeFramesMov[602] > -1)) {
-            enter_state(ind, 602);
-        }
-        /*603 Intro Pulo Tras*/
-        if (P[ind].State == 410
-            && P[ind].Lado == 1
-            && (P[ind].key_UP_status > 0)
-            && P[ind].key_LEFT_status > 0
-            && P[ind].key_RIGHT_status == 0
-            && (P[ind].TotalDeFramesMov[603] > -1)) {
-            enter_state(ind, 603);
-        }
-        /*603 Intro Pulo Tras*/
-        if (P[ind].State == 410
-            && P[ind].Lado == -1
-            && (P[ind].key_UP_status > 0)
-            && P[ind].key_LEFT_status == 0
-            && P[ind].key_RIGHT_status > 0
-            && (P[ind].TotalDeFramesMov[603] > -1)) {
-            enter_state(ind, 603);
-        }
-        /*604 Intro Pulo Neutro*/
-        if (P[ind].State == 100
-            && (P[ind].key_UP_status > 0)
-            && P[ind].key_LEFT_status == 0
-            && P[ind].key_RIGHT_status == 0
-            && (P[ind].TotalDeFramesMov[604] > -1)) {
-            enter_state(ind, 604);
-        }
-        /*605 Intro Pulo Frente*/
-        if (P[ind].State == 420
-            && P[ind].Lado == -1
-            && (P[ind].key_UP_status > 0)
-            && P[ind].key_LEFT_status > 0
-            && P[ind].key_RIGHT_status == 0
-            && (P[ind].TotalDeFramesMov[605] > -1)) {
-            enter_state(ind, 605);
-        }
-        /*605 Intro Pulo Frente*/
-        if (P[ind].State == 420
-            && P[ind].Lado == 1
-            && (P[ind].key_UP_status > 0)
-            && P[ind].key_LEFT_status == 0
-            && P[ind].key_RIGHT_status > 0
-            && (P[ind].TotalDeFramesMov[605] > -1)) {
-            enter_state(ind, 605);
-        }
-        /*606 End Pulo*/
-        if ((P[ind].State == 300
-             || P[ind].State == 301 || P[ind].State == 302 || P[ind].State == 303
-             || P[ind].State == 304 || P[ind].State == 305 || P[ind].State == 306)
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[606] > -1)) {
-            enter_state(ind, 606);
-        }
-        /*606 End Pulo*/
-        if ((P[ind].State == 310
-             || P[ind].State == 311 || P[ind].State == 312 || P[ind].State == 313
-             || P[ind].State == 314 || P[ind].State == 315 || P[ind].State == 316)
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[606] > -1)) {
-            enter_state(ind, 606);
-        }
-        /*606 End Pulo*/
-        if ((P[ind].State == 320
-             || P[ind].State == 321 || P[ind].State == 322 || P[ind].State == 323
-             || P[ind].State == 324 || P[ind].State == 325 || P[ind].State == 326)
-            && P[ind].y == AlturaPiso
-            && P[ind].Vspeed >= 0
-            && (P[ind].TotalDeFramesMov[606] > -1)) {
-            enter_state(ind, 606);
-        }
-        /*301 Pulo Neutro + Soco Fraco*/
-        if (P[ind].State == 300
-            && P[ind].key_BT1_status == 1
-            && (P[ind].TotalDeFramesMov[301] > -1)) {
-            enter_attack(ind, 301, attacklvl1);
-        }
-        /*302 Pulo Neutro + Soco Medio*/
-        if (P[ind].State == 300
-            && P[ind].key_BT2_status == 1
-            && (P[ind].TotalDeFramesMov[302] > -1)) {
-            enter_attack(ind, 302, attacklvl2);
-        }
-        /*303 Pulo Neutro + Soco Forte*/
-        if (P[ind].State == 300
-            && P[ind].key_BT3_status == 1
-            && (P[ind].TotalDeFramesMov[303] > -1)) {
-            enter_attack(ind, 303, attacklvl3);
-        }
-        /*304 Pulo Neutro + Chute Fraco*/
-        if (P[ind].State == 300
-            && P[ind].key_BT4_status == 1
-            && (P[ind].TotalDeFramesMov[304] > -1)) {
-            enter_attack(ind, 304, attacklvl1);
-        }
-        /*305 Pulo Neutro + Chute Medio*/
-        if (P[ind].State == 300
-            && P[ind].key_BT5_status == 1
-            && (P[ind].TotalDeFramesMov[305] > -1)) {
-            enter_attack(ind, 305, attacklvl2);
-        }
-        /*306 Pulo Neutro + Chute Forte*/
-        if (P[ind].State == 300
-            && P[ind].key_BT6_status == 1
-            && (P[ind].TotalDeFramesMov[306] > -1)) {
-            enter_attack(ind, 306, attacklvl3);
-        }
-        /*321 Pulo Frente + Soco Fraco*/
-        if ((P[ind].State == 310 || P[ind].State == 320)
-            && P[ind].key_BT1_status == 1
-            && (P[ind].TotalDeFramesMov[321] > -1)) {
-            enter_attack(ind, 321, attacklvl1);
-        }
-        /*322 Pulo Frente + Soco Medio*/
-        if ((P[ind].State == 310 || P[ind].State == 320)
-            && P[ind].key_BT2_status == 1
-            && (P[ind].TotalDeFramesMov[322] > -1)) {
-            enter_attack(ind, 322, attacklvl2);
-        }
-        /*323 Pulo Frente + Soco Forte*/
-        if ((P[ind].State == 310 || P[ind].State == 320)
-            && P[ind].key_BT3_status == 1
-            && (P[ind].TotalDeFramesMov[323] > -1)) {
-            enter_attack(ind, 323, attacklvl3);
-        }
-        /*324 Pulo Frente + Chute Fraco*/
-        if ((P[ind].State == 310 || P[ind].State == 320)
-            && P[ind].key_BT4_status == 1
-            && (P[ind].TotalDeFramesMov[324] > -1)) {
-            enter_attack(ind, 324, attacklvl1);
-        }
-        /*325 Pulo Frente + Chute Medio*/
-        if ((P[ind].State == 310 || P[ind].State == 320)
-            && P[ind].key_BT5_status == 1
-            && (P[ind].TotalDeFramesMov[325] > -1)) {
-            enter_attack(ind, 325, attacklvl2);
-        }
-        /*326 Pulo Frente + Chute Forte*/
-        if ((P[ind].State == 310 || P[ind].State == 320)
-            && P[ind].key_BT6_status == 1
-            && (P[ind].TotalDeFramesMov[326] > -1)) {
-            enter_attack(ind, 326, attacklvl3);
-        }
-        /*607 Virando de Lado em Pe*/
-        if (P[ind].State == 100
-            && (P[ind].x > MeioDaTela
-                && P[ind].Lado == 1)
-            && (P[ind].TotalDeFramesMov[607] > -1)) {
-            P[ind].Lado = -1;
-            enter_state(ind, 607);
-        }
-        /*607 Virando de Lado em Pe*/
-        if (P[ind].State == 100
-            && (P[ind].x < MeioDaTela
-                && P[ind].Lado == -1)
-            && (P[ind].TotalDeFramesMov[607] > -1)) {
-            P[ind].Lado = 1;
-            enter_state(ind, 607);
-        }
-        /*607 Virando de Lado em Pe*/
-        if (P[ind].State == 420
-            && P[ind].Lado == 1
-            && P[ind].x > MeioDaTela
-            && (P[ind].TotalDeFramesMov[607] > -1)) {
-            P[ind].Lado = -1;
-            enter_state(ind, 607);
-        }
-        /*607 Virando de Lado em Pe*/
-        if (P[ind].State == 420
-            && P[ind].Lado == -1
-            && P[ind].x < MeioDaTela
-            && (P[ind].TotalDeFramesMov[607] > -1)) {
-            P[ind].Lado = 1;
-            enter_state(ind, 607);
-        }
-        /*608 Virando de Lado Abaixado*/
-        if (P[ind].State == 200
-            && (P[ind].x > MeioDaTela
-                && P[ind].Lado == 1)
-            && (P[ind].TotalDeFramesMov[608] > -1)) {
-            P[ind].Lado = -1;
-            enter_state(ind, 608);
-        }
-        /*608 Virando de Lado Abaixado*/
-        if (P[ind].State == 200
-            && (P[ind].x < MeioDaTela
-                && P[ind].Lado == -1)
-            && (P[ind].TotalDeFramesMov[608] > -1)) {
-            P[ind].Lado = 1;
-            enter_state(ind, 608);
-        }
-        /*608 Virando de Lado Abaixado*/
-        if (P[ind].State == 220
-            && P[ind].Lado == 1
-            && P[ind].x > MeioDaTela
-            && (P[ind].TotalDeFramesMov[608] > -1)) {
-            P[ind].Lado = -1;
-            enter_state(ind, 608);
-        }
-        /*608 Virando de Lado Abaixado*/
-        if (P[ind].State == 220
-            && P[ind].Lado == -1
-            && P[ind].x < MeioDaTela
-            && (P[ind].TotalDeFramesMov[608] > -1)) {
-            enter_state(ind, 608);
-        }
-        /*210 Abaixado Andando para Tras*/
-        if (P[ind].State == 210
-            && P[ind].key_LEFT_released == 1
-            && (P[ind].TotalDeFramesMov[200] > -1)) {
-            enter_state(ind, 200);
-        }
-        /*210 Abaixado Andando para Tras*/
-        if (P[ind].State == 210
-            && P[ind].key_RIGHT_released == 1
-            && P[ind].Lado == -1
-            && (P[ind].TotalDeFramesMov[200] > -1)) {
-            enter_state(ind, 200);
-        }
-        /*220 Abaixado Andando para Frente*/
-        if (P[ind].State == 220
-            && P[ind].key_RIGHT_released == 1
-            && (P[ind].TotalDeFramesMov[200] > -1)) {
-            enter_state(ind, 200);
-        }
-        /*220 Abaixado Andando para Frente*/
-        if (P[ind].State == 220
-            && P[ind].key_LEFT_released == 1
-            && P[ind].Lado == -1
-            && (P[ind].TotalDeFramesMov[200] > -1)) {
-            enter_state(ind, 200);
-        }
-        /*210;220 Stop*/
-        if ((P[ind].State == 210 || P[ind].State == 220)
-            && (P[ind].key_DOWN_released == 1 || P[ind].key_DOWN_hold == 0)) {
-            int set = 0;
-            if (P[ind].TotalDeFramesMov[602] > -1) { set = 602; } else { set = 100; }
-            P[ind].StartFrame = frame_count; //P[ind].MovStartFrame=P[ind].StartFrame;
-            player_state(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-        }
-        /*100 Parado*/
-        if (P[ind].State == 410
-            && P[ind].key_LEFT_released == 1
-            && (P[ind].TotalDeFramesMov[100] > -1)) {
-            enter_state(ind, 100);
-        }
-        /*100 Parado*/
-        if (P[ind].State == 410
-            && P[ind].key_RIGHT_released == 1
-            && P[ind].Lado == -1
-            && (P[ind].TotalDeFramesMov[100] > -1)) {
-            enter_state(ind, 100);
-        }
-        /*100 Parado*/
-        if (P[ind].State == 420
-            && P[ind].key_RIGHT_released == 1
-            && (P[ind].TotalDeFramesMov[100] > -1)) {
-            enter_state(ind, 100);
-        }
-        /*100 Parado*/
-        if (P[ind].State == 420
-            && P[ind].key_LEFT_released == 1
-            && P[ind].Lado == -1
-            && (P[ind].TotalDeFramesMov[100] > -1)) {
-            enter_state(ind, 100);
-        }
-        /*611 Ganhou por KO ou Time Over*/
-        if (
-            P[ind].State == 100
-            && timer_final_de_rounds > 0
-            && P[ind].Energy >= P[other].Energy
-            && (P[other].State == 572
-                || P[other].State == 616 || P[other].State == 617
-                || P[other].State == 618 || P[other].State == 100)) {
-            if (P[ind].TotalDeFramesMov[611] > -1) {
-                P[ind].Hspeed = 0;
-                enter_state(ind, 611);
-            }
-            if (P[ind].TotalDeFramesMov[611] == -1) {
-                P[ind].Hspeed = 0;
-                enter_state(ind, 100);
-            }
-        }
-        /*616 Perdeu por Time Over*/
-        if ((P[ind].State != 616
-             && P[ind].State != 570 && P[ind].State != 571 && P[ind].State != 572
-             && P[ind].State != 550 && P[ind].State != 551 && P[ind].State != 552
-             && P[ind].State != 623 && P[ind].State != 626
-             && P[ind].State != 310
-             && P[ind].State != 311 && P[ind].State != 312 && P[ind].State != 313
-             && P[ind].State != 314 && P[ind].State != 315 && P[ind].State != 316
-             && P[ind].State != 300
-             && P[ind].State != 301 && P[ind].State != 302 && P[ind].State != 303
-             && P[ind].State != 304 && P[ind].State != 305 && P[ind].State != 306
-             && P[ind].State != 320
-             && P[ind].State != 321 && P[ind].State != 322 && P[ind].State != 323
-             && P[ind].State != 324 && P[ind].State != 325 && P[ind].State != 326
-             && P[ind].State != 11 && P[ind].State != 12 && P[ind].State != 13
-             && P[ind].State != 16)
-            && timer_final_de_rounds > 0
-            && P[ind].Energy <= P[other].Energy
-            && P[ind].Energy > 0) {
-            if (P[ind].TotalDeFramesMov[616] > -1) {
-                P[ind].Hspeed = 0;
-                enter_state(ind, 616);
-            }
-            if (P[ind].TotalDeFramesMov[616] == -1) {
-                P[ind].Hspeed = 0;
-                enter_state(ind, 100);
-            }
-        }
-
-        //SONS DE HIT
-        if (PlaySoundHitLvl1 == 1) {
-            play_sample(hitlvl1, 255, 128, 1000, 0);
-            PlaySoundHitLvl1 = 0;
-        }
-        if (PlaySoundHitLvl2 == 1) {
-            play_sample(hitlvl2, 255, 128, 1000, 0);
-            PlaySoundHitLvl2 = 0;
-        }
-        if (PlaySoundHitLvl3 == 1) {
-            play_sample(hitlvl3, 255, 128, 1000, 0);
-            PlaySoundHitLvl3 = 0;
-        }
-    } //fim do for - FSM
-}
-
-static void gameplay_apply_motion(void) {
-    ///////////////////////////////////////////////////////////////////////////
-    // DIFS / APLICA ALTERACAO NOS PARAMETROS DOS PERSONAGENS -----------[**06]
-    ///////////////////////////////////////////////////////////////////////////
-
-    //Afasta os jogadores quando ocorre sobreposicao de posicao
-    //Dois corpos nao ocupam o mesmo lugar no espaço :)
-    if (contatofisico == 1) {
-        if (P[1].x <= P[2].x) {
-            P[1].x -= 1;
-            P[2].x += 1;
-            if (P[1].x <= 30) {
-                P[1].x = 30;
-                P[2].x += 1;
-            }
-            if (P[2].x >= bg_test->w - 30) {
-                P[1].x -= 1;
-                P[2].x = bg_test->w - 30;
-            }
-        }
-        if (P[1].x > P[2].x) {
-            P[1].x += 1;
-            P[2].x -= 1;
-            if (P[2].x <= 30) {
-                P[2].x = 30;
-                P[1].x += 1;
-            }
-            if (P[1].x >= bg_test->w - 30) {
-                P[2].x -= 1;
-                P[1].x = bg_test->w - 30;
-            }
-        }
-    }
-
-    /* <P1> */
-    //DIF01 - Mantem o personagem dentro da tela
-    if (P[1].Hspeed != 0 && P1HitPause == 0) {
-        P[1].x += P[1].Hspeed;
-        if (P[1].x <= 30) {
-            P[1].x = 30;
-        }
-        if (P[1].x >= bg_test->w - 30) {
-            P[1].x = bg_test->w - 30;
-        }
-    }
-    //DIF02 - Define a distancia maxima entre os jogadores
-    if (op_Zoom == 1) {
-        if (abs(P[1].x - P[2].x) > bg_test_2x->h * 0.6) {
-            P[1].x += (P[1].Hspeed * -1);
-            P[2].x += (P[2].Hspeed * -1);
-        }
-    }
-    if (op_Zoom == 0) { if (abs(P[1].x - P[2].x) > 250) { P[1].x += (P[1].Hspeed * -1); } }
-    //DIF03 - Calcula o pulo e o pouso no chao
-    if (P[1].Vspeed != 0 && P1HitPause == 0) {
-        P[1].y += P[1].Vspeed; //if(P[1].y<=0){P[1].y=0;}
-        P[1].ConstanteY += P[1].Vspeed - P[1].Gravity;
-        if (P[1].y >= AlturaPiso) {
-            P[1].y = AlturaPiso;
-            P[1].Hspeed = 0;
-            P[1].Vspeed = 0;
-            P[1].Gravity = 0;
-            P[1].ConstanteY = 0;
-        }
-    }
-    //DIF04 - Aplica gravidade ao Vspeed
-    if (P[1].Gravity != 0 && P1HitPause == 0) { P[1].Vspeed += P[1].Gravity; }
-    //DIF05 - Reseta velocidade se o player estiver parado no State 100
-    if (P[1].State == 100) {
-        P[1].Hspeed = 0;
-        P[1].Vspeed = 0;
-    }
-
-    /* <P2> */
-    //DIF01 - Mantem o personagem dentro da tela
-    if (P[2].Hspeed != 0 && P2HitPause == 0) {
-        P[2].x += P[2].Hspeed;
-        if (P[2].x <= 30) {
-            P[2].x = 30;
-        }
-        if (P[2].x >= bg_test->w - 30) {
-            P[2].x = bg_test->w - 30;
-        }
-    }
-    //DIF02 - Define a distancia maxima entre os jogadores
-    if (op_Zoom == 1) {
-        if (abs(P[1].x - P[2].x) > bg_test_2x->h * 0.6) {
-            P[1].x += (P[1].Hspeed * -1);
-            P[2].x += (P[2].Hspeed * -1);
-        }
-    }
-    if (op_Zoom == 0) { if (abs(P[1].x - P[2].x) > 250) { P[2].x += (P[2].Hspeed * -1); } }
-    //DIF03 - Calcula o pulo e o pouso no chao
-    if (P[2].Vspeed != 0 && P2HitPause == 0) {
-        P[2].y += P[2].Vspeed; //if(P[2].y<=0){P[2].y=0;}
-        P[2].ConstanteY += P[2].Vspeed - P[2].Gravity;
-        if (P[2].y >= AlturaPiso) {
-            P[2].y = AlturaPiso;
-            P[2].Hspeed = 0;
-            P[2].Vspeed = 0;
-            P[2].Gravity = 0;
-            P[2].ConstanteY = 0;
-        }
-    }
-    //DIF04 - Aplica gravidade ao Vspeed
-    if (P[2].Gravity != 0 && P2HitPause == 0) { P[2].Vspeed += P[2].Gravity; }
-    //DIF05 - Reseta velocidade se o player estiver parado no State 100
-    if (P[2].State == 100) {
-        P[2].Hspeed = 0;
-        P[2].Vspeed = 0;
-    }
-}
-
-/* A finished non-loop move loads the next state at frame 0.
-   A light punch (101) returns to idle (100). */
-static void finish_finite_move(int player) {
-    int state = P[player].State;
-    int dest;
-    if (P[player].IndexAnim <= P[player].TotalFrames) {
-        return;
-    }
-    dest = fight_state_after_animation(state);
-    if (dest == state) {
-        return;
-    }
-    P[player].StartFrame = frame_count;
-    player_state(player, dest, 0, P[player].TotalDeFramesMov[dest]);
-    if (player == 1) {
-        draw_chboxes_p1();
-    } else {
-        draw_chboxes_p2();
-    }
-}
-
-/* Past the last frame, these states step back one frame and reload themselves.
-   State 306 reloads frame 0, and fighter 2 applies that reload to fighter 1. */
-static void hold_last_frame(int player) {
-    static const int held[] = {
-            301, 302, 303, 304, 305, 306,
-            311, 312, 313, 314, 315, 316,
-            321, 322, 323, 324, 325, 326,
-            611, 612, 613, 616, 617, 618,
-    };
-    int count = (int)(sizeof held / sizeof held[0]);
-    int i;
-    if (P[player].IndexAnim > P[player].TotalFrames) {
-        for (i = 0; i < count; i++) {
-            int state = held[i];
-            int owner = player;
-            int anim;
-            if (P[player].State != state) {
-                continue;
-            }
-            P[player].IndexAnim--;
-            P[player].StartFrame = frame_count;
-            anim = P[player].IndexAnim;
-            if (state == 306) {
-                owner = 1;
-                anim = 0;
-            }
-            player_state(owner, state, anim, P[player].TotalDeFramesMov[state]);
-            if (player == 1) {
-                draw_chboxes_p1();
-            } else {
-                draw_chboxes_p2();
-            }
-            break;
-        }
-    }
-    if (P[player].IndexAnim > P[player].TotalFrames) {
-        P[player].IndexAnim = P[player].TotalFrames;
-    }
-}
-
-static void gameplay_advance_animations(void) {
-    ///////////////////////////////////////////////////////////////////////////
-    // FUNCOES DE DESENHO -----------------------------------------------[**07]
-    ///////////////////////////////////////////////////////////////////////////
-
-    int Atuador1 = 0;
-    int Atuador2 = 0;
-
-    /* BG blit below covers the visible camera; skip full-surface clear. */
-
-    /* <P1> anim */
-    if (P1HitPause == 0 && P2HitPause == 0) {
-        int HitStackChange = 0;
-        advance_anim_frames(1, &Atuador1, &HitStackChange);
-        if (HitStackChange == 1) {
-            if (P[1].State != 301 && P[1].State != 321 && P[1].State != 304 && P[1].State != 324) {
-                AHitP1 = 1;
-            }
-        }
-        //if (P[1].IndexAnim==29) {}
-    }
-
-    /* <P1> end of anim vai pro LOOP*/
-    //vai para o loop, caso nao seja nenhum dos movimentos contidos neste IF
-    if (P[1].IndexAnim > P[1].TotalFrames
-        && P[1].State != 101 && P[1].State != 102 && P[1].State != 103 && P[1].State != 104 && P[1].State != 105 && P[1]
-        .State != 106 //EXCESSOES DE NON LOOPS
-        && P[1].State != 151 && P[1].State != 152 && P[1].State != 153 && P[1].State != 154 && P[1].State != 155 && P[1]
-        .State != 156 //EXCESSOES DE NON LOOPS
-        && P[1].State != 201 && P[1].State != 202 && P[1].State != 203 && P[1].State != 204 && P[1].State != 205 && P[1]
-        .State != 206 //EXCESSOES DE NON LOOPS
-        //&& P[1].State!=300                                                                                              //EXCESSOES DE NON LOOPS
-        && P[1].State != 301 && P[1].State != 302 && P[1].State != 303 && P[1].State != 304 && P[1].State != 305 && P[1]
-        .State != 306 //EXCESSOES DE NON LOOPS
-        //&& P[1].State!=310                                                                                              //EXCESSOES DE NON LOOPS
-        && P[1].State != 311 && P[1].State != 312 && P[1].State != 313 && P[1].State != 314 && P[1].State != 315 && P[1]
-        .State != 316 //EXCESSOES DE NON LOOPS
-        //&& P[1].State!=320                                                                                              //EXCESSOES DE NON LOOPS
-        && P[1].State != 321 && P[1].State != 322 && P[1].State != 323 && P[1].State != 324 && P[1].State != 325 && P[1]
-        .State != 326 //EXCESSOES DE NON LOOPS
-        && P[1].State != 501 && P[1].State != 502 && P[1].State != 503 && P[1].State != 504 && P[1].State != 505 && P[1]
-        .State != 506 //EXCESSOES DE NON LOOPS
-        && P[1].State != 507 && P[1].State != 508 && P[1].State != 509 && P[1].State != 511 && P[1].State != 512 && P[1]
-        .State != 513 //EXCESSOES DE NON LOOPS
-        //&& P[1].State!=550                                                                                              //EXCESSOES DE NON LOOPS
-        && P[1].State != 552 && P[1].State != 601 && P[1].State != 602 && P[1].State != 603 && P[1].State != 604 && P[1]
-        .State != 605 //EXCESSOES DE NON LOOPS
-        && P[1].State != 606 && P[1].State != 607 && P[1].State != 608 && P[1].State != 611 && P[1].State != 612 && P[1]
-        .State != 613 //EXCESSOES DE NON LOOPS
-        && P[1].State != 616 && P[1].State != 617 && P[1].State != 618
-        && P[1].State != 700 && P[1].State != 710 && P[1].State != 720 && P[1].State != 730
-        && P[1].State != 740 && P[1].State != 750 && P[1].State != 760
-        && P[1].State != 770 && P[1].State != 780 && P[1].State != 790
-    ) //EXCESSOES DE NON LOOPS
-    {
-        P[1].IndexAnim = 0;
-        P1_FrameTime = P1_FrameTimes[0];
-        P[1].StartFrame = frame_count;
-        draw_chboxes_p1();
-    } //-loop
-    /* Non-loop moves end by loading the next state. */
-    finish_finite_move(1);
-
-    //Anim Infinita
-    hold_last_frame(1);
-
-    /* <P2> anim */
-    if (P2HitPause == 0 && P1HitPause == 0) {
-        int HitStackChange = 0;
-        advance_anim_frames(2, &Atuador2, &HitStackChange);
-        if (HitStackChange == 1) {
-            if (P[2].State != 301 && P[2].State != 321 && P[2].State != 304 && P[2].State != 324) {
-                AHitP2 = 1;
-            }
-        }
-        //if (P[2].IndexAnim==29) { }
-    }
-    /* <P2> end of anim vai pro LOOP*/
-    //vai para o loop, caso nao seja nenhum dos movimentos contidos neste IF
-    if (P[2].IndexAnim > P[2].TotalFrames
-        && P[2].State != 101 && P[2].State != 102 && P[2].State != 103 && P[2].State != 104 && P[2].State != 105 && P[2]
-        .State != 106 //EXCESSOES DE NON LOOPS
-        && P[2].State != 151 && P[2].State != 152 && P[2].State != 153 && P[2].State != 154 && P[2].State != 155 && P[2]
-        .State != 156 //EXCESSOES DE NON LOOPS
-        && P[2].State != 201 && P[2].State != 202 && P[2].State != 203 && P[2].State != 204 && P[2].State != 205 && P[2]
-        .State != 206 //EXCESSOES DE NON LOOPS
-        //&& P[2].State!=300                                                                                              //EXCESSOES DE NON LOOPS
-        && P[2].State != 301 && P[2].State != 302 && P[2].State != 303 && P[2].State != 304 && P[2].State != 305 && P[2]
-        .State != 306 //EXCESSOES DE NON LOOPS
-        //&& P[2].State!=310                                                                                              //EXCESSOES DE NON LOOPS
-        && P[2].State != 311 && P[2].State != 312 && P[2].State != 313 && P[2].State != 314 && P[2].State != 315 && P[2]
-        .State != 316 //EXCESSOES DE NON LOOPS
-        //&& P[2].State!=320                                                                                              //EXCESSOES DE NON LOOPS
-        && P[2].State != 321 && P[2].State != 322 && P[2].State != 323 && P[2].State != 324 && P[2].State != 325 && P[2]
-        .State != 326 //EXCESSOES DE NON LOOPS
-        && P[2].State != 501 && P[2].State != 502 && P[2].State != 503 && P[2].State != 504 && P[2].State != 505 && P[2]
-        .State != 506 //EXCESSOES DE NON LOOPS
-        && P[2].State != 507 && P[2].State != 508 && P[2].State != 509 && P[2].State != 511 && P[2].State != 512 && P[2]
-        .State != 513 //EXCESSOES DE NON LOOPS
-        //&& P[2].State!=550                                                                                              //EXCESSOES DE NON LOOPS
-        && P[2].State != 552 && P[2].State != 601 && P[2].State != 602 && P[2].State != 603 && P[2].State != 604 && P[2]
-        .State != 605 //EXCESSOES DE NON LOOPS
-        && P[2].State != 606 && P[2].State != 607 && P[2].State != 608 && P[2].State != 611 && P[2].State != 612 && P[2]
-        .State != 613 //EXCESSOES DE NON LOOPS
-        && P[2].State != 616 && P[2].State != 617 && P[2].State != 618
-        && P[2].State != 700 && P[2].State != 710 && P[2].State != 720 && P[2].State != 730
-        && P[2].State != 740 && P[2].State != 750 && P[2].State != 760
-        && P[2].State != 770 && P[2].State != 780 && P[2].State != 790
-    ) //EXCESSOES DE NON LOOPS
-    {
-        P[2].IndexAnim = 0;
-        P2_FrameTime = P2_FrameTimes[0];
-        P[2].StartFrame = frame_count;
-        draw_chboxes_p2();
-    } //-loop
-    /* Non-loop moves end by loading the next state. */
-    finish_finite_move(2);
-
-    //Anim Infinita
-    hold_last_frame(2);
-
-    ///////////////////////////////////////////////////////////////////////////
-    // ATUADORES --------------------------------------------------------------
-    ///////////////////////////////////////////////////////////////////////////
-
-    int LIMITEINF = 0;
-    int LIMITESUP = 0;
-
-    if (Atuador1 == 1) { LIMITEINF = 1; } else { LIMITEINF = 2; }
-    if (Atuador2 == 1) { LIMITESUP = 2; } else { LIMITESUP = 1; }
-
-    //---
-    for (int ind = LIMITEINF; ind <= LIMITESUP; ind++) {
-        if (Atuador1 == 1) { Atuador1 = 0; }
-        if (Atuador2 == 1) { Atuador2 = 0; }
-
-        //localiza a linha especifica no TableAtlas
-        int line = FindAtlasLine(ind, P[ind].State, P[ind].IndexAnim);
-        if (line < 0) {
-            continue;
-        }
-
-        //somente aplica os atuadores do 2 frame em diante da animacao
-        //lembrando que o atuador do primeiro frame é carregado no LOAD_PLAYER
-        if (P[ind].IndexAnim > 0) {
-            //X//
-            if (P[ind].TableAtlas[line].x != -5555) {
-                P[ind].x += P[ind].TableAtlas[line].x;
-            }
-
-            //Y//
-            if (P[ind].TableAtlas[line].y != -5555) {
-                P[ind].y += P[ind].TableAtlas[line].y;
-            }
-
-            //Vspeed//
-            if (P[ind].TableAtlas[line].vspeed != -5555) {
-                P[ind].Vspeed = P[ind].TableAtlas[line].vspeed;
-            }
-
-            //Hspeed//
-            if (P[ind].TableAtlas[line].hspeed != -5555) {
-                P[ind].Hspeed = P[ind].TableAtlas[line].hspeed;
-                if (P[ind].Lado == -1) { P[ind].Hspeed = P[ind].Hspeed * -1; }
-            }
-
-            //Gravity//
-            if (P[ind].TableAtlas[line].gravity != -5555) {
-                P[ind].Gravity += P[ind].TableAtlas[line].gravity;
-            }
-
-            //Friction//
-            if (P[ind].TableAtlas[line].friction != -5555) {
-                P[ind].Friction += P[ind].TableAtlas[line].friction;
-            }
-
-            //Energy Change//
-            if (P[ind].TableAtlas[line].energy_change != -5555) {
-                P[ind].Energy += P[ind].TableAtlas[line].energy_change;
-            }
-            if (P[ind].Energy > MAX_ENERGY) { P[ind].Energy = MAX_ENERGY; }
-            if (P[ind].Energy < 0) { P[ind].Energy = 0; }
-
-            //Special Change//
-            if (P[ind].TableAtlas[line].special_change != -5555) {
-                P[ind].Special += P[ind].TableAtlas[line].special_change;
-            }
-            if (P[ind].Special > MAX_SPECIAL) { P[ind].Special = MAX_SPECIAL; }
-            if (P[ind].Special < 0) { P[ind].Special = 0; }
-
-            //Visible//
-            if (P[ind].TableAtlas[line].visible != -5555) {
-                P[ind].Visible = P[ind].TableAtlas[line].visible;
-            }
-
-            //RoomLimit// nao implementado
-            if (P[ind].TableAtlas[line].room_limit != -5555) {
-                //P[ind].RoomLimit=P[ind].TableAtlas[line].room_limit;
-            }
-
-            //HitType//
-            if (P[ind].TableAtlas[line].hit_type != -5555) {
-                int a = P[ind].TableAtlas[line].hit_type;
-                if (a == 1) { strcpy(P[ind].HitType, "Normal"); }
-                if (a == 2) { strcpy(P[ind].HitType, "Fall"); }
-            }
-
-            //ChangeState//
-            if (P[ind].TableAtlas[line].change_state != -5555) {
-                int set = P[ind].TableAtlas[line].change_state;
-                P[ind].StartFrame = frame_count;
-                P[ind].MovStartFrame = P[ind].StartFrame;
-                player_state(ind, set, 0, P[ind].TotalDeFramesMov[set]);
-            }
-
-            //Freeze// nao implementado
-            if (P[ind].TableAtlas[line].freeze != -5555) {
-                //P[ind].TableAtlas[line].freeze;
-            }
-
-            //Color// nao implementado
-            if (P[ind].TableAtlas[line].color != -5555) {
-                //P[ind].TableAtlas[line].color;
-            }
-
-            //HitStack//
-            if (P[ind].TableAtlas[line].hit_stack != -5555) {
-                int a = P[ind].TableAtlas[line].hit_stack;
-                if (a == 1) { strcpy(P[ind].HitStack, "Single"); }
-                if (a == 2) { strcpy(P[ind].HitStack, "Multi"); }
-            }
-        }
-    }
-    //---
 }
 
 static void gameplay_frame_camera(void) {
@@ -2060,9 +407,7 @@ static void gameplay_frame_world(void) {
         /* <P2> desenhado no bufferx (ou na lista GPU) */
         if (P[2].Visible == 1 && P[2].Spr) {
             if (P[2].Prioridade == indp) {
-                const int flip2 = (P[2].State == 607 || P[2].State == 608)
-                                      ? (P[2].Lado == 1)
-                                      : (P[2].Lado == -1);
+                const int flip2 = P[2].Flipped;
                 int dx2;
                 int dy2 = P[2].y*2-P[2].YAlign*2 - cam_y;
                 BITMAP *spr2 = P[2].Spr;
@@ -2093,9 +438,7 @@ static void gameplay_frame_world(void) {
         /* <P1> desenhado no bufferx (ou na lista GPU) */
         if (P[1].Visible == 1 && P[1].Spr) {
             if (P[1].Prioridade == indp) {
-                const int flip1 = (P[1].State == 607 || P[1].State == 608)
-                                      ? (P[1].Lado == 1)
-                                      : (P[1].Lado == -1);
+                const int flip1 = P[1].Flipped;
                 int dx1;
                 int dy1 = P[1].y*2-P[1].YAlign*2 - cam_y;
                 BITMAP *spr1 = P[1].Spr;
@@ -2146,82 +489,7 @@ static void gameplay_frame_world(void) {
             }
         }
 
-        if (Fireball[ind].Ativa == 1 && P[ind].IndexAnim == Fireball[ind].ThrowFireball) { Fireball[ind].Ativa = 2; }
-        if (Fireball[ind].Ativa == 2) {
-            if (Fireball[ind].HSpeed > 0) { Fireball[ind].x += Fireball[ind].HSpeed * Fireball[ind].Direcao; }
-            //movimenta a fireball no Eixo X
-            if (Fireball[ind].VSpeed > 0) { Fireball[ind].y += Fireball[ind].VSpeed; } //movimenta a fireball no Eixo Y
-
-            //Teste de colisao das Fireballs. A hurtbox sai do cache; a hitbox da magia continua global.
-            {
-            ChBox p1_fb_hit[MAX_HITBOXES];
-            ChBox p1_fb_hurt[MAX_HURTBOXES];
-            ChBox p2_fb_hit[MAX_HITBOXES];
-            ChBox p2_fb_hurt[MAX_HURTBOXES];
-            ChBox fb1_local;
-            ChBox fb2_local;
-            ChBox fb1;
-            ChBox fb2;
-
-            chbox_load_current(1, p1_fb_hit, p1_fb_hurt);
-            chbox_load_current(2, p2_fb_hit, p2_fb_hurt);
-            (void)p1_fb_hit;
-            (void)p2_fb_hit;
-
-            fb1_local.x1 = P1_Fireball_HitBox01x1;
-            fb1_local.y1 = P1_Fireball_HitBox01y1;
-            fb1_local.x2 = P1_Fireball_HitBox01x2;
-            fb1_local.y2 = P1_Fireball_HitBox01y2;
-            fb2_local.x1 = P2_Fireball_HitBox01x1;
-            fb2_local.y1 = P2_Fireball_HitBox01y1;
-            fb2_local.x2 = P2_Fireball_HitBox01x2;
-            fb2_local.y2 = P2_Fireball_HitBox01y2;
-            fb1 = chbox_world(Fireball[1].x, Fireball[1].y, Fireball[1].Direcao, &fb1_local);
-            fb2 = chbox_world(Fireball[2].x, Fireball[2].y, Fireball[2].Direcao, &fb2_local);
-
-            if (P[1].QtdeMagias > 0) {
-                ChBox hurt = chbox_world(P[2].x, P[2].y, P[2].Lado, &p2_fb_hurt[0]);
-                chbox_order_x(&fb1, 1);
-                if (hit_on_p2 == 0
-                    && P1_Fireball_HitBox01x1 != 0 && P1_Fireball_HitBox01y1 != 0
-                    && P1_Fireball_HitBox01x2 != 0 && P1_Fireball_HitBox01y2 != 0
-                    && chbox_usable(&p2_fb_hurt[0], CHBOX_MARK_P1)) {
-                    chbox_order_x(&hurt, 1);
-                    if (chbox_overlap(&hurt, &fb1)) {
-                        fireball_hit_on_p2 = 1;
-                        alturadohitp2 = 1;
-                    }
-                }
-            }
-
-            if (P[2].QtdeMagias > 0) {
-                ChBox hurt = chbox_world(P[1].x, P[1].y, P[1].Lado, &p1_fb_hurt[0]);
-                chbox_order_x(&fb2, 1);
-                if (hit_on_p1 == 0
-                    && P2_Fireball_HitBox01x1 != 0 && P2_Fireball_HitBox01y1 != 0
-                    && P2_Fireball_HitBox01x2 != 0 && P2_Fireball_HitBox01y2 != 0
-                    && chbox_usable(&p1_fb_hurt[0], CHBOX_MARK_P1)) {
-                    chbox_order_x(&hurt, 1);
-                    if (chbox_overlap(&hurt, &fb2)) {
-                        fireball_hit_on_p1 = 1;
-                        alturadohitp2 = 1;
-                    }
-                }
-            }
-            }
-
-            //som quando a magia acerta
-            if (fireball_hit_on_p1 == 1) {
-                if (ForcaDoGolpeP2 == 1) { play_sample(hitlvl1, 255, 128, 1000, 0); }
-                if (ForcaDoGolpeP2 == 2) { play_sample(hitlvl2, 255, 128, 1000, 0); }
-                if (ForcaDoGolpeP2 == 3) { play_sample(hitlvl3, 255, 128, 1000, 0); }
-            }
-            if (fireball_hit_on_p2 == 1) {
-                if (ForcaDoGolpeP1 == 1) { play_sample(hitlvl1, 255, 128, 1000, 0); }
-                if (ForcaDoGolpeP1 == 2) { play_sample(hitlvl2, 255, 128, 1000, 0); }
-                if (ForcaDoGolpeP1 == 3) { play_sample(hitlvl3, 255, 128, 1000, 0); }
-            }
-
+        if (Fireball[ind].Ativa >= PROJECTILE_FLIGHT) {
             //desenha a Fireball na tela (bufferx ou GPU)
             if (Fireball[ind].Spr) {
                 const int fb_x = (Fireball[ind].x*2)-Fireball[ind].XAlign*2 - cam_x;
@@ -2247,105 +515,6 @@ static void gameplay_frame_world(void) {
                 } else {
                     draw_sprite(bufferx, fb_spr, fb_x, fb_y);
                 }
-            }
-            //destruir a fireball caso ela passe os limites da tela
-            //esq
-            if (Fireball[ind].x < -300) {
-                Fireball[ind].Ativa = 0;
-                Fireball[ind].x = -999;
-                Fireball[ind].y = -999;
-                P[ind].QtdeMagias = 0;
-            }
-            //dir
-            if (Fireball[ind].x > bg_test->w + 300) {
-                Fireball[ind].Ativa = 0;
-                Fireball[ind].x = -999;
-                Fireball[ind].y = -999;
-                P[ind].QtdeMagias = 0;
-            }
-            //circlefill (bufferx, Fireball[ind].x*2, Fireball[ind].y*2, 5, makecol(255,000,000)); //debug de posicionamento fireball
-        }
-
-        if (Fireball[ind].Ativa == 2) {
-            //animacao da fireball /no momento limitada a 10frames! Preciso otimizar o codigo.
-            if (Fireball[ind].IndexAnim == 0) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[0]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[1];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 1) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[1]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[2];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 2) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[2]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[3];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 3) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[3]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[4];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 4) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[4]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[5];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 5) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[5]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[5];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 6) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[6]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[6];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 7) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[7]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[7];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 8) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[8]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[8];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            if (Fireball[ind].IndexAnim == 9) {
-                if (frame_count > Fireball[ind].StartFrame + P1_Fireball_FrameTimes[9]) {
-                    Fireball[ind].IndexAnim++;
-                    P1_Fireball_FrameTime = P1_Fireball_FrameTimes[10];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-            }
-            //loop
-            if (Fireball[ind].IndexAnim > Fireball[ind].TotalFrames) {
-                if (Fireball[ind].State == 701) {
-                    Fireball[ind].IndexAnim = 0;
-                    P1_Fireball_FrameTime = P1_FrameTimes[0];
-                    Fireball[ind].StartFrame = frame_count;
-                }
-                if (Fireball[ind].State == 702) { Fireball[ind].Ativa = 0; }
             }
         }
     }
@@ -2681,27 +850,17 @@ static void gameplay_frame_overlay(void) {
     if (op_ShowFrameData == 1) {
         //inicializacao
         rectfill(LayerHUDa, 10, 10, 630, 140, makecol(040,040,040)); //fundo
-        int FD_P1_MovFramesTot;
-        int FD_P2_MovFramesTot;
-        //zerar no inicio do round
-        if (timer_rounds == 1) {
-            FD_P1_MovFramesTot = 0;
-            FD_P1_Status = 0;
-            FD_P1_Startup = 0;
-            FD_P1_Active = 0;
-            FD_P1_Recovery = 0;
-            FD_P2_MovFramesTot = 0;
-            FD_P2_Status = 0;
-            FD_P2_Startup = 0;
-            FD_P2_Active = 0;
-            FD_P2_Recovery = 0;
-        }
-
-        if (P[1].MovStartFrame == P[1].StartFrame) {
-            fill_move_frame_data(1, &FD_P1_Startup, &FD_P1_Active, &FD_P1_Recovery,
-                                 &FD_P1_Active_IN, &FD_P1_Active_OUT);
-            FD_P1_MovFramesTot = FD_P1_Startup + FD_P1_Active + FD_P1_Recovery;
-        }
+        FightFrameData frame_data[2];
+        desktop_combat_read_frame_data(1, &frame_data[0]);
+        desktop_combat_read_frame_data(2, &frame_data[1]);
+        FD_P1_Startup = frame_data[0].startup;
+        FD_P1_Active = frame_data[0].active;
+        FD_P1_Recovery = frame_data[0].recovery;
+        FD_P2_Startup = frame_data[1].startup;
+        FD_P2_Active = frame_data[1].active;
+        FD_P2_Recovery = frame_data[1].recovery;
+        int FD_P1_MovFramesTot = FD_P1_Startup + FD_P1_Active + FD_P1_Recovery;
+        int FD_P2_MovFramesTot = FD_P2_Startup + FD_P2_Active + FD_P2_Recovery;
 
         //define o status do P1
         if (frame_count - P[1].MovStartFrame < FD_P1_Startup) { FD_P1_Status = 1; }
@@ -2777,12 +936,6 @@ static void gameplay_frame_overlay(void) {
                 }
                 rect(LayerHUDa, 86+ 15*ind, 50, 86+ 15+15*ind, 50+15, makecol(255,255,255));
             }
-        }
-
-        if (P[2].MovStartFrame == P[2].StartFrame) {
-            fill_move_frame_data(2, &FD_P2_Startup, &FD_P2_Active, &FD_P2_Recovery,
-                                 &FD_P2_Active_IN, &FD_P2_Active_OUT);
-            FD_P2_MovFramesTot = FD_P2_Startup + FD_P2_Active + FD_P2_Recovery;
         }
 
         //define o status do P2
@@ -3849,16 +2002,6 @@ static void gameplay_frame_overlay(void) {
 
     /*Barras de energia*/
 
-    //Barra Red
-    for (int ind = 1; ind <= 2; ind++) {
-        if (P[ind].EnergyRedBar == P[ind].Energy) { P[ind].EnergyRedBarSleep = 60; }
-        if (P[ind].EnergyRedBar != P[ind].Energy) {
-            P[ind].EnergyRedBarSleep--;
-            if (P[ind].EnergyRedBarSleep < 0) { P[ind].EnergyRedBarSleep = 0; }
-        }
-        if ((P[ind].EnergyRedBar != P[ind].Energy) && P[ind].EnergyRedBarSleep == 0) { P[ind].EnergyRedBar -= 5; }
-    }
-
     draw_sprite(LayerHUDa, spr_bg_bar, 320-(spr_bg_bar->w/2), 0);
 
     //dica de codigo
@@ -3908,12 +2051,11 @@ static void gameplay_frame_overlay(void) {
 
     /*relogio*/
     //calculo de digitos
-    if (RoundTime > 0) { RoundTime = RoundTime - 1; }
-    float RelogioTimer = RoundTime / 60 / 10;
+    float RelogioTimer = RoundTime / ROUND_TICKS_PER_SECOND / 10;
     int RelogioTimerParteInteira;
     int RelogioTimerParteDecimal;
     RelogioTimerParteInteira = abs((int)RelogioTimer);
-    RelogioTimerParteDecimal = ((RoundTime / 60) - (RelogioTimerParteInteira * 10));
+    RelogioTimerParteDecimal = ((RoundTime / ROUND_TICKS_PER_SECOND) - (RelogioTimerParteInteira * 10));
     //desenha os digitos
     for (int ind = 0; ind <= 9; ind++) {
         if (RelogioTimerParteDecimal == ind) {
@@ -3951,73 +2093,63 @@ static void gameplay_frame_overlay(void) {
     }
 
     //desenha splash round 1 fight
-    if (timer_rounds >= 30 && timer_rounds < 150) {
+    if (timer_rounds >= ROUND_BANNER_START && timer_rounds < FIGHT_BANNER_START) {
         if (RoundAtual == 1) {
             draw_sprite(LayerHUDa, spr_splash_round1, 170, 80);
-            if (timer_rounds == 30) { play_sample(round1, 255, 128, 1000, 0); }
+            if (timer_rounds == ROUND_BANNER_START) { play_sample(round1, 255, 128, 1000, 0); }
         }
         if (RoundAtual == 2) {
             draw_sprite(LayerHUDa, spr_splash_round2, 170, 80);
-            if (timer_rounds == 30) { play_sample(round2, 255, 128, 1000, 0); }
+            if (timer_rounds == ROUND_BANNER_START) { play_sample(round2, 255, 128, 1000, 0); }
         }
         if (RoundAtual == 3) {
             draw_sprite(LayerHUDa, spr_splash_round3, 170, 80);
-            if (timer_rounds == 30) { play_sample(round3, 255, 128, 1000, 0); }
+            if (timer_rounds == ROUND_BANNER_START) { play_sample(round3, 255, 128, 1000, 0); }
         }
         if (RoundAtual == 4) { draw_sprite(LayerHUDa, spr_splash_round4, 170, 80); }
         if (RoundAtual == 5) { draw_sprite(LayerHUDa, spr_splash_round5, 170, 80); }
     }
-    if (timer_rounds >= 150 && timer_rounds < 250) {
+    if (timer_rounds >= FIGHT_BANNER_START && timer_rounds < ROUND_INTRO_TICKS) {
         draw_sprite(LayerHUDa, spr_splash_fight, 120, 100);
-        if (timer_rounds == 150) { play_sample(fight, 255, 128, 1000, 0); }
+        if (timer_rounds == FIGHT_BANNER_START) { play_sample(fight, 255, 128, 1000, 0); }
     }
 
     //desenha splash de vitoria, derrota, draw
     if (timer_final_de_rounds > 0) {
-        if (timer_final_de_rounds >= 30 && timer_final_de_rounds < 180) {
+        RoundOutcome outcome = desktop_round_outcome();
+        if (timer_final_de_rounds >= ROUND_END_BANNER_START && timer_final_de_rounds < ROUND_END_BANNER_END) {
             if (P[1].Energy > 0 && P[2].Energy > 0) { draw_sprite(LayerHUDa, spr_splash_time_over, 170, 190); } else
             //time over
             {
                 draw_sprite(LayerHUDa, spr_splash_ko, 170, 120);
-                if (timer_final_de_rounds == 30) { play_sample(ko, 255, 128, 1000, 0); }
+                if (timer_final_de_rounds == ROUND_END_BANNER_START) { play_sample(ko, 255, 128, 1000, 0); }
             } //KO
         }
 
         //Splashs de final de round
-        if (timer_final_de_rounds >= 200 && timer_final_de_rounds < 380) {
-            int resultadoRound = 1;
+        if (timer_final_de_rounds >= ROUND_RESULT_BANNER_START && timer_final_de_rounds < ROUND_RESULT_BANNER_END) {
             if (ModoHistoria == 1) {
-                if (P[1].Energy > P[2].Energy) { draw_sprite(LayerHUDa, spr_splash_youwin, 170, 190); }
+                if (outcome.winner == 1) { draw_sprite(LayerHUDa, spr_splash_youwin, 170, 190); }
             } //youwin
             if (ModoHistoria == 0) {
-                if (P[1].Energy > P[2].Energy) { draw_sprite(LayerHUDa, spr_splash_p1win, 170, 190); }
+                if (outcome.winner == 1) { draw_sprite(LayerHUDa, spr_splash_p1win, 170, 190); }
             } //p1win
             if (ModoHistoria == 1) {
-                if (P[1].Energy < P[2].Energy) { draw_sprite(LayerHUDa, spr_splash_youlose, 170, 190); }
+                if (outcome.winner == 2) { draw_sprite(LayerHUDa, spr_splash_youlose, 170, 190); }
             } //youlose
             if (ModoHistoria == 0) {
-                if (P[1].Energy < P[2].Energy) { draw_sprite(LayerHUDa, spr_splash_p2win, 170, 190); }
+                if (outcome.winner == 2) { draw_sprite(LayerHUDa, spr_splash_p2win, 170, 190); }
             } //p2win
-            if (P[1].Energy == P[2].Energy) {
+            if (!outcome.winner) {
                 draw_sprite(LayerHUDa, spr_splash_draw, 170, 190); //draw
-                if (timer_final_de_rounds > 300) { timer_final_de_rounds = EndRoundT; }
-            } //acelera o reinicio do round em caso de draw
-            if ((P[1].Energy == MAX_ENERGY || P[2].Energy == MAX_ENERGY) && (P[1].Energy != P[2].Energy)) {
+            }
+            if (outcome.perfect) {
                 draw_sprite(LayerHUDa, spr_splash_perfect, 170, 100);
-                if (timer_final_de_rounds == 200) { play_sample(perfect, 255, 128, 1000, 0); }
+                if (timer_final_de_rounds == ROUND_RESULT_BANNER_START) { play_sample(perfect, 255, 128, 1000, 0); }
             }
         }
 
-        if (timer_final_de_rounds == 1) {
-            if (round_point_winner(P[1].Energy, P[2].Energy) == 1) {
-                P[1].Round_Wins++;
-                if (round_point_is_perfect(P[1].Energy)) { P[1].Perfects++; }
-            }
-            if (round_point_winner(P[1].Energy, P[2].Energy) == 2) {
-                P[2].Round_Wins++;
-                if (round_point_is_perfect(P[2].Energy)) { P[2].Perfects++; }
-            }
-        }
+
     }
 
     //desenha molduras com transparencia
@@ -4045,11 +2177,28 @@ static void gameplay_draw_frame(void) {
 }
 
 void GameLoop_GamePlayMode() {
-    gameplay_update_round();
     gameplay_system_keys();
-    gameplay_resolve_hits();
-    gameplay_state_machine();
-    gameplay_apply_motion();
-    gameplay_advance_animations();
+    if (scene != SCENE_GAMEPLAY) {
+        return;
+    }
+    gameplay_intro_visuals();
+    FightU8 events = desktop_combat_step();
     gameplay_draw_frame();
+    if (events & MATCH_FINISHED) {
+        int winner = desktop_combat_result();
+        if (winner) {
+            P[winner].Wins++;
+            P[3 - winner].Loses++;
+        } else {
+            P[1].Draws++;
+            P[2].Draws++;
+        }
+        desktop_combat_leave();
+        timermenus = 0;
+        scene = SCENE_SELECT_CHAR;
+        if (!ModoHistoria) {
+            strcpy(ChoiceBG, "");
+        }
+        play_midi(bgm_select_screen, 1);
+    }
 }

@@ -1,5 +1,12 @@
 #include "fight_state.h"
 
+int fight_damage(int tier, int override) {
+    if (override) {
+        return override;
+    }
+    return tier == 3 ? 150 : tier == 2 ? 100 : 50;
+}
+
 int fight_state_after_animation(int state) {
     if ((state >= 101 && state <= 106) || (state >= 151 && state <= 156)
         || (state >= 501 && state <= 503) || (state >= 511 && state <= 513)) {

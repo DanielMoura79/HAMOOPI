@@ -1,6 +1,7 @@
 #include "player.h"
 #include "collision.h"
 #include "../core/combat/fight_state.h"
+#include "../core/combat/moveset.h"
 
 int FindAtlasLine(int player, int state, int anim) {
     if (player < 1 || player > 2) {
@@ -77,6 +78,7 @@ typedef struct CachedMove {
     int total_frames, total_frames_set;
     int frame_time[30];
     int variant_time[3][30];
+    int variant_time_set[3];
     int variant_damage[3];
     float sp_vspeed, sp_hspeed, sp_gravity, sp_friction;
     int sp_energy, sp_special;
@@ -120,6 +122,35 @@ static int config_int_if_present(const char *section, const char *entry, int *pr
     return get_config_int(section, entry, 0);
 }
 
+static void load_special_commands(struct PlayerDEF *player) {
+    memset(player->Special_Inputs_c, 0, sizeof(player->Special_Inputs_c));
+    memset(player->Special_Inputs_b, 0, sizeof(player->Special_Inputs_b));
+    memset(player->Special_Inputs, 0, sizeof(player->Special_Inputs));
+    for (int i = 0; i < MAX_SPECIAL_INPUTS; i++) {
+        char section[8];
+        int *directions = player->Special_Inputs_c[i];
+        int *buttons = player->Special_Inputs_b[i];
+        int *command = player->Special_Inputs[i];
+        snprintf(section, sizeof(section), "%d", 700 + i * 10);
+        for (int j = 1; j < MAX_INPUT_SEQUENCE; j++) {
+            char entry[8];
+            snprintf(entry, sizeof(entry), "c%d", j);
+            int direction = get_config_int(section, entry, 0);
+            snprintf(entry, sizeof(entry), "b%d", j);
+            int button = get_config_int(section, entry, 0);
+            if (direction) {
+                directions[++directions[0]] = direction;
+            }
+            if (button) {
+                buttons[++buttons[0]] = -button;
+            }
+        }
+        memcpy(command + 1, directions + 1, directions[0] * sizeof(*command));
+        memcpy(command + 1 + directions[0], buttons + 1, buttons[0] * sizeof(*command));
+        command[0] = directions[0] + buttons[0];
+    }
+}
+
 static void load_move_cache(int player) {
     char path[128];
     char section[8];
@@ -156,9 +187,16 @@ static void load_move_cache(int player) {
         m->color = get_config_int(section, "Color", -1);
         m->total_frames = config_int_if_present(section, "TotalFrames", &m->total_frames_set);
         read_frame_times(m->frame_time, section, "");
-        read_frame_times(m->variant_time[0], section, "V1_");
-        read_frame_times(m->variant_time[1], section, "V2_");
-        read_frame_times(m->variant_time[2], section, "V3_");
+        for (int tier = 0; tier < 3; tier++) {
+            for (int frame = 0; frame < MAX_ANIM_FRAMES; frame++) {
+                char entry[32];
+                int present;
+                snprintf(entry, sizeof(entry), "V%d_FrameTime_%02d", tier + 1, frame);
+                int value = config_int_if_present(section, entry, &present);
+                m->variant_time[tier][frame] = present ? value - 1 : m->frame_time[frame];
+                m->variant_time_set[tier] |= present;
+            }
+        }
         m->variant_damage[0] = get_config_int(section, "V1_Damage", 0);
         m->variant_damage[1] = get_config_int(section, "V2_Damage", 0);
         m->variant_damage[2] = get_config_int(section, "V3_Damage", 0);
@@ -166,6 +204,7 @@ static void load_move_cache(int player) {
 
     snprintf(path, sizeof(path), "data/chars/%s/special.ini", P[player].Name);
     set_config_file(path);
+    load_special_commands(&P[player]);
     for (state = 700; state <= CACHED_STATE_HI; state++) {
         CachedMove *m = &move_cache[player][state - CACHED_STATE_LO];
         sprintf(section, "%d", state);
@@ -191,6 +230,177 @@ static void load_move_cache(int player) {
         m->sp_variant_damage[2] = get_config_int(section, "V3_Damage", 0);
     }
     move_cache_ready[player] = 1;
+}
+
+/* The SDL hosts build this data from their existing atlas and INI caches. */
+typedef struct {
+    FightMoveset moveset;
+    FightProfile profile;
+    FightMove moves[CHAR_STATE_COUNT];
+    FightMoveSettings settings[CHAR_STATE_COUNT];
+    FightFrameSettings frames[CHAR_STATE_COUNT][MAX_ANIM_FRAMES];
+    FightU8 durations[CHAR_STATE_COUNT][4][MAX_ANIM_FRAMES];
+    ChBox boxes[MAX_SPRITE_ATLAS][CHBOX_SLOT_COUNT];
+    FightCommand commands[MAX_SPECIAL_INPUTS];
+} IniFightData;
+
+static IniFightData fight_data[2];
+
+static int ini_ticks(int stored) {
+    return stored < 0 ? 1 : stored >= 254 ? 255 : stored + 1;
+}
+
+static int atlas_value(int value) {
+    return value == -5555 ? 0 : value;
+}
+
+static void load_fight_frame(IniFightData *data, int player, int state, int anim, FightFrameSettings *frame) {
+    int line = FindAtlasLine(player, state, anim);
+    if (line < 0) {
+        return;
+    }
+    frame->hits = data->boxes[line];
+    frame->hurts = data->boxes[line] + MAX_HITBOXES;
+    if (anim == 0) {
+        return;
+    }
+    const struct AtlasFrame *atlas = &P[player].TableAtlas[line];
+    if (atlas->hspeed != -5555) {
+        frame->flags |= MOVE_SET_HSPEED;
+        frame->hspeed = atlas->hspeed;
+    }
+    if (atlas->vspeed != -5555) {
+        frame->flags |= MOVE_SET_VSPEED;
+        frame->vspeed_tenth = atlas->vspeed * 10;
+    }
+    if (atlas->gravity != -5555) {
+        frame->flags |= MOVE_SET_GRAVITY;
+        frame->gravity_tenth = atlas->gravity * 10;
+    }
+    if (atlas->visible != -5555) {
+        frame->flags |= MOVE_SET_VISIBLE;
+        frame->visible = atlas->visible;
+    }
+    if (atlas->hit_type == 1 || atlas->hit_type == 2) {
+        frame->flags |= MOVE_SET_HIT_TYPE;
+        frame->fall = atlas->hit_type == 2;
+    }
+    if (atlas->hit_stack == 1 || atlas->hit_stack == 2) {
+        frame->flags |= MOVE_SET_HIT_STACK;
+        frame->single = atlas->hit_stack == 1;
+    }
+    frame->dx = atlas_value(atlas->x);
+    frame->dy_tenth = atlas_value(atlas->y) * 10;
+    frame->energy = atlas_value(atlas->energy_change);
+    frame->special = atlas_value(atlas->special_change);
+    frame->next_state = atlas_value(atlas->change_state);
+}
+
+static void load_fight_move(IniFightData *data, int player, int state, int last, int index) {
+    const CachedMove *cached = &move_cache[player][state - CACHED_STATE_LO];
+    FightMove *move = &data->moves[index];
+    FightMoveSettings *settings = &data->settings[index];
+    int special = state >= 700;
+
+    move->state = state;
+    move->frames = last + 1;
+    move->hspeed = special ? cached->sp_hspeed : cached->hspeed;
+    move->vspeed_tenth = (special ? cached->sp_vspeed : cached->vspeed) * 10;
+    move->gravity_tenth = (FightS16)((special ? cached->sp_gravity : cached->gravity) * 10);
+    move->time = data->durations[index][0];
+    settings->frames = data->frames[index];
+    settings->damage = cached->damage;
+    settings->energy = special ? cached->energy + cached->energy_change + cached->sp_energy + cached->sp_energy_change :
+                                 cached->energy + cached->energy_change;
+    settings->special = special ? cached->special + cached->special_change + cached->sp_special + cached->sp_special_change :
+                                  cached->special + cached->special_change;
+    settings->hit_pause = special ? cached->sp_hit_pause : cached->hit_pause;
+    settings->visible = special ? cached->sp_visible : cached->visible;
+    settings->next_state = special ? cached->sp_change_state : cached->change_state;
+    settings->fall = strcmp(special ? cached->sp_hit_type : cached->hit_type, "Fall") == 0;
+    settings->single = strcmp(special ? cached->sp_hit_stack : cached->hit_stack, "Single") == 0;
+    for (int tier = 0; tier < 3; tier++) {
+        settings->variant_damage[tier] = special && cached->sp_variant_damage[tier] ?
+                                         cached->sp_variant_damage[tier] : cached->variant_damage[tier];
+        if (cached->variant_time_set[tier]) {
+            settings->variant_time[tier] = data->durations[index][tier + 1];
+        }
+    }
+    for (int anim = 0; anim <= last; anim++) {
+        data->durations[index][0][anim] = ini_ticks(cached->frame_time[anim]);
+        for (int tier = 0; tier < 3; tier++) {
+            data->durations[index][tier + 1][anim] = ini_ticks(cached->variant_time[tier][anim]);
+        }
+        load_fight_frame(data, player, state, anim, &data->frames[index][anim]);
+    }
+}
+
+const FightMoveset *player_fight_moveset(int player) {
+    IniFightData *data = &fight_data[player - 1];
+    int index = 0;
+    memset(data, 0, sizeof(*data));
+
+    for (int line = 0; line <= P[player].TotalDeImagensUtilizadas && line < MAX_SPRITE_ATLAS; line++) {
+        for (int slot = 0; slot < CHBOX_SLOT_COUNT; slot++) {
+            const int *box = P[player].ChBoxCache[line][slot];
+            data->boxes[line][slot] = (ChBox){box[0], box[1], box[2], box[3]};
+        }
+    }
+    for (int state = CHAR_STATE_MIN; state <= CHAR_STATE_MAX; state++) {
+        const CachedMove *cached = &move_cache[player][state - CACHED_STATE_LO];
+        int last = P[player].TotalDeFramesMov[state];
+        if (last < 0 && state != 100) {
+            continue;
+        }
+        if (state >= 700 ? cached->sp_total_frames_set : cached->total_frames_set) {
+            int limit = state >= 700 ? cached->sp_total_frames : cached->total_frames;
+            if (limit < last) {
+                last = limit;
+            }
+        }
+        last = last < 0 ? 0 : last >= MAX_ANIM_FRAMES ? MAX_ANIM_FRAMES - 1 : last;
+        load_fight_move(data, player, state, last, index++);
+    }
+
+    for (int i = 0; i < MAX_SPECIAL_INPUTS; i++) {
+        data->commands[i] = (FightCommand){&P[player].Special_Inputs[i][1],
+                                         P[player].Special_Inputs[i][0], 700 + i * 10};
+    }
+    char path[128];
+    snprintf(path, sizeof(path), "data/chars/%s/special.ini", P[player].Name);
+    set_config_file(path);
+    data->profile = (FightProfile){
+        data->settings, data->commands, MAX_SPECIAL_INPUTS, MAX_HITBOXES, MAX_HURTBOXES,
+        get_config_int("700", "ThrowFireball", 1),
+        get_config_int("701", "HSpeed", 4), get_config_int("701", "VSpeed", 0)
+    };
+    data->moveset = (FightMoveset){
+        data->moves, index, NULL, 0, &data->moveset,
+        get_config_int("701", "LocalPosX", 0), get_config_int("701", "LocalPosY", 0),
+        0, FIGHT_SOUND_SHORYU, &data->profile
+    };
+    return &data->moveset;
+}
+
+void player_present_fight_frame(int player, int state, int anim, int projectile_state) {
+    struct PlayerDEF *view = &P[player];
+    const CachedMove *move = &move_cache[player][state - CACHED_STATE_LO];
+    int row = FindAtlasLine(player, state, anim);
+    BITMAP *sprite = row >= 0 ? view->SprAtlas[row] : NULL;
+    view->State = state;
+    view->IndexAnim = anim;
+    view->QtdeFrames = view->TotalDeFramesMov[state];
+    view->XAlign = move->x_align_set ? move->x_align : (sprite ? sprite->w / 2 : 0);
+    view->YAlign = move->y_align_set ? move->y_align : (sprite ? sprite->h : 0);
+    snprintf(view->State_s, sizeof(view->State_s), "%d", state);
+    snprintf(view->State_chs, sizeof(view->State_chs), "%d_%02d", state, anim);
+
+    if (projectile_state) {
+        const CachedMove *projectile = &move_cache[player][projectile_state - CACHED_STATE_LO];
+        Fireball[player].State = projectile_state;
+        Fireball[player].XAlign = projectile->x_align_set ? projectile->x_align : 0;
+        Fireball[player].YAlign = projectile->y_align_set ? projectile->y_align : 0;
+    }
 }
 
 static void write_frame_slots(int *slots, const int *src, int total) {
@@ -658,383 +868,6 @@ void player_state(int Player, int State, int IndexAnim, int QtdeFrames) {
         }
     */
 }
-
-///////////////////////////////////////////////////////////////////////////////
-// DESENHA HIT e COLISION BOXES -----------------------------------------------
-///////////////////////////////////////////////////////////////////////////////
-
-// draw_chboxes_p1(), draw_chboxes_p2(), draw_chboxes_editor(), check_collision(), and apply_hit() moved to hamoopi_collision.c
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CRIA NOVA FIREBALL ---------------------------------------------------------------------------------------------------------------------------
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-void new_fireball(int Player) {
-    char P1_Caminho[99];
-    char P2_Caminho[99];
-    char P1_Caminho_sp[99];
-    char P2_Caminho_sp[99];
-
-    if (P[Player].State == 700 && P[Player].TotalDeFramesMov[701] > -1 && P[Player].QtdeMagias == 0) {
-        if (Player == 1) {
-            sprintf(P1_Caminho, "data/chars/%s/char.ini", P[Player].Name);
-            set_config_file(P1_Caminho);
-        }
-        if (Player == 2) {
-            sprintf(P2_Caminho, "data/chars/%s/char.ini", P[Player].Name);
-            set_config_file(P2_Caminho);
-        }
-
-        P[Player].QtdeMagias++;
-        Fireball[Player].Ativa = 1;
-        Fireball[Player].Direcao = P[Player].Lado;
-        Fireball[Player].State = 701;
-        sprintf(Fireball[Player].State_s, "%i", Fireball[Player].State);
-        Fireball[Player].XAlign = get_config_int(Fireball[Player].State_s, "XAlign", 0);
-        Fireball[Player].YAlign = get_config_int(Fireball[Player].State_s, "YAlign", 0);
-        Fireball[Player].TotalFrames = P[Player].TotalDeFramesMov[701];
-        //Fireball[Player].StartFrame=time;
-        if (Player == 1) {
-            //tem q verificar a força de variacao tb (DMG), vou implementar depois.
-            //V1 = fraco, V2 = medio, V3 = forte
-            if (ForcaDoGolpeP1 == 1) {
-                if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
-                }
-            }
-            if (ForcaDoGolpeP1 == 2) {
-                if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
-                }
-            }
-            if (ForcaDoGolpeP1 == 3) {
-                if (Fireball[Player].TotalFrames >= 0) {
-                    P1_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 1) {
-                    P1_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 2) {
-                    P1_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 3) {
-                    P1_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 4) {
-                    P1_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 5) {
-                    P1_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 6) {
-                    P1_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 7) {
-                    P1_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 8) {
-                    P1_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 9) {
-                    P1_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 10) {
-                    P1_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
-                }
-            }
-            P1_Fireball_FrameTime = P1_Fireball_FrameTimes[0];
-
-            sprintf(P1_Caminho_sp, "data/chars/%s/special.ini", P[Player].Name);
-            set_config_file(P1_Caminho_sp);
-
-            int LocalPosX = get_config_int(Fireball[Player].State_s, "LocalPosX", 0);
-            int LocalPosY = get_config_int(Fireball[Player].State_s, "LocalPosY", 0);
-            Fireball[Player].x = P[Player].x + (LocalPosX * Fireball[Player].Direcao);
-            Fireball[Player].y = P[Player].y + LocalPosY;
-            Fireball[Player].HSpeed = get_config_int("701", "HSpeed", 4) - 1;
-            Fireball[Player].HSpeed += 1;
-            Fireball[Player].VSpeed = get_config_int("701", "VSpeed", -1) - 1;
-            Fireball[Player].VSpeed += 1;
-            Fireball[Player].ThrowFireball = get_config_int(P[Player].State_s, "ThrowFireball", 1);
-
-            sprintf(P1_Caminho_sp, "data/chars/%s/chbox.ini", P[Player].Name);
-            set_config_file(P1_Caminho_sp);
-            P1_Fireball_HurtBox01x1 = get_config_int("701_00", "HurtBox01x1", -15);
-            P1_Fireball_HurtBox01y1 = get_config_int("701_00", "HurtBox01y1", -15);
-            P1_Fireball_HurtBox01x2 = get_config_int("701_00", "HurtBox01x2", 15);
-            P1_Fireball_HurtBox01y2 = get_config_int("701_00", "HurtBox01y2", 15);
-            P1_Fireball_HitBox01x1 = get_config_int("701_00", "HitBox01x1", -10);
-            P1_Fireball_HitBox01y1 = get_config_int("701_00", "HitBox01y1", -10);
-            P1_Fireball_HitBox01x2 = get_config_int("701_00", "HitBox01x2", -10);
-            P1_Fireball_HitBox01y2 = get_config_int("701_00", "HitBox01y2", -10);
-        }
-
-        if (Player == 2) {
-            //tem q verificar a força de variacao tb (DMG), vou implementar depois.
-            //V1 = fraco, V2 = medio, V3 = forte
-            if (ForcaDoGolpeP2 == 1) {
-                if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V1_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V1_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V1_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V1_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V1_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V1_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V1_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V1_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V1_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V1_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V1_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
-                }
-            }
-            if (ForcaDoGolpeP2 == 2) {
-                if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V2_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V2_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V2_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V2_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V2_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V2_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V2_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V2_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V2_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V2_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V2_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
-                }
-            }
-            if (ForcaDoGolpeP2 == 3) {
-                if (Fireball[Player].TotalFrames >= 0) {
-                    P2_Fireball_FrameTimes[0] = get_config_int("701", "V3_FrameTime_00", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 1) {
-                    P2_Fireball_FrameTimes[1] = get_config_int("701", "V3_FrameTime_01", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 2) {
-                    P2_Fireball_FrameTimes[2] = get_config_int("701", "V3_FrameTime_02", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 3) {
-                    P2_Fireball_FrameTimes[3] = get_config_int("701", "V3_FrameTime_03", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 4) {
-                    P2_Fireball_FrameTimes[4] = get_config_int("701", "V3_FrameTime_04", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 5) {
-                    P2_Fireball_FrameTimes[5] = get_config_int("701", "V3_FrameTime_05", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 6) {
-                    P2_Fireball_FrameTimes[6] = get_config_int("701", "V3_FrameTime_06", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 7) {
-                    P2_Fireball_FrameTimes[7] = get_config_int("701", "V3_FrameTime_07", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 8) {
-                    P2_Fireball_FrameTimes[8] = get_config_int("701", "V3_FrameTime_08", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 9) {
-                    P2_Fireball_FrameTimes[9] = get_config_int("701", "V3_FrameTime_09", DEFAULT_FRAME_TIME) - 1;
-                }
-                if (Fireball[Player].TotalFrames >= 10) {
-                    P2_Fireball_FrameTimes[10] = get_config_int("701", "V3_FrameTime_10", DEFAULT_FRAME_TIME) - 1;
-                }
-            }
-            P2_Fireball_FrameTime = P2_Fireball_FrameTimes[0];
-
-            sprintf(P2_Caminho_sp, "data/chars/%s/special.ini", P[Player].Name);
-            set_config_file(P2_Caminho_sp);
-
-            int LocalPosX = get_config_int(Fireball[Player].State_s, "LocalPosX", 0);
-            int LocalPosY = get_config_int(Fireball[Player].State_s, "LocalPosY", 0);
-            Fireball[Player].x = P[Player].x + (LocalPosX * Fireball[Player].Direcao);
-            Fireball[Player].y = P[Player].y + LocalPosY;
-            Fireball[Player].HSpeed = get_config_int("701", "HSpeed", 4) - 1;
-            Fireball[Player].HSpeed += 1;
-            Fireball[Player].VSpeed = get_config_int("701", "VSpeed", -1) - 1;
-            Fireball[Player].VSpeed += 1;
-            Fireball[Player].ThrowFireball = get_config_int(P[Player].State_s, "ThrowFireball", 1);
-
-            sprintf(P2_Caminho_sp, "data/chars/%s/chbox.ini", P[Player].Name);
-            set_config_file(P2_Caminho_sp);
-            P2_Fireball_HurtBox01x1 = get_config_int("701_00", "HurtBox01x1", -15);
-            P2_Fireball_HurtBox01y1 = get_config_int("701_00", "HurtBox01y1", -15);
-            P2_Fireball_HurtBox01x2 = get_config_int("701_00", "HurtBox01x2", 15);
-            P2_Fireball_HurtBox01y2 = get_config_int("701_00", "HurtBox01y2", 15);
-            P2_Fireball_HitBox01x1 = get_config_int("701_00", "HitBox01x1", -10);
-            P2_Fireball_HitBox01y1 = get_config_int("701_00", "HitBox01y1", -10);
-            P2_Fireball_HitBox01x2 = get_config_int("701_00", "HitBox01x2", -10);
-            P2_Fireball_HitBox01y2 = get_config_int("701_00", "HitBox01y2", -10);
-        }
-    }
-    if (P[Player].State != 700) {
-        Fireball[Player].Ativa = 0;
-        Fireball[Player].x = -9999;
-        Fireball[Player].y = -9999;
-    }
-}
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// CRIA NOVO HITSPARK ---------------------------------------------------------------------------------------------------------------------------
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-void new_hitbox(int Qtde_HitBoxes) {
-    //if ( hit_on_p2==1 ){
-    Qtde_HitBox++;
-
-    //SONS DE HIT
-    if (hit_on_p1 == 1) {
-        if (ForcaDoGolpeP2 == 1) { PlaySoundHitLvl1 = 1; }
-        if (ForcaDoGolpeP2 == 2) { PlaySoundHitLvl2 = 1; }
-        if (ForcaDoGolpeP2 == 3) { PlaySoundHitLvl3 = 1; }
-    }
-    if (hit_on_p2 == 1) {
-        if (ForcaDoGolpeP1 == 1) { PlaySoundHitLvl1 = 1; }
-        if (ForcaDoGolpeP1 == 2) { PlaySoundHitLvl2 = 1; }
-        if (ForcaDoGolpeP1 == 3) { PlaySoundHitLvl3 = 1; }
-    }
-
-    if (hit_on_p2 == 1) {
-        HitSpark[Qtde_HitBoxes].x = P1_Hit_x;
-        HitSpark[Qtde_HitBoxes].y = P1_Hit_y;
-        if (ForcaDoGolpeP1 == 1) {
-            HitSpark[Qtde_HitBoxes].Type = 991;
-            HitSpark[Qtde_HitBox].XAlign = -30;
-        }
-        if (ForcaDoGolpeP1 == 2) {
-            HitSpark[Qtde_HitBoxes].Type = 992;
-            HitSpark[Qtde_HitBox].XAlign = -50;
-        }
-        if (ForcaDoGolpeP1 == 3) {
-            HitSpark[Qtde_HitBoxes].Type = 993;
-            HitSpark[Qtde_HitBox].XAlign = -65;
-        }
-    }
-    if (hit_on_p1 == 1) {
-        HitSpark[Qtde_HitBoxes].x = P2_Hit_x;
-        HitSpark[Qtde_HitBoxes].y = P2_Hit_y;
-        if (ForcaDoGolpeP2 == 1) {
-            HitSpark[Qtde_HitBoxes].Type = 991;
-            HitSpark[Qtde_HitBox].XAlign = -30;
-        }
-        if (ForcaDoGolpeP2 == 2) {
-            HitSpark[Qtde_HitBoxes].Type = 992;
-            HitSpark[Qtde_HitBox].XAlign = -50;
-        }
-        if (ForcaDoGolpeP2 == 3) {
-            HitSpark[Qtde_HitBoxes].Type = 993;
-            HitSpark[Qtde_HitBox].XAlign = -65;
-        }
-    }
-
-    HitSpark[Qtde_HitBoxes].StartFrame = frame_count;
-    HitSpark[Qtde_HitBoxes].FrameTime = 1;
-    HitSpark[Qtde_HitBoxes].TotalFrames = 5;
-    HitSpark[Qtde_HitBoxes].IndexAnim = 0;
-    HitSpark[Qtde_HitBoxes].YAlign = HitSpark[Qtde_HitBoxes].XAlign;
-    //}
-}
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// ADITIVO TABLE ATLAS --------------------------------------------------------------------------------------------------------------------------
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void add_table_atlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
     int line = TotImg;

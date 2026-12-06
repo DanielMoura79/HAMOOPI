@@ -83,10 +83,9 @@ struct PlayerDEF {
     short AtlasIndex[CHAR_STATE_COUNT][MAX_ANIM_FRAMES];
     /* Hit/Hurt boxes parallel to atlas rows: [row][0..8 hit | 9..17 hurt][x1,y1,x2,y2] */
     int ChBoxCache[501][CHBOX_SLOT_COUNT][HITBOX_COORDS];
-    int Special_Inputs_c[10][17]; //comandos direcionais
-    int Special_Inputs_b[10][17]; //botoes
-    int Special_Inputs[10][17]; //input combinado (dir+bt)
-    int Special_Inputs_Ord[10][17];
+    int Special_Inputs_c[MAX_SPECIAL_INPUTS][MAX_INPUT_SEQUENCE]; //comandos direcionais
+    int Special_Inputs_b[MAX_SPECIAL_INPUTS][MAX_INPUT_SEQUENCE]; //botoes
+    int Special_Inputs[MAX_SPECIAL_INPUTS][2 * MAX_INPUT_SEQUENCE - 1]; //input combinado (dir+bt)
     int PodeTestarEspecial;
     int Special_Version;
     int slot[17];
@@ -114,7 +113,7 @@ struct PlayerDEF {
     int MovStartFrame;
     int TotalFrames;
     int QtdeFrames;
-    int TotalDeFramesMov[999];
+    int TotalDeFramesMov[CHAR_STATE_MAX + 1];
     int XAlign;
     int YAlign;
     int Lado;
@@ -134,11 +133,11 @@ struct PlayerDEF {
     int ChangeDamage;
     int EnergyChange;
     int EnergyRedBar;
-    int EnergyRedBarSleep;
     int Special;
     int SpecialChange;
     int QtdeMagias;
     int Visible;
+    int Flipped;
     int RoomLimit;
     char HitType[9];
     char HitType_string[9];

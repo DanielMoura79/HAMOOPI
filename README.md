@@ -26,5 +26,16 @@ Platforms
 
 - [Nintendo Switch (homebrew)](docs/SWITCH.md)
 - [Web (WebAssembly)](docs/WASM.md) — play online: https://humbertodias.github.io/hamoopi/
-- Mega Drive / Genesis (SGDK). During a fight, press **Start + Down** on either controller to cycle through status, collision guides, input history, frame data, and back to the regular HUD. The status page reports presented FPS and simulation steps per second separately. Tagged releases package the `HAMOOPI.bin` ROM in `HAMOOPI-genesis-Release.zip`. [GitHub Releases](https://github.com/humbertodias/hamoopi/releases)
+- [Mega Drive / Genesis (SGDK + Docker)](docs/GENESIS.md). Tagged releases package the `HAMOOPI.bin` ROM in `HAMOOPI-genesis-Release.zip`. [GitHub Releases](https://github.com/humbertodias/hamoopi/releases)
 - [Super Nintendo (PVSnesLib + Docker)](docs/SNES.md). Tagged releases package the `HAMOOPI.sfc` ROM in `HAMOOPI-snes-Release.zip`.
+
+On Genesis and SNES, confirm both fighters, then choose the stage with **Left / Right** and **Start**. While the other player is still choosing, unlock a fighter with **Down** on Genesis or **Select** on SNES. After a match, press **Start** for a rematch or **Up + Start** to return to character select.
+
+### Build console ROMs with Docker
+
+Run these commands from the repository root with Docker running.
+
+| Console | Command | ROM | Build image |
+| --- | --- | --- | --- |
+| Mega Drive / Genesis | `make -C genesis compile` | `genesis/out/rom.bin` | [Dockerfile.genesis](genesis/Dockerfile.genesis) |
+| Super Nintendo | `make -C snes compile` | `snes/out/HAMOOPI.sfc` | [Dockerfile.snes](snes/Dockerfile.snes) |

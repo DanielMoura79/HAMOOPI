@@ -11,6 +11,13 @@ typedef struct {
     u8 wide;
 } Background;
 
+typedef struct {
+    const u8 *tiles;
+    const u16 *palette;
+    u8 width;
+    u8 height;
+} BannerArt;
+
 enum { TEXT_WHITE = 1, TEXT_BLUE, TEXT_RED, TEXT_YELLOW };
 enum { METER_LIFE = TEXT_YELLOW, METER_SPECIAL = TEXT_BLUE };
 
@@ -29,6 +36,7 @@ u8 video_pending(void);
 void video_text(u8 x, u8 y, const char *text, u8 color);
 void video_center(u8 y, const char *text, u8 color);
 void video_clear_row(u8 y);
+void video_banner(const BannerArt *art, u8 row);
 void video_meter(u8 x, u8 y, s16 value, s16 trail, u8 fill, u8 count, u8 reverse);
 void video_bodies(SnesSprite *left, SnesSprite *right);
 void video_effects(SnesSprite *shots, SnesSprite *sparks, SnesSprite *shadows);

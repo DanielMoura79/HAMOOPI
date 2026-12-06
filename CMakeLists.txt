@@ -203,7 +203,14 @@ set(PLATFORM_BACKEND_SRC src/backend/sdl/platform_sdl3.c)
 # --- Biblioteca ---
 add_library(HAMOOPI_LIB STATIC
         src/modules/input.c
+        src/desktop/combat.c
         src/core/combat/chbox.c
+        src/core/combat/combat_read.c
+        src/core/combat/fight_input.c
+        src/core/combat/fighter.c
+        src/core/combat/hit.c
+        src/core/combat/match.c
+        src/core/combat/fight_motion.c
         src/core/combat/fight_state.c
         src/core/combat/special_input.c
         src/core/combat/round.c
@@ -256,9 +263,10 @@ if(NOT NINTENDO_SWITCH)
     target_include_directories(HAMOOPI_FIGHT_STATE_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
     add_test(NAME fight_state COMMAND HAMOOPI_FIGHT_STATE_TEST)
 
-    add_executable(HAMOOPI_COMBAT_CORE_TEST
-            tests/combat_core_test.c
+    set(COMBAT_TEST_SOURCES
             src/core/combat/chbox.c
+            src/core/combat/fight_input.c
+            src/core/combat/fight_motion.c
             src/core/combat/fight_state.c
             src/core/combat/fighter.c
             src/core/combat/hit.c
@@ -266,8 +274,25 @@ if(NOT NINTENDO_SWITCH)
             src/core/combat/special_input.c
             src/game_data/combat/ryu_data.c
             src/game_data/combat/tpl_data.c)
+    add_executable(HAMOOPI_COMBAT_CORE_TEST tests/combat_core_test.c ${COMBAT_TEST_SOURCES})
     target_include_directories(HAMOOPI_COMBAT_CORE_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
     add_test(NAME combat_core COMMAND HAMOOPI_COMBAT_CORE_TEST)
+
+    add_executable(HAMOOPI_MATCH_TEST
+            tests/match_test.c
+            src/core/combat/combat_read.c
+            src/core/combat/match.c
+            src/game_data/presentation/ryu_poses.c
+            src/game_data/presentation/tpl_poses.c
+            src/presentation/combat_pose.c
+            src/presentation/match_display.c
+            ${COMBAT_TEST_SOURCES})
+    target_include_directories(HAMOOPI_MATCH_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    add_test(NAME match COMMAND HAMOOPI_MATCH_TEST)
+
+    add_executable(HAMOOPI_SELECTION_TEST tests/selection_test.c src/core/combat/selection.c)
+    target_include_directories(HAMOOPI_SELECTION_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    add_test(NAME selection COMMAND HAMOOPI_SELECTION_TEST)
 
     add_executable(HAMOOPI_SPECIAL_INPUT_TEST tests/special_input_test.c src/core/combat/special_input.c)
     target_include_directories(HAMOOPI_SPECIAL_INPUT_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)

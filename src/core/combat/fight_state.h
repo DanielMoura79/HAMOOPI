@@ -8,6 +8,11 @@ typedef struct {
     int keep_horizontal;
 } FightLaunch;
 
+enum { FIGHT_DEFAULT_HIT_PAUSE = 15 };
+
+/* A nonzero damage override comes from the move data. */
+int fight_damage(int tier, int override);
+
 /* The destination after a finite animation ends. Other states keep their ID. */
 int fight_state_after_animation(int state);
 

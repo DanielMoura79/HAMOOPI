@@ -38,3 +38,35 @@ int chbox_count_present(const ChBox *boxes, int count, int mark) {
     }
     return total;
 }
+
+ChBox chbox_transform(const ChBox *local, ChBoxOrigin origin) {
+    ChBox world;
+    world.x1 = (origin.x + origin.facing * local->x1) * origin.scale;
+    world.x2 = (origin.x + origin.facing * local->x2) * origin.scale;
+    world.y1 = origin.y_offset + (origin.y + local->y1) * origin.scale;
+    world.y2 = origin.y_offset + (origin.y + local->y2) * origin.scale;
+    return world;
+}
+
+int chbox_first_contact(const ChBoxGroup *hits, const ChBoxGroup *hurts) {
+    int hi, ui;
+    ChBox hit, hurt;
+    for (hi = 0; hi < hits->count; hi++) {
+        if (!chbox_usable(&hits->boxes[hi], hits->absent)) {
+            continue;
+        }
+        hit = chbox_transform(&hits->boxes[hi], hits->origin);
+        chbox_order_x(&hit, 1);
+        for (ui = 0; ui < hurts->count; ui++) {
+            if (!chbox_usable(&hurts->boxes[ui], hurts->absent)) {
+                continue;
+            }
+            hurt = chbox_transform(&hurts->boxes[ui], hurts->origin);
+            chbox_order_x(&hurt, 1);
+            if (chbox_overlap(&hurt, &hit)) {
+                return hi + 1;
+            }
+        }
+    }
+    return 0;
+}

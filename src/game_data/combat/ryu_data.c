@@ -414,5 +414,5 @@ static const FightBox ryu_boxes[] = {
 const FightMoveset ryu_moveset = {
     ryu_moves, sizeof ryu_moves / sizeof ryu_moves[0],
     ryu_boxes, sizeof ryu_boxes / sizeof ryu_boxes[0],
-    &ryu_moveset, 80, -59, 1, FIGHT_SOUND_SHORYU
+    &ryu_moveset, 80, -59, 1, FIGHT_SOUND_SHORYU, 0
 };

@@ -77,5 +77,16 @@ int main(void) {
     row[3] = box(0, CHBOX_MARK_P1, CHBOX_MARK_P1, CHBOX_MARK_P1);
     expect_int("count uses x1", chbox_count_present(row, 4, CHBOX_MARK_P1), 3);
 
+    ChBox strikes[] = {absent, box(5, -8, 12, 0)};
+    ChBox guards[] = {box(-3, -10, 3, 0)};
+    ChBoxGroup attacks = {strikes, 2, CHBOX_MARK_P1, {50, 120, -1, 2, 100}};
+    ChBoxGroup targets = {guards, 1, CHBOX_MARK_P1, {42, 120, 1, 2, 100}};
+    expect_int("second mirrored hitbox contacts at desktop scale", chbox_first_contact(&attacks, &targets), 2);
+    attacks.origin.scale = targets.origin.scale = 1;
+    attacks.origin.y_offset = targets.origin.y_offset = 0;
+    expect_int("same strike at console scale", chbox_first_contact(&attacks, &targets), 2);
+    targets.origin.x = 22;
+    expect_int("no contacting hitboxes", chbox_first_contact(&attacks, &targets), 0);
+
     return failed ? 1 : 0;
 }

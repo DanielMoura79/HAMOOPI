@@ -2,7 +2,7 @@
 # Uses the official devkitPro image (devkitA64 + libnx + Switch portlibs).
 #
 # Build:
-#   docker build -f Dockerfile.switch -t hamoopi-switch .
+#   docker build -f switch/Dockerfile.switch -t hamoopi-switch .
 #   docker run --rm -v "$PWD":/src -w /src hamoopi-switch
 #
 # Or one-shot with the upstream image (no local Dockerfile build needed):

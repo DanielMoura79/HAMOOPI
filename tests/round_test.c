@@ -12,6 +12,11 @@ static void expect_int(const char *name, int got, int want) {
 }
 
 int main(void) {
+    expect_int("configured time", round_clock_start(17), 1079);
+    expect_int("one active tick", round_clock_countdown(1079, 1), 1078);
+    expect_int("last active tick", round_clock_countdown(61, 1), 0);
+    expect_int("expired clock", round_clock_countdown(0, 1), 0);
+
     expect_int("one round", round_wins_needed(1), 1);
     expect_int("two rounds", round_wins_needed(2), 2);
     expect_int("three rounds", round_wins_needed(3), 2);
@@ -34,6 +39,15 @@ int main(void) {
     expect_int("five rounds ends at three", round_match_is_over(3, 5, 0, 3), 1);
     expect_int("extra rounds ignore the win count", round_match_is_over(6, 6, 99, 99), 0);
     expect_int("a later round still ends them", round_match_is_over(7, 6, 0, 0), 1);
+
+    RoundAdvance next = round_advance(2, 5, 1, 1);
+    expect_int("configured match continues", next.complete, 0);
+    expect_int("next round", next.number, 3);
+    next = round_advance(3, 5, 3, 0);
+    expect_int("configured match finishes", next.complete, 1);
+    expect_int("winner of configured match", next.winner, 1);
+    expect_int("configured result wait", round_result_limit(620, 301, 0), 620);
+    expect_int("configured draw wait", round_result_limit(620, 301, 1), 301);
 
     expect_int("A won the match", round_match_winner(2, 1), 1);
     expect_int("B won the match", round_match_winner(1, 2), 2);

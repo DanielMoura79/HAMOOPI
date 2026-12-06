@@ -1,5 +1,36 @@
 #include "special_input.h"
 
+int special_input_matches(const SpecialInputSlot *history, const int *pattern, int count,
+                          int facing, int reverse_pattern) {
+    int step;
+    for (step = 0; step < count; step++) {
+        int wanted = pattern[reverse_pattern ? count - step - 1 : step];
+        if (facing < 0) {
+            wanted = special_input_mirror_step(wanted);
+        }
+        if (!special_input_step_matches(history[step].direction, history[step].button, wanted)) {
+            return 0;
+        }
+    }
+    return count > 0;
+}
+
+int special_input_in_window(const SpecialInputSlot *history, int count, int include_oldest_age) {
+    int step, elapsed = 0;
+    int limit = include_oldest_age ? count : count - 1;
+    for (step = 0; step < limit; step++) {
+        if (history[step].age > SPECIAL_INPUT_WINDOW - elapsed) {
+            return 0;
+        }
+        elapsed += history[step].age;
+    }
+    return 1;
+}
+
+int special_input_strength(int button) {
+    return button >= 1 && button <= 6 ? (button - 1) % 3 + 1 : 0;
+}
+
 int special_input_mirror_step(int step) {
     int down_left = 0;
     int side = 0;

@@ -2,7 +2,7 @@
 # SDL3, SDL3_image, SDL3_mixer and SDL3_ttf are built from source by CMake.
 #
 # Build:
-#   docker build -f Dockerfile.wasm -t hamoopi-wasm .
+#   docker build -f web/Dockerfile.wasm -t hamoopi-wasm .
 #   docker run --rm -v "$PWD":/src -w /src hamoopi-wasm
 #
 # Run (browsers refuse to load .wasm/.data from file://):

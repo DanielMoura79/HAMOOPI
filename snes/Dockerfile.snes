@@ -25,3 +25,6 @@ ENV PVSNESLIB_HOME=/opt/pvsneslib
 COPY --from=sdk /opt/pvsneslib/devkitsnes/ /opt/pvsneslib/devkitsnes/
 COPY --from=sdk /opt/pvsneslib/pvsneslib/include/ /opt/pvsneslib/pvsneslib/include/
 COPY --from=sdk /opt/pvsneslib/pvsneslib/lib/LoROM_FastROM/ /opt/pvsneslib/pvsneslib/lib/LoROM_FastROM/
+
+WORKDIR /workdir/snes
+CMD ["make", "rom"]

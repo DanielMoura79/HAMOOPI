@@ -1,0 +1,10 @@
+FROM registry.gitlab.com/doragasu/docker-sgdk:v2.11
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+    && rm -rf /var/lib/apt/lists/*
+USER m68k
+
+WORKDIR /workdir/genesis
+ENTRYPOINT []
+CMD ["make", "rom"]

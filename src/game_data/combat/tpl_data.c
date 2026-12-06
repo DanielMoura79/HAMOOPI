@@ -410,5 +410,5 @@ static const FightBox tpl_boxes[] = {
 const FightMoveset tpl_moveset = {
     tpl_moves, sizeof tpl_moves / sizeof tpl_moves[0],
     tpl_boxes, sizeof tpl_boxes / sizeof tpl_boxes[0],
-    &ryu_moveset, 107, -63, 0, FIGHT_SOUND_TPL_SHORYU
+    &ryu_moveset, 107, -63, 0, FIGHT_SOUND_TPL_SHORYU, 0
 };

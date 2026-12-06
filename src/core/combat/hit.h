@@ -4,10 +4,6 @@
 #include "fighter.h"
 #include "chbox.h"
 
-typedef enum {
-    FIGHT_BOX_HURT, FIGHT_BOX_STRIKE, FIGHT_BOX_PROJECTILE, FIGHT_BOX_COUNT
-} FightBoxKind;
-
 int hit_world_box(const Fighter *fighter, FightBoxKind kind, ChBox *box);
 
 void hit_resolve(Fighter *p1, Fighter *p2);

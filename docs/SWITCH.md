@@ -14,4 +14,11 @@ docker run --rm -v "$PWD":/src -w /src devkitpro/devkita64:latest bash -lc '
 '
 ```
 
-Or use [`Dockerfile.switch`](../Dockerfile.switch). CI builds Switch on every push via the `build-switch` job.
+You can also build with [`switch/Dockerfile.switch`](../switch/Dockerfile.switch) from the repository root.
+
+```bash
+docker build -f switch/Dockerfile.switch -t hamoopi-switch .
+docker run --rm -v "$PWD":/src hamoopi-switch
+```
+
+CI builds Switch via the `build-switch` job.

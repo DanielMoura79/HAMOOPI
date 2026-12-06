@@ -2,9 +2,7 @@
 #define FIGHTER_H
 
 #include "fight_types.h"
-
-enum { STAGE_W = 512, FLOOR_Y = 204 };
-
+#include "fight_limits.h"
 #include "moveset.h"
 
 typedef struct Fighter {
@@ -46,13 +44,22 @@ typedef struct Fighter {
     FightU16 ball_tier;
     FightU8 special_tier;
     const FightBox *pose;
+    FightS16 stage_width, floor_tenth, max_gap;
+    FightU16 held_input;
+    FightU8 visible, fall_on_hit, single_hit;
 } Fighter;
 
 void fighter_init(Fighter *fighter, FightU8 player, const FightMoveset *moveset, FightS16 x, FightS8 lado);
+void fighter_init_on_stage(Fighter *fighter, FightU8 player, const FightMoveset *moveset, FightS16 x,
+                          FightS8 lado, FightS16 width, FightS16 floor, FightS16 max_gap);
+const FightMove *fighter_find_move(const FightMoveset *moveset, FightU16 id);
 const FightMove *fighter_move(const FightMoveset *moveset, FightU16 id);
+const FightMoveSettings *fighter_move_settings(const Fighter *fighter);
+const FightFrameSettings *fighter_frame_settings(const Fighter *fighter, FightU16 state, FightU16 frame);
 const FightBox *fighter_box(const Fighter *fighter, FightU16 state, FightU8 frame);
 const FightBox *fighter_projectile_box(const Fighter *fighter);
 FightU16 fighter_frame_duration(const Fighter *fighter, FightU16 frame);
+void fighter_adjust_gauges(Fighter *fighter, int energy, int special);
 void fighter_update(Fighter *fighter, FightU16 joy, FightS16 mid, FightS16 other_x, FightU16 other_state, FightS16 other_energy, int round_over);
 void fighter_step_pair(Fighter *a, Fighter *b, FightU16 input_a, FightU16 input_b, int round_over);
 /* Zoom is off. play.c cancels the step once the fighters are more than 250 apart. */
@@ -61,6 +68,7 @@ void fighter_limit_gap(Fighter *fighter, FightS16 other_x);
 FightU16 fighter_attack_tier(FightU16 state);
 void fighter_hurt(Fighter *fighter, FightU16 tier, FightU16 attacker_state);
 void fighter_fall(Fighter *fighter);
+int fighter_try_guard(Fighter *fighter, FightU16 attack_state);
 void fighter_ko(Fighter *fighter);
 void fighter_separate(Fighter *p1, Fighter *p2);
 

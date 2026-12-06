@@ -7,6 +7,10 @@
 #include "core/combat/fight_state.h"
 
 int main(void) {
+    assert(fight_damage(1, 0) == 50);
+    assert(fight_damage(2, 0) == 100);
+    assert(fight_damage(3, 0) == 150);
+    assert(fight_damage(3, 225) == 225);
     FightLaunch launch;
 
     assert(fight_state_after_animation(101) == 100);

@@ -42,5 +42,15 @@ int main(void) {
     expect_int("exact button", special_input_step_matches(0, 2, -2), 1);
     expect_int("wrong button", special_input_step_matches(0, 1, -2), 0);
 
+    const int configured[] = {2, 3, 6, -7};
+    const int compiled[] = {-7, 6, 3, 2};
+    const SpecialInputSlot slots[] = {{4, 2, 5}, {4, 0, 9}, {1, 0, 9}, {2, 0, 90}};
+    expect_int("configured motion facing left", special_input_matches(slots, configured, 4, -1, 1), 1);
+    expect_int("compiled motion facing left", special_input_matches(slots, compiled, 4, -1, 0), 1);
+    expect_int("command faces the wrong side", special_input_matches(slots, configured, 4, 1, 1), 0);
+    expect_int("age before first command excluded", special_input_in_window(slots, 4, 0), 1);
+    expect_int("age before first command included", special_input_in_window(slots, 4, 1), 0);
+    expect_int("medium kick strength", special_input_strength(5), 2);
+
     return failed ? 1 : 0;
 }

@@ -34,6 +34,7 @@
 
 #include "backend/sdl/platform_compat.h"
 #include "desktop/constants.h"
+#include "core/combat/round.h"
 #include "desktop/macros.h"
 #include "desktop/utils.h"
 #include "desktop/types.h"
@@ -76,7 +77,6 @@ int WindowResNumber = DEFAULT_WINDOW_RES_NUMBER;
 int WindowResX = GAME_BASE_WIDTH;
 int WindowResY = GAME_BASE_HEIGHT;
 
-int ativa_especial = 0;
 int bta = 0;
 int btb = 0;
 int btc = 0;
@@ -276,15 +276,11 @@ int FD_P1_Status; //1=STARTUP, 2=ACTIVE, 3=RECOVERY
 int FD_P1_Startup = 0;
 int FD_P1_Active = 0;
 int FD_P1_Recovery = 0;
-int FD_P1_Active_IN = -1;
-int FD_P1_Active_OUT = -1;
 int FD_P1_HitBox01x1;
 int FD_P2_Status; //1=STARTUP, 2=ACTIVE, 3=RECOVERY
 int FD_P2_Startup = 0;
 int FD_P2_Active = 0;
 int FD_P2_Recovery = 0;
-int FD_P2_Active_IN = -1;
-int FD_P2_Active_OUT = -1;
 int FD_P2_HitBox01x1;
 
 //Editor
@@ -823,8 +819,7 @@ int load_configuration() {
     difficulty = get_config_int("CONFIG", "difficulty", DEFAULT_DIFFICULTY);
 
     //propriedades de round
-    RoundTime = get_config_int("CONFIG", "time", DEFAULT_ROUND_TIME);
-    RoundTime = RoundTime * SECONDS_PER_MINUTE + 59;
+    RoundTime = round_clock_start(get_config_int("CONFIG", "time", DEFAULT_ROUND_TIME));
     RoundTotal = get_config_int("CONFIG", "rounds", DEFAULT_ROUNDS);
 
     //inputs dos jogadores

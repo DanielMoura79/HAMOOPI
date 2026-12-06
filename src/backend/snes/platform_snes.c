@@ -5,13 +5,15 @@
 
 #include "audio.h"
 #include "../../core/combat/fight_input.h"
+#include "../../core/combat/fight_limits.h"
+#include "../../presentation/match_display.h"
 
 enum {
     STAGE_MAP = 0x6000, TEXT_MAP = 0x6800, TEXT_GFX = 0x3000,
     OBJ_GFX = 0x4000, OBJ_PAGE = 0x1000, EFFECT_TILE = 160,
     EFFECT_GFX = OBJ_GFX + EFFECT_TILE * 16,
     SCREEN_H = 224, TEXT_COLS = 32, TEXT_ROWS = SCREEN_H / 8,
-    BAR_TILE = 96, DMA_BUDGET = 5120
+    BAR_TILE = 96, INTERFACE_TILES = 96 + 45, DMA_BUDGET = 5120
 };
 
 typedef struct {
@@ -48,6 +50,9 @@ static u8 last_objects;
 static u8 first_actor;
 static u8 pending;
 static u8 debug_objects;
+static const BannerArt *banner;
+static u8 banner_row;
+static u8 banner_pending;
 
 void platform_snes_init(void)
 {
@@ -226,11 +231,42 @@ void video_clear_row(u8 y)
     }
 }
 
+void video_banner(const BannerArt *art, u8 row)
+{
+    u8 x, y, left;
+    u16 tile;
+
+    if (banner == art && banner_row == row) {
+        return;
+    }
+    if (banner) {
+        left = (TEXT_COLS - banner->width) / 2;
+        for (y = 0; y < banner->height; y++) {
+            for (x = 0; x < banner->width; x++) {
+                cell(left + x, banner_row + y, 0);
+            }
+        }
+    }
+    banner = art;
+    banner_row = row;
+    banner_pending = art != 0;
+    if (art) {
+        left = (TEXT_COLS - art->width) / 2;
+        tile = 0x2000 | (5 << 10) | INTERFACE_TILES;
+        for (y = 0; y < art->height; y++) {
+            for (x = 0; x < art->width; x++) {
+                cell(left + x, row + y, tile++);
+            }
+        }
+    }
+}
+
 void video_meter(u8 x, u8 y, s16 value, s16 trail, u8 fill, u8 count, u8 reverse)
 {
     static const u8 bar_offsets[] = {0, 9, 17, 24, 30, 35, 39, 42, 44};
-    s16 width = (s16)((u32)value * count * 8 / 1000);
-    s16 red = (s16)((u32)trail * count * 8 / 1000);
+    s16 maximum = fill == METER_SPECIAL ? MAX_SPECIAL : MAX_ENERGY;
+    s16 width = match_display_meter_width(value, count * 8, maximum);
+    s16 red = match_display_meter_width(trail, count * 8, maximum);
     u16 attr = 0x2000 | ((u16)fill << 10) | (reverse ? 0x4000 : 0);
     s16 whole;
     s16 lag;
@@ -265,7 +301,7 @@ void video_scene(const Background *background, u16 scroll)
     dmaCopyVram((u8 *)background->tiles, 0, background->bytes);
     dmaCopyVram((u8 *)background->map, STAGE_MAP, background->wide ? 4096 : 2048);
     dmaCopyCGram((u8 *)background->palette, 0, 32);
-    dmaCopyVram((u8 *)interface_tiles, TEXT_GFX, (96 + 45) * 32);
+    dmaCopyVram((u8 *)interface_tiles, TEXT_GFX, INTERFACE_TILES * 32);
     dmaCopyCGram((u8 *)text_palettes, 16, sizeof(text_palettes));
 
     dmaCopyVram((u8 *)effect_tiles, EFFECT_GFX, 2048);
@@ -281,6 +317,9 @@ void video_scene(const Background *background, u16 scroll)
     first_actor = 0;
     pending = 0;
     debug_objects = 0;
+    banner = 0;
+    banner_row = 0;
+    banner_pending = 0;
     memset(actors, 0, sizeof(actors));
     memset(last_effects, 0, sizeof(last_effects));
     memset(overlay, 0, sizeof(overlay));
@@ -292,7 +331,7 @@ void video_scene(const Background *background, u16 scroll)
 void video_show(void)
 {
     video_present();
-    if (video_pending()) {
+    while (video_pending()) {
         video_present();
     }
     setScreenOn();
@@ -323,6 +362,7 @@ static u8 sprite_changed(const SnesSprite *sprite, SnesSprite *last)
 void video_present(void)
 {
     u16 budget = DMA_BUDGET;
+    u16 banner_bytes = 0;
     u8 i, page;
     u8 rebuild = object_count || debug_objects;
     Actor *actor;
@@ -332,6 +372,11 @@ void video_present(void)
     /* Prepare OAM before NMI. Its tiles are replaced in the same VBlank.
        Alternate which fighter can use the full DMA budget. */
     pending = 0;
+    if (banner_pending) {
+        banner_bytes = (u16)banner->width * banner->height * 32;
+        /* Send the new artwork and its tile map together. */
+        budget -= banner_bytes + 32 + TEXT_ROWS * 64;
+    }
     for (i = 0; i < 2; i++) {
         page = first_actor ^ i;
         actor = &actors[page];
@@ -377,6 +422,12 @@ void video_present(void)
     }
     WaitForVBlank();
 
+    if (banner_pending) {
+        dmaCopyVram((u8 *)banner->tiles, TEXT_GFX + INTERFACE_TILES * 16, banner_bytes);
+        dmaCopyCGram((u8 *)banner->palette, 5 * 16, 32);
+        budget += TEXT_ROWS * 64;
+        banner_pending = 0;
+    }
     for (page = 0; page < 2; page++) {
         actor = &actors[page];
         if (actor->next && actor->next->bytes) {
