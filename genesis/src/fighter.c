@@ -399,12 +399,9 @@ static int shoryuken_ready(const Fighter *fighter) {
     return motion_ready(fighter, pattern, 5);
 }
 
-/* The projectile waits on frame 0 until the throw pose reaches ThrowFireball. */
+/* Arm the projectile during the windup. Its position comes from the release pose. */
 static void arm_ball(Fighter *fighter, u16 tier) {
     fighter->ball_on = 1;
-    fighter->ball_lado = fighter->lado;
-    fighter->ball_x = (s16)(fighter->x + (107 * fighter->lado));
-    fighter->ball_y = (s16)((fighter->y_tenth / 10) - 63);
     fighter->ball_hspeed = 4;
     fighter->ball_frame = 0;
     fighter->ball_timer = 0;
@@ -416,7 +413,7 @@ static void place_ball(Fighter *fighter) {
     const RyuMove *shot = fighter_move(1, 701);
     int flip = fighter->ball_lado < 0;
     s16 pivot = (s16)shot->anchor_x;
-    if (fighter->ball_on == 0) {
+    if (fighter->ball_on != 2) {
         SPR_setVisibility(fighter->ball, HIDDEN);
         return;
     }
@@ -425,35 +422,38 @@ static void place_ball(Fighter *fighter) {
     }
     SPR_setVisibility(fighter->ball, VISIBLE);
     SPR_setHFlip(fighter->ball, flip);
-    SPR_setAnimAndFrame(fighter->ball, 0, fighter->ball_frame);
+    SPR_setFrame(fighter->ball, fighter->ball_frame);
     SPR_setPosition(fighter->ball, fighter->ball_x - pivot - camera_x, fighter->ball_y - (s16)shot->anchor_y);
 }
 
 static void projectile(Fighter *fighter) {
     const RyuMove *shot = fighter_move(1, 701);
-    if (fighter->ball_on == 1 && fighter->state == 700 && fighter->frame == 3) {
-        fighter->ball_on = 2;
-    }
-    if (fighter->ball_on == 1 && fighter->state != 700) {
-        fighter->ball_on = 0;
-    }
     if (fighter->ball_on == 2) {
         fighter->ball_x = (s16)(fighter->ball_x + (fighter->ball_hspeed * fighter->ball_lado));
         if (fighter->ball_x < -300 || fighter->ball_x > STAGE_W + 300) {
             fighter->ball_on = 0;
+            return;
         }
-        if (fighter->ball_on == 2 && fighter->ball_timer >= shot->time[fighter->ball_frame]) {
+        if (++fighter->ball_timer >= shot->time[fighter->ball_frame]) {
             fighter->ball_timer = 0;
             fighter->ball_frame++;
             if (fighter->ball_frame >= shot->frames) {
                 fighter->ball_frame = 0;
             }
         }
-        if (fighter->ball_on == 2) {
-            fighter->ball_timer++;
+    } else if (fighter->ball_on == 1) {
+        if (fighter->state != 700) {
+            fighter->ball_on = 0;
+        } else if (fighter->frame == 3) {
+            /* Ryu's extended hands sit at the center of the first fireball. */
+            s16 offset_x = fighter->kind == 0 ? 107 : 80;
+            s16 offset_y = fighter->kind == 0 ? -63 : -59;
+            fighter->ball_lado = fighter->lado;
+            fighter->ball_x = (s16)(fighter->x + offset_x * fighter->ball_lado);
+            fighter->ball_y = (s16)(fighter->y_tenth / 10 + offset_y);
+            fighter->ball_on = 2;
         }
     }
-    place_ball(fighter);
 }
 
 static int air_attack(u16 state) {
@@ -935,6 +935,10 @@ u16 fighter_frame_duration(const Fighter *fighter, u16 frame) {
     if (fighter->state == 720 && frame < 6 && fighter->special_tier >= 1 && fighter->special_tier <= 3) {
         return shoryu_time[fighter->special_tier - 1][frame];
     }
+    if (fighter->state == 700 && fighter->kind != 0 && fighter->special_tier >= 1 && fighter->special_tier <= 3) {
+        /* RyuSSF2T char.ini uses 4, 5 and 6 ticks per pose for V1, V2 and V3. */
+        return (u16)(3 + fighter->special_tier);
+    }
     /* 255 holds the frame until a transition changes the state. */
     return fighter->move->time[frame];
 }
@@ -957,6 +961,7 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_s
     } else {
         tier = hadoken_ready(fighter);
         if (pressed && tier) {
+            fighter->special_tier = (u8)tier;
             enter(fighter, 700);
             arm_ball(fighter, (u16)tier);
         }

@@ -594,7 +594,6 @@ int main(bool hard) {
     const RyuMove *shot;
     u8 kind_a;
     u8 kind_b;
-    u16 ball_pal;
     u16 bar_base;
     u16 joy1;
     u16 joy2;
@@ -656,10 +655,10 @@ int main(bool hard) {
     PAL_setPalette(PAL2, fighter_move(1, 100)->sprite->palette->data, DMA);
     if (kind_a == 0 || kind_b == 0) {
         PAL_setPalette(PAL3, tpl_face.palette->data, DMA);
-        ball_pal = PAL2;
+        /* The fireball sheet uses the upper half of PAL3, above CharTemplate's colors. */
+        PAL_setColors(PAL3 * 16 + 8, shot->sprite->palette->data + 8, 8, DMA);
     } else {
         PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
-        ball_pal = PAL3;
     }
     PAL_getColors(0, fade_pal, 64);
     PAL_setColors(0, fade_black, 64, CPU);
@@ -722,8 +721,8 @@ int main(bool hard) {
     hit_spark_init(k1, k2);
     s1 = SPR_addSprite(idle_a->sprite, 0, 0, TILE_ATTR(kind_a == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
     s2 = SPR_addSprite(idle_b->sprite, 0, 0, TILE_ATTR(kind_b == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
-    b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(ball_pal, FALSE, FALSE, FALSE));
-    b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(ball_pal, FALSE, FALSE, FALSE));
+    b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
+    b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
     /* Added last so the shadows sit behind the fighters. */
     h1 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     h2 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));

@@ -418,7 +418,22 @@ def write_boxes(folder, loaded, stem="ryu"):
     )
 
 
-def own_palette(state):
+def fill_hadouken_frames(state):
+    frames = state["frames"]
+    # Alternate frames contain streaks and flashes. Keep the preceding
+    # fireball underneath them so its core stays visible throughout the loop.
+    for index in range(1, len(frames), 2):
+        width, height, effect = frames[index]
+        base_width, base_height, base = frames[index - 1]
+        if (width, height) != (base_width, base_height):
+            raise SystemExit("Hadouken effect and base frame sizes must match")
+        frames[index] = (
+            width, height,
+            [pixel if opaque(pixel) else under for pixel, under in zip(effect, base)],
+        )
+
+
+def own_palette(state, first_index=1):
     colors = []
     seen = set()
     for _width, _height, pixels in state["frames"]:
@@ -429,12 +444,13 @@ def own_palette(state):
             if rgb not in seen:
                 seen.add(rgb)
                 colors.append(rgb)
-    if len(colors) > 15:
-        raise SystemExit(f"state {state['state']} uses {len(colors)} colors; the Genesis palette holds 15")
-    palette = [(0, 0, 0)] + colors
+    capacity = 16 - first_index
+    if len(colors) > capacity:
+        raise SystemExit(f"state {state['state']} uses {len(colors)} colors; only {capacity} slots are available")
+    palette = [(0, 0, 0)] * first_index + colors
     while len(palette) < 16:
         palette.append((0, 0, 0))
-    return palette, {rgb: i + 1 for i, rgb in enumerate(colors)}
+    return palette, {rgb: i for i, rgb in enumerate(colors, start=first_index)}
 
 
 def pack(char_name, states, stem="ryu"):
@@ -482,7 +498,12 @@ def pack(char_name, states, stem="ryu"):
         sheet_palette = palette
         sheet_index = color_index
         if state["state"] in own:
-            sheet_palette, sheet_index = own_palette(state)
+            first_index = 1
+            if char_name == "RyuSSF2T" and state["state"] == "701":
+                fill_hadouken_frames(state)
+                # PAL3 slots 1 through 7 belong to CharTemplate in mixed matches.
+                first_index = 8
+            sheet_palette, sheet_index = own_palette(state, first_index)
         sheet_w, sheet = paint(state, box, sheet_index)
         name = f"{stem}_{state['state']}"
         write_indexed(gfx / f"{name}.png", sheet_w, box["cell_h"], sheet, sheet_palette)
