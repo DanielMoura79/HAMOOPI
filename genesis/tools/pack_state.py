@@ -381,7 +381,7 @@ def load_ryu_tatsumaki(folder):
 def write_boxes(folder, loaded, stem="ryu"):
     sections = parse_chbox(folder / "chbox.ini")
     rows = []
-    for state in loaded:
+    for state in sorted(loaded, key=lambda entry: int(entry["state"])):
         for frame_i in range(len(state["frames"])):
             if "boxes" in state:
                 section = state["boxes"][frame_i]
@@ -423,6 +423,8 @@ def write_boxes(folder, loaded, stem="ryu"):
             "    s16 uy2;\n"
             "} RyuBox;\n"
             "\n"
+            "/* Tables passed here are sorted by state, then frame. */\n"
+            "const RyuBox *ryu_box_lookup(const RyuBox *boxes, u16 count, u16 state, u8 frame);\n"
             "const RyuBox *ryu_box(u16 state, u8 frame);\n"
             "\n"
             "#endif\n"
@@ -434,15 +436,25 @@ def write_boxes(folder, loaded, stem="ryu"):
             + "".join(rows)
             + "};\n"
             "\n"
-            "const RyuBox *ryu_box(u16 state, u8 frame) {\n"
-            "    u16 i;\n"
-            "    u16 count = sizeof ryu_boxes / sizeof ryu_boxes[0];\n"
-            "    for (i = 0; i < count; i++) {\n"
-            "        if (ryu_boxes[i].state == state && ryu_boxes[i].frame == frame) {\n"
-            "            return &ryu_boxes[i];\n"
+            "const RyuBox *ryu_box_lookup(const RyuBox *boxes, u16 count, u16 state, u8 frame) {\n"
+            "    u16 first = 0;\n"
+            "    while (first < count) {\n"
+            "        u16 mid = first + (count - first) / 2;\n"
+            "        const RyuBox *pose = &boxes[mid];\n"
+            "        if (pose->state == state && pose->frame == frame) {\n"
+            "            return pose;\n"
+            "        }\n"
+            "        if (pose->state < state || (pose->state == state && pose->frame < frame)) {\n"
+            "            first = mid + 1;\n"
+            "        } else {\n"
+            "            count = mid;\n"
             "        }\n"
             "    }\n"
             "    return 0;\n"
+            "}\n"
+            "\n"
+            "const RyuBox *ryu_box(u16 state, u8 frame) {\n"
+            "    return ryu_box_lookup(ryu_boxes, sizeof ryu_boxes / sizeof ryu_boxes[0], state, frame);\n"
             "}\n"
         )
         return
@@ -465,14 +477,7 @@ def write_boxes(folder, loaded, stem="ryu"):
         + "};\n"
         "\n"
         f"const RyuBox *{stem}_box(u16 state, u8 frame) {{\n"
-        "    u16 i;\n"
-        f"    u16 count = sizeof {stem}_boxes / sizeof {stem}_boxes[0];\n"
-        "    for (i = 0; i < count; i++) {\n"
-        f"        if ({stem}_boxes[i].state == state && {stem}_boxes[i].frame == frame) {{\n"
-        f"            return &{stem}_boxes[i];\n"
-        "        }\n"
-        "    }\n"
-        "    return 0;\n"
+        f"    return ryu_box_lookup({stem}_boxes, sizeof {stem}_boxes / sizeof {stem}_boxes[0], state, frame);\n"
         "}\n"
     )
 

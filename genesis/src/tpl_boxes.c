@@ -278,12 +278,5 @@ static const RyuBox tpl_boxes[] = {
 };
 
 const RyuBox *tpl_box(u16 state, u8 frame) {
-    u16 i;
-    u16 count = sizeof tpl_boxes / sizeof tpl_boxes[0];
-    for (i = 0; i < count; i++) {
-        if (tpl_boxes[i].state == state && tpl_boxes[i].frame == frame) {
-            return &tpl_boxes[i];
-        }
-    }
-    return 0;
+    return ryu_box_lookup(tpl_boxes, sizeof tpl_boxes / sizeof tpl_boxes[0], state, frame);
 }

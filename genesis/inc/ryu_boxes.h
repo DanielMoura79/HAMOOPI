@@ -18,6 +18,8 @@ typedef struct {
     s16 uy2;
 } RyuBox;
 
+/* Tables passed here are sorted by state, then frame. */
+const RyuBox *ryu_box_lookup(const RyuBox *boxes, u16 count, u16 state, u8 frame);
 const RyuBox *ryu_box(u16 state, u8 frame);
 
 #endif

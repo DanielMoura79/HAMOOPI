@@ -216,9 +216,32 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  build-snes:
+    name: Build for Super Nintendo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build SNES ROM
+        run: make -C snes compile
+
+      - name: Package SNES ROM
+        run: |
+          test -s snes/out/HAMOOPI.sfc
+          zip -j HAMOOPI-snes-Release.zip snes/out/HAMOOPI.sfc
+
+      - name: Upload artifact zip
+        uses: actions/upload-artifact@v6
+        with:
+          name: HAMOOPI-snes-Release
+          path: HAMOOPI-snes-Release.zip
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     name: Create Release
-    needs: [build, build-switch, build-genesis]
+    needs: [build, build-switch, build-genesis, build-snes]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:

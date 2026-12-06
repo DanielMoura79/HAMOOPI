@@ -30,7 +30,8 @@ int chbox_mark(int player) {
 
 int chbox_count_present(const ChBox *boxes, int count, int mark) {
     int total = 0;
-    for (int i = 0; i < count; i++) {
+    int i;
+    for (i = 0; i < count; i++) {
         if (boxes[i].x1 != mark) {
             total++;
         }

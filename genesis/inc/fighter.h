@@ -3,7 +3,9 @@
 
 #include <genesis.h>
 
+#ifndef SCREEN_W
 #define SCREEN_W 320
+#endif
 #define STAGE_W 512
 
 #include "ryu_moves.h"
@@ -55,6 +57,7 @@ typedef struct Fighter {
     u8 special_tier;
     u16 shadow_state;
     u16 shadow_frame;
+    const RyuBox *pose;
 } Fighter;
 
 void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow, s16 x, s8 lado, SoundPCMChannel channel);

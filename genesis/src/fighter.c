@@ -1,9 +1,11 @@
 #include "fighter.h"
 
+#ifndef HAMOOPI_SNES
 #include "shadow_moves.h"
+#include "tpl_shadow_moves.h"
+#endif
 #include "tpl_moves.h"
 #include "tpl_boxes.h"
-#include "tpl_shadow_moves.h"
 #include "stage.h"
 #include "../../src/modules/special_input.h"
 
@@ -69,11 +71,18 @@ const RyuMove *fighter_move(u8 kind, u16 id) {
     return &table[0];
 }
 
-const RyuBox *fighter_box(const Fighter *fighter, u16 state, u8 frame) {
+static const RyuBox *find_pose(const Fighter *fighter, u16 state, u8 frame) {
     if (fighter->kind == 0) {
         return tpl_box(state, frame);
     }
     return ryu_box(state, frame);
+}
+
+const RyuBox *fighter_box(const Fighter *fighter, u16 state, u8 frame) {
+    if (state == fighter->state && frame == fighter->frame) {
+        return fighter->pose;
+    }
+    return find_pose(fighter, state, frame);
 }
 
 static const RyuMove *find_move(const Fighter *fighter, u16 id) {
@@ -125,6 +134,7 @@ void fighter_place(Fighter *fighter) {
     place_ball(fighter);
 }
 
+#ifndef HAMOOPI_SNES
 /* The squashed frame sits on the floor. A jump lifts it by ConstanteY/6. */
 void fighter_shadow_place(Fighter *fighter, int bitmap_flip) {
     const ShadowMove *sh = fighter->kind == 0 ? tpl_shadow_move(fighter->state) : shadow_move(fighter->state);
@@ -161,11 +171,13 @@ void fighter_shadow_place(Fighter *fighter, int bitmap_flip) {
                     fighter->x - pivot - camera_x + shake_px(fighter),
                     (s16)(FLOOR_Y - visual + lift));
 }
+#endif
 
 static void enter(Fighter *fighter, u16 id) {
     fighter->move = find_move(fighter, id);
     fighter->state = id;
     fighter->frame = 0;
+    fighter->pose = find_pose(fighter, id, 0);
     fighter->timer = 0;
     fighter->hspeed = fighter->move->hspeed;
     fighter->v_tenth = fighter->move->vspeed_tenth;
@@ -416,13 +428,16 @@ static void read_special(Fighter *fighter, u16 pressed) {
 }
 
 static void place_ball(Fighter *fighter) {
-    const RyuMove *shot = fighter_move(1, 701);
-    int flip = fighter->ball_lado < 0;
-    s16 pivot = (s16)shot->anchor_x;
+    const RyuMove *shot;
+    int flip;
+    s16 pivot;
     if (fighter->ball_on != 2) {
         SPR_setVisibility(fighter->ball, HIDDEN);
         return;
     }
+    shot = fighter_move(1, 701);
+    flip = fighter->ball_lado < 0;
+    pivot = (s16)shot->anchor_x;
     if (flip) {
         pivot = (s16)shot->cell_w - pivot;
     }
@@ -433,8 +448,8 @@ static void place_ball(Fighter *fighter) {
 }
 
 static void projectile(Fighter *fighter) {
-    const RyuMove *shot = fighter_move(1, 701);
     if (fighter->ball_on == 2) {
+        const RyuMove *shot = fighter_move(1, 701);
         fighter->ball_x = (s16)(fighter->ball_x + (fighter->ball_hspeed * fighter->ball_lado));
         if (fighter->ball_x < -300 || fighter->ball_x > STAGE_W + 300) {
             fighter->ball_on = 0;
@@ -774,6 +789,7 @@ static void step_anim(Fighter *fighter) {
     fighter->timer = 0;
     fighter->frame++;
     if (fighter->frame < fighter->move->frames) {
+        fighter->pose = find_pose(fighter, fighter->state, (u8)fighter->frame);
         SPR_setFrame(fighter->sprite, fighter->frame);
         if (fighter->state == 720) {
             shoryu_speed(fighter);
@@ -788,6 +804,7 @@ static void step_anim(Fighter *fighter) {
         return;
     }
     fighter->frame = 0;
+    fighter->pose = find_pose(fighter, fighter->state, 0);
     SPR_setFrame(fighter->sprite, 0);
 }
 
@@ -846,6 +863,7 @@ void fighter_init(Fighter *fighter, Sprite *sprite, Sprite *ball, Sprite *shadow
     fighter->move = find_move(fighter, 100);
     fighter->state = 100;
     fighter->frame = 0;
+    fighter->pose = find_pose(fighter, 100, 0);
     fighter->timer = 0;
     fighter->hspeed = 0;
     fighter->v_tenth = 0;

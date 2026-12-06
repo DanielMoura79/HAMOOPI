@@ -91,6 +91,9 @@ static int strike(Fighter *attacker, int attacker_id, Fighter *defender, int def
     s16 feet_y;
 
     local = fighter_box(attacker, attacker->state, (u8)attacker->frame);
+    if (!attacker->attack_live || !local || !local->hit_on) {
+        return 0;
+    }
     fill_box(&hit_local,
              local && local->hit_on,
              chbox_mark(attacker_id),
