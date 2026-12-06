@@ -107,6 +107,33 @@ const char *desktop_catalog_name(int stage, const char *folder) {
     return NULL;
 }
 
+FightArena desktop_stage_arena(const char *folder, int width, int height) {
+    width = SDL_clamp(width, 160, 32767);
+    int floor_limit = SDL_clamp(height - 1, 0, 3000);
+    int left_edge = FIGHT_STAGE_MARGIN;
+    int right_edge = width - FIGHT_STAGE_MARGIN;
+    FightArena arena = {width, SDL_clamp(height - 20, 0, floor_limit), left_edge, right_edge,
+                        {SDL_max(width / 2 - 80, left_edge), SDL_min(width / 2 + 80, right_edge)}};
+    if (!folder[0]) {
+        return arena;
+    }
+
+    char path[80];
+    SDL_snprintf(path, sizeof(path), "data/backgrounds/%s/config.lua", folder);
+    platform_set_config_file(path);
+    int floor = platform_get_config_int("ARENA", "floor_y", arena.floor_y);
+    int left = platform_get_config_int("ARENA", "left_x", arena.left_x);
+    int right = platform_get_config_int("ARENA", "right_x", arena.right_x);
+    int p1 = platform_get_config_int("ARENA", "p1_x", arena.spawn_x[0]);
+    int p2 = platform_get_config_int("ARENA", "p2_x", arena.spawn_x[1]);
+    if (floor < 0 || floor > floor_limit || left < 0 || left >= right || right > width ||
+        p1 < left || p1 >= p2 || p2 > right) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "%s: invalid ARENA bounds, floor or spawn positions", path);
+        return arena;
+    }
+    return (FightArena){width, floor, left, right, {p1, p2}};
+}
+
 const MatchSettings *desktop_catalog_match_defaults(void) {
     return loaded ? &defaults : &match_settings_defaults;
 }

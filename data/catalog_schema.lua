@@ -36,6 +36,8 @@ local function entry(row, field)
     end
 end
 
+local default_rom_arena = { floor_y = 204, left_x = 30, right_x = 482, p1_x = 176, p2_x = 336 }
+
 return function(catalog, load_stage)
     check(type(catalog) == "table" and type(catalog.match) == "table", "match")
     local match = catalog.match
@@ -79,9 +81,24 @@ return function(catalog, load_stage)
             check(rom == true, "stages.rom")
         end
         if rom and load_stage then
-            rom = load_stage(row.folder)
+            local config = load_stage(row.folder)
+            local field = "backgrounds/" .. row.folder .. "/config.lua"
+            check(type(config) == "table", field)
+            rom = config.ROM
             check(type(rom) == "table", "stages.rom")
             row.rom = rom
+            local arena = config.ROM_ARENA
+            if arena == nil then
+                arena = default_rom_arena
+            end
+            field = field .. ".ROM_ARENA"
+            check(type(arena) == "table", field)
+            integer(arena.floor_y, 0, 223, field .. ".floor_y")
+            integer(arena.left_x, 0, 511, field .. ".left_x")
+            integer(arena.right_x, arena.left_x + 1, 512, field .. ".right_x")
+            integer(arena.p1_x, arena.left_x, arena.right_x - 1, field .. ".p1_x")
+            integer(arena.p2_x, arena.p1_x + 1, arena.right_x, field .. ".p2_x")
+            row.rom_arena = arena
             symbol(rom.symbol, "stages.rom.symbol")
             check(rom.symbol == "stage" or rom.symbol:match("^stage_"), "stages.rom.symbol prefix")
             check(not symbols[rom.symbol], "duplicate stages.rom.symbol")

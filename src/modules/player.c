@@ -412,7 +412,7 @@ const FightMoveset *player_fight_moveset(int player) {
     data->moveset = (FightMoveset){
         data->moves, index, NULL, 0, &data->moveset,
         get_config_int("701", "LocalPosX", 0), get_config_int("701", "LocalPosY", 0),
-        0, FIGHT_SOUND_SHORYU, &data->profile, NULL
+        0, FIGHT_SOUND_SHORYU, &data->profile, NULL, NULL
     };
     return &data->moveset;
 }

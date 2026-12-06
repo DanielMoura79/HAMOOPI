@@ -37,6 +37,7 @@ typedef struct {
     FightU16 frame_count;
     FightS16 horizontal_speed, vertical_speed_tenths, gravity_tenths;
     FightU8 visible, attack_strength, knockdown_attack, single_hit;
+    FightS16 floor_y;
 } FighterRead;
 
 typedef struct {

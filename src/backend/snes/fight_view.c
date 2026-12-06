@@ -62,7 +62,7 @@ void fight_view_place(u8 player, const FighterRead *fighter) {
 
     view->shadow->visible = fighter->visible;
     view->shadow->x = fighter->x - camera.camera_x - 16;
-    view->shadow->y = 196 + camera.air_travel[player] / 60;
+    view->shadow->y = fighter->floor_y - 8 + camera.air_travel[player] / 60;
 
     view->ball->visible = fighter->projectile.visible;
     if (view->ball->visible) {

@@ -641,7 +641,7 @@ def pack(char_name, states, stem="ryu", tatsumaki=None):
         + f"\nconst FightMoveset {stem}_moveset = {{\n"
         f"    {stem}_moves, sizeof {stem}_moves / sizeof {stem}_moves[0],\n"
         f"    {stem}_boxes, sizeof {stem}_boxes / sizeof {stem}_boxes[0],\n"
-        f"    &ryu_moveset, {x}, {y}, 0, FIGHT_SOUND_{sound}, 0, &{stem}_specials\n"
+        f"    &ryu_moveset, {x}, {y}, 0, FIGHT_SOUND_{sound}, 0, &{stem}_specials, 0\n"
         "};\n"
     )
     (OUT_PRESENTATION / f"{stem}_poses.c").write_text(

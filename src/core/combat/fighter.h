@@ -3,6 +3,7 @@
 
 #include "fight_types.h"
 #include "fight_limits.h"
+#include "fight_motion.h"
 #include "moveset.h"
 
 typedef struct Fighter {
@@ -47,11 +48,12 @@ typedef struct Fighter {
     FightS16 stage_width, floor_tenth, max_gap;
     FightU16 held_input;
     FightU8 visible, fall_on_hit, single_hit;
+    FightS16 left_edge, right_edge;
 } Fighter;
 
 void fighter_init(Fighter *fighter, FightU8 player, const FightMoveset *moveset, FightS16 x, FightS8 lado);
 void fighter_init_on_stage(Fighter *fighter, FightU8 player, const FightMoveset *moveset, FightS16 x,
-                          FightS8 lado, FightS16 width, FightS16 floor, FightS16 max_gap);
+                          FightS8 lado, const FightArena *arena, FightS16 max_gap);
 const FightMove *fighter_find_move(const FightMoveset *moveset, FightU16 id);
 const FightMove *fighter_move(const FightMoveset *moveset, FightU16 id);
 const FightMoveSettings *fighter_move_settings(const Fighter *fighter);

@@ -473,5 +473,5 @@ static const FightSpecialRules ryu_specials = { ryu_special_moves, ryu_commands,
 const FightMoveset ryu_moveset = {
     ryu_moves, sizeof ryu_moves / sizeof ryu_moves[0],
     ryu_boxes, sizeof ryu_boxes / sizeof ryu_boxes[0],
-    &ryu_moveset, 107, -63, 0, FIGHT_SOUND_SHORYU, 0, &ryu_specials
+    &ryu_moveset, 107, -63, 0, FIGHT_SOUND_SHORYU, 0, &ryu_specials, 0
 };

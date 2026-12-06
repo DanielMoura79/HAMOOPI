@@ -1,4 +1,5 @@
 #include "combat.h"
+#include "catalog.h"
 
 #include "../core/combat/fight_input.h"
 #include "../core/combat/fight_motion.h"
@@ -9,6 +10,7 @@
 static MatchState match;
 static MatchRules rules;
 static MatchSetup setup;
+static FightArena arena;
 static Fighter fighters[2];
 static FighterRead reading[2];
 static int air_travel[2];
@@ -111,14 +113,14 @@ void desktop_combat_start(const MatchSettings *settings) {
     const FightMoveset *right = player_fight_moveset(2);
     rules.result_ticks = clamp(EndRoundT, 1, 65535);
     rules.draw_ticks = clamp(EndRoundT, 1, ROUND_DRAW_RESULT_TICKS);
+    arena = desktop_stage_arena(ChoiceBG, bg_test->w, bg_test->h);
     setup = (MatchSetup){
         .ko_freeze_ticks = MATCH_KO_FREEZE_TICKS,
-        .stage_width = clamp(bg_test->w, 160, 32767),
-        .floor_y = clamp(bg_test->h - 20, 0, 3000),
+        .arena = &arena,
         .max_gap = clamp(op_Zoom ? (int)(bg_test_2x->h * 0.6) : FIGHT_DEFAULT_GAP, 1, 32767)
     };
     match_settings_apply(settings, &rules, &setup);
-    AlturaPiso = setup.floor_y;
+    AlturaPiso = arena.floor_y;
     for (int i = 0; i < 2; i++) {
         for (int special = 0; special < MAX_SPECIAL_INPUTS; special++) {
             destroy_sample(special_samples[i][special]);

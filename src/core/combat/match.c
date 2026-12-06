@@ -8,7 +8,7 @@
 const MatchRules match_best_of_three = {500, ROUND_DRAW_RESULT_TICKS, MATCH_DEFAULT_ROUNDS};
 
 static const MatchSetup default_setup = {
-    MATCH_CLOCK_START, MATCH_KO_FREEZE_TICKS, STAGE_W, FLOOR_Y, FIGHT_DEFAULT_GAP,
+    MATCH_CLOCK_START, MATCH_KO_FREEZE_TICKS, &fight_default_arena, FIGHT_DEFAULT_GAP,
     {MAX_ENERGY, MAX_ENERGY}, {MATCH_DEFAULT_SPECIAL, MATCH_DEFAULT_SPECIAL}
 };
 
@@ -17,14 +17,13 @@ static void begin_round(MatchState *match, const FightMoveset *moves_a,
     Fighter *a = match->fighters[0];
     Fighter *b = match->fighters[1];
     const MatchSetup *setup = match->setup;
+    const FightArena *arena = setup->arena;
     FightS16 special_a = keep_special ? a->special : setup->special[0];
     FightS16 special_b = keep_special ? b->special : setup->special[1];
 
     hit_clear();
-    fighter_init_on_stage(a, 0, moves_a, setup->stage_width / 2 - 80, 1,
-                          setup->stage_width, setup->floor_y, setup->max_gap);
-    fighter_init_on_stage(b, 1, moves_b, setup->stage_width / 2 + 80, -1,
-                          setup->stage_width, setup->floor_y, setup->max_gap);
+    fighter_init_on_stage(a, 0, moves_a, arena->spawn_x[0], 1, arena, setup->max_gap);
+    fighter_init_on_stage(b, 1, moves_b, arena->spawn_x[1], -1, arena, setup->max_gap);
     if (!keep_special) {
         a->red_energy = a->energy = setup->energy[0];
         b->red_energy = b->energy = setup->energy[1];

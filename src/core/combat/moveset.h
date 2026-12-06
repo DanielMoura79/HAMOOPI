@@ -75,6 +75,15 @@ typedef struct {
     FightS16 projectile_speed, projectile_vspeed;
 } FightSpecialRules;
 
+typedef struct {
+    FightU16 state, damage, hit_pause;
+} FightNormalHit;
+
+typedef struct {
+    const FightNormalHit *hits;
+    FightU16 count;
+} FightNormalHits;
+
 typedef struct FightMoveset {
     const FightMove *moves;
     FightU16 move_count;
@@ -87,6 +96,7 @@ typedef struct FightMoveset {
     FightSound uppercut_sound;
     const FightProfile *profile;
     const FightSpecialRules *specials;
+    const FightNormalHits *normal_hits;
 } FightMoveset;
 
 #endif

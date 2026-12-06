@@ -36,6 +36,7 @@ static const u8 stage_map[][2] = { CATALOG_STAGES(STAGE_MAP) };
 #undef STAGE_MAP
 
 static Fighter fighters[PLAYER_COUNT];
+static FightMoveset selected_moves[PLAYER_COUNT];
 static SnesSprite bodies[PLAYER_COUNT], shots[PLAYER_COUNT], sparks[PLAYER_COUNT], shadows[PLAYER_COUNT];
 static SnesSprite selection_art[PLAYER_COUNT];
 static u8 selected[PLAYER_COUNT];
@@ -45,7 +46,7 @@ static u16 shown_input[PLAYER_COUNT];
 static MatchState match;
 static MatchSettings settings;
 static MatchRules rules;
-static MatchSetup setup = {0, MATCH_KO_FREEZE_TICKS, STAGE_W, FLOOR_Y, FIGHT_DEFAULT_GAP, {0, 0}, {0, 0}};
+static MatchSetup setup = {0, MATCH_KO_FREEZE_TICKS, 0, FIGHT_DEFAULT_GAP, {0, 0}, {0, 0}};
 static FighterRead reading[PLAYER_COUNT];
 static u8 debug_page;
 static u8 debug_refresh;
@@ -239,7 +240,7 @@ static void show_versus(void)
 
 static void place_fighters(void)
 {
-    s16 camera = combat_camera_follow(reading[0].x, reading[1].x, STAGE_W, SCREEN_W);
+    s16 camera = combat_camera_follow(reading[0].x, reading[1].x, setup.arena->width, SCREEN_W);
     u8 i;
 
     fight_view_set_camera(camera);
@@ -413,7 +414,8 @@ static void play_match(void)
     debug_page = 0;
     banner_shown = MATCH_BANNER_NONE;
     shown_input[0] = shown_input[1] = 0xffff;
-    video_scene(stages[selected_stage], (STAGE_W - SCREEN_W) / 2);
+    setup.arena = &console_stage_arenas[selected_stage];
+    video_scene(stages[selected_stage], (setup.arena->width - SCREEN_W) / 2);
     video_bodies(&bodies[0], &bodies[1]);
     video_effects(shots, sparks, shadows);
     hit_spark_init(sparks);
@@ -423,8 +425,9 @@ static void play_match(void)
     video_text(17, 2, console_fighter_names[selected[1]], TEXT_RED);
     rules = match_best_of_three;
     match_settings_apply(&settings, &rules, &setup);
-    match_start_configured(&match, &rules, &setup, &fighters[0], &fighters[1],
-                           console_moveset(console_fighter_kind(selected[0])), console_moveset(console_fighter_kind(selected[1])));
+    console_fighter_moveset(selected[0], &selected_moves[0]);
+    console_fighter_moveset(selected[1], &selected_moves[1]);
+    match_start_configured(&match, &rules, &setup, &fighters[0], &fighters[1], &selected_moves[0], &selected_moves[1]);
     match_read_fighters(&match, reading);
     reset_round_view();
     video_show();

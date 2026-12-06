@@ -466,5 +466,5 @@ static const FightSpecialRules tpl_specials = { tpl_special_moves, tpl_commands,
 const FightMoveset tpl_moveset = {
     tpl_moves, sizeof tpl_moves / sizeof tpl_moves[0],
     tpl_boxes, sizeof tpl_boxes / sizeof tpl_boxes[0],
-    &ryu_moveset, 75, -55, 0, FIGHT_SOUND_TPL_SHORYU, 0, &tpl_specials
+    &ryu_moveset, 75, -55, 0, FIGHT_SOUND_TPL_SHORYU, 0, &tpl_specials, 0
 };

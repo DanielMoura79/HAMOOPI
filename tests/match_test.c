@@ -114,7 +114,8 @@ static void test_match_settings(void) {
     FightU8 bytes[MATCH_SETTINGS_SAVE_SIZE] = {0};
     MatchSettings loaded = match_settings_defaults;
     MatchRules rules = match_best_of_three;
-    MatchSetup setup = {0, 5, 700, 240, 300, {0, 0}, {0, 0}};
+    static const FightArena arena = {700, 232, 60, 620, {130, 280}};
+    MatchSetup setup = {0, 5, &arena, 300, {0, 0}, {0, 0}};
     MatchState match;
     Fighter a, b;
 
@@ -133,13 +134,27 @@ static void test_match_settings(void) {
 
     match_settings_apply(&loaded, &rules, &setup);
     assert(rules.round_limit == 5 && setup.clock == round_clock_start(7));
-    assert(setup.stage_width == 700 && setup.floor_y == 240 && setup.ko_freeze_ticks == 5);
+    assert(setup.arena == &arena && setup.ko_freeze_ticks == 5);
     match_start_configured(&match, &rules, &setup, &a, &b, &ryu_moveset, &tpl_moveset);
     assert(a.energy == 845 && a.red_energy == 845 && a.special == 111);
     assert(b.energy == 900 && b.red_energy == 900 && b.special == 222);
+    assert(a.x == 130 && b.x == 280 && a.y_tenth == 2320 && b.y_tenth == 2320);
+
+    match_step(&match, 0, 0, MATCH_INTRO_TICKS);
+    for (int i = 0; i < 200; i++) {
+        match_step(&match, FIGHT_LEFT, 0, 1);
+    }
+    assert(a.x == 60);
+    a.x = b.x = 620;
+    fighter_separate(&a, &b);
+    assert(a.x == 618 && b.x == 620);
+    match_step(&match, 0, 0, setup.clock);
+    assert(match_step(&match, 0, 0, rules.result_ticks) == MATCH_ROUND_STARTED);
+    assert(a.x == 130 && b.x == 280 && b.y_tenth == 2320);
     match_adjust_gauges(&match, 0, -100);
     match_restart(&match);
     assert(a.energy == 845 && a.special == 111);
+    assert(a.x == 130 && b.x == 280 && a.y_tenth == 2320);
 
     match_settings_adjust(&loaded, SETTING_ROUNDS, 1);
     assert(loaded.values[SETTING_ROUNDS] == 5);
@@ -280,13 +295,14 @@ static void test_configured_match(void) {
     };
     static const FightMoveSettings settings[] = {
         {.frames = idle, .visible = 1},
-        {.frames = attack, .variant_time = {light_time, 0, 0}, .damage = 125, .visible = 1},
+        {.frames = attack, .variant_time = {light_time, 0, 0}, .damage = 125, .hit_pause = 9, .visible = 1},
         {.frames = idle, .visible = 1},
     };
     static const FightProfile profile = {.moves = settings, .hit_boxes = 2, .hurt_boxes = 1};
     const FightMoveset moveset = {.moves = moves, .move_count = 3, .profile = &profile};
     const MatchRules rules = {20, 10, 1};
-    const MatchSetup setup = {420, 5, 700, 240, 300, {845, 900}, {10, 20}};
+    static const FightArena arena = {700, 240, 30, 670, {270, 430}};
+    const MatchSetup setup = {420, 5, &arena, 300, {845, 900}, {10, 20}};
     MatchState match;
     Fighter a, b;
     FighterRead reading[2];
@@ -300,6 +316,7 @@ static void test_configured_match(void) {
     match_step(&match, 0, 0, MATCH_INTRO_TICKS);
     match_step_read(&match, FIGHT_LIGHT_PUNCH, 0, 1, reading);
     assert(reading[0].state == 101 && match_read_fighter_state(&match, 0) == 101);
+    assert(reading[0].floor_y == 240);
     assert(reading[0].visible && reading[0].attack_strength == 1 && reading[0].frame_count == 2);
     assert(match_read_frame_duration(&match, 0) == 2);
     match_read_frame_data(&match, 0, &frames);
@@ -308,6 +325,7 @@ static void test_configured_match(void) {
         match_step(&match, 0, 0, 1);
     }
     assert(b.energy == 775 && a.special == 15);
+    assert(a.hitpause == 8 && b.hitpause == 8);
     assert(!match_read_box_at(&match, 0, FIGHT_BOX_STRIKE, 0, &box));
     assert(match_read_box_at(&match, 0, FIGHT_BOX_STRIKE, 1, &box));
     assert(box.x1 == 420 && box.y1 == 210);

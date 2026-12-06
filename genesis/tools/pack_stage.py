@@ -329,7 +329,7 @@ def pack(stages, template, ryu):
     images = [
         pack_image(symbol, backgrounds / folder / "000_00.png", int(x), int(y),
                    (int(width), int(height)) if width != "0" else None, palette)
-        for folder, _, symbol, _, _, _, _, x, y, width, height, palette in stages
+        for folder, _, symbol, _, _, _, _, x, y, width, height, palette, *_ in stages
     ]
     (OUT_RES / "stage.res").write_text(
         "".join(images)

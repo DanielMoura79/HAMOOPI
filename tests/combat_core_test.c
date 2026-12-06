@@ -73,6 +73,29 @@ static void test_configured_projectile(void) {
     assert(left.ball_x == x + 7 && left.ball_y == FLOOR_Y - 38);
 }
 
+static void test_configured_normal_hit(void) {
+    static const FightNormalHit hits[] = {{103, 225, 9}};
+    static const FightNormalHits normal_hits = {hits, 1};
+    FightMoveset moves = ryu_moveset;
+    Fighter left, right;
+    int elapsed;
+
+    moves.normal_hits = &normal_hits;
+    hit_clear();
+    fighter_init(&left, 0, &moves, 176, 1);
+    fighter_init(&right, 1, &tpl_moveset, 224, -1);
+    fighter_step_pair(&left, &right, FIGHT_HEAVY_PUNCH, 0, 0);
+    for (elapsed = 0; elapsed < 30; elapsed++) {
+        hit_resolve(&left, &right);
+        if (right.energy != MAX_ENERGY) {
+            break;
+        }
+        fighter_step_pair(&left, &right, 0, 0, 0);
+    }
+    assert(right.energy == MAX_ENERGY - 225);
+    assert(left.hitpause == 9 && right.hitpause == 9);
+}
+
 int main(void) {
     Fighter left, right;
     int i;
@@ -103,6 +126,7 @@ int main(void) {
         fighter_step_pair(&left, &right, 0, 0, 0);
     }
     assert(left.y_tenth == FLOOR_Y * 10 && landings == 1);
+    test_configured_normal_hit();
     test_configured_projectile();
     return 0;
 }

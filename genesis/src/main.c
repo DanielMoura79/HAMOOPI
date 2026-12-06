@@ -44,7 +44,8 @@
 static MatchState match;
 static MatchSettings settings;
 static MatchRules rules;
-static MatchSetup setup = {0, MATCH_KO_FREEZE_TICKS, STAGE_W, FLOOR_Y, FIGHT_DEFAULT_GAP, {0, 0}, {0, 0}};
+static MatchSetup setup = {0, MATCH_KO_FREEZE_TICKS, 0, FIGHT_DEFAULT_GAP, {0, 0}, {0, 0}};
+static FightMoveset selected_moves[2];
 static Sprite *splash;
 static Sprite *round_mark;
 static MatchBanner banner_shown;
@@ -97,7 +98,7 @@ static void slow_tick(int final_now) {
 }
 
 static void draw_fighters(const FighterRead *p1, const FighterRead *p2) {
-    s16 cam = combat_camera_follow(p1->x, p2->x, STAGE_W, SCREEN_W);
+    s16 cam = combat_camera_follow(p1->x, p2->x, setup.arena->width, SCREEN_W);
     fight_view_set_camera(cam);
     platform_genesis_scroll(cam);
     fight_view_place(0, p1);
@@ -362,6 +363,7 @@ static void play_match(void) {
         return;
     }
     rules = match_best_of_three;
+    setup.arena = &console_stage_arenas[picked_stage];
     match_settings_apply(&settings, &rules, &setup);
     pip_count = round_wins_needed(rules.round_limit);
 
@@ -480,7 +482,9 @@ static void play_match(void) {
     life_front_shown[0] = life_front_shown[1] = 0xFFFF;
     life_red_shown[0] = life_red_shown[1] = 0xFFFF;
     special_shown[0] = special_shown[1] = 0xFFFF;
-    match_start_configured(&match, &rules, &setup, &p1, &p2, console_moveset(kind_a), console_moveset(kind_b));
+    console_fighter_moveset(picked_slot_a, &selected_moves[0]);
+    console_fighter_moveset(picked_slot_b, &selected_moves[1]);
+    match_start_configured(&match, &rules, &setup, &p1, &p2, &selected_moves[0], &selected_moves[1]);
     match_read_fighters(&match, reading);
     reset_round_view(&reading[0], &reading[1]);
     platform_genesis_end_setup();

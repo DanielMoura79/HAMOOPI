@@ -18,6 +18,14 @@ The Lua file returns a table and can use local variables and functions to build 
 
 Fighter folders supply the existing sprites and `char.lua`, `special.lua` and `chbox.lua` data. `special.lua` defines command inputs and can use `AlternateCommand` for a second input sequence. Write its directions as positive numpad numbers and buttons as negative numbers separated by spaces. `"6 2 3 -7"` means forward, down, down-forward and any punch. Stage folders supply the backdrop and `config.lua`. The SDL selection screens support up to eight entries per list.
 
+Each normal attack can set `Damage` (life points) and `HitPause` (simulation ticks) in its `char.lua` state. The shipped light, medium and heavy attacks use 50, 100 and 150 points with 15 ticks of pause. Omitting a field or setting it to zero selects its original default. The consoles read these fields from the selected fighter, including RyuHD when it shares RyuSSF2T's animation and collision data.
+
+### Arena geometry
+
+Set `floor_y`, `left_x`, `right_x`, `p1_x` and `p2_x` in each stage's `config.lua`. `ARENA` uses pixels relative to the top left of the desktop backdrop before scaling. `ROM_ARENA` uses pixels relative to the top left of the packed 512×224 console backdrop. The floor determines where fighters land and where their shadows appear. The horizontal bounds are inclusive, and the starting positions must satisfy `left_x <= p1_x < p2_x <= right_x`. The game uses these positions at the start of every round and rematch.
+
+For example, Background1 uses `ARENA = { floor_y = 240, left_x = 30, right_x = 687, p1_x = 278, p2_x = 438 }` on Desktop and `ROM_ARENA = { floor_y = 204, left_x = 30, right_x = 482, p1_x = 176, p2_x = 336 }` on Genesis and SNES. Existing stages without geometry tables use the original defaults for their platform.
+
 ## Genesis and SNES
 
 The ROM builds run Lua on the build host, then generate the C roster, settings and packed assets. Use `make -C genesis compile` or `make -C snes compile` to pick up changes. Docker supplies Lua 5.4. A local ROM build can select the executable with `LUA=lua5.4`.

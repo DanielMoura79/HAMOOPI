@@ -1,5 +1,4 @@
 #include "fight_view.h"
-#include "../../core/combat/fight_limits.h"
 #include "../../game_data/combat/roster.h"
 
 #include "../../presentation/combat_pose.h"
@@ -139,7 +138,7 @@ void fight_view_place_shadow(u8 player, const FighterRead *fighter, int bitmap_f
     SPR_setHFlip(view->shadow, bitmap_flip);
     SPR_setPosition(view->shadow,
                     fighter->x - pivot - camera.camera_x + (fighter->shaking ? camera.shake : 0),
-                    (s16)(FLOOR_Y - visual + lift));
+                    (s16)(fighter->floor_y - visual + lift));
 }
 
 void fight_emit_vertical_motion(FightU8 player, FightS16 velocity, FightU16 gravity, FightU8 grounded) {

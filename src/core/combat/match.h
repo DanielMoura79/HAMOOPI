@@ -2,6 +2,7 @@
 #define HAMOOPI_MATCH_H
 
 #include "fight_types.h"
+#include "fight_motion.h"
 #include "round.h"
 
 struct Fighter;
@@ -45,7 +46,8 @@ extern const MatchRules match_best_of_three;
 
 typedef struct {
     FightU16 clock, ko_freeze_ticks;
-    FightS16 stage_width, floor_y, max_gap;
+    const FightArena *arena;
+    FightS16 max_gap;
     FightS16 energy[2], special[2];
 } MatchSetup;
 
@@ -64,7 +66,7 @@ typedef struct MatchState {
     const MatchSetup *setup;
 } MatchState;
 
-/* The rules and fighters must outlive the match. The combat resolver supports one active match. */
+/* The rules, setup, arena and fighters must outlive the match. The resolver supports one active match. */
 void match_start(MatchState *match, const MatchRules *rules, struct Fighter *a, struct Fighter *b,
                  const struct FightMoveset *moves_a, const struct FightMoveset *moves_b);
 void match_start_configured(MatchState *match, const MatchRules *rules, const MatchSetup *setup,

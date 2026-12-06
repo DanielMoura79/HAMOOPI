@@ -7,10 +7,6 @@
 #include "fight_state.h"
 #include "special_input.h"
 
-/* Feet stay on this row. Speeds from char.lua: pixels, or tenths of a pixel.
- * Desktop AlturaPiso is the stage height minus 20. Background1 is 260 rows
- * and the crop starts at row 36, so that floor is screen y 204. */
-
 static const FightBox *find_box(const FightBox *boxes, FightU16 count, FightU16 state, FightU8 frame) {
     FightU16 first = 0;
     while (first < count) {
@@ -105,6 +101,10 @@ static FightS16 gauge_change(FightS16 value, int change, int maximum) {
     return next < 0 ? 0 : next > maximum ? maximum : (FightS16)next;
 }
 
+static void move_x(Fighter *fighter, int delta) {
+    fighter->x = (FightS16)fight_stage_clamp_x(fighter->x + delta, fighter->left_edge, fighter->right_edge);
+}
+
 void fighter_adjust_gauges(Fighter *fighter, int energy, int special) {
     fighter->energy = gauge_change(fighter->energy, energy, MAX_ENERGY);
     fighter->special = gauge_change(fighter->special, special, MAX_SPECIAL);
@@ -133,7 +133,7 @@ static void apply_frame_settings(Fighter *fighter) {
     if (frame->flags & MOVE_SET_HIT_STACK) {
         fighter->single_hit = frame->single;
     }
-    fighter->x += frame->dx;
+    move_x(fighter, frame->dx);
     fighter->y_tenth += frame->dy_tenth;
     fighter_adjust_gauges(fighter, frame->energy, frame->special);
 }
@@ -608,7 +608,7 @@ static void round_end(Fighter *fighter, FightU16 other_state, FightS16 other_ene
 
 static void physics(Fighter *fighter) {
     if (fighter->hspeed != 0) {
-        fighter->x = (FightS16)fight_stage_clamp_x((FightS16)(fighter->x + fighter->hspeed), fighter->stage_width);
+        move_x(fighter, fighter->hspeed);
     }
     if (fighter->v_tenth != 0) {
         fighter->y_tenth = (FightS16)(fighter->y_tenth + fighter->v_tenth);
@@ -638,7 +638,7 @@ void fighter_limit_gap(Fighter *fighter, FightS16 other_x) {
         gap = (FightS16)(-gap);
     }
     if (gap > fighter->max_gap) {
-        fighter->x = (FightS16)(fighter->x - fighter->hspeed);
+        move_x(fighter, -fighter->hspeed);
     }
 }
 
@@ -731,14 +731,16 @@ static void follow_red(Fighter *fighter) {
 }
 
 void fighter_init(Fighter *fighter, FightU8 player, const FightMoveset *moveset, FightS16 x, FightS8 lado) {
-    fighter_init_on_stage(fighter, player, moveset, x, lado, STAGE_W, FLOOR_Y, FIGHT_DEFAULT_GAP);
+    fighter_init_on_stage(fighter, player, moveset, x, lado, &fight_default_arena, FIGHT_DEFAULT_GAP);
 }
 
 void fighter_init_on_stage(Fighter *fighter, FightU8 player, const FightMoveset *moveset, FightS16 x,
-                          FightS8 lado, FightS16 width, FightS16 floor, FightS16 max_gap) {
+                          FightS8 lado, const FightArena *arena, FightS16 max_gap) {
     int slot;
-    fighter->stage_width = width;
-    fighter->floor_tenth = floor * 10;
+    fighter->stage_width = arena->width;
+    fighter->floor_tenth = arena->floor_y * 10;
+    fighter->left_edge = arena->left_x;
+    fighter->right_edge = arena->right_x;
     fighter->max_gap = max_gap;
     fighter->held_input = 0;
     fighter->visible = 1;
@@ -747,7 +749,7 @@ void fighter_init_on_stage(Fighter *fighter, FightU8 player, const FightMoveset 
     fighter->player = player;
     fighter->moveset = moveset;
     fight_emit_vertical_motion(player, 0, 0, 1);
-    fighter->x = x;
+    fighter->x = fight_stage_clamp_x(x, fighter->left_edge, fighter->right_edge);
     fighter->y_tenth = fighter->floor_tenth;
     fighter->lado = lado;
     fighter->previous = 0;
@@ -876,7 +878,7 @@ void fighter_ko(Fighter *fighter) {
 void fighter_separate(Fighter *p1, Fighter *p2) {
     int a = p1->x;
     int b = p2->x;
-    fight_separate_x(&a, &b, p1->stage_width);
+    fight_separate_x(&a, &b, p1->left_edge, p1->right_edge);
     p1->x = (FightS16)a;
     p2->x = (FightS16)b;
 }

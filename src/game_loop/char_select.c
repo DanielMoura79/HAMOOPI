@@ -686,9 +686,10 @@ void GameLoop_SelectCharMode()
             }
 
             //posicao dos players
-            P[1].x = bg_test->w / 2 - 80;
-            P[2].x = bg_test->w / 2 + 80;
-            AlturaPiso = bg_test->h - 20;
+            FightArena arena = desktop_stage_arena(ChoiceBG, bg_test->w, bg_test->h);
+            P[1].x = arena.spawn_x[0];
+            P[2].x = arena.spawn_x[1];
+            AlturaPiso = arena.floor_y;
             P[1].y = AlturaPiso;
             P[2].y = AlturaPiso;
             P[1].State = 100;

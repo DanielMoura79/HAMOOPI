@@ -208,6 +208,20 @@ static void spawn_configured_impact(const ChBox *contact, FightU16 tier) {
     fight_emit_impact((FightS16)contact->x2, (FightS16)((contact->y1 + contact->y2) / 2), tier);
 }
 
+static const FightNormalHit *normal_hit_settings(const Fighter *attacker) {
+    const FightNormalHits *normal_hits = attacker->moveset->normal_hits;
+    FightU16 i;
+    if (!normal_hits || attacker->state >= 700) {
+        return 0;
+    }
+    for (i = 0; i < normal_hits->count; i++) {
+        if (normal_hits->hits[i].state == attacker->state) {
+            return &normal_hits->hits[i];
+        }
+    }
+    return 0;
+}
+
 static void apply_strike(Fighter *attacker, Fighter *defender, const ChBox *contact) {
     static const FightS16 tatsu_damage[] = {15, 30, 50};
     FightU16 tier = fighter_attack_tier(attacker->state);
@@ -216,8 +230,12 @@ static void apply_strike(Fighter *attacker, Fighter *defender, const ChBox *cont
     int down = defender->state == 550 || defender->state == 551 || defender->state == 552;
     const FightMoveSettings *settings = fighter_move_settings(attacker);
     int falling = settings ? attacker->fall_on_hit : attacker->state == 206 || attacker->state == 720;
-    int pause = settings && settings->hit_pause > 0 ? settings->hit_pause : FIGHT_DEFAULT_HIT_PAUSE;
-    int override = settings ? settings->damage : 0;
+    const FightNormalHit *normal = normal_hit_settings(attacker);
+    int pause = normal ? normal->hit_pause : settings ? settings->hit_pause : 0;
+    int override = normal ? normal->damage : settings ? settings->damage : 0;
+    if (pause <= 0) {
+        pause = FIGHT_DEFAULT_HIT_PAUSE;
+    }
     if (attacker->state >= 700 && (settings || attacker->state == 710 || attacker->state == 720)) {
         tier = attacker->special_tier;
     }

@@ -7,6 +7,7 @@ static void read_fighter(const Fighter *fighter, FighterRead *out) {
     int turn = fighter->state == 607 || fighter->state == 608;
     out->x = fighter->x;
     out->y = (FightS16)(fighter->y_tenth / 10);
+    out->floor_y = (FightS16)(fighter->floor_tenth / 10);
     out->energy = fighter->energy;
     out->red_energy = fighter->red_energy;
     out->special = fighter->special;

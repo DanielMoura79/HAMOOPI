@@ -17,6 +17,8 @@ return {
 
     },
     ["101"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 25,
         ["YAlign"] = 91,
         ["FrameTime_00"] = 2,
@@ -41,6 +43,8 @@ return {
 
     },
     ["102"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 24,
         ["YAlign"] = 95,
         ["FrameTime_00"] = 1,
@@ -51,6 +55,8 @@ return {
 
     },
     ["103"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 24,
         ["YAlign"] = 95,
         ["FrameTime_00"] = 3,
@@ -61,6 +67,8 @@ return {
 
     },
     ["104"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 40,
         ["YAlign"] = 94,
         ["FrameTime_00"] = 3,
@@ -71,6 +79,8 @@ return {
 
     },
     ["105"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 40,
         ["YAlign"] = 94,
         ["FrameTime_00"] = 5,
@@ -80,6 +90,8 @@ return {
 
     },
     ["106"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 50,
         ["YAlign"] = 94,
         ["FrameTime_00"] = 2,
@@ -90,6 +102,8 @@ return {
 
     },
     ["151"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 22,
         ["YAlign"] = 98,
         ["FrameTime_00"] = 2,
@@ -98,6 +112,8 @@ return {
 
     },
     ["152"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 23,
         ["YAlign"] = 94,
         ["FrameTime_00"] = 1,
@@ -110,6 +126,8 @@ return {
 
     },
     ["153"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 24,
         ["YAlign"] = 113,
         ["FrameTime_00"] = 3,
@@ -120,6 +138,8 @@ return {
 
     },
     ["154"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 22,
         ["YAlign"] = 96,
         ["FrameTime_00"] = 2,
@@ -130,6 +150,8 @@ return {
 
     },
     ["155"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 36,
         ["YAlign"] = 102,
         ["FrameTime_00"] = 2,
@@ -140,6 +162,8 @@ return {
 
     },
     ["156"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 22,
         ["YAlign"] = 122,
         ["FrameTime_00"] = 3,
@@ -157,6 +181,8 @@ return {
 
     },
     ["201"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 27,
         ["YAlign"] = 61,
         ["FrameTime_00"] = 2,
@@ -165,6 +191,8 @@ return {
 
     },
     ["202"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 28,
         ["YAlign"] = 62,
         ["FrameTime_00"] = 1,
@@ -175,6 +203,8 @@ return {
 
     },
     ["203"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 27,
         ["YAlign"] = 126,
         ["FrameTime_00"] = 3,
@@ -185,6 +215,8 @@ return {
 
     },
     ["204"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 28,
         ["YAlign"] = 64,
         ["FrameTime_00"] = 2,
@@ -193,6 +225,8 @@ return {
 
     },
     ["205"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 35,
         ["YAlign"] = 64,
         ["FrameTime_00"] = 1,
@@ -203,6 +237,8 @@ return {
 
     },
     ["206"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["HitType"] = "Fall",
         ["XAlign"] = 41,
         ["YAlign"] = 60,
@@ -227,6 +263,8 @@ return {
 
     },
     ["301"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 32,
         ["YAlign"] = 90,
         ["FrameTime_00"] = 2,
@@ -234,6 +272,8 @@ return {
 
     },
     ["302"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 34,
         ["YAlign"] = 109,
         ["FrameTime_00"] = 2,
@@ -246,6 +286,8 @@ return {
 
     },
     ["303"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 33,
         ["YAlign"] = 108,
         ["FrameTime_00"] = 2,
@@ -258,6 +300,8 @@ return {
 
     },
     ["304"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 30,
         ["YAlign"] = 94,
         ["FrameTime_00"] = 3,
@@ -265,6 +309,8 @@ return {
 
     },
     ["305"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 30,
         ["YAlign"] = 110,
         ["FrameTime_00"] = 5,
@@ -275,6 +321,8 @@ return {
 
     },
     ["306"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 32,
         ["YAlign"] = 110,
         ["FrameTime_00"] = 2,
@@ -316,6 +364,8 @@ return {
 
     },
     ["321"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 27,
         ["YAlign"] = 97,
         ["FrameTime_00"] = 2,
@@ -323,6 +373,8 @@ return {
 
     },
     ["322"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 30,
         ["YAlign"] = 109,
         ["FrameTime_00"] = 2,
@@ -335,6 +387,8 @@ return {
 
     },
     ["323"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 32,
         ["YAlign"] = 109,
         ["FrameTime_00"] = 2,
@@ -347,6 +401,8 @@ return {
 
     },
     ["324"] = {
+        ["Damage"] = 50,
+        ["HitPause"] = 15,
         ["XAlign"] = 34,
         ["YAlign"] = 98,
         ["FrameTime_00"] = 2,
@@ -355,6 +411,8 @@ return {
 
     },
     ["325"] = {
+        ["Damage"] = 100,
+        ["HitPause"] = 15,
         ["XAlign"] = 35,
         ["YAlign"] = 109,
         ["FrameTime_00"] = 2,
@@ -367,6 +425,8 @@ return {
 
     },
     ["326"] = {
+        ["Damage"] = 150,
+        ["HitPause"] = 15,
         ["XAlign"] = 36,
         ["YAlign"] = 109,
         ["FrameTime_00"] = 2,
