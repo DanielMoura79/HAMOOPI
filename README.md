@@ -26,3 +26,4 @@ Platforms
 
 - [Nintendo Switch (homebrew)](docs/SWITCH.md)
 - [Web (WebAssembly)](docs/WASM.md) — play online: https://humbertodias.github.io/hamoopi/
+- Mega Drive / Genesis (SGDK). During a fight, press **Start + Down** on either controller to cycle through status, collision guides, input history, frame data, and back to the regular HUD. The status page reports presented FPS and simulation steps per second separately. Tagged releases package the `HAMOOPI.bin` ROM in `HAMOOPI-genesis-Release.zip`. [GitHub Releases](https://github.com/humbertodias/hamoopi/releases)

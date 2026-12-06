@@ -191,9 +191,34 @@ jobs:
           path: HAMOOPI-switch-${{ env.CMAKE_BUILD_TYPE }}.zip
           retention-days: 30
 
+  build-genesis:
+    name: Build for Mega Drive / Genesis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build Genesis ROM
+        run: make -C genesis compile
+
+      - name: Package Genesis ROM
+        run: |
+          test -s genesis/out/rom.bin
+          mkdir -p dist
+          cp genesis/out/rom.bin dist/HAMOOPI.bin
+          zip -j HAMOOPI-genesis-Release.zip dist/HAMOOPI.bin
+
+      - name: Upload artifact zip
+        uses: actions/upload-artifact@v6
+        with:
+          name: HAMOOPI-genesis-Release
+          path: HAMOOPI-genesis-Release.zip
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     name: Create Release
-    needs: [build, build-switch]
+    needs: [build, build-switch, build-genesis]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
