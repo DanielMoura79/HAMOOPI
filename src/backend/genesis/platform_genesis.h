@@ -15,5 +15,7 @@ u32 platform_genesis_ticks(void);
 u16 platform_genesis_video_hz(void);
 u16 platform_genesis_cpu_load(void);
 void platform_genesis_audio_init(void);
+void platform_genesis_load_sram(u8 *bytes, u16 size);
+void platform_genesis_save_sram(const u8 *bytes, u16 size);
 
 #endif

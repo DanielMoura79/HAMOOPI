@@ -116,10 +116,8 @@
 // Rounds
 #define MIN_ROUNDS          1
 #define MAX_ROUNDS          5
-#define DEFAULT_ROUNDS      3
 
 // Tempo
-#define DEFAULT_ROUND_TIME  99
 #define SECONDS_PER_MINUTE  60
 
 // Dificuldade

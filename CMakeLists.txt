@@ -204,12 +204,14 @@ set(PLATFORM_BACKEND_SRC src/backend/sdl/platform_sdl3.c)
 add_library(HAMOOPI_LIB STATIC
         src/modules/input.c
         src/desktop/combat.c
+        src/desktop/match_config.c
         src/core/combat/chbox.c
         src/core/combat/combat_read.c
         src/core/combat/fight_input.c
         src/core/combat/fighter.c
         src/core/combat/hit.c
         src/core/combat/match.c
+        src/core/combat/match_settings.c
         src/core/combat/fight_motion.c
         src/core/combat/fight_state.c
         src/core/combat/special_input.c
@@ -282,6 +284,7 @@ if(NOT NINTENDO_SWITCH)
             tests/match_test.c
             src/core/combat/combat_read.c
             src/core/combat/match.c
+            src/core/combat/match_settings.c
             src/game_data/presentation/ryu_poses.c
             src/game_data/presentation/tpl_poses.c
             src/presentation/combat_pose.c

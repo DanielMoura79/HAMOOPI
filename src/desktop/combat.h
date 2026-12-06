@@ -2,9 +2,9 @@
 #define HAMOOPI_DESKTOP_COMBAT_H
 
 #include "../core/combat/combat_read.h"
-#include "../core/combat/round.h"
+#include "../core/combat/match_settings.h"
 
-void desktop_combat_start(void);
+void desktop_combat_start(const MatchSettings *settings);
 FightU8 desktop_combat_step(void);
 void desktop_combat_adjust_gauges(int player, int delta);
 void desktop_combat_read_frame_data(int player, FightFrameData *out);

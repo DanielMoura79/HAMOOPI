@@ -61,6 +61,22 @@ u16 platform_genesis_pad(u16 player) {
     return JOY_readJoypad(player);
 }
 
+void platform_genesis_load_sram(u8 *bytes, u16 size) {
+    SRAM_enableRO();
+    for (u16 i = 0; i < size; i++) {
+        bytes[i] = SRAM_readByte(i);
+    }
+    SRAM_disable();
+}
+
+void platform_genesis_save_sram(const u8 *bytes, u16 size) {
+    SRAM_enable();
+    for (u16 i = 0; i < size; i++) {
+        SRAM_writeByte(i, bytes[i]);
+    }
+    SRAM_disable();
+}
+
 u16 platform_genesis_combat_input(u16 buttons) {
     return ((buttons & BUTTON_UP) ? FIGHT_UP : 0) |
            ((buttons & BUTTON_DOWN) ? FIGHT_DOWN : 0) |

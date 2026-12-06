@@ -1,5 +1,5 @@
 #include "options.h"
-#include "../core/combat/round.h"
+#include "../desktop/match_config.h"
 
 void GameLoop_OptionsMode() {
     if (timermenus >= 15) {
@@ -41,12 +41,7 @@ void GameLoop_OptionsMode() {
             //salva dados
             set_config_file("SETUP.ini");
             set_config_string("CONFIG", "language", IDIOMA);
-            set_config_int("CONFIG", "rounds", RoundTotal);
-            set_config_int("CONFIG", "time", RoundTime/60);
-            set_config_int("CONFIG", "P1_Energy", P[1].Energy);
-            set_config_int("CONFIG", "P2_Energy", P[2].Energy);
-            set_config_int("CONFIG", "P1_Special", P[1].Special);
-            set_config_int("CONFIG", "P2_Special", P[2].Special);
+            desktop_match_config_save();
             set_config_int("CONFIG", "FullScreen", ModoFullscreen);
             set_config_int("CONFIG", "draw_shadows", op_desenhar_sombras);
             set_config_int("CONFIG", "zoom", op_Zoom);
@@ -59,13 +54,7 @@ void GameLoop_OptionsMode() {
     }
 
     if (timermenus == 0) {
-        set_config_file("SETUP.ini");
-        RoundTotal = get_config_int("CONFIG", "rounds", 3);
-        RoundTime = round_clock_start(get_config_int("CONFIG", "time", 99));
-        P[1].Energy = get_config_int("CONFIG", "P1_Energy", MAX_ENERGY);
-        P[2].Energy = get_config_int("CONFIG", "P2_Energy", MAX_ENERGY);
-        P[1].Special = get_config_int("CONFIG", "P1_Special", MAX_SPECIAL);
-        P[2].Special = get_config_int("CONFIG", "P2_Special", MAX_SPECIAL);
+        desktop_match_config_load(NULL);
         ModoFullscreen = get_config_int("CONFIG", "FullScreen", 0);
         op_desenhar_sombras = get_config_int("CONFIG", "draw_shadows", 1);
         op_Zoom = get_config_int("CONFIG", "zoom", 1);
@@ -478,24 +467,13 @@ void GameLoop_OptionsMode() {
     //altera valores configuraveis
     if (P[1].key_RIGHT_pressed == 1 && options_op == 1) { strcpy(IDIOMA, "BR"); }
     if (P[1].key_LEFT_pressed == 1 && options_op == 1) { strcpy(IDIOMA, "US"); }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 2 && RoundTotal <= 4) { RoundTotal = RoundTotal + 1; }
-    if (P[1].key_LEFT_pressed == 1 && options_op == 2 && RoundTotal >= 2) { RoundTotal = RoundTotal - 1; }
-    if ((/*P[1].key_RIGHT_pressed ==1 || */P[1].key_RIGHT_hold == 1) && options_op == 3 && RoundTime <= 60 * 99) {
-        RoundTime = RoundTime + 60;
-        if (RoundTime > 60 * 99)RoundTime = 60 * 99;
+    if (options_op >= 2 && options_op <= 7) {
+        int left = options_op == 3 ? P[1].key_LEFT_hold : P[1].key_LEFT_pressed;
+        int right = options_op == 3 ? P[1].key_RIGHT_hold : P[1].key_RIGHT_pressed;
+        if (left != right) {
+            desktop_match_config_adjust(options_op - 2, right ? 1 : -1);
+        }
     }
-    if ((/*P[1].key_LEFT_pressed  ==1 || */P[1].key_LEFT_hold == 1) && options_op == 3 && RoundTime >= 66 * 10) {
-        RoundTime = RoundTime - 60;
-        if (RoundTime < 60 * 10)RoundTime = 60 * 10;
-    }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 4 && P[1].Energy < MAX_ENERGY) { P[1].Energy = P[1].Energy + 100; }
-    if (P[1].key_LEFT_pressed == 1 && options_op == 4 && P[1].Energy > 100) { P[1].Energy = P[1].Energy - 100; }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 5 && P[1].Special < MAX_SPECIAL) { P[1].Special = P[1].Special + 100; }
-    if (P[1].key_LEFT_pressed == 1 && options_op == 5 && P[1].Special > 0) { P[1].Special = P[1].Special - 100; }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 6 && P[2].Energy < MAX_ENERGY) { P[2].Energy = P[2].Energy + 100; }
-    if (P[1].key_LEFT_pressed == 1 && options_op == 6 && P[2].Energy > 100) { P[2].Energy = P[2].Energy - 100; }
-    if (P[1].key_RIGHT_pressed == 1 && options_op == 7 && P[2].Special < MAX_SPECIAL) { P[2].Special = P[2].Special + 100; }
-    if (P[1].key_LEFT_pressed == 1 && options_op == 7 && P[2].Special > 0) { P[2].Special = P[2].Special - 100; }
     if (P[1].key_RIGHT_pressed == 1 && options_op == 8 && ModoFullscreen == 0) {
         ModoFullscreen = 1;
         set_gfx_mode(GFX_AUTODETECT_FULLSCREEN, WindowResX, WindowResY, GAME_BASE_WIDTH, GAME_BASE_HEIGHT);

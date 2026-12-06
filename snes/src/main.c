@@ -8,6 +8,8 @@
 #include "match_display.h"
 #include "combat_pose.h"
 #include "fight_input.h"
+#include "fight_motion.h"
+#include "match_options.h"
 #include "roster.h"
 #include "selection.h"
 #include "platform_snes.h"
@@ -31,6 +33,9 @@ static u8 selected_stage;
 static MatchBanner banner_shown;
 static u16 shown_input[PLAYER_COUNT];
 static MatchState match;
+static MatchSettings settings;
+static MatchRules rules;
+static MatchSetup setup = {0, MATCH_KO_FREEZE_TICKS, STAGE_W, FLOOR_Y, FIGHT_DEFAULT_GAP, {0, 0}, {0, 0}};
 static FighterRead reading[PLAYER_COUNT];
 static u8 debug_page;
 static u8 debug_refresh;
@@ -80,11 +85,58 @@ static void draw_stage(u8 slot)
     video_center(23, console_stage_names[slot], TEXT_YELLOW);
 }
 
-static void choose_fighters(void)
+static void show_options(void)
+{
+    MatchSettings draft = settings;
+    MatchSetting field = SETTING_ROUNDS;
+    u16 previous = platform_snes_pad(0);
+    u16 pad, pressed = 0;
+    u8 i;
+    char line[MATCH_OPTION_LINE_SIZE];
+    u8 bytes[MATCH_SETTINGS_SAVE_SIZE];
+
+    video_scene(&select_backdrop, 0);
+    video_center(3, "MATCH SETTINGS", TEXT_WHITE);
+    video_center(23, "START: SAVE   B: CANCEL", TEXT_WHITE);
+    video_show();
+    do {
+        if (pressed & (KEY_UP | KEY_DOWN)) {
+            field = match_option_move(field, pressed & KEY_UP ? -1 : 1);
+        }
+        if (pressed & (KEY_LEFT | KEY_RIGHT)) {
+            match_settings_adjust(&draft, field, pressed & KEY_LEFT ? -1 : 1);
+        }
+        for (i = 0; i < MATCH_SETTING_COUNT; i++) {
+            match_option_line(&draft, i, i == field, line);
+            video_center(6 + i * 2, line, i == field ? TEXT_YELLOW : TEXT_WHITE);
+        }
+        while (video_pending()) {
+            video_present();
+        }
+        do {
+            platform_snes_idle();
+            pad = platform_snes_pad(0);
+            pressed = pad & ~previous;
+            previous = pad;
+        } while (!pressed);
+    } while (!(pressed & (KEY_START | KEY_B)));
+
+    if (pressed & KEY_START) {
+        match_settings_encode(&draft, bytes);
+        platform_snes_save_sram(bytes, sizeof(bytes));
+        settings = draft;
+    }
+    while (platform_snes_pad(0) & (KEY_START | KEY_B)) {
+        platform_snes_idle();
+    }
+}
+
+static u8 choose_fighters(void)
 {
     Selection selection;
     SelectionPhase previous;
     u8 events, lock_a, lock_b;
+    u16 pad_a, previous_a;
 
     selection_start(&selection, CONSOLE_FIGHTER_COUNT, CONSOLE_STAGE_COUNT);
     selected[0] = selection.fighters[0];
@@ -97,15 +149,24 @@ static void choose_fighters(void)
     video_text(2, 5, "PLAYER 1", TEXT_BLUE);
     video_text(23, 5, "PLAYER 2", TEXT_RED);
     video_center(25, "START: CONFIRM   SELECT: BACK", TEXT_WHITE);
+    video_center(27, "P1 UP+START: MATCH SETTINGS", TEXT_WHITE);
     video_banner(&select_fighters, 20);
     draw_selection(&selection);
     video_show();
+    previous_a = platform_snes_pad(0);
 
     while (selection.phase != SELECT_COMPLETE) {
         previous = selection.phase;
         lock_a = selection.locked[0];
         lock_b = selection.locked[1];
-        events = selection_step(&selection, select_input(platform_snes_pad(0)), select_input(platform_snes_pad(1)));
+        pad_a = platform_snes_pad(0);
+        if (previous == SELECT_FIGHTERS && !lock_a && !lock_b &&
+            (pad_a & (KEY_UP | KEY_START)) == (KEY_UP | KEY_START) && !(previous_a & KEY_START)) {
+            show_options();
+            return 0;
+        }
+        previous_a = pad_a;
+        events = selection_step(&selection, select_input(pad_a), select_input(platform_snes_pad(1)));
         selected[0] = selection.fighters[0];
         selected[1] = selection.fighters[1];
         if (events & SELECT_P1_MOVED) {
@@ -126,6 +187,7 @@ static void choose_fighters(void)
             video_clear_row(19);
             video_clear_row(24);
             video_clear_row(25);
+            video_clear_row(27);
             video_banner(0, 20);
             video_center(2, "SELECT YOUR STAGE", TEXT_WHITE);
             video_center(25, "LEFT / RIGHT   START: CONFIRM", TEXT_WHITE);
@@ -145,6 +207,7 @@ static void choose_fighters(void)
         }
     }
     selected_stage = selection.stage;
+    return 1;
 }
 
 static void show_versus(void)
@@ -186,6 +249,7 @@ static void draw_hud(u16 seconds, u8 refresh)
     static u8 last_wins[2];
     char digits[3];
     char stock[2];
+    char wins[4];
 
     u8 i;
     const FighterRead *fighter;
@@ -212,7 +276,11 @@ static void draw_hud(u16 seconds, u8 refresh)
             last_special[i] = fighter->special;
         }
         if (refresh || match.wins[i] != last_wins[i]) {
-            video_text(i ? 29 : 1, 3, match.wins[i] == 2 ? "**" : match.wins[i] ? "* " : "  ", TEXT_YELLOW);
+            wins[0] = match.wins[i] >= 1 ? '*' : ' ';
+            wins[1] = match.wins[i] >= 2 ? '*' : ' ';
+            wins[2] = match.wins[i] >= 3 ? '*' : ' ';
+            wins[3] = 0;
+            video_text(i ? 28 : 1, 3, wins, TEXT_YELLOW);
             last_wins[i] = match.wins[i];
         }
     }
@@ -308,10 +376,19 @@ static void draw_announce(void)
         &splash_ko, &splash_time_over, &splash_perfect, &splash_draw, &splash_p1win, &splash_p2win
     };
     u8 cue;
+    u8 extra_round;
     if (!match_display_announcement(&match, &banner_shown, &cue)) {
         return;
     }
-    video_banner(art[banner_shown], 9);
+    extra_round = banner_shown == MATCH_BANNER_ROUND3 && match.round > 3;
+    if (match.round > 3) {
+        video_clear_row(11);
+        if (extra_round) {
+            video_center(11, match.round == 4 ? "ROUND 4" : "ROUND 5", TEXT_YELLOW);
+            cue = SOUND_CUE_COUNT;
+        }
+    }
+    video_banner(extra_round ? 0 : art[banner_shown], 9);
     if (cue != SOUND_CUE_COUNT) {
         fight_play_sound(cue);
     }
@@ -336,8 +413,10 @@ static void play_match(void)
     fight_view_bind(1, console_fighter_kind(selected[1]), &bodies[1], &shots[1], &shadows[1]);
     video_text(1, 2, console_fighter_names[selected[0]], TEXT_BLUE);
     video_text(17, 2, console_fighter_names[selected[1]], TEXT_RED);
-    match_start(&match, &match_best_of_three, &fighters[0], &fighters[1],
-                console_moveset(console_fighter_kind(selected[0])), console_moveset(console_fighter_kind(selected[1])));
+    rules = match_best_of_three;
+    match_settings_apply(&settings, &rules, &setup);
+    match_start_configured(&match, &rules, &setup, &fighters[0], &fighters[1],
+                           console_moveset(console_fighter_kind(selected[0])), console_moveset(console_fighter_kind(selected[1])));
     match_read_fighters(&match, reading);
     reset_round_view();
     video_show();
@@ -404,11 +483,16 @@ static void play_match(void)
 
 int main(void)
 {
+    u8 bytes[MATCH_SETTINGS_SAVE_SIZE];
     platform_snes_init();
+    settings = match_settings_defaults;
+    platform_snes_load_sram(bytes, sizeof(bytes));
+    match_settings_decode(&settings, bytes);
     for (;;) {
-        choose_fighters();
-        show_versus();
-        play_match();
+        if (choose_fighters()) {
+            show_versus();
+            play_match();
+        }
     }
     return 0;
 }

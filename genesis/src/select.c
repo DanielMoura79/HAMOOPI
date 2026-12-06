@@ -5,6 +5,7 @@
 #include "select_mini.h"
 #include "../../src/core/combat/selection.h"
 #include "../../src/game_data/combat/roster.h"
+#include "../../src/presentation/match_options.h"
 
 #define VERSUS_FADE 57
 
@@ -71,6 +72,46 @@ static void draw_centered(const char *label, u16 row) {
     VDP_drawText(label, (40 - strlen(label)) / 2, row);
 }
 
+static void show_options(MatchSettings *settings) {
+    MatchSettings draft = *settings;
+    MatchSetting field = SETTING_ROUNDS;
+    u16 previous = platform_genesis_pad(JOY_1);
+    u16 pressed = 0;
+    char line[MATCH_OPTION_LINE_SIZE];
+    u8 bytes[MATCH_SETTINGS_SAVE_SIZE];
+
+    platform_genesis_begin_scene(FALSE, FALSE);
+    draw_centered("MATCH SETTINGS", 3);
+    draw_centered("START: SAVE   B: CANCEL", 23);
+    do {
+        if (pressed & (BUTTON_UP | BUTTON_DOWN)) {
+            field = match_option_move(field, pressed & BUTTON_UP ? -1 : 1);
+        }
+        if (pressed & (BUTTON_LEFT | BUTTON_RIGHT)) {
+            match_settings_adjust(&draft, field, pressed & BUTTON_LEFT ? -1 : 1);
+        }
+        for (u16 i = 0; i < MATCH_SETTING_COUNT; i++) {
+            match_option_line(&draft, i, i == field, line);
+            draw_centered(line, 6 + i * 2);
+        }
+        do {
+            platform_genesis_idle();
+            u16 pad = platform_genesis_pad(JOY_1);
+            pressed = pad & ~previous;
+            previous = pad;
+        } while (!pressed);
+    } while (!(pressed & (BUTTON_START | BUTTON_B)));
+
+    if (pressed & BUTTON_START) {
+        match_settings_encode(&draft, bytes);
+        platform_genesis_save_sram(bytes, sizeof(bytes));
+        *settings = draft;
+    }
+    while (platform_genesis_pad(JOY_1) & (BUTTON_START | BUTTON_B)) {
+        platform_genesis_idle();
+    }
+}
+
 static void draw_stage(Sprite *marker, u16 slot) {
     VDP_clearText(0, 26, 40);
     draw_centered(console_stage_names[slot], 26);
@@ -119,7 +160,7 @@ static void show_versus(u16 slot_a, u16 slot_b) {
     SPR_end();
 }
 
-void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *stage) {
+bool select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *stage, MatchSettings *settings) {
     PlayerArt p1;
     PlayerArt p2;
     Sprite *mini[CONSOLE_FIGHTER_COUNT];
@@ -172,13 +213,23 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
         TILE_ATTR_FULL(roster_pal[selection.fighters[1]], FALSE, FALSE, TRUE, portrait_tile + portrait_tiles),
         SPR_FLAG_AUTO_TILE_UPLOAD);
     draw_centered("Escolha seu Personagem", 0);
+    draw_centered("P1 UP+START: MATCH SETTINGS", 27);
     draw_player(&p1, selection.fighters[0], FALSE);
     draw_player(&p2, selection.fighters[1], TRUE);
 
+    u16 previous_a = platform_genesis_pad(JOY_1);
     while (TRUE) {
         u16 joy_a = platform_genesis_pad(JOY_1);
         u16 joy_b = platform_genesis_pad(JOY_2);
         SelectionPhase previous = selection.phase;
+        if (previous == SELECT_FIGHTERS && !selection.locked[0] && !selection.locked[1] &&
+            (joy_a & (BUTTON_UP | BUTTON_START)) == (BUTTON_UP | BUTTON_START) &&
+            !(previous_a & BUTTON_START)) {
+            SPR_end();
+            show_options(settings);
+            return FALSE;
+        }
+        previous_a = joy_a;
         u8 events = selection_step(&selection, select_input(joy_a), select_input(joy_b));
         if (selection.phase == SELECT_COMPLETE) {
             break;
@@ -199,6 +250,7 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
         }
         if (selection.phase == SELECT_STAGE && previous != SELECT_STAGE) {
             VDP_clearText(0, 0, 40);
+            VDP_clearText(0, 27, 40);
             VDP_clearTileMapRect(BG_A, SLOT_X / 8, SLOT_ROW, SLOT_COUNT * SLOT_STEP / 8, 4);
             for (i = 0; i < CONSOLE_FIGHTER_COUNT; i++) {
                 SPR_setVisibility(mini[i], HIDDEN);
@@ -231,4 +283,5 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
     *stage = selection.stage;
     SPR_end();
     show_versus(*picked_a, *picked_b);
+    return TRUE;
 }

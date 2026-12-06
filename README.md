@@ -31,6 +31,12 @@ Platforms
 
 On Genesis and SNES, confirm both fighters, then choose the stage with **Left / Right** and **Start**. While the other player is still choosing, unlock a fighter with **Down** on Genesis or **Select** on SNES. After a match, press **Start** for a rematch or **Up + Start** to return to character select.
 
+### Match settings
+
+Desktop, Switch, WebAssembly, Genesis, and SNES share the settings for round count, time, and starting health and special meter for each player. Desktop, Switch, and WebAssembly read `[CONFIG]` in `SETUP.ini`. Genesis and SNES use cartridge SRAM. On either console, Player 1 opens the settings with **Up + Start** before either fighter is confirmed.
+
+The defaults are three rounds, 99 seconds, 1000 health and zero special meter. A rematch reapplies these starting settings. Between rounds of the same match, health refills and special meter carries over. Display, audio, and controller bindings are configured by each platform.
+
 ### Build with Docker
 
 Run these commands from the repository root with Docker running.

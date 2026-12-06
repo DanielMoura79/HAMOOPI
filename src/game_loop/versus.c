@@ -1,6 +1,7 @@
 #include "versus.h"
 #include "../desktop/utils.h"
 #include "../desktop/combat.h"
+#include "../desktop/match_config.h"
 
 void GameLoop_TelaDeVersus() {
     if (timermenus == 0) { play_midi(bgm_versus_mode, 0); } //bgm
@@ -40,15 +41,9 @@ void GameLoop_TelaDeVersus() {
         RoundAtual = 1;
         zeraListaDeInputs();
         load_players();
-        //carrega dados
-        set_config_file("SETUP.ini");
-        RoundTotal = get_config_int("CONFIG", "rounds", 3);
-        RoundTime = round_clock_start(get_config_int("CONFIG", "time", 99));
-        P[1].Energy = get_config_int("CONFIG", "P1_Energy", MAX_ENERGY);
-        P[2].Energy = get_config_int("CONFIG", "P2_Energy", MAX_ENERGY);
-        P[1].Special = get_config_int("CONFIG", "P1_Special", MAX_SPECIAL);
-        P[2].Special = get_config_int("CONFIG", "P2_Special", MAX_SPECIAL);
-        desktop_combat_start();
+        MatchSettings settings;
+        desktop_match_config_load(&settings);
+        desktop_combat_start(&settings);
     }
 
     static BITMAP *p2_inv_src = NULL;

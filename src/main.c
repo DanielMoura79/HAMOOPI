@@ -34,7 +34,7 @@
 
 #include "backend/sdl/platform_compat.h"
 #include "desktop/constants.h"
-#include "core/combat/round.h"
+#include "desktop/match_config.h"
 #include "desktop/macros.h"
 #include "desktop/utils.h"
 #include "desktop/types.h"
@@ -819,8 +819,7 @@ int load_configuration() {
     difficulty = get_config_int("CONFIG", "difficulty", DEFAULT_DIFFICULTY);
 
     //propriedades de round
-    RoundTime = round_clock_start(get_config_int("CONFIG", "time", DEFAULT_ROUND_TIME));
-    RoundTotal = get_config_int("CONFIG", "rounds", DEFAULT_ROUNDS);
+    desktop_match_config_load(NULL);
 
     //inputs dos jogadores
     p1_up = get_config_int("P1_CONTROL", "P1_UP", 84);

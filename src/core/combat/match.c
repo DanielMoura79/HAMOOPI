@@ -5,11 +5,11 @@
 #include "hit.h"
 #include "round.h"
 
-const MatchRules match_best_of_three = {500, ROUND_DRAW_RESULT_TICKS, 3};
+const MatchRules match_best_of_three = {500, ROUND_DRAW_RESULT_TICKS, MATCH_DEFAULT_ROUNDS};
 
 static const MatchSetup default_setup = {
     MATCH_CLOCK_START, MATCH_KO_FREEZE_TICKS, STAGE_W, FLOOR_Y, FIGHT_DEFAULT_GAP,
-    {MAX_ENERGY, MAX_ENERGY}, {MAX_SPECIAL, MAX_SPECIAL}
+    {MAX_ENERGY, MAX_ENERGY}, {MATCH_DEFAULT_SPECIAL, MATCH_DEFAULT_SPECIAL}
 };
 
 static void begin_round(MatchState *match, const FightMoveset *moves_a,
@@ -26,8 +26,8 @@ static void begin_round(MatchState *match, const FightMoveset *moves_a,
     fighter_init_on_stage(b, 1, moves_b, setup->stage_width / 2 + 80, -1,
                           setup->stage_width, setup->floor_y, setup->max_gap);
     if (!keep_special) {
-        a->energy = setup->energy[0];
-        b->energy = setup->energy[1];
+        a->red_energy = a->energy = setup->energy[0];
+        b->red_energy = b->energy = setup->energy[1];
     }
     a->special = special_a;
     b->special = special_b;
@@ -63,7 +63,7 @@ void match_start_configured(MatchState *match, const MatchRules *rules, const Ma
 
 void match_restart(MatchState *match) {
     reset_score(match);
-    begin_round(match, match->fighters[0]->moveset, match->fighters[1]->moveset, 1);
+    begin_round(match, match->fighters[0]->moveset, match->fighters[1]->moveset, 0);
 }
 
 void match_adjust_gauges(MatchState *match, FightU8 player, FightS16 delta) {

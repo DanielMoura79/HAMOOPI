@@ -10,6 +10,7 @@
 #include "../../src/core/combat/match.h"
 #include "../../src/core/combat/fighter.h"
 #include "../../src/core/combat/fight_input.h"
+#include "../../src/core/combat/fight_motion.h"
 #include "../../src/presentation/match_display.h"
 #include "../../src/presentation/combat_pose.h"
 #include "../../src/game_data/combat/roster.h"
@@ -41,6 +42,9 @@
 #define NAME_ROW 2
 #define PIP_Y 28
 static MatchState match;
+static MatchSettings settings;
+static MatchRules rules;
+static MatchSetup setup = {0, MATCH_KO_FREEZE_TICKS, STAGE_W, FLOOR_Y, FIGHT_DEFAULT_GAP, {0, 0}, {0, 0}};
 static Sprite *splash;
 static Sprite *round_mark;
 static MatchBanner banner_shown;
@@ -128,24 +132,30 @@ static void draw_announce(void) {
         return;
     }
     MatchBanner banner = banner_shown;
+    bool extra_round = banner == MATCH_BANNER_ROUND3 && match.round > 3;
+    if (match.round > 3) {
+        VDP_clearText(16, 8, 8);
+        if (extra_round) {
+            VDP_drawText(match.round == 4 ? "ROUND 4" : "ROUND 5", 16, 8);
+            cue = SOUND_CUE_COUNT;
+        }
+    }
     if (cue != SOUND_CUE_COUNT) {
         fight_play_sound(cue, SOUND_PCM_CH1);
     }
     SPR_setVisibility(splash, banner == MATCH_BANNER_FIGHT ? VISIBLE : HIDDEN);
-    SPR_setVisibility(round_mark, art[banner] ? VISIBLE : HIDDEN);
-    if (art[banner]) {
+    SPR_setVisibility(round_mark, art[banner] && !extra_round ? VISIBLE : HIDDEN);
+    if (art[banner] && !extra_round) {
         sprite_set_definition(round_mark, art[banner]);
         SPR_setPosition(round_mark, x[banner], y[banner]);
     }
 }
 
-/* Best of 3. Desktop draws two 40x40 badges per side at y 45 on the doubled HUD. */
-static void show_marks(Sprite **marks) {
+static void show_marks(Sprite **marks, u16 count) {
     u16 i;
-    for (i = 0; i < 4; i++) {
-        int got = match.wins[i / 2];
-        int slot = i < 2 ? (int)i : (int)i - 2;
-        SPR_setVisibility(marks[i], got > slot ? VISIBLE : HIDDEN);
+    for (i = 0; i < count; i++) {
+        SPR_setVisibility(marks[i], match.wins[0] > i ? VISIBLE : HIDDEN);
+        SPR_setVisibility(marks[count + i], match.wins[1] > i ? VISIBLE : HIDDEN);
     }
 }
 
@@ -329,8 +339,8 @@ static void play_match(void) {
     Sprite *h2;
     Sprite *face2;
     Sprite *frame2;
-    Sprite *marks[4];
-    static const s16 pip_x[4] = { 2, 23, 297, 276 };
+    Sprite *marks[6];
+    u16 pip_count;
     u16 pip_i;
     const SpriteDefinition *idle_a;
     const SpriteDefinition *idle_b;
@@ -343,7 +353,12 @@ static void play_match(void) {
     u16 start_was = 0;
     const Image *chosen;
 
-    select_run(picked_a, picked_b, &picked_slot_a, &picked_slot_b, &picked_stage);
+    if (!select_run(picked_a, picked_b, &picked_slot_a, &picked_slot_b, &picked_stage, &settings)) {
+        return;
+    }
+    rules = match_best_of_three;
+    match_settings_apply(&settings, &rules, &setup);
+    pip_count = round_wins_needed(rules.round_limit);
 
     platform_genesis_begin_scene(TRUE, FALSE);
     platform_genesis_audio_init();
@@ -398,12 +413,12 @@ static void play_match(void) {
     PAL_getColors(0, fade_pal, 64);
     PAL_setColors(0, fade_black, 64, CPU);
     /* Win marks sit on the rings. Added first so both sit in front of the fight. */
-    for (pip_i = 0; pip_i < 4; pip_i++) {
-        marks[pip_i] = SPR_addSprite(&pip_win, pip_x[pip_i], PIP_Y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    for (pip_i = 0; pip_i < 2 * pip_count; pip_i++) {
+        s16 offset = (pip_i % pip_count) * 21;
+        s16 x = pip_i < pip_count ? 2 + offset : 297 - offset;
+        marks[pip_i] = SPR_addSprite(&pip_win, x, PIP_Y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
         SPR_setVisibility(marks[pip_i], HIDDEN);
-    }
-    for (pip_i = 0; pip_i < 4; pip_i++) {
-        SPR_addSprite(&pip_mold, pip_x[pip_i], PIP_Y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+        SPR_addSprite(&pip_mold, x, PIP_Y, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     }
     /* Separate both digits across the 32-pixel gap between the bars. */
     clock_tens = SPR_addSprite(&clock, 144, 2, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
@@ -466,7 +481,7 @@ static void play_match(void) {
     life_front_shown[0] = life_front_shown[1] = 0xFFFF;
     life_red_shown[0] = life_red_shown[1] = 0xFFFF;
     special_shown[0] = special_shown[1] = 0xFFFF;
-    match_start(&match, &match_best_of_three, &p1, &p2, console_moveset(kind_a), console_moveset(kind_b));
+    match_start_configured(&match, &rules, &setup, &p1, &p2, console_moveset(kind_a), console_moveset(kind_b));
     match_read_fighters(&match, reading);
     reset_round_view(&reading[0], &reading[1]);
     platform_genesis_end_setup();
@@ -529,7 +544,7 @@ static void play_match(void) {
             fight_view_prepare(&reading[0], &reading[1]);
             draw_fighters(&reading[0], &reading[1]);
         }
-        show_marks(marks);
+        show_marks(marks, pip_count);
         draw_bar(&reading[0], 3, bar_base, FALSE);
         draw_bar(&reading[1], 22, bar_base + LIFE_TILES, TRUE);
         draw_clock();
@@ -549,7 +564,11 @@ static void play_match(void) {
 }
 
 int main(bool hard) {
+    u8 bytes[MATCH_SETTINGS_SAVE_SIZE];
     (void)hard;
+    settings = match_settings_defaults;
+    platform_genesis_load_sram(bytes, sizeof(bytes));
+    match_settings_decode(&settings, bytes);
     while (TRUE) {
         play_match();
     }

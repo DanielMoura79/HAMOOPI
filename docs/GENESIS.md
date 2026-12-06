@@ -33,7 +33,13 @@ In character select, use **Left / Right** and confirm with **Start** or an attac
 | Start after the match | Rematch with the same fighters and stage |
 | Up + Start after the match | Return to character select |
 
-Matches are local two-player and run for up to three rounds. The HUD shows health, round wins, special stock and held inputs for both players.
+Matches are local two-player and default to three rounds. The HUD shows health, round wins, special stock and held inputs for both players.
+
+## Match settings
+
+Before either fighter is confirmed, press **Up + Start** on Player 1's controller. Use **Up / Down** to pick a setting and **Left / Right** to change it. The menu supports 1–5 rounds, 10–99 seconds, and starting health and special meter for both players.
+
+Press **Start** to save to cartridge SRAM or **B** to cancel. In an emulator, persistence follows the emulator's save RAM support. The game uses the [shared defaults](../README.md#match-settings) when the save is missing, corrupt, or uses an unsupported version.
 
 ## Debug panels
 

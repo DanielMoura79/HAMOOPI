@@ -2,12 +2,14 @@
 #undef NDEBUG
 #endif
 #include <assert.h>
+#include <string.h>
 
 #include "core/combat/combat_read.h"
 #include "core/combat/fight_input.h"
 #include "core/combat/fight_limits.h"
 #include "core/combat/fighter.h"
 #include "core/combat/match.h"
+#include "core/combat/match_settings.h"
 #include "game_data/combat/roster.h"
 #include "presentation/combat_pose.h"
 #include "presentation/match_display.h"
@@ -76,7 +78,7 @@ static void test_best_of_three(const MatchRules *rules) {
     Fighter a, b;
 
     match_start(&match, rules, &a, &b, &ryu_moveset, &tpl_moveset);
-    assert(match.round == 1 && a.special == MAX_SPECIAL && b.special == MAX_SPECIAL);
+    assert(match.round == 1 && a.special == MATCH_DEFAULT_SPECIAL && b.special == MATCH_DEFAULT_SPECIAL);
     assert(match_result_action(&match, 1, 1) == MATCH_RESULT_WAIT);
     start_fight(&match);
     play_ko(&match);
@@ -103,7 +105,48 @@ static void test_best_of_three(const MatchRules *rules) {
     match_restart(&match);
     assert(match.phase == MATCH_INTRO && match.round == 1);
     assert(match.wins[0] == 0 && match.winner == 0);
-    assert(a.special == 444 && a.energy == MAX_ENERGY);
+    assert(a.special == MATCH_DEFAULT_SPECIAL && a.energy == MAX_ENERGY);
+}
+
+static void test_match_settings(void) {
+    const MatchSettings selected = {{5, 7, 845, 111, 900, 222}};
+    const FightU8 format[] = {72, 77, 83, 1, 5, 0, 7, 0, 77, 3, 111, 0, 132, 3, 222, 0, 234, 98};
+    FightU8 bytes[MATCH_SETTINGS_SAVE_SIZE] = {0};
+    MatchSettings loaded = match_settings_defaults;
+    MatchRules rules = match_best_of_three;
+    MatchSetup setup = {0, 5, 700, 240, 300, {0, 0}, {0, 0}};
+    MatchState match;
+    Fighter a, b;
+
+    assert(!match_settings_decode(&loaded, bytes) && loaded.values[SETTING_ROUNDS] == 3);
+    match_settings_encode(&selected, bytes);
+    assert(sizeof(format) == sizeof(bytes) && !memcmp(bytes, format, sizeof(bytes)));
+    assert(match_settings_decode(&loaded, bytes));
+    assert(!memcmp(loaded.values, selected.values, sizeof(selected.values)));
+
+    bytes[3] = 2;
+    assert(!match_settings_decode(&loaded, bytes));
+    bytes[3] = 1;
+    bytes[8] ^= 1;
+    assert(!match_settings_decode(&loaded, bytes));
+    assert(!memcmp(loaded.values, selected.values, sizeof(selected.values)));
+
+    match_settings_apply(&loaded, &rules, &setup);
+    assert(rules.round_limit == 5 && setup.clock == round_clock_start(7));
+    assert(setup.stage_width == 700 && setup.floor_y == 240 && setup.ko_freeze_ticks == 5);
+    match_start_configured(&match, &rules, &setup, &a, &b, &ryu_moveset, &tpl_moveset);
+    assert(a.energy == 845 && a.red_energy == 845 && a.special == 111);
+    assert(b.energy == 900 && b.red_energy == 900 && b.special == 222);
+    match_adjust_gauges(&match, 0, -100);
+    match_restart(&match);
+    assert(a.energy == 845 && a.special == 111);
+
+    match_settings_adjust(&loaded, SETTING_ROUNDS, 1);
+    assert(loaded.values[SETTING_ROUNDS] == 5);
+    match_settings_adjust(&loaded, SETTING_TIME, -1);
+    assert(loaded.values[SETTING_TIME] == 10);
+    match_settings_adjust(&loaded, SETTING_P2_SPECIAL, -1);
+    assert(loaded.values[SETTING_P2_SPECIAL] == 122);
 }
 
 static void time_out(MatchState *match) {
@@ -286,5 +329,6 @@ int main(void) {
     test_combat_read();
     test_shared_presentation();
     test_configured_match();
+    test_match_settings();
     return 0;
 }

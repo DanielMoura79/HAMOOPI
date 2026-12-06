@@ -27,6 +27,8 @@ u16 platform_snes_pressed(u8 player);
 u16 platform_snes_combat_input(u16 buttons);
 u16 platform_snes_ticks(void);
 void platform_snes_idle(void);
+void platform_snes_load_sram(u8 *bytes, u16 size);
+void platform_snes_save_sram(u8 *bytes, u16 size);
 
 void video_scene(const Background *background, u16 scroll);
 void video_show(void);

@@ -69,6 +69,16 @@ u16 platform_snes_pressed(u8 player)
     return padsDown(player);
 }
 
+void platform_snes_load_sram(u8 *bytes, u16 size)
+{
+    consoleLoadSram(bytes, size);
+}
+
+void platform_snes_save_sram(u8 *bytes, u16 size)
+{
+    consoleCopySram(bytes, size);
+}
+
 u16 platform_snes_combat_input(u16 buttons)
 {
     /* Gather native direction bits and remap Y and B to the light attacks. */
