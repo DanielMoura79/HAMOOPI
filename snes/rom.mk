@@ -6,5 +6,5 @@ ROMSIZE := 0B
 
 include $(PVSNESLIB_HOME)/devkitsnes/snes_rules
 
-CFLAGS += -I../../inc -I../../../genesis/inc -I../../../genesis/src -I../../../src/modules
+CFLAGS += -I../../../src/core/combat -I../../../src/game_data/combat -I../../../src/game_data/presentation -I../../../src/backend/snes -I../../../src/presentation
 all: $(ROMNAME).sfc

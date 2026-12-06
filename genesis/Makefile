@@ -41,7 +41,10 @@ pack:
 	python3 "$(ROOT)/tools/pack_shadow.py" --stem tpl CharTemplate 100 101 102 103 104 105 106 151 152 154 155 156 200 201 202 203 204 205 206 300 301 302 303 304 305 306 310 320 321 322 323 324 325 326 410 420 501 502 503 504 505 506 507 511 512 513 550 551 552 570 601 602 603 604 605 606 607 608 611 616 700 710 720
 
 compile: pack
+	# SGDK's cached dependency files can still refer to the old source layout.
+	@if [ ! -f "$(ROOT)/out/.backend-layout" ]; then rm -rf "$(ROOT)/out/src"; fi
 	docker run --rm --user $(UID):$(GID) -v "$(REPO)":/workdir -w /workdir/genesis $(DOCKER_IMAGE)
+	@touch "$(ROOT)/out/.backend-layout"
 
 clean:
 	rm -rf "$(ROOT)/out" "$(ROOT)/src/boot"

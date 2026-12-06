@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../backend/platform_compat.h"
-#include "../core/globals.h"
+#include "../backend/sdl/platform_compat.h"
+#include "../desktop/globals.h"
 
 void GameLoop_SelectCharMode();
 

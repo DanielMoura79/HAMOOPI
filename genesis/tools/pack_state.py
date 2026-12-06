@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CHARS = ROOT / "data" / "chars"
 OUT_RES = ROOT / "genesis" / "res"
+OUT_DATA = ROOT / "src" / "game_data" / "combat"
+OUT_PRESENTATION = ROOT / "src" / "game_data" / "presentation"
 OUT_INC = ROOT / "genesis" / "inc"
 
 
@@ -378,7 +380,7 @@ def load_ryu_tatsumaki(folder):
     }
 
 
-def write_boxes(folder, loaded, stem="ryu"):
+def box_table(folder, loaded, stem):
     sections = parse_chbox(folder / "chbox.ini")
     rows = []
     for state in sorted(loaded, key=lambda entry: int(entry["state"])):
@@ -401,84 +403,10 @@ def write_boxes(folder, loaded, stem="ryu"):
                     ux1=hurt_vals[0], uy1=hurt_vals[1], ux2=hurt_vals[2], uy2=hurt_vals[3],
                 )
             )
-    if stem == "ryu":
-        (OUT_INC / "ryu_boxes.h").write_text(
-            "#ifndef RYU_BOXES_H\n"
-            "#define RYU_BOXES_H\n"
-            "\n"
-            "#include <genesis.h>\n"
-            "\n"
-            "typedef struct {\n"
-            "    u16 state;\n"
-            "    u8 frame;\n"
-            "    u8 hit_on;\n"
-            "    u8 hurt_on;\n"
-            "    s16 hx1;\n"
-            "    s16 hy1;\n"
-            "    s16 hx2;\n"
-            "    s16 hy2;\n"
-            "    s16 ux1;\n"
-            "    s16 uy1;\n"
-            "    s16 ux2;\n"
-            "    s16 uy2;\n"
-            "} RyuBox;\n"
-            "\n"
-            "/* Tables passed here are sorted by state, then frame. */\n"
-            "const RyuBox *ryu_box_lookup(const RyuBox *boxes, u16 count, u16 state, u8 frame);\n"
-            "const RyuBox *ryu_box(u16 state, u8 frame);\n"
-            "\n"
-            "#endif\n"
-        )
-        (ROOT / "genesis" / "src" / "ryu_boxes.c").write_text(
-            "#include \"ryu_boxes.h\"\n"
-            "\n"
-            "static const RyuBox ryu_boxes[] = {\n"
-            + "".join(rows)
-            + "};\n"
-            "\n"
-            "const RyuBox *ryu_box_lookup(const RyuBox *boxes, u16 count, u16 state, u8 frame) {\n"
-            "    u16 first = 0;\n"
-            "    while (first < count) {\n"
-            "        u16 mid = first + (count - first) / 2;\n"
-            "        const RyuBox *pose = &boxes[mid];\n"
-            "        if (pose->state == state && pose->frame == frame) {\n"
-            "            return pose;\n"
-            "        }\n"
-            "        if (pose->state < state || (pose->state == state && pose->frame < frame)) {\n"
-            "            first = mid + 1;\n"
-            "        } else {\n"
-            "            count = mid;\n"
-            "        }\n"
-            "    }\n"
-            "    return 0;\n"
-            "}\n"
-            "\n"
-            "const RyuBox *ryu_box(u16 state, u8 frame) {\n"
-            "    return ryu_box_lookup(ryu_boxes, sizeof ryu_boxes / sizeof ryu_boxes[0], state, frame);\n"
-            "}\n"
-        )
-        return
-    guard = stem.upper()
-    (OUT_INC / f"{stem}_boxes.h").write_text(
-        f"#ifndef {guard}_BOXES_H\n"
-        f"#define {guard}_BOXES_H\n"
-        "\n"
-        "#include \"ryu_boxes.h\"\n"
-        "\n"
-        f"const RyuBox *{stem}_box(u16 state, u8 frame);\n"
-        "\n"
-        "#endif\n"
-    )
-    (ROOT / "genesis" / "src" / f"{stem}_boxes.c").write_text(
-        f"#include \"{stem}_boxes.h\"\n"
-        "\n"
-        f"static const RyuBox {stem}_boxes[] = {{\n"
+    return (
+        f"static const FightBox {stem}_boxes[] = {{\n"
         + "".join(rows)
         + "};\n"
-        "\n"
-        f"const RyuBox *{stem}_box(u16 state, u8 frame) {{\n"
-        f"    return ryu_box_lookup({stem}_boxes, sizeof {stem}_boxes / sizeof {stem}_boxes[0], state, frame);\n"
-        "}\n"
     )
 
 
@@ -558,12 +486,13 @@ def pack(char_name, states, stem="ryu"):
 
     gfx = OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
-    OUT_INC.mkdir(parents=True, exist_ok=True)
     (ROOT / "genesis" / "src").mkdir(parents=True, exist_ok=True)
 
     res_lines = []
     time_lines = []
     table_lines = []
+    art_lines = []
+    pose_lines = []
     for state in loaded:
         box = cell_box(state)
         sheet_palette = palette
@@ -582,20 +511,19 @@ def pack(char_name, states, stem="ryu"):
         tiles_h = box["cell_h"] // 8
         res_lines.append(f'SPRITE {name} "gfx/{name}.png" {tiles_w} {tiles_h} NONE 0\n')
         time_list = ", ".join(str(value) for value in state["times"])
-        time_lines.append(f"static const u8 {name}_time[] = {{ {time_list} }};\n")
+        time_lines.append(f"static const FightU8 {name}_time[] = {{ {time_list} }};\n")
         table_lines.append(
-            "    {{ {state}, {frames}, {anchor_x}, {anchor_y}, {cell_w}, {hspeed}, {vspeed}, {gravity}, {name}_time, &{name} }},\n".format(
+            "    {{ {state}, {frames}, {hspeed}, {vspeed}, {gravity}, {name}_time }},\n".format(
                 state=state["state"],
                 frames=len(state["frames"]),
-                anchor_x=box["anchor_x"],
-                anchor_y=box["anchor_y"],
-                cell_w=box["cell_w"],
                 hspeed=state["hspeed"],
                 vspeed=state["vspeed_tenth"],
                 gravity=state["gravity_tenth"],
                 name=name,
             )
         )
+        pose_lines.append(f"    {{ {box['anchor_x']}, {box['anchor_y']}, {box['cell_w']} }},\n")
+        art_lines.append(f"    &{name},\n")
         print(f"{char_name} {state['state']}: {len(state['frames'])} frames, {box['cell_w']}x{box['cell_h']}, {len(set(sheet_index.values()))} colors")
 
     face = folder / "000_01.png"
@@ -631,69 +559,32 @@ def pack(char_name, states, stem="ryu"):
         res_lines.append(f'SPRITE {stem}_face "gfx/{stem}_face.png" 2 2 NONE 0\n')
 
     (OUT_RES / f"{stem}.res").write_text("".join(res_lines))
-    if stem == "ryu":
-        stale = OUT_INC / "ryu_100.h"
-        if stale.exists():
-            stale.unlink()
-        (OUT_INC / "ryu_moves.h").write_text(
-            "#ifndef RYU_MOVES_H\n"
-            "#define RYU_MOVES_H\n"
-            "\n"
-            "#include <genesis.h>\n"
-            "\n"
-            "typedef struct {\n"
-            "    u16 state;\n"
-            "    u8 frames;\n"
-            "    u16 anchor_x;\n"
-            "    u16 anchor_y;\n"
-            "    u16 cell_w;\n"
-            "    s16 hspeed;\n"
-            "    s16 vspeed_tenth;\n"
-            "    u16 gravity_tenth;\n"
-            "    const u8 *time;\n"
-            "    const SpriteDefinition *sprite;\n"
-            "} RyuMove;\n"
-            "\n"
-            "extern const RyuMove ryu_moves[];\n"
-            "extern const u16 ryu_move_count;\n"
-            "\n"
-            "#endif\n"
-        )
-        (ROOT / "genesis" / "src" / "ryu_moves.c").write_text(
-            "#include \"ryu_moves.h\"\n"
-            "#include \"ryu.h\"\n"
-            "\n"
-            + "".join(time_lines)
-            + "\nconst RyuMove ryu_moves[] = {\n"
-            + "".join(table_lines)
-            + "};\n"
-            "const u16 ryu_move_count = sizeof ryu_moves / sizeof ryu_moves[0];\n"
-        )
-        write_boxes(folder, loaded)
-        return
-    guard = stem.upper()
-    (OUT_INC / f"{stem}_moves.h").write_text(
-        f"#ifndef {guard}_MOVES_H\n"
-        f"#define {guard}_MOVES_H\n"
-        "\n"
-        "#include \"ryu_moves.h\"\n"
-        "\n"
-        f"extern const RyuMove {stem}_moves[];\n"
-        f"extern const u16 {stem}_move_count;\n"
-        "\n"
-        "#endif\n"
-    )
-    (ROOT / "genesis" / "src" / f"{stem}_moves.c").write_text(
-        f"#include \"{stem}_moves.h\"\n"
-        f"#include \"{stem}.h\"\n"
-        "\n"
+    x, y, tier_timing, sound = (80, -59, 1, "SHORYU") if stem == "ryu" else (107, -63, 0, "TPL_SHORYU")
+    (OUT_DATA / f"{stem}_data.c").write_text(
+        '#include "roster.h"\n\n'
         + "".join(time_lines)
-        + f"\nconst RyuMove {stem}_moves[] = {{\n"
+        + f"\nstatic const FightMove {stem}_moves[] = {{\n"
         + "".join(table_lines)
-        + "};\n"
-        f"const u16 {stem}_move_count = sizeof {stem}_moves / sizeof {stem}_moves[0];\n"
+        + "};\n\n"
+        + box_table(folder, loaded, stem)
+        + f"\nconst FightMoveset {stem}_moveset = {{\n"
+        f"    {stem}_moves, sizeof {stem}_moves / sizeof {stem}_moves[0],\n"
+        f"    {stem}_boxes, sizeof {stem}_boxes / sizeof {stem}_boxes[0],\n"
+        f"    &ryu_moveset, {x}, {y}, {tier_timing}, FIGHT_SOUND_{sound}\n"
+        "};\n"
     )
-    write_boxes(folder, loaded, stem)
+    (OUT_PRESENTATION / f"{stem}_poses.c").write_text(
+        '#include "../../presentation/combat_pose.h"\n\n'
+        f"const CombatPoseAnchor {stem}_pose_anchors[] = {{\n"
+        + "".join(pose_lines)
+        + "};\n"
+    )
+    (ROOT / "genesis" / "src" / f"{stem}_art.c").write_text(
+        f'#include "{stem}.h"\n\n'
+        f"const SpriteDefinition *const {stem}_sprites[] = {{\n"
+        + "".join(art_lines)
+        + "};\n"
+    )
 
 
 if __name__ == "__main__":

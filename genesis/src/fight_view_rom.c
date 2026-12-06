@@ -1,0 +1,6 @@
+#include "../../src/backend/genesis/fight_view.c"
+#include "../../src/backend/genesis/hit_spark.c"
+#include "../../src/presentation/combat_pose.c"
+#include "../../src/presentation/impact_animation.c"
+#include "../../src/game_data/presentation/ryu_poses.c"
+#include "../../src/game_data/presentation/tpl_poses.c"

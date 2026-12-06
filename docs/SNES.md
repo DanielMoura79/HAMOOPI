@@ -1,6 +1,10 @@
 # Super Nintendo
 
-The SNES port uses [PVSnesLib 4.8.0](https://github.com/alekmaul/pvsneslib/releases/tag/4.8.0) and shares the fighter states, collision boxes and special-move input with the Genesis port.
+The SNES port uses [PVSnesLib 4.8.0](https://github.com/alekmaul/pvsneslib/releases/tag/4.8.0). Its [platform backend](../src/backend/snes/platform_snes.c) handles controller input, VBlank timing and rendering. [The audio backend](../src/backend/snes/platform_snes_audio.c) streams sound effects to the SPC700.
+
+Genesis and SNES run the same [combat simulation](../src/core/combat). The simulation accepts logical commands and produces fighter state and combat events. The [character data](../src/game_data/combat) supplies moves, timing and collision boxes. The [presentation helpers](../src/presentation) calculate screen positions and impact animation timing using [separate visual and sound data](../src/game_data/presentation). Each backend manages its own sprites and graphics uploads. Desktop also uses the core's standing attack, animation transition, movement default, round, and special-input helpers.
+
+The combat code uses the same sound IDs on both ROMs. The [Genesis backend](../src/backend/genesis/platform_genesis.c) plays PCM through SGDK, and the SNES backend uses the corresponding BRR samples.
 
 ## Build and run
 

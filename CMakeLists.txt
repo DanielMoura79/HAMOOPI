@@ -63,12 +63,12 @@ if(NINTENDO_SWITCH)
     file(COPY "${CMAKE_SOURCE_DIR}/README.md" DESTINATION "${SWITCH_ROMFS_DIR}")
     file(COPY "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${SWITCH_ROMFS_DIR}")
 
-    set(PLATFORM_HOST_SRC src/backend/platform_switch.c)
+    set(PLATFORM_HOST_SRC src/backend/switch/platform_switch.c)
     # Upstream SDL3 has no homebrew Switch driver. This branch is SDL 3.4 plus that port.
     set(HAMOOPI_SDL_GIT_REPOSITORY https://github.com/devkitPro/SDL.git)
     set(HAMOOPI_SDL_GIT_TAG switch-sdl-3.4)
 else()
-    set(PLATFORM_HOST_SRC src/backend/platform_host_default.c)
+    set(PLATFORM_HOST_SRC src/backend/sdl/platform_host_default.c)
     set(HAMOOPI_SDL_GIT_REPOSITORY https://github.com/libsdl-org/SDL.git)
     set(HAMOOPI_SDL_GIT_TAG release-3.4.22)
 endif()
@@ -198,14 +198,15 @@ include(FetchContent)
 
     FetchContent_MakeAvailable(SDL3 SDL3_image SDL3_mixer SDL3_ttf)
 
-set(PLATFORM_BACKEND_SRC src/backend/platform_sdl3.c)
+set(PLATFORM_BACKEND_SRC src/backend/sdl/platform_sdl3.c)
 
 # --- Biblioteca ---
 add_library(HAMOOPI_LIB STATIC
         src/modules/input.c
-        src/modules/chbox.c
-        src/modules/special_input.c
-        src/modules/round.c
+        src/core/combat/chbox.c
+        src/core/combat/fight_state.c
+        src/core/combat/special_input.c
+        src/core/combat/round.c
         src/modules/collision.c
         src/modules/player.c
         src/modules/editor.c
@@ -220,11 +221,11 @@ add_library(HAMOOPI_LIB STATIC
         src/game_loop/edit.c
         ${PLATFORM_BACKEND_SRC}
         ${PLATFORM_HOST_SRC}
-        src/backend/minini/minIni.c
+        src/backend/sdl/minini/minIni.c
 )
 
 target_include_directories(HAMOOPI_LIB PRIVATE
-        ${CMAKE_SOURCE_DIR}/src/backend/minini
+        ${CMAKE_SOURCE_DIR}/src/backend/sdl/minini
 )
 
 # Satellites first: with static archives SDL3 must come after its users.
@@ -247,15 +248,32 @@ add_executable(HAMOOPI src/main.c)
 
 if(NOT NINTENDO_SWITCH)
     enable_testing()
-    add_executable(HAMOOPI_CHBOX_TEST tests/chbox_test.c src/modules/chbox.c)
+    add_executable(HAMOOPI_CHBOX_TEST tests/chbox_test.c src/core/combat/chbox.c)
     target_include_directories(HAMOOPI_CHBOX_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
     add_test(NAME chbox COMMAND HAMOOPI_CHBOX_TEST)
 
-    add_executable(HAMOOPI_SPECIAL_INPUT_TEST tests/special_input_test.c src/modules/special_input.c)
+    add_executable(HAMOOPI_FIGHT_STATE_TEST tests/fight_state_test.c src/core/combat/fight_state.c)
+    target_include_directories(HAMOOPI_FIGHT_STATE_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    add_test(NAME fight_state COMMAND HAMOOPI_FIGHT_STATE_TEST)
+
+    add_executable(HAMOOPI_COMBAT_CORE_TEST
+            tests/combat_core_test.c
+            src/core/combat/chbox.c
+            src/core/combat/fight_state.c
+            src/core/combat/fighter.c
+            src/core/combat/hit.c
+            src/core/combat/round.c
+            src/core/combat/special_input.c
+            src/game_data/combat/ryu_data.c
+            src/game_data/combat/tpl_data.c)
+    target_include_directories(HAMOOPI_COMBAT_CORE_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    add_test(NAME combat_core COMMAND HAMOOPI_COMBAT_CORE_TEST)
+
+    add_executable(HAMOOPI_SPECIAL_INPUT_TEST tests/special_input_test.c src/core/combat/special_input.c)
     target_include_directories(HAMOOPI_SPECIAL_INPUT_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
     add_test(NAME special_input COMMAND HAMOOPI_SPECIAL_INPUT_TEST)
 
-    add_executable(HAMOOPI_ROUND_TEST tests/round_test.c src/modules/round.c)
+    add_executable(HAMOOPI_ROUND_TEST tests/round_test.c src/core/combat/round.c)
     target_include_directories(HAMOOPI_ROUND_TEST PRIVATE ${CMAKE_SOURCE_DIR}/src)
     add_test(NAME round COMMAND HAMOOPI_ROUND_TEST)
 endif()
@@ -287,7 +305,7 @@ if(NINTENDO_SWITCH)
     target_include_directories(HAMOOPI PRIVATE
             ${LIBNX}/include
             ${PORTLIBS}/include
-            ${CMAKE_SOURCE_DIR}/src/backend/minini
+            ${CMAKE_SOURCE_DIR}/src/backend/sdl/minini
     )
     target_link_directories(HAMOOPI PRIVATE
             ${PORTLIBS}/lib
@@ -343,7 +361,7 @@ else()
     endif()
 
     target_include_directories(HAMOOPI PRIVATE
-            ${CMAKE_SOURCE_DIR}/src/backend/minini
+            ${CMAKE_SOURCE_DIR}/src/backend/sdl/minini
     )
 
     if(EMSCRIPTEN)

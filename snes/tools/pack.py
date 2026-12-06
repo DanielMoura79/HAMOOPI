@@ -122,8 +122,11 @@ def obj_frame(resources, name, image):
 
 def sprites(resources, name, entries):
     lines = []
-    headers = ['#include "genesis.h"']
+    headers = ['#include "sprites.h"']
+    art = []
     for _, symbol, path, w, h, *_ in entries:
+        if name in ("ryu", "tpl") and symbol[-3:].isdigit():
+            art.append(f"    &{symbol},")
         sheet = Image.open(GENESIS / path)
         w, h = int(w) * 8, int(h) * 8
         if sheet.mode != "P" or sheet.width % w or sheet.height % h:
@@ -137,11 +140,13 @@ def sprites(resources, name, entries):
                     frame = frame.resize((80, 80), Image.Resampling.NEAREST)
                 frames.append(obj_frame(resources, f"{symbol}_frame_{len(frames)}", frame))
         visual_width = 80 if name == "portraits" else w
-        lines.extend((f"static const ObjFrame {symbol}_frames[] = {{",
+        lines.extend((f"static const SnesObjFrame {symbol}_frames[] = {{",
                       *(f"    {frame}," for frame in frames), "};",
-                      f"const SpriteDefinition {symbol} = {{ {symbol}_frames, {palette}, {visual_width} }};"))
-        headers.append(f"extern const SpriteDefinition {symbol};")
-    resources.source(name, ["genesis.h"], lines)
+                      f"const SnesSpriteDefinition {symbol} = {{ {symbol}_frames, {palette}, {visual_width} }};"))
+        headers.append(f"extern const SnesSpriteDefinition {symbol};")
+    if art:
+        lines.extend((f"const SnesSpriteDefinition *const {name}_sprites[] = {{", *art, "};"))
+    resources.source(name, ["sprites.h"], lines)
     (OUT / f"{name}.h").write_text("\n".join(headers) + "\n")
 
 
@@ -236,14 +241,23 @@ def encode_sound(path, output):
 def audio(resources):
     lines = []
     largest = 0
-    for collection in ("stage", "select_mini"):
-        for _, name, path, *_ in (entry for entry in manifest(collection) if entry[0] == "WAV"):
-            data = encode_sound(GENESIS / path, OUT / f"{name}.brr")
-            largest = max(largest, len(data))
-            sample = resources.blob(f"sfx_{name}", data)
-            lines.append(f"    {{ {sample}, {len(data)} }},")
+    wave_paths = {name: path for collection in ("stage", "select_mini")
+                  for kind, name, path, *_ in manifest(collection) if kind == "WAV"}
+    root = PLATFORM.parent / "src"
+    sample_list = root / "game_data" / "presentation" / "sound_assets.inc"
+    sound_assets = dict(re.findall(r"^SOUND_ASSET\(\s*(\w+)\s*,\s*(\w+)\s*\)$",
+                                   sample_list.read_text(), re.MULTILINE))
+    events = (root / "core" / "combat" / "fight_events.h").read_text()
+    cues = (root / "presentation" / "sound_cues.h").read_text()
+    for cue in re.findall(r"^    ((?:FIGHT_SOUND|SOUND_CUE)_\w+)(?: = FIGHT_SOUND_COUNT)?,$",
+                          events + cues, re.MULTILINE):
+        name = sound_assets[cue]
+        data = encode_sound(GENESIS / wave_paths[name], OUT / f"{name}.brr")
+        largest = max(largest, len(data))
+        sample = resources.blob(f"sfx_{name}", data)
+        lines.append(f"    {{ {sample}, {len(data)} }},")
     resources.source("samples", ["audio.h"], [
-        "const Sample samples[SOUND_COUNT] = {", *lines, "};",
+        "const Sample samples[SOUND_CUE_COUNT] = {", *lines, "};",
         f"const u8 sound_pages = {(largest + 255) // 256 + 1};",
     ])
 
@@ -257,7 +271,7 @@ def main():
     screens = [background(resources, name, path, group == "stage")
                for group in ("stage", "select_mini") for kind, name, path, *_ in manifest(group)
                if kind == "IMAGE" and name not in ("select_slot", "select_stage_banner", "versus_emblem")]
-    resources.source("screens", ["video.h"], screens)
+    resources.source("screens", ["platform_snes.h"], screens)
     interface(resources)
     audio(resources)
     resources.finish()

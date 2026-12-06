@@ -1,6 +1,6 @@
 #include "collision.h"
 #include "player.h"
-#include "round.h"
+#include "../core/combat/round.h"
 
 static void format_state_chs(int player) {
     if (P[player].IndexAnim < 10) {

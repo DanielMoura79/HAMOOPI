@@ -1,8 +1,8 @@
 #ifndef HAMOOPI_EDITOR_H
 #define HAMOOPI_EDITOR_H
 
-#include "../core/types.h"
-#include "../core/globals.h"
+#include "../desktop/types.h"
+#include "../desktop/globals.h"
 #include "../modules/collision.h"
 
 // Editor functions

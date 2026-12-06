@@ -1,5 +1,5 @@
 #include "char_select.h"
-#include "../core/utils.h"
+#include "../desktop/utils.h"
 
 void GameLoop_SelectCharMode()
 {

@@ -1,4 +1,5 @@
-#include <genesis.h>
+#include "../../src/backend/genesis/platform_genesis.h"
+#include "../../src/backend/genesis/fight_audio.h"
 
 #include "select.h"
 #include "select_mini.h"
@@ -92,16 +93,7 @@ static void show_versus(u16 slot_a, u16 slot_b) {
     const SpriteDefinition *right = roster_portrait[slot_b];
     u16 emblem_tile = TILE_USER_INDEX + versus_backdrop.tileset->numTile;
 
-    SYS_disableInts();
-    VDP_init();
-    VDP_setEnable(FALSE);
-    VDP_setScreenWidth320();
-    VDP_setScreenHeight224();
-    VDP_setPlaneSize(64, 32, TRUE);
-    VDP_setTextPlane(BG_A);
-    VDP_setTextPalette(PAL0);
-    VDP_setTextPriority(TRUE);
-    VDP_setBackgroundColor(0);
+    platform_genesis_begin_scene(TRUE, TRUE);
 
     SPR_initEx(left->maxNumTile + right->maxNumTile);
     if (emblem_tile + versus_emblem.tileset->numTile > TILE_SPRITE_INDEX) {
@@ -122,17 +114,13 @@ static void show_versus(u16 slot_a, u16 slot_b) {
     /* The ROM starts at selection and has no match history yet. */
     VDP_drawText(roster_name[slot_a], (20 - strlen(roster_name[slot_a])) / 2, 25);
     VDP_drawText(roster_name[slot_b], (60 - strlen(roster_name[slot_b])) / 2, 25);
-    SYS_enableInts();
-    SPR_update();
-    SYS_doVBlankProcess();
-    SPR_update();
-    SYS_doVBlankProcess();
-    VDP_setEnable(TRUE);
+    platform_genesis_end_setup();
+    platform_genesis_show();
 
-    u16 start = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
+    u16 start = (platform_genesis_pad(JOY_1) | platform_genesis_pad(JOY_2)) & BUTTON_START;
     for (u16 frame = 0; frame < VERSUS_FRAMES - VERSUS_FADE; frame++) {
-        SYS_doVBlankProcess();
-        u16 next_start = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
+        platform_genesis_idle();
+        u16 next_start = (platform_genesis_pad(JOY_1) | platform_genesis_pad(JOY_2)) & BUTTON_START;
         if (frame >= SELECT_READY && next_start && !start) {
             break;
         }
@@ -165,15 +153,8 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
     u16 prev_stage = 0;
     u16 i;
 
-    VDP_init();
-    VDP_setScreenWidth320();
-    VDP_setScreenHeight224();
-    VDP_setPlaneSize(64, 32, TRUE);
-    VDP_setTextPlane(BG_A);
-    VDP_setTextPalette(PAL0);
-    VDP_setTextPriority(TRUE);
-    VDP_setBackgroundColor(0);
-    Z80_loadDriver(Z80_DRIVER_PCM4, TRUE);
+    platform_genesis_begin_scene(FALSE, FALSE);
+    platform_genesis_audio_init();
 
     u16 slot_tile = TILE_USER_INDEX + select_backdrop.tileset->numTile;
     u16 banner_tile = slot_tile + select_slot.tileset->numTile;
@@ -218,8 +199,8 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
     draw_player(&p2, slot_b, TRUE);
 
     while (TRUE) {
-        u16 joy_a = JOY_readJoypad(JOY_1);
-        u16 joy_b = JOY_readJoypad(JOY_2);
+        u16 joy_a = platform_genesis_pad(JOY_1);
+        u16 joy_b = platform_genesis_pad(JOY_2);
         /* One pad picks both. After P1 locks, that pad drives P2. Port 2 stays P2. */
         if (lock_a && !lock_b) {
             joy_b |= joy_a;
@@ -234,32 +215,32 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
             if (!lock_a && (edge_a & BUTTON_RIGHT)) {
                 slot_a = (u16)((slot_a + 1) % ROSTER);
                 draw_player(&p1, slot_a, FALSE);
-                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH1, FALSE);
+                fight_play_sound(SOUND_CUE_CURSOR, SOUND_PCM_CH1);
             }
             if (!lock_a && (edge_a & BUTTON_LEFT)) {
                 slot_a = slot_a == 0 ? (u16)(ROSTER - 1) : (u16)(slot_a - 1);
                 draw_player(&p1, slot_a, FALSE);
-                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH1, FALSE);
+                fight_play_sound(SOUND_CUE_CURSOR, SOUND_PCM_CH1);
             }
             if (!lock_b && (edge_b & BUTTON_RIGHT)) {
                 slot_b = (u16)((slot_b + 1) % ROSTER);
                 draw_player(&p2, slot_b, TRUE);
-                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH2, FALSE);
+                fight_play_sound(SOUND_CUE_CURSOR, SOUND_PCM_CH2);
             }
             if (!lock_b && (edge_b & BUTTON_LEFT)) {
                 slot_b = slot_b == 0 ? (u16)(ROSTER - 1) : (u16)(slot_b - 1);
                 draw_player(&p2, slot_b, TRUE);
-                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH2, FALSE);
+                fight_play_sound(SOUND_CUE_CURSOR, SOUND_PCM_CH2);
             }
             if (!lock_a && confirm_buttons(edge_a)) {
                 lock_a = 1;
                 /* The button still held is not a P2 confirm. */
                 prev_b |= joy_a;
-                SND_PCM4_startPlay(choice, sizeof(choice), SOUND_PCM_CH1, FALSE);
+                fight_play_sound(SOUND_CUE_CHOICE, SOUND_PCM_CH1);
             }
             if (!lock_b && confirm_buttons(edge_b)) {
                 lock_b = 1;
-                SND_PCM4_startPlay(choice, sizeof(choice), SOUND_PCM_CH2, FALSE);
+                fight_play_sound(SOUND_CUE_CHOICE, SOUND_PCM_CH2);
             }
         } else if (!stage_on) {
             hold++;
@@ -285,16 +266,16 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
             if ((edge & BUTTON_RIGHT) && stage_slot + 1 < STAGE_COUNT) {
                 stage_slot++;
                 draw_stage(marker, stage_slot);
-                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH1, FALSE);
+                fight_play_sound(SOUND_CUE_CURSOR, SOUND_PCM_CH1);
             }
             if ((edge & BUTTON_LEFT) && stage_slot > 0) {
                 stage_slot--;
                 draw_stage(marker, stage_slot);
-                SND_PCM4_startPlay(cursor, sizeof(cursor), SOUND_PCM_CH1, FALSE);
+                fight_play_sound(SOUND_CUE_CURSOR, SOUND_PCM_CH1);
             }
             if (confirm_buttons(edge)) {
                 stage_lock = 1;
-                SND_PCM4_startPlay(choice, sizeof(choice), SOUND_PCM_CH1, FALSE);
+                fight_play_sound(SOUND_CUE_CHOICE, SOUND_PCM_CH1);
             }
         } else {
             stage_hold++;
@@ -309,8 +290,7 @@ void select_run(char *name_a, char *name_b, u16 *picked_a, u16 *picked_b, u16 *s
         SPR_setVisibility(marker, stage_on && (stage_lock || blink < 3) ? VISIBLE : HIDDEN);
         blink = (blink + 1) % 6;
 
-        SPR_update();
-        SYS_doVBlankProcess();
+        platform_genesis_present();
     }
 
     copy_name(name_a, roster_name[slot_a]);

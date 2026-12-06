@@ -1,5 +1,5 @@
 #include "stage_select.h"
-#include "../core/utils.h"
+#include "../desktop/utils.h"
 
 void GameLoop_ModoMapa() {
     if (timermenus == 0) { play_midi(bgm_versus_mode, 0); } //bgm

@@ -1,9 +1,9 @@
 #ifndef HAMOOPI_INPUT_H
 #define HAMOOPI_INPUT_H
 
-#include "../backend/platform_compat.h"
-#include "../core/types.h"
-#include "../core/globals.h"
+#include "../backend/sdl/platform_compat.h"
+#include "../desktop/types.h"
+#include "../desktop/globals.h"
 
 // Input handling functions
 void check_keys_P1();

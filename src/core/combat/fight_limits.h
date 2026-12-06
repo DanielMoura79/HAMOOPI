@@ -1,0 +1,7 @@
+#ifndef HAMOOPI_FIGHT_LIMITS_H
+#define HAMOOPI_FIGHT_LIMITS_H
+
+#define MAX_ENERGY 1000
+#define MAX_SPECIAL 1000
+
+#endif

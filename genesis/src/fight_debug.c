@@ -1,5 +1,6 @@
+#include "../../src/backend/genesis/platform_genesis.h"
 #include "fight_debug.h"
-#include "hit.h"
+#include "../../src/core/combat/hit.h"
 #include "input.h"
 #include <libres.h>
 
@@ -20,7 +21,7 @@ enum {
 static u16 page;
 static bool chord_down;
 static u16 corner_tile;
-static Sprite *corners[PLAYERS][HIT_DEBUG_COUNT][CORNERS];
+static Sprite *corners[PLAYERS][FIGHT_BOX_COUNT][CORNERS];
 static const u16 panel_rows[] = {7, 9, 11};
 static char panel_text[3][TEXT_COLS + 1];
 static u32 sample_start;
@@ -63,7 +64,7 @@ static void release_box(Sprite **sprites) {
 
 static void release_corners(void) {
     for (u16 player = 0; player < PLAYERS; player++) {
-        for (u16 box = 0; box < HIT_DEBUG_COUNT; box++) {
+        for (u16 box = 0; box < FIGHT_BOX_COUNT; box++) {
             release_box(corners[player][box]);
         }
     }
@@ -71,7 +72,7 @@ static void release_corners(void) {
 
 void fight_debug_init(u16 first_tile) {
     corner_tile = first_tile;
-    video_hz = IS_PAL_SYSTEM ? 50 : 60;
+    video_hz = platform_genesis_video_hz();
     for (u16 i = 0; i < FIGHT_DEBUG_TILES; i++) {
         VDP_loadTileSet(debug_corner.animations[0]->frames[i]->tileset, first_tile + i, CPU);
     }
@@ -94,7 +95,7 @@ void fight_debug_poll(u16 joy1, u16 joy2) {
     }
     if (page == DEBUG_OFF) {
         set_panel_font(TRUE);
-        sample_start = vtimer;
+        sample_start = platform_genesis_ticks();
         draws = steps = fps = sim_fps = cpu = vram = 0;
     }
     page = (page + 1) % DEBUG_PAGES;
@@ -115,12 +116,12 @@ void fight_debug_presented(bool stepped) {
 
     draws++;
     steps += stepped;
-    u32 now = vtimer;
+    u32 now = platform_genesis_ticks();
     u32 elapsed = now - sample_start;
     if (elapsed >= video_hz / 2) {
         fps = (draws * (u32)video_hz + elapsed / 2) / elapsed;
         sim_fps = (steps * (u32)video_hz + elapsed / 2) / elapsed;
-        cpu = SYS_getCPULoad();
+        cpu = platform_genesis_cpu_load();
         vram = SPR_getFreeVRAM();
         sample_start = now;
         draws = steps = 0;
@@ -143,10 +144,10 @@ static void show_line(u16 row, const char *text) {
 static void draw_boxes(const Fighter *fighter, u16 player) {
     s16 camera = fighter_camera();
 
-    for (u16 kind = 0; kind < HIT_DEBUG_COUNT; kind++) {
+    for (u16 kind = 0; kind < FIGHT_BOX_COUNT; kind++) {
         Sprite **sprites = corners[player][kind];
         ChBox box;
-        bool visible = hit_debug_box(fighter, kind, &box);
+        bool visible = hit_world_box(fighter, kind, &box);
         if (visible) {
             box.x1 -= camera;
             box.x2 -= camera;
@@ -203,7 +204,7 @@ static void player_frames(char *line, const Fighter *fighter, u16 player) {
         if (duration == 255) {
             break;
         }
-        const RyuBox *pose = fighter_box(fighter, fighter->state, (u8)i);
+        const FightBox *pose = fighter_box(fighter, fighter->state, (u8)i);
         if (pose && pose->hit_on) {
             active += duration;
             recovery = 0;

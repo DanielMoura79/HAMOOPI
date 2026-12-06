@@ -1,13 +1,12 @@
 #include <stdio.h>
 
 #include "audio.h"
-#include "fighter.h"
+#include "fight_view.h"
 #include "hit.h"
-#include "hit_spark.h"
-#include "modules/collision.h"
 #include "portraits.h"
 #include "round.h"
-#include "video.h"
+#include "roster.h"
+#include "platform_snes.h"
 
 enum {
     PLAYER_COUNT = 2, ROSTER_COUNT = 3, STAGE_COUNT = 3, ROUND_COUNT = 3,
@@ -22,11 +21,11 @@ extern const Background stage, stage_bg2, stage_guile, select_backdrop, versus_b
 static const Background *const stages[] = {&stage, &stage_bg2, &stage_guile};
 static const char *const stage_names[] = {"BACKGROUND 1", "BACKGROUND 2", "GUILE HD"};
 static const char *const names[] = {"CHAR TEMPLATE!", "RYU", "RYUSSF2T"};
-static const SpriteDefinition *const portraits[] = {&select_portrait1, &select_portrait2, &select_portrait3};
+static const SnesSpriteDefinition *const portraits[] = {&select_portrait1, &select_portrait2, &select_portrait3};
 
 static Fighter fighters[PLAYER_COUNT];
-static Sprite bodies[PLAYER_COUNT], shots[PLAYER_COUNT], sparks[PLAYER_COUNT], shadows[PLAYER_COUNT];
-static Sprite selection_art[PLAYER_COUNT];
+static SnesSprite bodies[PLAYER_COUNT], shots[PLAYER_COUNT], sparks[PLAYER_COUNT], shadows[PLAYER_COUNT];
+static SnesSprite selection_art[PLAYER_COUNT];
 static u8 selected[PLAYER_COUNT];
 static u8 selected_stage;
 static u8 wins[PLAYER_COUNT];
@@ -35,7 +34,7 @@ static u8 debug_page;
 
 static void place_portrait(u8 i)
 {
-    Sprite *portrait = &selection_art[i];
+    SnesSprite *portrait = &selection_art[i];
 
     portrait->definition = portraits[selected[i]];
     portrait->frame = 0;
@@ -84,9 +83,9 @@ static void choose_fighters(void)
         changed = 0;
         one_pad = locked[0] && !locked[1];
         for (i = 0; i < PLAYER_COUNT; i++) {
-            pad = padsDown(i);
+            pad = platform_snes_pressed(i);
             if (i && one_pad) {
-                pad |= padsDown(0);
+                pad |= platform_snes_pressed(0);
             }
             pad &= KEY_SELECT | KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN | ACCEPT;
             if (!pad) {
@@ -99,21 +98,21 @@ static void choose_fighters(void)
             if (!locked[i]) {
                 if (pad & KEY_LEFT) {
                     selected[i] = (selected[i] + ROSTER_COUNT - 1) % ROSTER_COUNT;
-                    audio_play(cursor, i);
+                    fight_play_sound(SOUND_CUE_CURSOR);
                 } else if (pad & KEY_RIGHT) {
                     selected[i] = (selected[i] + 1) % ROSTER_COUNT;
-                    audio_play(cursor, i);
+                    fight_play_sound(SOUND_CUE_CURSOR);
                 }
                 if (pad & KEY_UP) {
                     selected_stage = (selected_stage + STAGE_COUNT - 1) % STAGE_COUNT;
-                    audio_play(cursor, i);
+                    fight_play_sound(SOUND_CUE_CURSOR);
                 } else if (pad & KEY_DOWN) {
                     selected_stage = (selected_stage + 1) % STAGE_COUNT;
-                    audio_play(cursor, i);
+                    fight_play_sound(SOUND_CUE_CURSOR);
                 }
                 if (pad & ACCEPT) {
                     locked[i] = 1;
-                    audio_play(choice, i);
+                    fight_play_sound(SOUND_CUE_CHOICE);
                 }
             }
             place_portrait(i);
@@ -124,8 +123,7 @@ static void choose_fighters(void)
         if (changed || video_pending()) {
             video_present();
         } else {
-            audio_process();
-            WaitForVBlank();
+            platform_snes_idle();
         }
         if (locked[0] && locked[1]) {
             return;
@@ -146,11 +144,10 @@ static void show_versus(void)
     video_center(22, stage_names[selected_stage], TEXT_WHITE);
     video_show();
     for (frame = 0; frame < 350; frame++) {
-        if ((padsDown(0) | padsDown(1)) & KEY_START) {
+        if ((platform_snes_pressed(0) | platform_snes_pressed(1)) & KEY_START) {
             return;
         }
-        audio_process();
-        WaitForVBlank();
+        platform_snes_idle();
     }
 }
 
@@ -168,7 +165,6 @@ static void place_fighters(void)
     video_scroll(camera);
     for (i = 0; i < PLAYER_COUNT; i++) {
         fighter_place(&fighters[i]);
-        fighter_shadow_place(&fighters[i], 0);
     }
     hit_spark_place(camera);
 }
@@ -182,11 +178,9 @@ static void begin_round(u8 new_match)
     hit_spark_clear();
     for (i = 0; i < PLAYER_COUNT; i++) {
         special = fighters[i].special;
-        fighters[i].kind = selected[i] ? 1 : 0;
         bodies[i].visible = 1;
-        fighter_init(&fighters[i], &bodies[i], &shots[i], &shadows[i],
-                     STAGE_W / 2 + (i ? 80 : -80), i ? -1 : 1,
-                     i ? SOUND_PCM_CH2 : SOUND_PCM_CH1);
+        fighter_init(&fighters[i], i, console_moveset(selected[i] ? 1 : 0),
+                     STAGE_W / 2 + (i ? 80 : -80), i ? -1 : 1);
         if (!new_match) {
             fighters[i].special = special;
         }
@@ -196,15 +190,9 @@ static void begin_round(u8 new_match)
 
 static void simulate(u16 pad_a, u16 pad_b, u8 ended)
 {
-    s16 x1 = fighters[0].x;
-    s16 x2 = fighters[1].x;
-    s16 mid = (x1 + x2) / 2;
-
     fighter_shake_prepare(&fighters[0], &fighters[1]);
-    fighter_update(&fighters[0], pad_a, mid, x2, fighters[1].state, fighters[1].energy, ended);
-    fighter_limit_gap(&fighters[0], fighters[1].x);
-    fighter_update(&fighters[1], pad_b, mid, x1, fighters[0].state, fighters[0].energy, ended);
-    fighter_limit_gap(&fighters[1], fighters[0].x);
+    fighter_step_pair(&fighters[0], &fighters[1], platform_snes_combat_input(pad_a),
+                      platform_snes_combat_input(pad_b), ended);
     place_fighters();
 }
 
@@ -274,8 +262,8 @@ static void show_debug(void)
     if (debug_page == 2) {
         cam = fighter_camera();
         for (i = 0; i < PLAYER_COUNT; i++) {
-            for (kind = HIT_DEBUG_HURT; kind <= HIT_DEBUG_PROJECTILE; kind++) {
-                if (hit_debug_box(&fighters[i], kind, &box)) {
+            for (kind = FIGHT_BOX_HURT; kind <= FIGHT_BOX_PROJECTILE; kind++) {
+                if (hit_world_box(&fighters[i], kind, &box)) {
                     video_box(box.x1 - cam, box.y1, box.x2 - cam, box.y2, 3 + kind);
                 }
             }
@@ -316,7 +304,9 @@ static void play_match(void)
     video_scene(stages[selected_stage], (STAGE_W - SCREEN_W) / 2);
     video_bodies(&bodies[0], &bodies[1]);
     video_effects(shots, sparks, shadows);
-    hit_spark_init(&sparks[0], &sparks[1]);
+    hit_spark_init(sparks);
+    fight_view_bind(0, &bodies[0], &shots[0], &shadows[0]);
+    fight_view_bind(1, &bodies[1], &shots[1], &shadows[1]);
     video_text(1, 2, names[selected[0]], TEXT_BLUE);
     video_text(17, 2, names[selected[1]], TEXT_RED);
 
@@ -333,20 +323,20 @@ static void play_match(void)
         video_clear_row(12);
         video_clear_row(14);
         video_center(10, banner, TEXT_YELLOW);
-        audio_play(round1 + round_number - 1, SOUND_PCM_CH1);
+        fight_play_sound(SOUND_CUE_ROUND1 + round_number - 1);
         draw_hud(99, 1);
         if (round_number == 1) {
             video_show();
         }
-        last_blank = snes_vblank_count;
+        last_blank = platform_snes_ticks();
 
         for (;;) {
-            now = snes_vblank_count;
+            now = platform_snes_ticks();
             elapsed = now - last_blank;
             last_blank = now;
-            pad_a = padsCurrent(0);
-            pad_b = padsCurrent(1);
-            pressed = padsDown(0) | padsDown(1);
+            pad_a = platform_snes_pad(0);
+            pad_b = platform_snes_pad(1);
+            pressed = platform_snes_pressed(0) | platform_snes_pressed(1);
             if ((pad_a & (KEY_START | KEY_DOWN)) == (KEY_START | KEY_DOWN) ||
                 (pad_b & (KEY_START | KEY_DOWN)) == (KEY_START | KEY_DOWN)) {
                 if (!debug_down) {
@@ -375,12 +365,12 @@ static void play_match(void)
                 }
             } else if (ended) {
                 if (result < 15 && result + elapsed >= 15 && hit_ko()) {
-                    audio_play(ko, SOUND_PCM_CH1);
+                    fight_play_sound(SOUND_CUE_KO);
                 }
                 if (result < 100 && result + elapsed >= 100 && fighters[0].energy != fighters[1].energy &&
                     (round_point_is_perfect(fighters[0].energy) || round_point_is_perfect(fighters[1].energy))) {
                     video_center(14, "PERFECT!", TEXT_YELLOW);
-                    audio_play(perfect, SOUND_PCM_CH1);
+                    fight_play_sound(SOUND_CUE_PERFECT);
                 }
                 result += elapsed;
                 if (result >= ROUND_RESULT_FRAMES) {
@@ -400,7 +390,7 @@ static void play_match(void)
                 if (entry < READY_FRAMES && entry + elapsed >= READY_FRAMES) {
                     video_clear_row(10);
                     video_center(10, "FIGHT!", TEXT_YELLOW);
-                    audio_play(fight, SOUND_PCM_CH1);
+                    fight_play_sound(SOUND_CUE_FIGHT);
                 }
                 entry += elapsed;
                 if (entry >= FIGHT_FRAMES) {
@@ -431,7 +421,7 @@ static void play_match(void)
 
 int main(void)
 {
-    audio_init();
+    platform_snes_init();
     for (;;) {
         choose_fighters();
         show_versus();

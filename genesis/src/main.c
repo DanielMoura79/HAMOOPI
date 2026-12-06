@@ -1,17 +1,18 @@
-#include <genesis.h>
+#include "../../src/backend/genesis/platform_genesis.h"
+#include "../../src/backend/genesis/fight_audio.h"
 
 #include "bar_sp.h"
 #include "hud_bar.h"
 #include "input.h"
 #include "clock.h"
 #include "fight_debug.h"
-#include "fighter.h"
-#include "hit.h"
+#include "../../src/backend/genesis/fight_view.h"
+#include "../../src/core/combat/hit.h"
+#include "../../src/game_data/combat/roster.h"
 #include "life_bar.h"
-#include "hit_spark.h"
+#include "../../src/backend/genesis/hit_spark.h"
 #include "pips.h"
 #include "portrait.h"
-#include "ryu_moves.h"
 #include "shadow.h"
 #include "select.h"
 #include "shadow_pal.h"
@@ -23,7 +24,7 @@
 #include "splash_win.h"
 #include "stage.h"
 #include "tpl.h"
-#include "../../src/modules/round.h"
+#include "../../src/core/combat/round.h"
 
 #define BAR_PX 120
 #define BAR_TILES (BAR_PX / 8)
@@ -129,7 +130,7 @@ static void clock_tick(int hold) {
 
 static void center_camera(Fighter *p1, Fighter *p2) {
     fighter_set_camera((STAGE_W - SCREEN_W) / 2);
-    VDP_setHorizontalScroll(BG_B, (s16)(-((STAGE_W - SCREEN_W) / 2)));
+    platform_genesis_scroll((STAGE_W - SCREEN_W) / 2);
     fighter_place(p1);
     fighter_place(p2);
 }
@@ -152,8 +153,8 @@ static void begin_round(Fighter *p1, Fighter *p2) {
     ko_hold = 0;
     ko_held = 0;
     ko_pose = 0;
-    fighter_init(p1, p1->sprite, p1->ball, p1->shadow, (STAGE_W / 2) - 80, 1, p1->channel);
-    fighter_init(p2, p2->sprite, p2->ball, p2->shadow, (STAGE_W / 2) + 80, -1, p2->channel);
+    fighter_init(p1, 0, p1->moveset, (STAGE_W / 2) - 80, 1);
+    fighter_init(p2, 1, p2->moveset, (STAGE_W / 2) + 80, -1);
     p1->special = special_a;
     p2->special = special_b;
     center_camera(p1, p2);
@@ -181,11 +182,11 @@ static void round_flow(Fighter *p1, Fighter *p2) {
     }
     /* Time-over leaves both energies above 0, so that ending stays quiet. */
     if (final_timer == 30 && round_is_ko(p1->energy, p2->energy)) {
-        SND_PCM4_startPlay(ko, sizeof(ko), SOUND_PCM_CH1, FALSE);
+        fight_play_sound(SOUND_CUE_KO, SOUND_PCM_CH1);
     }
     if (final_timer == 200 && p1->energy != p2->energy &&
         (round_point_is_perfect(p1->energy) || round_point_is_perfect(p2->energy))) {
-        SND_PCM4_startPlay(perfect, sizeof(perfect), SOUND_PCM_CH1, FALSE);
+        fight_play_sound(SOUND_CUE_PERFECT, SOUND_PCM_CH1);
     }
     if (p1->energy == p2->energy && final_timer > 300) {
         final_timer = END_ROUND_WAIT;
@@ -303,16 +304,16 @@ static void announce_tick(void) {
         intro_frame++;
     }
     if (intro_frame == INTRO_ROUND && round_now == 1) {
-        SND_PCM4_startPlay(round1, sizeof(round1), SOUND_PCM_CH1, FALSE);
+        fight_play_sound(SOUND_CUE_ROUND1, SOUND_PCM_CH1);
     }
     if (intro_frame == INTRO_ROUND && round_now == 2) {
-        SND_PCM4_startPlay(round2, sizeof(round2), SOUND_PCM_CH1, FALSE);
+        fight_play_sound(SOUND_CUE_ROUND2, SOUND_PCM_CH1);
     }
     if (intro_frame == INTRO_ROUND && round_now == 3) {
-        SND_PCM4_startPlay(round3, sizeof(round3), SOUND_PCM_CH1, FALSE);
+        fight_play_sound(SOUND_CUE_ROUND3, SOUND_PCM_CH1);
     }
     if (intro_frame == INTRO_FIGHT) {
-        SND_PCM4_startPlay(fight, sizeof(fight), SOUND_PCM_CH1, FALSE);
+        fight_play_sound(SOUND_CUE_FIGHT, SOUND_PCM_CH1);
     }
 }
 
@@ -568,8 +569,7 @@ static void draw_names(void) {
 
 static void present_fight(const Fighter *p1, const Fighter *p2, bool stepped) {
     fight_debug_draw(p1, p2);
-    SPR_update();
-    SYS_doVBlankProcess();
+    platform_genesis_present();
     fight_debug_presented(stepped);
 }
 
@@ -589,9 +589,9 @@ int main(bool hard) {
     Sprite *marks[4];
     static const s16 pip_x[4] = { 2, 23, 297, 276 };
     u16 pip_i;
-    const RyuMove *idle_a;
-    const RyuMove *idle_b;
-    const RyuMove *shot;
+    const SpriteDefinition *idle_a;
+    const SpriteDefinition *idle_b;
+    const SpriteDefinition *shot;
     u8 kind_a;
     u8 kind_b;
     u16 bar_base;
@@ -602,16 +602,8 @@ int main(bool hard) {
     (void)hard;
     select_run(picked_a, picked_b, &picked_slot_a, &picked_slot_b, &picked_stage);
 
-    SYS_disableInts();
-    VDP_init();
-    VDP_setScreenWidth320();
-    VDP_setScreenHeight224();
-    VDP_setPlaneSize(64, 32, TRUE);
-    VDP_setTextPlane(BG_A);
-    VDP_setTextPalette(PAL0);
-    VDP_setTextPriority(TRUE);
-    VDP_setBackgroundColor(0);
-    Z80_loadDriver(Z80_DRIVER_PCM4, TRUE);
+    platform_genesis_begin_scene(TRUE, FALSE);
+    platform_genesis_audio_init();
     chosen = &stage;
     if (picked_stage == 1) {
         chosen = &stage_bg2;
@@ -648,17 +640,17 @@ int main(bool hard) {
     round_shown = 1;
     kind_a = picked_kind(picked_slot_a);
     kind_b = picked_kind(picked_slot_b);
-    idle_a = fighter_move(kind_a, 100);
-    idle_b = fighter_move(kind_b, 100);
-    shot = fighter_move(1, 701);
+    idle_a = fight_view_sprite(kind_a, 100);
+    idle_b = fight_view_sprite(kind_b, 100);
+    shot = fight_view_sprite(1, 701);
     /* The Ryu portraits share the fight palette. Template adds portrait colors in its unused entries. */
-    PAL_setPalette(PAL2, fighter_move(1, 100)->sprite->palette->data, DMA);
+    PAL_setPalette(PAL2, fight_view_sprite(1, 100)->palette->data, DMA);
     if (kind_a == 0 || kind_b == 0) {
         PAL_setPalette(PAL3, tpl_face.palette->data, DMA);
         /* The fireball sheet uses the upper half of PAL3, above CharTemplate's colors. */
-        PAL_setColors(PAL3 * 16 + 8, shot->sprite->palette->data + 8, 8, DMA);
+        PAL_setColors(PAL3 * 16 + 8, shot->palette->data + 8, 8, DMA);
     } else {
-        PAL_setPalette(PAL3, shot->sprite->palette->data, DMA);
+        PAL_setPalette(PAL3, shot->palette->data, DMA);
     }
     PAL_getColors(0, fade_pal, 64);
     PAL_setColors(0, fade_black, 64, CPU);
@@ -719,24 +711,24 @@ int main(bool hard) {
     k1 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     k2 = SPR_addSprite(&spark_991, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     hit_spark_init(k1, k2);
-    s1 = SPR_addSprite(idle_a->sprite, 0, 0, TILE_ATTR(kind_a == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
-    s2 = SPR_addSprite(idle_b->sprite, 0, 0, TILE_ATTR(kind_b == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
-    b1 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
-    b2 = SPR_addSprite(shot->sprite, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
+    s1 = SPR_addSprite(idle_a, 0, 0, TILE_ATTR(kind_a == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
+    s2 = SPR_addSprite(idle_b, 0, 0, TILE_ATTR(kind_b == 0 ? PAL3 : PAL2, FALSE, FALSE, FALSE));
+    b1 = SPR_addSprite(shot, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
+    b2 = SPR_addSprite(shot, 0, 0, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
     /* Added last so the shadows sit behind the fighters. */
     h1 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     h2 = SPR_addSprite(&shadow_100, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
-    p1.kind = kind_a;
-    p2.kind = kind_b;
-    fighter_init(&p1, s1, b1, h1, (STAGE_W / 2) - 80, 1, SOUND_PCM_CH1);
-    fighter_init(&p2, s2, b2, h2, (STAGE_W / 2) + 80, -1, SOUND_PCM_CH2);
+    fight_view_bind(0, s1, b1, h1);
+    fight_view_bind(1, s2, b2, h2);
+    fighter_init(&p1, 0, console_moveset(kind_a), (STAGE_W / 2) - 80, 1);
+    fighter_init(&p2, 1, console_moveset(kind_b), (STAGE_W / 2) + 80, -1);
     center_camera(&p1, &p2);
-    SYS_enableInts();
+    platform_genesis_end_setup();
     draw_names();
 
     while (TRUE) {
-        joy1 = JOY_readJoypad(JOY_1);
-        joy2 = JOY_readJoypad(JOY_2);
+        joy1 = platform_genesis_pad(JOY_1);
+        joy2 = platform_genesis_pad(JOY_2);
         fight_debug_poll(joy1, joy2);
         joy1 = fight_debug_pad(joy1);
         joy2 = fight_debug_pad(joy2);
@@ -773,34 +765,25 @@ int main(bool hard) {
             joy2 = 0;
         }
         {
-            s16 x1 = p1.x;
-            s16 x2 = p2.x;
-            s16 mid = (s16)((x1 + x2) / 2);
-            int round_over = hit_ko() || time_up;
+            s16 cam;
             fighter_shake_prepare(&p1, &p2);
-            fighter_update(&p1, joy1, mid, x2, p2.state, p2.energy, round_over);
-            fighter_limit_gap(&p1, p2.x);
-            fighter_update(&p2, joy2, mid, x1, p1.state, p1.energy, round_over);
-            fighter_limit_gap(&p2, p1.x);
-            {
-                s16 cam;
-                mid = (s16)((p1.x + p2.x) / 2);
-                cam = (s16)(mid - (SCREEN_W / 2));
-                if (cam < 0) {
-                    cam = 0;
-                }
-                if (cam > STAGE_W - SCREEN_W) {
-                    cam = (s16)(STAGE_W - SCREEN_W);
-                }
-                fighter_set_camera(cam);
-                VDP_setHorizontalScroll(BG_B, (s16)(-cam));
-                fighter_place(&p1);
-                fighter_place(&p2);
-                /* P2's shadow art follows P1's side. The anchor still uses P2's lado. */
-                fighter_shadow_place(&p1, p1.lado < 0);
-                fighter_shadow_place(&p2, p1.lado > 0);
-                hit_spark_place(cam);
+            fighter_step_pair(&p1, &p2, platform_genesis_combat_input(joy1),
+                              platform_genesis_combat_input(joy2), hit_ko() || time_up);
+            cam = (s16)((p1.x + p2.x - SCREEN_W) / 2);
+            if (cam < 0) {
+                cam = 0;
             }
+            if (cam > STAGE_W - SCREEN_W) {
+                cam = (s16)(STAGE_W - SCREEN_W);
+            }
+            fighter_set_camera(cam);
+            platform_genesis_scroll(cam);
+            fighter_place(&p1);
+            fighter_place(&p2);
+            /* P2's shadow art follows P1's side. The anchor still uses P2's lado. */
+            fighter_shadow_place(&p1, p1.lado < 0);
+            fighter_shadow_place(&p2, p1.lado > 0);
+            hit_spark_place(cam);
         }
         round_flow(&p1, &p2);
         draw_match(&p1, &p2, match_buttons);
@@ -819,7 +802,7 @@ int main(bool hard) {
         if (time_up && !hit_ko()) {
             draw_time_result(p1.energy, p2.energy);
         }
-        draw_held(fight_debug_pad(JOY_readJoypad(JOY_1)), fight_debug_pad(JOY_readJoypad(JOY_2)));
+        draw_held(fight_debug_pad(platform_genesis_pad(JOY_1)), fight_debug_pad(platform_genesis_pad(JOY_2)));
         present_fight(&p1, &p2, TRUE);
     }
 

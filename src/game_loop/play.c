@@ -1,8 +1,9 @@
 #include "play.h"
+#include "../core/combat/fight_state.h"
 #include "../modules/collision.h"
-#include "../modules/special_input.h"
-#include "../modules/round.h"
-#include "../core/utils.h"
+#include "../core/combat/special_input.h"
+#include "../core/combat/round.h"
+#include "../desktop/utils.h"
 
 void gameplay_release_hud_alias(void) {
     if (!Present_HudAliased || !LayerHUDa) {
@@ -639,119 +640,20 @@ static void gameplay_state_machine(void) {
 
         //---
 
-        /*101 Soco Fraco em Pe*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602 || P[ind].State ==
-             101)
-            && (P[ind].key_BT1_pressed == 1)
-            && (abs(P[1].x - P[2].x) >= 60)
-            && (P[ind].TotalDeFramesMov[101] > -1)) {
-            enter_attack(ind, 101, attacklvl1);
-        }
-        /*102 Soco Medio em Pe*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT2_pressed == 1)
-            && (abs(P[1].x - P[2].x) >= 60)
-            && (P[ind].TotalDeFramesMov[102] > -1)) {
-            enter_attack(ind, 102, attacklvl2);
-        }
-        /*103 Soco Forte em Pe*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT3_pressed == 1)
-            && (abs(P[1].x - P[2].x) >= 60)
-            && (P[ind].TotalDeFramesMov[103] > -1)) {
-            enter_attack(ind, 103, attacklvl3);
-        }
-        /*104 Chute Fraco em Pe*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT4_pressed == 1)
-            && (abs(P[1].x - P[2].x) >= 60)
-            && (P[ind].TotalDeFramesMov[104] > -1)) {
-            enter_attack(ind, 104, attacklvl1);
-        }
-        /*105 Chute Medio em Pe*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT5_pressed == 1)
-            && (abs(P[1].x - P[2].x) >= 60)
-            && (P[ind].TotalDeFramesMov[105] > -1)) {
-            enter_attack(ind, 105, attacklvl2);
-        }
-        /*106 Chute Forte em Pe*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT6_pressed == 1)
-            && (abs(P[1].x - P[2].x) >= 60)
-            && (P[ind].TotalDeFramesMov[106] > -1)) {
-            enter_attack(ind, 106, attacklvl3);
-        }
-        /*151 Soco Fraco em Pe (PERTO)*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT1_pressed == 1)
-            && (abs(P[1].x - P[2].x) < 60)) {
-            if (P[ind].TotalDeFramesMov[151] > -1) {
-                enter_attack(ind, 151, attacklvl1);
+        int standing_buttons[] = {
+            P[ind].key_BT1_pressed, P[ind].key_BT2_pressed, P[ind].key_BT3_pressed,
+            P[ind].key_BT4_pressed, P[ind].key_BT5_pressed, P[ind].key_BT6_pressed,
+        };
+        for (int button = 1; button <= 6; button++) {
+            if (standing_buttons[button - 1] != 1) {
+                continue;
             }
-            if (P[ind].TotalDeFramesMov[151] == -1
-                && P[ind].TotalDeFramesMov[101] > -1) {
-                enter_attack(ind, 101, attacklvl1);
-            }
-        }
-        /*152 Soco Medio em Pe (PERTO)*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT2_pressed == 1)
-            && (abs(P[1].x - P[2].x) < 60)) {
-            if (P[ind].TotalDeFramesMov[152] > -1) {
-                enter_attack(ind, 152, attacklvl2);
-            }
-            if (P[ind].TotalDeFramesMov[152] == -1
-                && P[ind].TotalDeFramesMov[102] > -1) {
-                enter_attack(ind, 102, attacklvl2);
-            }
-        }
-        /*153 Soco Forte em Pe (PERTO)*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT3_pressed == 1)
-            && (abs(P[1].x - P[2].x) < 60)) {
-            if (P[ind].TotalDeFramesMov[153] > -1) {
-                enter_attack(ind, 153, attacklvl3);
-            }
-            if (P[ind].TotalDeFramesMov[153] == -1
-                && P[ind].TotalDeFramesMov[103] > -1) {
-                enter_attack(ind, 103, attacklvl3);
-            }
-        }
-        /*154 Chute Fraco em Pe (PERTO)*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT4_pressed == 1)
-            && (abs(P[1].x - P[2].x) < 60)) {
-            if (P[ind].TotalDeFramesMov[154] > -1) {
-                enter_attack(ind, 154, attacklvl1);
-            }
-            if (P[ind].TotalDeFramesMov[154] == -1
-                && P[ind].TotalDeFramesMov[104] > -1) {
-                enter_attack(ind, 104, attacklvl1);
-            }
-        }
-        /*155 Chute Medio em Pe (PERTO)*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT5_pressed == 1)
-            && (abs(P[1].x - P[2].x) < 60)) {
-            if (P[ind].TotalDeFramesMov[155] > -1) {
-                enter_attack(ind, 155, attacklvl2);
-            }
-            if (P[ind].TotalDeFramesMov[155] == -1
-                && P[ind].TotalDeFramesMov[105] > -1) {
-                enter_attack(ind, 105, attacklvl2);
-            }
-        }
-        /*156 Chute Forte em Pe (PERTO)*/
-        if ((P[ind].State == 100 || P[ind].State == 410 || P[ind].State == 420 || P[ind].State == 602)
-            && (P[ind].key_BT6_pressed == 1)
-            && (abs(P[1].x - P[2].x) < 60)) {
-            if (P[ind].TotalDeFramesMov[156] > -1) {
-                enter_attack(ind, 156, attacklvl3);
-            }
-            if (P[ind].TotalDeFramesMov[156] == -1
-                && P[ind].TotalDeFramesMov[106] > -1) {
-                enter_attack(ind, 106, attacklvl3);
+            int dest = fight_state_standing_attack(P[ind].State, button, abs(P[1].x - P[2].x),
+                                                  P[ind].TotalDeFramesMov[150 + button] != -1);
+            if (dest && P[ind].TotalDeFramesMov[dest] > -1) {
+                int tier = (button - 1) % 3;
+                enter_attack(ind, dest, tier == 0 ? attacklvl1 : tier == 1 ? attacklvl2 : attacklvl3);
+                break;
             }
         }
         /*211 Soco Fraco Abaixado + Tras*/
@@ -1572,38 +1474,21 @@ static void gameplay_apply_motion(void) {
 /* A finished non-loop move loads the next state at frame 0.
    A light punch (101) returns to idle (100). */
 static void finish_finite_move(int player) {
-    static const int next_state[][2] = {
-            {101, 100}, {102, 100}, {103, 100}, {104, 100}, {105, 100}, {106, 100},
-            {151, 100}, {152, 100}, {153, 100}, {154, 100}, {155, 100}, {156, 100},
-            {201, 200}, {202, 200}, {203, 200}, {204, 200}, {205, 200}, {206, 200},
-            {501, 100}, {502, 100}, {503, 100},
-            {504, 200}, {505, 200}, {506, 200},
-            {511, 100}, {512, 100}, {513, 100},
-            {601, 200}, {552, 100}, {602, 100},
-            {603, 310}, {604, 300}, {605, 320},
-            {606, 100}, {607, 100}, {608, 200},
-            {700, 100}, {710, 100}, {720, 100}, {730, 100}, {740, 100},
-            {750, 100}, {760, 100}, {770, 100}, {780, 100}, {790, 100},
-    };
-    int count = (int)(sizeof next_state / sizeof next_state[0]);
-    int i;
+    int state = P[player].State;
+    int dest;
     if (P[player].IndexAnim <= P[player].TotalFrames) {
         return;
     }
-    for (i = 0; i < count; i++) {
-        int dest;
-        if (P[player].State != next_state[i][0]) {
-            continue;
-        }
-        dest = next_state[i][1];
-        P[player].StartFrame = frame_count;
-        player_state(player, dest, 0, P[player].TotalDeFramesMov[dest]);
-        if (player == 1) {
-            draw_chboxes_p1();
-        } else {
-            draw_chboxes_p2();
-        }
+    dest = fight_state_after_animation(state);
+    if (dest == state) {
         return;
+    }
+    P[player].StartFrame = frame_count;
+    player_state(player, dest, 0, P[player].TotalDeFramesMov[dest]);
+    if (player == 1) {
+        draw_chboxes_p1();
+    } else {
+        draw_chboxes_p2();
     }
 }
 

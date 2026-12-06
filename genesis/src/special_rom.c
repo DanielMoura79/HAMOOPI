@@ -1,1 +1,1 @@
-#include "../../src/modules/special_input.c"
+#include "../../src/core/combat/special_input.c"

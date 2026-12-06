@@ -1,7 +1,7 @@
 #ifndef FIGHT_DEBUG_H
 #define FIGHT_DEBUG_H
 
-#include "fighter.h"
+#include "../../src/backend/genesis/fight_view.h"
 
 #define FIGHT_DEBUG_TILES 3
 

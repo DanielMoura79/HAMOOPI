@@ -32,12 +32,12 @@
 	8- Revisar / otimizar todo o código
 *******************************************************************************/
 
-#include "backend/platform_compat.h"
-#include "core/constants.h"
-#include "core/macros.h"
-#include "core/utils.h"
-#include "core/types.h"
-#include "core/globals.h"
+#include "backend/sdl/platform_compat.h"
+#include "desktop/constants.h"
+#include "desktop/macros.h"
+#include "desktop/utils.h"
+#include "desktop/types.h"
+#include "desktop/globals.h"
 #include "modules/input.h"
 #include "modules/collision.h"
 #include "modules/player.h"

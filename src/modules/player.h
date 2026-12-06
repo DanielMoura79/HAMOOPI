@@ -1,9 +1,9 @@
 #ifndef HAMOOPI_PLAYER_H
 #define HAMOOPI_PLAYER_H
 
-#include "../backend/platform_compat.h"
-#include "../core/types.h"
-#include "../core/globals.h"
+#include "../backend/sdl/platform_compat.h"
+#include "../desktop/types.h"
+#include "../desktop/globals.h"
 
 // Player state management functions
 void load_players();

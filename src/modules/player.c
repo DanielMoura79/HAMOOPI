@@ -1,5 +1,6 @@
 #include "player.h"
 #include "collision.h"
+#include "../core/combat/fight_state.h"
 
 int FindAtlasLine(int player, int state, int anim) {
     if (player < 1 || player > 2) {
@@ -603,64 +604,18 @@ void player_state(int Player, int State, int IndexAnim, int QtdeFrames) {
     if (P[ind].Special > MAX_SPECIAL) { P[ind].Special = MAX_SPECIAL; }
     if (P[ind].Special < 0) { P[ind].Special = 0; }
 
-    //Mov Automatico ao andar
-    if ((P[ind].State == 410 || P[ind].State == 420) && P[ind].Hspeed == 0) {
-        P[ind].Hspeed = 2;
-        if (P[ind].State == 410) { P[ind].Hspeed = -2; }
+    int walk = fight_state_walk_speed(State);
+    if (walk && P[ind].Hspeed == 0) {
+        P[ind].Hspeed = walk;
     }
 
-    //Mov Automatico ao pular
-    if ((P[ind].State == 310 || P[ind].State == 300 || P[ind].State == 320) && (
-            P[ind].Vspeed == 0 && P[ind].Gravity == 0)) {
-        if (P[ind].State == 300) {
-            P[ind].Vspeed = -12;
-            P[ind].Gravity = 0.6;
+    FightLaunch launch;
+    if (fight_state_launch(State, P[ind].Vspeed != 0 || P[ind].Gravity != 0, &launch)) {
+        if (!launch.keep_horizontal) {
+            P[ind].Hspeed = launch.horizontal;
         }
-        if (P[ind].State == 310) {
-            P[ind].Vspeed = -12;
-            P[ind].Gravity = 0.6;
-            P[ind].Hspeed = -3;
-        }
-        if (P[ind].State == 320) {
-            P[ind].Vspeed = -12;
-            P[ind].Gravity = 0.6;
-            P[ind].Hspeed = 3;
-        }
-    }
-
-    //Mov Automatico reversao aerea
-    if ((P[ind].State == 507) && (P[ind].Vspeed == 0 && P[ind].Gravity == 0)) {
-        P[ind].Vspeed = -8;
-        P[ind].Gravity = 0.5;
-        P[ind].Hspeed = -4;
-    }
-
-    //Mov Automatico ao cair
-    if ((P[ind].State == 550) && (P[ind].Vspeed == 0 && P[ind].Gravity == 0)) {
-        P[ind].Vspeed = -8;
-        P[ind].Gravity = 0.5;
-        P[ind].Hspeed = -1;
-    }
-
-    //Mov Automatico ao cair2
-    if ((P[ind].State == 551) && (P[ind].Vspeed == 0 && P[ind].Gravity == 0)) {
-        P[ind].Vspeed = -1;
-        P[ind].Gravity = 0.3;
-        P[ind].Hspeed = -1;
-    }
-
-    //Mov Automatico ao cair por KO
-    if (P[ind].State == 570) {
-        P[ind].Vspeed = -6;
-        P[ind].Gravity = 0.3;
-        P[ind].Hspeed = -2;
-    }
-
-    //Mov Automatico ao cair2 por KO
-    if (P[ind].State == 571) {
-        P[ind].Vspeed = -1;
-        P[ind].Gravity = 0.1;
-        P[ind].Hspeed = -1;
+        P[ind].Vspeed = launch.vertical_tenths / 10.0;
+        P[ind].Gravity = launch.gravity_tenths / 10.0;
     }
 
     //inverte a velocidade hotizontal se estiver do lado direto da tela
