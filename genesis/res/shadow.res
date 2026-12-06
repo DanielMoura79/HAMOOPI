@@ -59,5 +59,6 @@ SPRITE shadow_608 "gfx/shadow_608.png" 7 2 NONE 0
 SPRITE shadow_611 "gfx/shadow_611.png" 7 3 NONE 0
 SPRITE shadow_616 "gfx/shadow_616.png" 8 3 NONE 0
 SPRITE shadow_700 "gfx/shadow_700.png" 14 3 NONE 0
+SPRITE shadow_710 "gfx/shadow_710.png" 22 4 NONE 0
 SPRITE shadow_720 "gfx/shadow_720.png" 11 4 NONE 0
 SPRITE shadow_701 "gfx/shadow_701.png" 8 1 NONE 0

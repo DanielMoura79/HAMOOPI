@@ -404,7 +404,7 @@ static void read_special(Fighter *fighter, u16 pressed) {
             enter(fighter, 700);
             arm_ball(fighter, (u16)tier);
         }
-    } else if (fighter->kind == 0 && (pressed & (BUTTON_X | BUTTON_Y | BUTTON_Z))) {
+    } else if (pressed & (BUTTON_X | BUTTON_Y | BUTTON_Z)) {
         tier = motion_ready(fighter, tatsumaki, 4);
         if (tier) {
             fighter->special_tier = (u8)tier;

@@ -62,6 +62,7 @@ static const u8 shadow_608_h[] = { 12, 12, 12 };
 static const u8 shadow_611_h[] = { 19, 19, 19, 19, 19, 19, 19, 19 };
 static const u8 shadow_616_h[] = { 19, 19 };
 static const u8 shadow_700_h[] = { 18, 18, 18, 18 };
+static const u8 shadow_710_h[] = { 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26 };
 static const u8 shadow_720_h[] = { 25, 25, 25, 25, 25, 25 };
 static const u8 shadow_701_h[] = { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
 
@@ -127,6 +128,7 @@ static const ShadowMove shadow_moves[] = {
     { 611, 8, 25, 56, shadow_611_h, &shadow_611 },
     { 616, 2, 29, 64, shadow_616_h, &shadow_616 },
     { 700, 4, 23, 112, shadow_700_h, &shadow_700 },
+    { 710, 19, 74, 176, shadow_710_h, &shadow_710 },
     { 720, 6, 33, 88, shadow_720_h, &shadow_720 },
     { 701, 10, 31, 64, shadow_701_h, &shadow_701 },
 };

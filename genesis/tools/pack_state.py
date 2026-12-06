@@ -231,6 +231,8 @@ def load_frame(path):
 
 
 def load_state(folder, state):
+    if folder.name == "RyuSSF2T" and state == "710":
+        return load_ryu_tatsumaki(folder)
     ini = parse_section(folder / "char.ini", state)
     frames = []
     index = 0
@@ -322,12 +324,69 @@ def box_fields(section, prefix):
     return [section[key] for key in keys]
 
 
+def load_ryu_tatsumaki(folder):
+    # Assemble a spin from Ryu's existing crouch, airborne and roundhouse poses.
+    # Each entry is a source frame, a horizontal mirror, and a vertical offset.
+    startup = [
+        ("200_00", False, 0), ("306_05", False, 0), ("306_04", False, 0),
+        ("306_03", False, 0), ("306_01", True, 0),
+    ]
+    spin = [
+        ("306_02", True, 0), ("306_03", True, 0),
+        ("156_03", False, 12), ("306_05", False, 0),
+    ]
+    recovery = [("326_00", False, 0), ("156_04", False, 0)]
+    sequence = startup + spin * 3 + recovery
+    poses = []
+    sections = parse_chbox(folder / "chbox.ini")
+    for name, flip, dy in sequence:
+        source = parse_section(folder / "char.ini", name.split("_")[0])
+        width, height, pixels = load_frame(folder / f"{name}.png")
+        x = int(source["XAlign"])
+        y = int(source["YAlign"]) - dy
+        if flip:
+            x = width - x
+        poses.append((width, height, pixels, x, y))
+    anchor_x = max(x for _, _, _, x, _ in poses)
+    anchor_y = max(y for _, _, _, _, y in poses)
+    cell_w = anchor_x + max(w - x for w, _, _, x, _ in poses)
+    cell_h = anchor_y + max(h - y for _, h, _, _, y in poses)
+
+    frames = []
+    boxes = []
+    for (name, flip, dy), (width, height, pixels, x, y) in zip(sequence, poses):
+        cell = [(0, 0, 0, 0)] * (cell_w * cell_h)
+        for row in range(height):
+            line = pixels[row * width:(row + 1) * width]
+            dest = (anchor_y - y + row) * cell_w + anchor_x - x
+            cell[dest:dest + width] = line[::-1] if flip else line
+        frames.append((cell_w, cell_h, cell))
+
+        section = {}
+        for prefix in ("HitBox01", "HurtBox01"):
+            box = box_fields(sections.get(name, {}), prefix)
+            if box:
+                x1, y1, x2, y2 = box
+                if flip:
+                    x1, x2 = -x2, -x1
+                for axis, value in zip(("x1", "y1", "x2", "y2"), (x1, y1 + dy, x2, y2 + dy)):
+                    section[prefix + axis] = value
+        boxes.append(section)
+    return {
+        "state": "710", "frames": frames, "times": [6] * len(frames), "boxes": boxes,
+        "x_align": anchor_x, "y_align": anchor_y, "hspeed": 0, "vspeed_tenth": 0, "gravity_tenth": 0,
+    }
+
+
 def write_boxes(folder, loaded, stem="ryu"):
     sections = parse_chbox(folder / "chbox.ini")
     rows = []
     for state in loaded:
         for frame_i in range(len(state["frames"])):
-            section = sections.get(f"{state['state']}_{frame_i:02d}", {})
+            if "boxes" in state:
+                section = state["boxes"][frame_i]
+            else:
+                section = sections.get(f"{state['state']}_{frame_i:02d}", {})
             hit = box_fields(section, "HitBox01")
             hurt = box_fields(section, "HurtBox01")
             hit_vals = hit if hit else [0, 0, 0, 0]

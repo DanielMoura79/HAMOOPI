@@ -59,5 +59,6 @@ SPRITE ryu_608 "gfx/ryu_608.png" 7 8 NONE 0
 SPRITE ryu_611 "gfx/ryu_611.png" 7 13 NONE 0
 SPRITE ryu_616 "gfx/ryu_616.png" 8 13 NONE 0
 SPRITE ryu_700 "gfx/ryu_700.png" 14 12 NONE 0
+SPRITE ryu_710 "gfx/ryu_710.png" 22 17 NONE 0
 SPRITE ryu_720 "gfx/ryu_720.png" 11 16 NONE 0
 SPRITE ryu_701 "gfx/ryu_701.png" 8 4 NONE 0
