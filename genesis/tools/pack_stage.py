@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Crop Background1 into a 16-color Genesis image and declare the fight samples."""
+"""Fit the fight backgrounds and audio to the Genesis ROM."""
 
 import struct
 import zlib
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,6 +15,14 @@ CROP_X = 144
 CROP_Y = 36
 CROP_W = 512
 CROP_H = 224
+# The fight reserves 1130 sprite tiles and 33 HUD tiles below the font.
+STAGE_TILE_LIMIT = 261
+GUILE_PALETTE = [
+    (0, 0, 0), (36, 36, 36), (72, 72, 72), (108, 108, 108),
+    (144, 144, 144), (180, 180, 180), (216, 216, 216), (252, 252, 252),
+    (0, 36, 108), (0, 72, 144), (0, 108, 180), (36, 144, 216),
+    (108, 72, 36), (180, 144, 72), (216, 180, 144), (252, 252, 144),
+]
 
 
 def paeth(a, b, c):
@@ -199,62 +208,133 @@ def quantize(samples):
     return indices, palette, len(counts)
 
 
-def pack_image(symbol, source, crop_x, crop_y, block):
-    """block 1 keeps every pixel. A larger block paints that square in one color."""
+def tile_pixels(indices):
+    pixels = bytes(indices)
+    return [
+        b"".join(pixels[(y + row) * CROP_W + x:(y + row) * CROP_W + x + 8]
+                 for row in range(8))
+        for y in range(0, CROP_H, 8) for x in range(0, CROP_W, 8)
+    ]
+
+
+def tile_flips(tile):
+    rows = [tile[y:y + 8] for y in range(0, 64, 8)]
+    mirrored = [row[::-1] for row in rows]
+    return tile, b"".join(mirrored), b"".join(reversed(rows)), b"".join(reversed(mirrored))
+
+
+def reduce_guile_tiles(indices):
+    tiles = tile_pixels(indices)
+    weights = Counter()
+    for position, tile in enumerate(tiles):
+        y, x = divmod(position, CROP_W // 8)
+        # Spend more of the tile budget on the foreground crew, crates and ground lettering.
+        if 21 <= x < 43 and y >= 24:
+            weight = 6
+        elif y >= 15 and (x < 9 or x >= 54):
+            weight = 3
+        else:
+            weight = 2 if 12 <= x < 52 and 9 <= y < 27 else 1
+        weights[tile] += weight
+
+    # Set one bit per channel level so XOR popcount sums pixel color differences.
+    # Count green twice to give brightness changes more weight.
+    swatches = [
+        bytes((1 << (channel // 36)) - 1 for channel in (red, green, green, blue))
+        for red, green, blue in GUILE_PALETTE
+    ]
+
+    def encode(tile):
+        return int.from_bytes(b"".join(swatches[color] for color in tile), "little")
+
+    candidates = list(weights)
+    encoded = [encode(tile) for tile in candidates]
+    priorities = [weights[tile] ** 0.6 for tile in candidates]
+    unmatched = 64 * 4 * 7 + 1
+    errors = [unmatched] * len(candidates)
+    matches = [(0, 0, b"")] * len(candidates)
+    representatives = []
+
+    def match_tile(group, tile):
+        for orientation, variant in enumerate(tile_flips(tile)):
+            pattern = encode(variant)
+            for index, image in enumerate(encoded):
+                distance = (pattern ^ image).bit_count()
+                if distance < errors[index]:
+                    errors[index] = distance
+                    matches[index] = (group, orientation, variant)
+
+    # Add a representative where the current dictionary loses the most detail.
+    for group in range(STAGE_TILE_LIMIT):
+        index = max(range(len(candidates)), key=lambda i: errors[i] * priorities[i])
+        if errors[index] == 0:
+            break
+        representatives.append(candidates[index])
+        match_tile(group, candidates[index])
+
+    # Replace each representative with the best actual tile from its matched group.
+    clusters = [Counter() for _ in representatives]
+    for tile, (group, orientation, _) in zip(candidates, matches):
+        clusters[group][tile_flips(tile)[orientation]] += weights[tile]
+    errors[:] = [unmatched] * len(candidates)
+    for group, cluster in enumerate(clusters):
+        features = {tile: encode(tile) for tile in cluster}
+        representative = min(cluster, key=lambda tile: sum(
+            (features[tile] ^ features[other]).bit_count() * count
+            for other, count in cluster.items()
+        ))
+        match_tile(group, representative)
+
+    mapping = {tile: match[2] for tile, match in zip(candidates, matches)}
+    result = bytearray(CROP_W * CROP_H)
+    for position, tile in enumerate(tiles):
+        y, x = divmod(position, CROP_W // 8)
+        pattern = mapping[tile]
+        for row in range(8):
+            offset = (8 * y + row) * CROP_W + 8 * x
+            result[offset:offset + 8] = pattern[row * 8:row * 8 + 8]
+    return result
+
+
+def pack_image(symbol, source, crop_x, crop_y, scaled_size=None):
     width, height, pixels = load_pixels(source)
-    if crop_x + CROP_W > width or crop_y + CROP_H > height:
+    scaled_w, scaled_h = scaled_size or (width, height)
+    if crop_x + CROP_W > scaled_w or crop_y + CROP_H > scaled_h:
         raise SystemExit(f"{source.name} crop does not fit")
-    samples = []
-    if block == 1:
-        for y in range(crop_y, crop_y + CROP_H):
-            for x in range(crop_x, crop_x + CROP_W):
-                samples.append(pixels[y][x])
+
+    samples = [
+        pixels[y * height // scaled_h][x * width // scaled_w]
+        for y in range(crop_y, crop_y + CROP_H)
+        for x in range(crop_x, crop_x + CROP_W)
+    ]
+    if symbol == "stage_guile":
+        palette = GUILE_PALETTE
+        colors = {color: nearest(color, palette) for color in set(samples)}
+        indices = reduce_guile_tiles([colors[color] for color in samples])
     else:
-        small_w = CROP_W // block
-        small_h = CROP_H // block
-        small = []
-        for y in range(small_h):
-            for x in range(small_w):
-                acc = [0, 0, 0]
-                count = block * block
-                for by in range(block):
-                    sy = crop_y + y * block + by
-                    for bx in range(block):
-                        color = pixels[sy][crop_x + x * block + bx]
-                        acc[0] += color[0]
-                        acc[1] += color[1]
-                        acc[2] += color[2]
-                small.append((acc[0] // count, acc[1] // count, acc[2] // count))
-        indices, palette, source_colors = quantize(small)
-        samples = []
-        for y in range(CROP_H):
-            sy = y // block
-            for x in range(CROP_W):
-                sx = x // block
-                samples.append(palette[indices[sy * small_w + sx]])
-    indices, palette, source_colors = quantize(samples)
+        indices, palette, _ = quantize(samples)
+        if symbol == "stage_bg2":
+            # Preserve distinct night-scene colors when ResComp converts each RGB channel to 3 bits.
+            palette = [tuple(round(channel / 36) * 36 for channel in color) for color in palette]
+
+    # ResComp reuses H/V-flipped copies of the same tile for an IMAGE resource.
+    tile_count = len({min(tile_flips(tile)) for tile in set(tile_pixels(indices))})
+    if tile_count > STAGE_TILE_LIMIT:
+        raise SystemExit(f"{symbol} uses {tile_count} background tiles, limit is {STAGE_TILE_LIMIT}")
     out = OUT_PNG.parent / f"{symbol}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_indexed(out, CROP_W, CROP_H, indices, palette)
-    tiles = set()
-    for ty in range(CROP_H // 8):
-        for tx in range(CROP_W // 8):
-            blob = []
-            for y in range(8):
-                for x in range(8):
-                    blob.append(indices[(ty * 8 + y) * CROP_W + tx * 8 + x])
-            tiles.add(bytes(blob))
-    print(f"{symbol}: crop {crop_x},{crop_y} block {block}, {min(source_colors, 16)} colors from {source_colors}, {len(tiles)} tiles")
+    print(f"{symbol}: {tile_count} of {STAGE_TILE_LIMIT} background tiles")
     return f'IMAGE {symbol} "gfx/{symbol}.png" NONE\n'
 
 
 def pack():
-    # Background1 stays on the crop already in the ROM. The floor row is height - 20.
+    backgrounds = ROOT / "data" / "backgrounds"
     images = [
-        pack_image("stage", SOURCE, CROP_X, CROP_Y, 1),
-        pack_image("stage_bg2", ROOT / "data" / "backgrounds" / "Background2" / "000_00.png", 64, 136, 1),
-        # The photo has no repeated tiles. 4x4 blocks keep it inside the 261-tile budget.
-        pack_image("stage_guile", ROOT / "data" / "backgrounds" / "GuileHD" / "000_00.png", 93, 36, 4),
+        pack_image("stage", SOURCE, CROP_X, CROP_Y),
+        # Leave room for the HUD above the moon and line up the floor with row 204.
+        pack_image("stage_bg2", backgrounds / "Background2" / "000_00.png", 0, 4, (512, 264)),
+        pack_image("stage_guile", backgrounds / "GuileHD" / "000_00.png", 0, 0, (512, 224)),
     ]
     OUT_RES.write_text(
         "".join(images)
