@@ -11,6 +11,7 @@ CORE := blastem
 ifeq ($(UNAME_S),Darwin)
     RETROARCH := /Applications/RetroArch.app/Contents/MacOS/RetroArch
 	CORE := genesis_plus_gx
+    RETROARCH_CONFIG ?= $(ROOT)/retroarch-macos.cfg
 endif
 
 .PHONY: compile pack clean
@@ -42,4 +43,4 @@ clean:
 	rm -rf "$(ROOT)/out" "$(ROOT)/src/boot"
 
 run:
-	"${RETROARCH}" -L "${CORE}" out/rom.bin
+	"$(RETROARCH)" $(if $(RETROARCH_CONFIG),--appendconfig="$(RETROARCH_CONFIG)") -L "$(CORE)" "$(ROOT)/out/rom.bin"
