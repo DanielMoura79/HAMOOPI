@@ -401,9 +401,9 @@ else()
                 -sINITIAL_MEMORY=134217728
                 "--preload-file=${CMAKE_SOURCE_DIR}/data@/data"
                 "--preload-file=${CMAKE_SOURCE_DIR}/SETUP.ini@/SETUP.ini"
-                "--shell-file=${CMAKE_SOURCE_DIR}/web/shell.html"
+                "--shell-file=${CMAKE_SOURCE_DIR}/wasm/shell.html"
         )
-        set_property(TARGET HAMOOPI APPEND PROPERTY LINK_DEPENDS "${CMAKE_SOURCE_DIR}/web/shell.html")
+        set_property(TARGET HAMOOPI APPEND PROPERTY LINK_DEPENDS "${CMAKE_SOURCE_DIR}/wasm/shell.html")
     endif()
 
     if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)

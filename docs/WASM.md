@@ -3,14 +3,19 @@ Web (WebAssembly)
 
 Play online: https://humbertodias.github.io/hamoopi/
 
-Emscripten build with Docker produces `HAMOOPI.html`, `.js`, `.wasm` and `.data` (`data/` and `SETUP.ini` preloaded) in `build-wasm/`.
+## Build
+
+With Docker running, build from the repository root.
 
 ```bash
-docker build -f web/Dockerfile.wasm -t hamoopi-wasm .
-docker run --rm -v "$PWD":/src -w /src hamoopi-wasm
+make -C wasm compile
 ```
 
-Browsers do not load `.wasm`/`.data` from `file://`, so serve the folder over HTTP:
+The [Makefile](../wasm/Makefile) builds the Emscripten image and produces `HAMOOPI.html`, `HAMOOPI.js`, `HAMOOPI.wasm` and `HAMOOPI.data` in `build-wasm/`. `HAMOOPI.data` contains the preloaded `data/` and `SETUP.ini`. The default build type is `Release`. Set `CMAKE_BUILD_TYPE=Debug` to select a debug build or `JOBS=2` to limit parallel jobs.
+
+## Run locally
+
+Serve `build-wasm/` over HTTP so the browser can load the WebAssembly module and its data.
 
 ```bash
 python3 -m http.server -d build-wasm 8080
@@ -18,4 +23,7 @@ python3 -m http.server -d build-wasm 8080
 ```
 
 Settings changed in the game are kept in memory only and reset on reload. Audio starts after the first click or key press.
-The [`pages.yml`](../.github/workflows/pages.yml) workflow builds the same image and deploys it to GitHub Pages on every push to `main`.
+
+## GitHub Pages
+
+The [Pages workflow](../.github/workflows/pages.yml) runs `make -C wasm compile`, publishes `HAMOOPI.html` as `index.html`, and includes the other three files alongside it. It runs on pushes to `main` or `master` and supports manual runs.

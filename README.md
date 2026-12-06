@@ -31,11 +31,13 @@ Platforms
 
 On Genesis and SNES, confirm both fighters, then choose the stage with **Left / Right** and **Start**. While the other player is still choosing, unlock a fighter with **Down** on Genesis or **Select** on SNES. After a match, press **Start** for a rematch or **Up + Start** to return to character select.
 
-### Build console ROMs with Docker
+### Build with Docker
 
 Run these commands from the repository root with Docker running.
 
-| Console | Command | ROM | Build image |
+| Platform | Command | Main output | Build image |
 | --- | --- | --- | --- |
+| Nintendo Switch | `make -C switch compile` | `build-switch/HAMOOPI.nro` | [Dockerfile.switch](switch/Dockerfile.switch) |
+| Web (WebAssembly) | `make -C wasm compile` | `build-wasm/HAMOOPI.html` | [Dockerfile.wasm](wasm/Dockerfile.wasm) |
 | Mega Drive / Genesis | `make -C genesis compile` | `genesis/out/rom.bin` | [Dockerfile.genesis](genesis/Dockerfile.genesis) |
 | Super Nintendo | `make -C snes compile` | `snes/out/HAMOOPI.sfc` | [Dockerfile.snes](snes/Dockerfile.snes) |

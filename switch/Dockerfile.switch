@@ -1,17 +1,7 @@
 # Nintendo Switch homebrew build environment for HAMOOPI.
 # Uses the official devkitPro image (devkitA64 + libnx + Switch portlibs).
 #
-# Build:
-#   docker build -f switch/Dockerfile.switch -t hamoopi-switch .
-#   docker run --rm -v "$PWD":/src -w /src hamoopi-switch
-#
-# Or one-shot with the upstream image (no local Dockerfile build needed):
-#   docker run --rm -v "$PWD":/src -w /src devkitpro/devkita64:latest \
-#     bash -lc 'cmake -B build-switch -G "Unix Makefiles" \
-#       -DCMAKE_BUILD_TYPE=Release \
-#       -DNINTENDO_SWITCH=ON \
-#       -DCMAKE_TOOLCHAIN_FILE=cmake/DevkitA64Libnx.cmake && \
-#       cmake --build build-switch --parallel'
+# Build from the repository root with make -C switch compile.
 
 FROM devkitpro/devkita64:latest
 
@@ -19,19 +9,16 @@ WORKDIR /src
 
 # SDL3, SDL3_image, SDL3_mixer and SDL3_ttf are built from source by CMake
 # (devkitPro switch-sdl-3.4 branch). The SDL3 Switch video driver needs Mesa.
-RUN dkp-pacman -Syu --noconfirm && \
-    dkp-pacman -S --noconfirm \
+RUN dkp-pacman -Sy --needed --noconfirm \
       switch-mesa \
       switch-libdrm_nouveau \
       switch-pkg-config \
       switch-zlib \
-      switch-libpng \
-      devkitpro-pkgbuild-helpers \
-      || true
+      switch-libpng
 
 ENV DEVKITPRO=/opt/devkitpro
 ENV DEVKITARM=/opt/devkitpro/devkitARM
 ENV DEVKITA64=/opt/devkitpro/devkitA64
 ENV PATH="${DEVKITPRO}/tools/bin:${DEVKITA64}/bin:${PATH}"
 
-CMD ["bash", "-lc", "cmake -B build-switch -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=Release -DNINTENDO_SWITCH=ON -DCMAKE_TOOLCHAIN_FILE=cmake/DevkitA64Libnx.cmake && cmake --build build-switch --parallel && ls -la build-switch/HAMOOPI.nro"]
+CMD ["make", "-C", "switch", "nro"]
