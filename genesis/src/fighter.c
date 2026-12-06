@@ -45,6 +45,7 @@ static const u16 next_state[][2] = {
         {607, 100},
         {608, 200},
         {700, 100},
+        {710, 100},
         {720, 100},
 };
 
@@ -313,55 +314,29 @@ static void push_slot(Fighter *fighter, int dir, int button) {
     fighter->since_slot = 0;
 }
 
-/* A new press records the numpad direction. Releasing half of a diagonal records the key that stays. */
-static void note_input(Fighter *fighter, u16 joy, u16 pressed, u16 released) {
+/* Record the direction first when the last direction and the attack arrive together. */
+static void note_input(Fighter *fighter, u16 joy, u16 pressed) {
     int button = pressed_button(pressed);
-    if ((released & BUTTON_DOWN) && (joy & BUTTON_RIGHT)) {
-        push_slot(fighter, 6, 0);
+    int direction = numpad_dir(joy);
+    if (direction != 0 && direction != numpad_dir(fighter->previous)) {
+        push_slot(fighter, direction, 0);
     }
-    if ((released & BUTTON_DOWN) && (joy & BUTTON_LEFT)) {
-        push_slot(fighter, 4, 0);
-    }
-    if ((released & BUTTON_RIGHT) && (joy & BUTTON_DOWN)) {
-        push_slot(fighter, 2, 0);
-    }
-    if ((released & BUTTON_LEFT) && (joy & BUTTON_DOWN)) {
-        push_slot(fighter, 2, 0);
-    }
-    if ((released & BUTTON_UP) && (joy & BUTTON_RIGHT)) {
-        push_slot(fighter, 6, 0);
-    }
-    if ((released & BUTTON_UP) && (joy & BUTTON_LEFT)) {
-        push_slot(fighter, 4, 0);
-    }
-    if ((released & BUTTON_RIGHT) && (joy & BUTTON_UP)) {
-        push_slot(fighter, 8, 0);
-    }
-    if ((released & BUTTON_LEFT) && (joy & BUTTON_UP)) {
-        push_slot(fighter, 8, 0);
-    }
-    if ((pressed & (BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT)) || button) {
-        push_slot(fighter, numpad_dir(joy), button);
+    if (button) {
+        push_slot(fighter, direction, button);
     }
 }
 
-/* Momento 1 among the packed states: the hadoken is grounded. */
 static int grounded_special(const Fighter *fighter) {
     u16 state = fighter->state;
-    return state == 100 || state == 410 || state == 420 || state == 602
+    return state == 100 || state == 200 || state == 410 || state == 420 || state == 601 || state == 602
         || state == 603 || state == 604 || state == 605 || state == 606 || state == 607
         || state == 101 || state == 102 || state == 103 || state == 104 || state == 105 || state == 106
         || state == 151 || state == 152 || state == 154 || state == 155 || state == 156;
 }
 
 static int button_tier(const Fighter *fighter) {
-    if (fighter->bt_slot[1] == 2) {
-        return 2;
-    }
-    if (fighter->bt_slot[1] == 3) {
-        return 3;
-    }
-    return 1;
+    s16 button = fighter->bt_slot[1];
+    return button <= 3 ? button : button - 3;
 }
 
 /* Newest slot first. Facing left mirrors each direction. The whole motion fits in 105 frames. */
@@ -379,24 +354,15 @@ static int motion_ready(const Fighter *fighter, const int *pattern, int count) {
         if (!special_input_step_matches(fighter->dir_slot[step + 1], fighter->bt_slot[step + 1], want)) {
             return 0;
         }
-        elapsed = (u16)(elapsed + fighter->age_slot[step + 1]);
+        /* The oldest input's age includes time before the motion started. */
+        if (step + 1 < count) {
+            elapsed = (u16)(elapsed + fighter->age_slot[step + 1]);
+        }
     }
     if (elapsed > 105) {
         return 0;
     }
     return button_tier(fighter);
-}
-
-/* special.ini [700] is down, down-forward, forward, any punch. */
-static int hadoken_ready(const Fighter *fighter) {
-    static const int pattern[] = {-7, 6, 3, 2};
-    return motion_ready(fighter, pattern, 4);
-}
-
-/* special.ini [720] is forward, down, down-forward, forward, any punch. */
-static int shoryuken_ready(const Fighter *fighter) {
-    static const int pattern[] = {-7, 6, 3, 2, 6};
-    return motion_ready(fighter, pattern, 5);
 }
 
 /* Arm the projectile during the windup. Its position comes from the release pose. */
@@ -407,6 +373,46 @@ static void arm_ball(Fighter *fighter, u16 tier) {
     fighter->ball_timer = 0;
     fighter->ball_tier = tier;
     SND_PCM4_startPlay(hadou, sizeof(hadou), fighter->channel, FALSE);
+}
+
+static void read_special(Fighter *fighter, u16 pressed) {
+    static const int hadouken[] = {-7, 6, 3, 2};
+    static const int tatsumaki[] = {-8, 4, 1, 2};
+    static const int shoryuken[] = {-7, 3, 2, 6};
+    static const int shoryuken_extended[] = {-7, 6, 3, 2, 6};
+    int tier;
+
+    if (pressed & (BUTTON_A | BUTTON_B | BUTTON_C)) {
+        tier = motion_ready(fighter, shoryuken, 4);
+        if (!tier) {
+            tier = motion_ready(fighter, shoryuken_extended, 5);
+        }
+        if (tier) {
+            fighter->special_tier = (u8)tier;
+            enter(fighter, 720);
+            fighter->attack_live = 1;
+            if (fighter->kind == 0) {
+                SND_PCM4_startPlay(tpl_shoryu, sizeof(tpl_shoryu), fighter->channel, FALSE);
+            } else {
+                SND_PCM4_startPlay(shoryu, sizeof(shoryu), fighter->channel, FALSE);
+            }
+            return;
+        }
+        tier = motion_ready(fighter, hadouken, 4);
+        if (tier) {
+            fighter->special_tier = (u8)tier;
+            enter(fighter, 700);
+            arm_ball(fighter, (u16)tier);
+        }
+    } else if (fighter->kind == 0 && (pressed & (BUTTON_X | BUTTON_Y | BUTTON_Z))) {
+        tier = motion_ready(fighter, tatsumaki, 4);
+        if (tier) {
+            fighter->special_tier = (u8)tier;
+            enter(fighter, 710);
+            fighter->attack_live = 1;
+            SND_PCM4_startPlay(tatsu, sizeof(tatsu), fighter->channel, FALSE);
+        }
+    }
 }
 
 static void place_ball(Fighter *fighter) {
@@ -659,10 +665,15 @@ static int other_posed(u16 state) {
 }
 
 /* 616 is the time-over loss. Air, knockdown and KO stay in those states. */
-static int time_loss_blocked(u16 state) {
+static int airborne_special(const Fighter *fighter) {
+    return (fighter->state == 710 || fighter->state == 720) && fighter->y_tenth < FLOOR_TENTH;
+}
+
+static int time_loss_blocked(const Fighter *fighter) {
+    u16 state = fighter->state;
     return state == 616 || state == 570 || state == 571 || state == 572
         || state == 550 || state == 551 || state == 552
-        || state == 300 || state == 310 || state == 320 || air_attack(state);
+        || state == 300 || state == 310 || state == 320 || air_attack(state) || airborne_special(fighter);
 }
 
 static void round_end(Fighter *fighter, u16 other_state, s16 other_energy, int round_over) {
@@ -672,7 +683,7 @@ static void round_end(Fighter *fighter, u16 other_state, s16 other_energy, int r
     if (fighter->state == 100 && fighter->energy >= other_energy && other_posed(other_state)) {
         enter(fighter, 611);
     }
-    if (!time_loss_blocked(fighter->state) && fighter->energy > 0 && fighter->energy <= other_energy) {
+    if (!time_loss_blocked(fighter) && fighter->energy > 0 && fighter->energy <= other_energy) {
         enter(fighter, 616);
     }
 }
@@ -737,6 +748,22 @@ static void shoryu_speed(Fighter *fighter) {
     }
 }
 
+/* CharTemplate special.ini lifts the fighter, carries the spin, then descends. */
+static void tatsu_speed(Fighter *fighter) {
+    switch (fighter->frame) {
+    case 1:
+        fighter->v_tenth = -50;
+        break;
+    case 2:
+        fighter->hspeed = (s16)(4 * fighter->lado);
+        fighter->v_tenth = 0;
+        break;
+    case 18:
+        fighter->v_tenth = 60;
+        break;
+    }
+}
+
 static void step_anim(Fighter *fighter) {
     u16 dest;
     /* 720 and the light air attacks are HitStack Single. */
@@ -750,6 +777,8 @@ static void step_anim(Fighter *fighter) {
         SPR_setFrame(fighter->sprite, fighter->frame);
         if (fighter->state == 720) {
             shoryu_speed(fighter);
+        } else if (fighter->state == 710) {
+            tatsu_speed(fighter);
         }
         return;
     }
@@ -842,7 +871,8 @@ void fighter_hurt(Fighter *fighter, u16 tier, u16 attacker_state) {
     int overhead = air_attack(attacker_state) || low_strike(attacker_state)
         || attacker_state == 300 || attacker_state == 310 || attacker_state == 320;
     /* A hit in the jump, including an air attack, tumbles. A second hit knocks down. */
-    if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || air_attack(fighter->state)) {
+    if (fighter->state == 300 || fighter->state == 310 || fighter->state == 320 || air_attack(fighter->state)
+        || airborne_special(fighter)) {
         enter(fighter, 507);
         return;
     }
@@ -939,6 +969,9 @@ u16 fighter_frame_duration(const Fighter *fighter, u16 frame) {
         /* RyuSSF2T char.ini uses 4, 5 and 6 ticks per pose for V1, V2 and V3. */
         return (u16)(3 + fighter->special_tier);
     }
+    if (fighter->state == 710) {
+        return frame < 2 ? 6 : (u16)(5 + fighter->special_tier);
+    }
     /* 255 holds the frame until a transition changes the state. */
     return fighter->move->time[frame];
 }
@@ -946,26 +979,12 @@ u16 fighter_frame_duration(const Fighter *fighter, u16 frame) {
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over) {
     u16 pressed = joy & (u16)~fighter->previous;
     u16 released = fighter->previous & (u16)~joy;
-    int tier;
-    fighter->previous = joy;
     if (fighter->since_slot < 999) {
         fighter->since_slot++;
     }
-    note_input(fighter, joy, pressed, released);
-    tier = shoryuken_ready(fighter);
-    if (pressed && tier) {
-        fighter->special_tier = (u8)tier;
-        enter(fighter, 720);
-        fighter->attack_live = 1;
-        SND_PCM4_startPlay(shoryu, sizeof(shoryu), fighter->channel, FALSE);
-    } else {
-        tier = hadoken_ready(fighter);
-        if (pressed && tier) {
-            fighter->special_tier = (u8)tier;
-            enter(fighter, 700);
-            arm_ball(fighter, (u16)tier);
-        }
-    }
+    note_input(fighter, joy, pressed);
+    fighter->previous = joy;
+    read_special(fighter, pressed);
     follow_red(fighter);
     if (fighter->hitpause > 0) {
         fighter->hitpause--;

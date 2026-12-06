@@ -199,13 +199,14 @@ static void spawn_at(s16 px, s16 py, s8 lado, const RyuBox *box, u16 tier) {
 }
 
 static void apply_strike(Fighter *attacker, Fighter *defender) {
+    static const s16 tatsu_damage[] = {15, 30, 50};
     u16 tier = fighter_attack_tier(attacker->state);
     s16 damage = LIGHT_DAMAGE;
     s16 knock = 1;
     int down = defender->state == 550 || defender->state == 551 || defender->state == 552;
     int falling = attacker->state == 206 || attacker->state == 720;
     /* 550/551/552 have no momento, so a normal does not connect. 206 and 720 are HitType Fall. */
-    if (attacker->state == 720 && attacker->special_tier >= 1 && attacker->special_tier <= 3) {
+    if (attacker->state == 710 || attacker->state == 720) {
         tier = attacker->special_tier;
     }
     if (!attacker->attack_live || ko || (down && !falling)) {
@@ -218,6 +219,9 @@ static void apply_strike(Fighter *attacker, Fighter *defender) {
     if (tier == 3) {
         damage = STRONG_DAMAGE;
         knock = 2;
+    }
+    if (attacker->state == 710) {
+        damage = tatsu_damage[tier - 1];
     }
     defender->energy = (s16)(defender->energy - damage);
     if (defender->energy < 0) {

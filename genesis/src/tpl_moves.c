@@ -62,6 +62,7 @@ static const u8 tpl_608_time[] = { 2, 2, 2 };
 static const u8 tpl_611_time[] = { 6, 6, 6, 6, 6, 6, 6, 6 };
 static const u8 tpl_616_time[] = { 1 };
 static const u8 tpl_700_time[] = { 4, 4, 4, 4, 4, 4, 4 };
+static const u8 tpl_710_time[] = { 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4 };
 static const u8 tpl_720_time[] = { 4, 4, 4, 4, 4, 4 };
 
 const RyuMove tpl_moves[] = {
@@ -126,6 +127,7 @@ const RyuMove tpl_moves[] = {
     { 611, 8, 30, 98, 64, 0, 0, 0, tpl_611_time, &tpl_611 },
     { 616, 1, 30, 96, 64, 0, 0, 0, tpl_616_time, &tpl_616 },
     { 700, 7, 34, 89, 144, 0, 0, 0, tpl_700_time, &tpl_700 },
+    { 710, 19, 70, 108, 144, 0, 0, 0, tpl_710_time, &tpl_710 },
     { 720, 6, 40, 129, 80, 0, 0, 0, tpl_720_time, &tpl_720 },
 };
 const u16 tpl_move_count = sizeof tpl_moves / sizeof tpl_moves[0];

@@ -466,7 +466,8 @@ def pack(char_name, states, stem="ryu"):
             names.append(token)
     loaded = [load_state(folder, state) for state in names]
     colors = []
-    seen = set()
+    color_index = {}
+    vdp_indices = {}
     for state in loaded:
         if state["state"] in own:
             continue
@@ -475,15 +476,21 @@ def pack(char_name, states, stem="ryu"):
                 if not opaque(pixel):
                     continue
                 rgb = pixel[:3]
-                if rgb not in seen:
-                    seen.add(rgb)
+                if rgb in color_index:
+                    continue
+                # CharTemplate shares PAL3 with the projectile. Reuse colors
+                # that differ only in bits the VDP does not display.
+                key = tuple(channel >> 5 for channel in rgb) if stem == "tpl" else rgb
+                if key not in vdp_indices:
                     colors.append(rgb)
-    if len(colors) > 15:
-        raise SystemExit(f"{char_name} uses {len(colors)} colors; the Genesis palette holds 15")
+                    vdp_indices[key] = len(colors)
+                color_index[rgb] = vdp_indices[key]
+    palette_limit = 7 if stem == "tpl" else 15
+    if len(colors) > palette_limit:
+        raise SystemExit(f"{char_name} uses {len(colors)} colors; {palette_limit} slots are available")
     palette = [(0, 0, 0)] + colors
     while len(palette) < 16:
         palette.append((0, 0, 0))
-    color_index = {rgb: i + 1 for i, rgb in enumerate(colors)}
 
     gfx = OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
@@ -525,19 +532,19 @@ def pack(char_name, states, stem="ryu"):
                 name=name,
             )
         )
-        print(f"{char_name} {state['state']}: {len(state['frames'])} frames, {box['cell_w']}x{box['cell_h']}, {len(sheet_index)} colors")
+        print(f"{char_name} {state['state']}: {len(state['frames'])} frames, {box['cell_w']}x{box['cell_h']}, {len(set(sheet_index.values()))} colors")
 
     face = folder / "000_01.png"
     if stem != "ryu" and face.exists():
         fw, fh, pixels = load_frame(face)
         cell = 16
         face_palette = palette[:]
-        face_colors = color_index.copy()
+        face_colors = {rgb: index for index, rgb in enumerate(colors, start=1)}
         border_color = (180, 162, 132)
-        if border_color not in face_colors and len(face_colors) < 15:
+        if border_color not in face_colors and len(face_colors) < palette_limit:
             face_colors[border_color] = len(face_colors) + 1
             face_palette[face_colors[border_color]] = border_color
-        border = face_colors.get(border_color, 15)
+        border = face_colors.get(border_color, palette_limit)
         sheet = bytearray([border]) * (cell * cell)
         for y in range(1, cell - 1):
             sy = (y - 1) * fh // (cell - 2)
@@ -548,7 +555,7 @@ def pack(char_name, states, stem="ryu"):
                     sheet[y * cell + x] = 0
                     continue
                 rgb = pixel[:3]
-                if rgb not in face_colors and len(face_colors) < 15:
+                if rgb not in face_colors and len(face_colors) < palette_limit:
                     face_colors[rgb] = len(face_colors) + 1
                     face_palette[face_colors[rgb]] = rgb
                 index = face_colors.get(rgb)

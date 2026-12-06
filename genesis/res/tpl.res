@@ -59,5 +59,6 @@ SPRITE tpl_608 "gfx/tpl_608.png" 7 8 NONE 0
 SPRITE tpl_611 "gfx/tpl_611.png" 8 13 NONE 0
 SPRITE tpl_616 "gfx/tpl_616.png" 8 13 NONE 0
 SPRITE tpl_700 "gfx/tpl_700.png" 18 12 NONE 0
+SPRITE tpl_710 "gfx/tpl_710.png" 18 14 NONE 0
 SPRITE tpl_720 "gfx/tpl_720.png" 10 17 NONE 0
 SPRITE tpl_face "gfx/tpl_face.png" 2 2 NONE 0

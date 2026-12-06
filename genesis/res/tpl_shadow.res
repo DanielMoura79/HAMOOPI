@@ -59,4 +59,5 @@ SPRITE tpl_sh_608 "gfx/tpl_sh_608.png" 7 2 NONE 0
 SPRITE tpl_sh_611 "gfx/tpl_sh_611.png" 8 3 NONE 0
 SPRITE tpl_sh_616 "gfx/tpl_sh_616.png" 8 3 NONE 0
 SPRITE tpl_sh_700 "gfx/tpl_sh_700.png" 18 3 NONE 0
+SPRITE tpl_sh_710 "gfx/tpl_sh_710.png" 18 3 NONE 0
 SPRITE tpl_sh_720 "gfx/tpl_sh_720.png" 10 4 NONE 0

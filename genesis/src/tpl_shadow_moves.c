@@ -62,6 +62,7 @@ static const u8 tpl_sh_608_h[] = { 12, 12, 12 };
 static const u8 tpl_sh_611_h[] = { 20, 20, 20, 20, 20, 20, 20, 20 };
 static const u8 tpl_sh_616_h[] = { 19 };
 static const u8 tpl_sh_700_h[] = { 18, 18, 18, 18, 18, 18, 18 };
+static const u8 tpl_sh_710_h[] = { 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22 };
 static const u8 tpl_sh_720_h[] = { 26, 26, 26, 26, 26, 26 };
 
 static const ShadowMove tpl_shadow_moves[] = {
@@ -126,6 +127,7 @@ static const ShadowMove tpl_shadow_moves[] = {
     { 611, 8, 30, 64, tpl_sh_611_h, &tpl_sh_611 },
     { 616, 1, 30, 64, tpl_sh_616_h, &tpl_sh_616 },
     { 700, 7, 34, 144, tpl_sh_700_h, &tpl_sh_700 },
+    { 710, 19, 70, 144, tpl_sh_710_h, &tpl_sh_710 },
     { 720, 6, 40, 80, tpl_sh_720_h, &tpl_sh_720 },
 };
 
