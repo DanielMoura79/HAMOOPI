@@ -92,8 +92,18 @@ def pack():
     gfx = pack_state.OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
     pack_state.write_indexed(gfx / "input.png", CELL * COUNT, CELL, sheet, PAL0)
+    # The same corner is flipped in hardware and shared by all the debug boxes.
+    corners = bytearray(8 * 3 * 8)
+    for frame, color in enumerate((12, 3, 11)):
+        for y in range(6):
+            for x in range(6):
+                if x < 2 or y < 2:
+                    offset = y * 24 + frame * 8 + x
+                    corners[offset] = color if x == 0 or y == 0 else 14
+    pack_state.write_indexed(gfx / "debug_corner.png", 24, 8, corners, PAL0)
     (pack_state.OUT_RES / "input.res").write_text(
         f'SPRITE input "gfx/input.png" {CELL // 8} {CELL // 8} NONE 0\n'
+        'SPRITE debug_corner "gfx/debug_corner.png" 1 1 NONE 0\n'
     )
 
 

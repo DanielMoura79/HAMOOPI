@@ -4,6 +4,7 @@
 #include "hud_bar.h"
 #include "input.h"
 #include "clock.h"
+#include "fight_debug.h"
 #include "fighter.h"
 #include "hit.h"
 #include "life_bar.h"
@@ -201,8 +202,8 @@ static void round_flow(Fighter *p1, Fighter *p2) {
 }
 
 /* Start begins another match from this result. The chosen names stay. */
-static void draw_match(Fighter *p1, Fighter *p2) {
-    u16 now = (JOY_readJoypad(JOY_1) | JOY_readJoypad(JOY_2)) & BUTTON_START;
+static void draw_match(Fighter *p1, Fighter *p2, u16 joy) {
+    u16 now = joy & BUTTON_START;
     int edge = now && !start_was;
     start_was = now;
     if (!match_over) {
@@ -405,12 +406,10 @@ static s16 held_direction(u16 joy) {
     return -1;
 }
 
-static void draw_held(void) {
-    u16 joy[2];
+static void draw_held(u16 joy1, u16 joy2) {
+    const u16 joy[2] = {joy1, joy2};
     u16 player;
     u16 button;
-    joy[0] = JOY_readJoypad(JOY_1);
-    joy[1] = JOY_readJoypad(JOY_2);
     for (player = 0; player < 2; player++) {
         s16 frame = held_direction(joy[player]);
         if (frame < 0) {
@@ -567,6 +566,13 @@ static void draw_names(void) {
     draw_one_name(picked_b, 1);
 }
 
+static void present_fight(const Fighter *p1, const Fighter *p2, bool stepped) {
+    fight_debug_draw(p1, p2);
+    SPR_update();
+    SYS_doVBlankProcess();
+    fight_debug_presented(stepped);
+}
+
 int main(bool hard) {
     Fighter p1;
     Fighter p2;
@@ -631,10 +637,9 @@ int main(bool hard) {
     }
     bar_base = TILE_USER_INDEX + chosen->tileset->numTile;
     load_special_tile(bar_base + 2 * LIFE_TILES, 0xFFFFFFFFUL);
-    /* Plane maps start at 0xC000, so the font is tile 1440. Tiles 16..309 are the stage and the bars.
-     * A pool of 1600 wraps under the font and overwrites the stage. 1130 starts at tile 310 and
-     * still holds both fighters, both shadows, both hadokens, and both strong sparks. */
-    SPR_initEx(1130);
+    /* Reserve three shared collision marker tiles above the stage and the meters. */
+    SPR_initEx(1130 - FIGHT_DEBUG_TILES);
+    fight_debug_init(bar_base + 2 * LIFE_TILES + 3);
     /* Desktop draws the 400x150 splash at (120, 100). The 160x48 cell sits on that center. */
     splash = SPR_addSprite(&splash_fight, 80, 58, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
     SPR_setVisibility(splash, HIDDEN);
@@ -731,22 +736,24 @@ int main(bool hard) {
     draw_names();
 
     while (TRUE) {
+        joy1 = JOY_readJoypad(JOY_1);
+        joy2 = JOY_readJoypad(JOY_2);
+        fight_debug_poll(joy1, joy2);
+        joy1 = fight_debug_pad(joy1);
+        joy2 = fight_debug_pad(joy2);
+        u16 match_buttons = joy1 | joy2;
         if (ko_hold > 0) {
             ko_hold--;
-            SPR_update();
-            SYS_doVBlankProcess();
+            present_fight(&p1, &p2, FALSE);
             continue;
         }
         if (!logic_due()) {
-            SPR_update();
-            SYS_doVBlankProcess();
+            present_fight(&p1, &p2, FALSE);
             continue;
         }
         slow_tick(final_timer);
         announce_tick();
         clock_tick(hit_ko() || intro_frame < INTRO_END);
-        joy1 = JOY_readJoypad(JOY_1);
-        joy2 = JOY_readJoypad(JOY_2);
         hit_resolve(&p1, &p2);
         if (hit_ko() && !ko_held) {
             ko_held = 1;
@@ -797,7 +804,7 @@ int main(bool hard) {
             }
         }
         round_flow(&p1, &p2);
-        draw_match(&p1, &p2);
+        draw_match(&p1, &p2, match_buttons);
         show_marks(marks);
         draw_bar(&p1, 3, bar_base, FALSE);
         draw_bar(&p2, 22, bar_base + LIFE_TILES, TRUE);
@@ -813,9 +820,8 @@ int main(bool hard) {
         if (time_up && !hit_ko()) {
             draw_time_result(p1.energy, p2.energy);
         }
-        draw_held();
-        SPR_update();
-        SYS_doVBlankProcess();
+        draw_held(fight_debug_pad(JOY_readJoypad(JOY_1)), fight_debug_pad(JOY_readJoypad(JOY_2)));
+        present_fight(&p1, &p2, TRUE);
     }
 
     return 0;

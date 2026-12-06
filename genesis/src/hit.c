@@ -41,6 +41,31 @@ static ChBox box_world(s16 px, s16 py, s8 lado, const ChBox *local) {
     return world;
 }
 
+bool hit_debug_box(const Fighter *fighter, HitDebugBox kind, ChBox *box) {
+    if (kind == HIT_DEBUG_PROJECTILE) {
+        if (fighter->ball_on != 2) {
+            return FALSE;
+        }
+        const RyuBox *pose = ryu_box(701, (u8)fighter->ball_frame);
+        if (!pose || !pose->hit_on) {
+            return FALSE;
+        }
+        ChBox local = { pose->hx1, pose->hy1, pose->hx2, pose->hy2 };
+        *box = box_world(fighter->ball_x, fighter->ball_y, fighter->ball_lado, &local);
+    } else {
+        const RyuBox *pose = fighter_box(fighter, fighter->state, (u8)fighter->frame);
+        bool hurt = kind == HIT_DEBUG_HURT;
+        if (!pose || (hurt ? !pose->hurt_on : !pose->hit_on || !fighter->attack_live)) {
+            return FALSE;
+        }
+        ChBox local = hurt ? (ChBox){pose->ux1, pose->uy1, pose->ux2, pose->uy2}
+                           : (ChBox){pose->hx1, pose->hy1, pose->hx2, pose->hy2};
+        *box = box_world(fighter->x, (s16)(fighter->y_tenth / 10), fighter->lado, &local);
+    }
+    chbox_order_x(box, kind != HIT_DEBUG_HURT);
+    return TRUE;
+}
+
 static void fill_box(ChBox *box, int present, int mark, s16 x1, s16 y1, s16 x2, s16 y2) {
     if (!present) {
         box->x1 = mark;

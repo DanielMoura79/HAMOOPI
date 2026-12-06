@@ -115,6 +115,10 @@ void fighter_set_camera(s16 cam) {
     camera_x = cam;
 }
 
+s16 fighter_camera(void) {
+    return camera_x;
+}
+
 void fighter_place(Fighter *fighter) {
     place(fighter);
     place_ball(fighter);
@@ -921,6 +925,20 @@ void fighter_separate(Fighter *p1, Fighter *p2) {
     }
 }
 
+u16 fighter_frame_duration(const Fighter *fighter, u16 frame) {
+    static const u8 shoryu_time[3][6] = {
+        {6, 6, 6, 6, 6, 6},
+        {7, 7, 10, 7, 7, 10},
+        {7, 8, 15, 8, 8, 15},
+    };
+
+    if (fighter->state == 720 && frame < 6 && fighter->special_tier >= 1 && fighter->special_tier <= 3) {
+        return shoryu_time[fighter->special_tier - 1][frame];
+    }
+    /* 255 holds the frame until a transition changes the state. */
+    return fighter->move->time[frame];
+}
+
 void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_state, s16 other_energy, int round_over) {
     u16 pressed = joy & (u16)~fighter->previous;
     u16 released = fighter->previous & (u16)~joy;
@@ -962,21 +980,9 @@ void fighter_update(Fighter *fighter, u16 joy, s16 mid, s16 other_x, u16 other_s
     read_controls(fighter, joy, pressed, released, mid, other_x);
     round_end(fighter, other_state, other_energy, round_over);
     physics(fighter);
-    /* 255 holds the frame. 611 and 616 end on it, and 200 is a single frame of 255.
-       720 uses the strength times from char.ini. */
-    {
-        static const u8 shoryu_time[3][6] = {
-                {6, 6, 6, 6, 6, 6},
-                {7, 7, 10, 7, 7, 10},
-                {7, 8, 15, 8, 8, 15},
-        };
-        u16 duration = fighter->move->time[fighter->frame];
-        if (fighter->state == 720 && fighter->frame < 6 && fighter->special_tier >= 1 && fighter->special_tier <= 3) {
-            duration = shoryu_time[fighter->special_tier - 1][fighter->frame];
-        }
-        if (duration < 255 && fighter->timer >= duration) {
-            step_anim(fighter);
-        }
+    u16 duration = fighter_frame_duration(fighter, fighter->frame);
+    if (duration < 255 && fighter->timer >= duration) {
+        step_anim(fighter);
     }
     projectile(fighter);
     place(fighter);

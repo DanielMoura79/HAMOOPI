@@ -2,6 +2,13 @@
 #define HIT_H
 
 #include "fighter.h"
+#include "modules/collision.h"
+
+typedef enum {
+    HIT_DEBUG_HURT, HIT_DEBUG_STRIKE, HIT_DEBUG_PROJECTILE, HIT_DEBUG_COUNT
+} HitDebugBox;
+
+bool hit_debug_box(const Fighter *fighter, HitDebugBox kind, ChBox *box);
 
 void hit_resolve(Fighter *p1, Fighter *p2);
 /* rest(HitPauseKO) finishes before the KO pose. Call this on the frame after that hold. */
