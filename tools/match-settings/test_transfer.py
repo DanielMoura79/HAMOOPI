@@ -18,16 +18,17 @@ def run(*args, succeeds=True):
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
-    source = root / "desktop settings.ini"
+    source = root / "desktop settings.lua"
     source.write_bytes(
-        b"[CONFIG]\r\nrounds = 5\r\ntime = 0x07\r\n"
-        b"P1_Energy = 845\r\nP1_Special = 111\r\nP2_Energy = 900\r\nP2_Special = 222\r\n"
+        b"return { CONFIG = { rounds = 5, time = 0x07, P1_Energy = 845, P1_Special = 111, "
+        b"P2_Energy = 900, P2_Special = 222 } }\r\n"
     )
-    target = root / "SETUP.ini"
+    target = root / "SETUP.lua"
     baseline = (
-        b"# Header with UTF-8 caf\xc3\xa9\r\n[CHARS]\r\nchar1 = RyuHD\r\n"
-        b"[CONFIG]\r\nrounds = 3\r\nzoom = 1 # Keep this\r\n"
-        b"[P1_CONTROL]\r\nP1_START = 67\r\n"
+        b"-- Header with UTF-8 caf\xc3\xa9\r\nreturn {\r\n"
+        b'CHARS = { char1 = "RyuHD" },\r\n'
+        b'CONFIG = { rounds = 3, zoom = 1, label = "caf\xc3\xa9", enabled = true },\r\n'
+        b"P1_CONTROL = { P1_START = 67 } }\r\n"
     )
     expected = record(5, 7, 845, 111, 900, 222)
 
@@ -58,10 +59,11 @@ with tempfile.TemporaryDirectory() as directory:
         run("import", platform, save, target)
         updated = target.read_bytes()
         for data in (
-            b"# Header with UTF-8 caf\xc3\xa9\r\n",
-            b"[CHARS]\r\nchar1 = RyuHD\r\n",
-            b"zoom = 1 # Keep this\r\n",
-            b"[P1_CONTROL]\r\nP1_START = 67\r\n",
+            b'["char1"] = "RyuHD"',
+            b'["zoom"] = 1',
+            b'["label"] = "caf\xc3\xa9"',
+            b'["enabled"] = true',
+            b'["P1_START"] = 67',
         ):
             assert data in updated, updated
         run("export", platform, target, save)
@@ -76,8 +78,17 @@ with tempfile.TemporaryDirectory() as directory:
         assert save.read_bytes() == damaged
 
     missing = root / "new.srm"
-    unset = root / "defaults.ini"
-    unset.write_text("[CONFIG]\nrounds = 99\ntime = 0\n")
+    unset = root / "defaults.lua"
+    unset.write_text("return { config = { Rounds = 99, TIME = 0 } }\n")
     run("export", "snes", unset, missing)
     assert missing.read_bytes()[:len(expected)] == record(5, 1, 1000, 0, 1000, 0)
     run("import", "genesis", missing, target, succeeds=False)
+
+    data = root / "data"
+    data.mkdir()
+    (data / "catalog.lua").write_text(
+        "return { match = { rounds = 4, time = 77, health = {800, 600}, special = {50, 90} } }\n"
+    )
+    unset.write_text("return { CONFIG = { P2_Special = 120 } }\n")
+    run("export", "snes", unset, missing)
+    assert missing.read_bytes()[:len(expected)] == record(4, 77, 800, 50, 600, 120)

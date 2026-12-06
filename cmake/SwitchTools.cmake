@@ -65,7 +65,7 @@ function(add_nro_target target)
     add_custom_command(
         OUTPUT "${nro_file}"
         COMMAND ${elf2nro_cmd}
-        DEPENDS ${target} "${nacp_file}"
+        DEPENDS ${target} "${nacp_file}" ${ARGN}
         COMMENT "Generating ${target_we}.nro"
         VERBATIM
     )

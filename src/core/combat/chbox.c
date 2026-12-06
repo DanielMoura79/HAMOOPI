@@ -5,7 +5,7 @@ int chbox_usable(const ChBox *box, int mark) {
     return box->x1 != mark && box->y1 != mark && box->x2 != mark && box->y2 != mark;
 }
 
-/* O código antigo só ordenava X. Y permanece como veio do ini. */
+/* O código antigo só ordenava X. Y permanece como veio da configuração. */
 void chbox_order_x(ChBox *box, int clamp_left) {
     if (box->x1 > box->x2) {
         int swap = box->x1;

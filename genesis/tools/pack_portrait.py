@@ -11,7 +11,7 @@ import pack_state
 
 ROOT = pack_state.ROOT
 CHARS = ROOT / "data" / "chars"
-PALETTE_PNG = ROOT / "genesis" / "res" / "gfx" / "ryu_100.png"
+PALETTE_PNG = pack_state.OUT_RES / "gfx" / "ryu_100.png"
 
 
 def paeth(a, b, c):
@@ -112,7 +112,7 @@ def nearest(color, palette):
     return best_i
 
 
-def pack():
+def pack(portraits):
     _pw, _ph, _pp, palette = read_png(PALETTE_PNG)
     if palette is None or len(palette) < 16:
         raise SystemExit("ryu_100.png has no 16-color palette")
@@ -122,7 +122,7 @@ def pack():
     gfx = pack_state.OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
     lines = []
-    for name, folder in (("portrait", "RyuSSF2T"), ("portrait_hd", "RyuHD")):
+    for name, folder in portraits:
         width, height, pixels, _plte = read_png(CHARS / folder / "000_01.png")
         indices = bytearray([edge]) * (cell * cell)
         inner = cell - 2
@@ -137,7 +137,3 @@ def pack():
         pack_state.write_indexed(gfx / f"{name}.png", cell, cell, indices, palette)
         lines.append(f'SPRITE {name} "gfx/{name}.png" 2 2 NONE 0\n')
     (pack_state.OUT_RES / "portrait.res").write_text("".join(lines))
-
-
-if __name__ == "__main__":
-    pack()

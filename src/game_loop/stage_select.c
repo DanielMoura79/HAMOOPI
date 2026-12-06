@@ -97,8 +97,8 @@ void GameLoop_ModoMapa() {
 
     //desenha gps do mapa
     if (timermenus == 0) {
-        char bg_choice_string[40];
-        sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", ChoiceBG);
+        char bg_choice_string[80];
+        sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", ChoiceBG);
         set_config_file(bg_choice_string);
         MapPosX = get_config_int("DATA", "MapPosX", 0);
         MapPosY = get_config_int("DATA", "MapPosY", 0);

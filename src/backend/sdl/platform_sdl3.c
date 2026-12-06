@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdio.h>
-#include "minIni.h"
+#include "../../config/lua_config.h"
 
 
 // Global state
@@ -1720,347 +1720,105 @@ void platform_adjust_sample(PlatformSample *sample, int vol, int pan, int freq, 
 // CONFIG FILE
 // ============================================================================
 
-// minIni handles writes; reads go through the in-memory cache below.
-static char config_file[512] = "config.ini";
+static char config_file[512] = "config.lua";
 
-/* minIni reopens and rescans the file on every lookup. Loading a character
- * reads tens of thousands of keys (chbox.ini, char.ini), which takes over a
- * minute on Switch storage, so each file is parsed once and served from
- * memory. Lookup rules match minIni: case-insensitive names, the first
- * section with a given name wins, then the first key inside it. */
-#define INI_CACHE_FILES 16
-
-typedef struct {
-    const char *section;
-    const char *key;
-    const char *value;
-} IniEntry;
+enum { CONFIG_CACHE_FILES = 16 };
 
 typedef struct {
     char path[512];
-    char *text;
-    IniEntry *entries;
-    int count;
-    int *slots; /* entry index + 1; 0 = empty */
-    unsigned slot_mask;
+    lua_State *lua;
     unsigned last_use;
-} IniFileCache;
+} ConfigCache;
 
-static IniFileCache g_ini_cache[INI_CACHE_FILES];
-static IniFileCache *g_ini_current = NULL;
-static unsigned g_ini_clock = 0;
+static ConfigCache config_cache[CONFIG_CACHE_FILES];
+static unsigned config_clock;
+static ConfigCache *current_config;
 
-/* Key used to record that a section name was already seen. */
-static const char g_ini_section_marker[] = "\x01";
-
-static int ini_lower(int c) {
-    return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c;
-}
-
-static int ini_ieq(const char *a, const char *b) {
-    while (*a && ini_lower((unsigned char)*a) == ini_lower((unsigned char)*b)) {
-        a++;
-        b++;
+static ConfigCache *cached_config(void) {
+    if (current_config) {
+        return current_config;
     }
-    return *a == '\0' && *b == '\0';
-}
-
-static unsigned ini_hash(const char *section, const char *key) {
-    unsigned h = 2166136261u;
-    for (const char *s = section; *s; s++) {
-        h = (h ^ (unsigned)ini_lower((unsigned char)*s)) * 16777619u;
-    }
-    h = (h ^ 0xFFu) * 16777619u;
-    for (const char *s = key; *s; s++) {
-        h = (h ^ (unsigned)ini_lower((unsigned char)*s)) * 16777619u;
-    }
-    return h;
-}
-
-static int ini_find(const IniFileCache *c, const char *section, const char *key) {
-    if (!c->slots) {
-        return -1;
-    }
-    unsigned i = ini_hash(section, key) & c->slot_mask;
-    for (;;) {
-        int s = c->slots[i];
-        if (s == 0) {
-            return -1;
+    ConfigCache *victim = &config_cache[0];
+    for (int i = 0; i < CONFIG_CACHE_FILES; i++) {
+        ConfigCache *entry = &config_cache[i];
+        if (!strcmp(entry->path, config_file)) {
+            entry->last_use = ++config_clock;
+            current_config = entry;
+            return entry;
         }
-        const IniEntry *e = &c->entries[s - 1];
-        if (ini_ieq(e->section, section) && ini_ieq(e->key, key)) {
-            return s - 1;
-        }
-        i = (i + 1) & c->slot_mask;
-    }
-}
-
-static int ini_add(IniFileCache *c, const char *section, const char *key, const char *value) {
-    if (ini_find(c, section, key) >= 0) {
-        return 0;
-    }
-    IniEntry *e = &c->entries[c->count++];
-    e->section = section;
-    e->key = key;
-    e->value = value;
-    unsigned i = ini_hash(section, key) & c->slot_mask;
-    while (c->slots[i] != 0) {
-        i = (i + 1) & c->slot_mask;
-    }
-    c->slots[i] = c->count;
-    return 1;
-}
-
-static char *ini_skip_leading(char *s) {
-    while (*s > '\0' && *s <= ' ') {
-        s++;
-    }
-    return s;
-}
-
-static char *ini_skip_trailing(char *end, const char *base) {
-    while (end > base && end[-1] > '\0' && end[-1] <= ' ') {
-        end--;
-    }
-    return end;
-}
-
-/* Same as minIni's cleanstring + QUOTE_DEQUOTE copy, done in place. */
-static char *ini_clean_value(char *s) {
-    int in_string = 0;
-    char *ep;
-    for (ep = s; *ep && ((*ep != ';' && *ep != '#') || in_string); ep++) {
-        if (*ep == '"') {
-            if (ep[1] == '"') {
-                ep++;
-            } else {
-                in_string = !in_string;
-            }
-        } else if (*ep == '\\' && ep[1] == '"') {
-            ep++;
+        if (entry->last_use < victim->last_use) {
+            victim = entry;
         }
     }
-    *ep = '\0';
-    *ini_skip_trailing(ep, s) = '\0';
-
-    ep = s + strlen(s);
-    if (*s == '"' && ep > s + 1 && ep[-1] == '"') {
-        s++;
-        ep[-1] = '\0';
-        char *d = s;
-        for (char *r = s; *r; r++) {
-            if ((*r == '"' || *r == '\\') && r[1] == '"') {
-                r++;
-            }
-            *d++ = *r;
-        }
-        *d = '\0';
+    if (victim->lua) {
+        lua_close(victim->lua);
     }
-    return s;
-}
-
-static void ini_cache_free(IniFileCache *c) {
-    free(c->text);
-    free(c->entries);
-    free(c->slots);
-    memset(c, 0, sizeof(*c));
-}
-
-static void ini_cache_parse(IniFileCache *c) {
-    FILE *f = fopen(c->path, "rb");
-    if (!f) {
-        return;
-    }
-    size_t cap = 0;
-    size_t len = 0;
-    char chunk[16384];
-    size_t got;
-    while ((got = fread(chunk, 1, sizeof(chunk), f)) > 0) {
-        if (len + got + 1 > cap) {
-            size_t ncap = cap ? cap * 2 : sizeof(chunk) * 2;
-            while (ncap < len + got + 1) {
-                ncap *= 2;
-            }
-            char *n = (char *)realloc(c->text, ncap);
-            if (!n) {
-                fclose(f);
-                free(c->text);
-                c->text = NULL;
-                return;
-            }
-            c->text = n;
-            cap = ncap;
-        }
-        memcpy(c->text + len, chunk, got);
-        len += got;
-    }
-    fclose(f);
-    if (!c->text) {
-        return;
-    }
-    c->text[len] = '\0';
-
-    int lines = 2;
-    for (size_t i = 0; i < len; i++) {
-        if (c->text[i] == '\n') {
-            lines++;
-        }
-    }
-    unsigned slots = 16;
-    while (slots < (unsigned)lines * 2) {
-        slots <<= 1;
-    }
-    c->entries = (IniEntry *)malloc(sizeof(IniEntry) * (size_t)lines);
-    c->slots = (int *)calloc(slots, sizeof(int));
-    if (!c->entries || !c->slots) {
-        free(c->text);
-        free(c->entries);
-        free(c->slots);
-        c->text = NULL;
-        c->entries = NULL;
-        c->slots = NULL;
-        return;
-    }
-    c->slot_mask = slots - 1;
-
-    /* Keys above the first [section] belong to section "". */
-    const char *section = "";
-    int active = 1;
-    ini_add(c, section, g_ini_section_marker, "");
-
-    char *line = c->text;
-    while (line) {
-        char *next = strchr(line, '\n');
-        if (next) {
-            *next++ = '\0';
-        }
-        char *sp = ini_skip_leading(line);
-        if (*sp == '[') {
-            /* Any '[' line ends the current section for minIni. */
-            char *ep = strrchr(sp, ']');
-            active = 0;
-            if (ep) {
-                char *name = ini_skip_leading(sp + 1);
-                *ini_skip_trailing(ep, name) = '\0';
-                if (ini_add(c, name, g_ini_section_marker, "")) {
-                    section = name;
-                    active = 1;
-                }
-            }
-        } else if (active && *sp != ';' && *sp != '#') {
-            char *ep = strchr(sp, '=');
-            if (!ep) {
-                ep = strchr(sp, ':');
-            }
-            if (ep) {
-                char *value = ini_skip_leading(ep + 1);
-                *ini_skip_trailing(ep, sp) = '\0';
-                ini_add(c, section, sp, ini_clean_value(value));
-            }
-        }
-        line = next;
-    }
-}
-
-static IniFileCache *ini_cache_get(const char *path) {
-    if (g_ini_current && strcmp(g_ini_current->path, path) == 0) {
-        g_ini_current->last_use = ++g_ini_clock;
-        return g_ini_current;
-    }
-    IniFileCache *victim = &g_ini_cache[0];
-    for (int i = 0; i < INI_CACHE_FILES; i++) {
-        IniFileCache *c = &g_ini_cache[i];
-        if (c->path[0] && strcmp(c->path, path) == 0) {
-            c->last_use = ++g_ini_clock;
-            g_ini_current = c;
-            return c;
-        }
-        if (!c->path[0] || (victim->path[0] && c->last_use < victim->last_use)) {
-            victim = c;
-        }
-    }
-    ini_cache_free(victim);
-    snprintf(victim->path, sizeof(victim->path), "%s", path);
-    ini_cache_parse(victim);
-    victim->last_use = ++g_ini_clock;
-    g_ini_current = victim;
+    snprintf(victim->path, sizeof(victim->path), "%s", config_file);
+    victim->lua = lua_config_open(config_file, 1);
+    victim->last_use = ++config_clock;
+    current_config = victim;
     return victim;
-}
-
-static void ini_cache_drop(const char *path) {
-    for (int i = 0; i < INI_CACHE_FILES; i++) {
-        if (g_ini_cache[i].path[0] && strcmp(g_ini_cache[i].path, path) == 0) {
-            if (g_ini_current == &g_ini_cache[i]) {
-                g_ini_current = NULL;
-            }
-            ini_cache_free(&g_ini_cache[i]);
-        }
-    }
-}
-
-static const char *ini_lookup(const char *section, const char *key) {
-    if (!key) {
-        return NULL;
-    }
-    IniFileCache *c = ini_cache_get(config_file);
-    int i = ini_find(c, section ? section : "", key);
-    return i >= 0 ? c->entries[i].value : NULL;
 }
 
 void platform_set_config_file(const char *filename) {
     char resolved[512];
     resolve_asset_path(filename, resolved, sizeof(resolved));
-    strncpy(config_file, resolved, sizeof(config_file) - 1);
-    config_file[sizeof(config_file) - 1] = '\0';
+    if (strcmp(config_file, resolved)) {
+        snprintf(config_file, sizeof(config_file), "%s", resolved);
+        current_config = NULL;
+    }
 }
 
 int platform_get_config_int(const char *section, const char *key, int default_value) {
-    const char *v = ini_lookup(section, key);
-    if (!v || !*v) {
-        return default_value;
-    }
-    if (v[1] == 'x' || v[1] == 'X') {
-        return (int)strtol(v, NULL, 16);
-    }
-    return (int)strtol(v, NULL, 10);
+    return lua_config_get_int(cached_config()->lua, section, key, default_value);
 }
 
-const char* platform_get_config_string(const char *section, const char *key, const char *default_value)
-{
-    static char out[256]; // static buffer for return value
-    const char *v = ini_lookup(section, key);
-    if (!v) {
-        v = default_value ? default_value : "";
-    }
-    if (v != out) {
-        snprintf(out, sizeof(out), "%s", v);
+const char *platform_get_config_string(const char *section, const char *key, const char *default_value) {
+    static char out[256];
+    if (!lua_config_get(cached_config()->lua, section, key, out, sizeof(out))) {
+        snprintf(out, sizeof(out), "%s", default_value ? default_value : "");
     }
     return out;
 }
 
+static void save_config(ConfigCache *config) {
+    if (config->lua && !lua_config_save(config->lua, config->path)) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Could not save %s", config->path);
+        lua_close(config->lua);
+        config->lua = lua_config_open(config->path, 1);
+    }
+}
+
 void platform_set_config_int(const char *section, const char *key, int value) {
-    ini_putl(section, key, (long)value, config_file);
-    ini_cache_drop(config_file);
+    ConfigCache *config = cached_config();
+    if (config->lua) {
+        lua_config_set_int(config->lua, section, key, value);
+        save_config(config);
+    }
 }
 
 void platform_set_config_string(const char *section, const char *key, const char *value) {
-    ini_puts(section, key, value, config_file);
-    ini_cache_drop(config_file);
+    ConfigCache *config = cached_config();
+    if (config->lua) {
+        lua_config_set_string(config->lua, section, key, value);
+        save_config(config);
+    }
 }
-
-
 
 int platform_file_exists(const char *filename) {
     char resolved[1024];
     return file_exists_raw(resolve_asset_path(filename, resolved, sizeof(resolved)));
 }
 
+void *platform_load_asset_file(const char *filename, size_t *length) {
+    char resolved[512];
+    return SDL_LoadFile(resolve_asset_path(filename, resolved, sizeof(resolved)), length);
+}
+
 float platform_get_config_float(const char *section, const char *key, float default_value) {
-    const char *str = platform_get_config_string(section, key, "");
-    if (str && *str) {
-        return atof(str);
-    }
-    return default_value;
+    char value[64];
+    return lua_config_get(cached_config()->lua, section, key, value, sizeof(value)) && value[0]
+        ? (float)atof(value) : default_value;
 }
 
 int platform_getr(PlatformColor color) {

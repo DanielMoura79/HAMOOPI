@@ -134,7 +134,7 @@
 // Energia e medidor especial. O valor cheio é 1000.
 #include "../core/combat/fight_limits.h"
 
-// Duração de quadro quando a chave não existe no ini.
+// Duração de quadro quando a chave não existe na configuração.
 #define DEFAULT_FRAME_TIME  6
 
 // Teto do slowdown no fim do round. 60 encerra o efeito.

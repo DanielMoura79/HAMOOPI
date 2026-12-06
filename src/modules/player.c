@@ -1,4 +1,5 @@
 #include "player.h"
+#include "../desktop/catalog.h"
 #include "collision.h"
 #include "../core/combat/fight_state.h"
 #include "../core/combat/moveset.h"
@@ -27,7 +28,7 @@ static void load_chbox_cache_for_player(int ind) {
         return;
     }
 
-    snprintf(path, sizeof(path), "data/chars/%s/chbox.ini", P[ind].Name);
+    snprintf(path, sizeof(path), "data/chars/%s/chbox.lua", P[ind].Name);
     set_config_file(path);
 
     for (int i = 0; i <= n; i++) {
@@ -63,7 +64,7 @@ static void load_chbox_cache_for_player(int ind) {
     }
 }
 
-/* One row of char.ini, plus the special.ini overlay for states >= 700.
+/* One row of char.lua, plus the special.lua overlay for states >= 700.
    player_state used to re-read both files on every state change. */
 typedef struct CachedMove {
     int x_align, y_align;
@@ -159,9 +160,14 @@ static void load_move_cache(int player) {
     memset(&move_cache[player], 0, sizeof(move_cache[player]));
     snprintf(cached_name[player], sizeof(cached_name[player]), "-");
 
-    snprintf(path, sizeof(path), "data/chars/%s/char.ini", P[player].Name);
+    snprintf(path, sizeof(path), "data/chars/%s/char.lua", P[player].Name);
     set_config_file(path);
-    copy_config_string(cached_name[player], sizeof(cached_name[player]), "Info", "Name", "-");
+    const char *name = desktop_catalog_name(0, P[player].Name);
+    if (name) {
+        snprintf(cached_name[player], sizeof(cached_name[player]), "%s", name);
+    } else {
+        copy_config_string(cached_name[player], sizeof(cached_name[player]), "Info", "Name", "-");
+    }
 
     for (state = CACHED_STATE_LO; state <= CACHED_STATE_HI; state++) {
         CachedMove *m = &move_cache[player][state - CACHED_STATE_LO];
@@ -202,7 +208,7 @@ static void load_move_cache(int player) {
         m->variant_damage[2] = get_config_int(section, "V3_Damage", 0);
     }
 
-    snprintf(path, sizeof(path), "data/chars/%s/special.ini", P[player].Name);
+    snprintf(path, sizeof(path), "data/chars/%s/special.lua", P[player].Name);
     set_config_file(path);
     load_special_commands(&P[player]);
     for (state = 700; state <= CACHED_STATE_HI; state++) {
@@ -232,7 +238,7 @@ static void load_move_cache(int player) {
     move_cache_ready[player] = 1;
 }
 
-/* The SDL hosts build this data from their existing atlas and INI caches. */
+/* The SDL hosts build this data from their existing atlas and Lua configuration caches. */
 typedef struct {
     FightMoveset moveset;
     FightProfile profile;
@@ -241,12 +247,13 @@ typedef struct {
     FightFrameSettings frames[CHAR_STATE_COUNT][MAX_ANIM_FRAMES];
     FightU8 durations[CHAR_STATE_COUNT][4][MAX_ANIM_FRAMES];
     ChBox boxes[MAX_SPRITE_ATLAS][CHBOX_SLOT_COUNT];
-    FightCommand commands[MAX_SPECIAL_INPUTS];
-} IniFightData;
+    FightCommand commands[2 * MAX_SPECIAL_INPUTS];
+    int alternate_steps[MAX_SPECIAL_INPUTS][MAX_INPUT_SEQUENCE - 1];
+} LuaFightData;
 
-static IniFightData fight_data[2];
+static LuaFightData fight_data[2];
 
-static int ini_ticks(int stored) {
+static int config_ticks(int stored) {
     return stored < 0 ? 1 : stored >= 254 ? 255 : stored + 1;
 }
 
@@ -254,7 +261,7 @@ static int atlas_value(int value) {
     return value == -5555 ? 0 : value;
 }
 
-static void load_fight_frame(IniFightData *data, int player, int state, int anim, FightFrameSettings *frame) {
+static void load_fight_frame(LuaFightData *data, int player, int state, int anim, FightFrameSettings *frame) {
     int line = FindAtlasLine(player, state, anim);
     if (line < 0) {
         return;
@@ -296,7 +303,7 @@ static void load_fight_frame(IniFightData *data, int player, int state, int anim
     frame->next_state = atlas_value(atlas->change_state);
 }
 
-static void load_fight_move(IniFightData *data, int player, int state, int last, int index) {
+static void load_fight_move(LuaFightData *data, int player, int state, int last, int index) {
     const CachedMove *cached = &move_cache[player][state - CACHED_STATE_LO];
     FightMove *move = &data->moves[index];
     FightMoveSettings *settings = &data->settings[index];
@@ -327,16 +334,33 @@ static void load_fight_move(IniFightData *data, int player, int state, int last,
         }
     }
     for (int anim = 0; anim <= last; anim++) {
-        data->durations[index][0][anim] = ini_ticks(cached->frame_time[anim]);
+        data->durations[index][0][anim] = config_ticks(cached->frame_time[anim]);
         for (int tier = 0; tier < 3; tier++) {
-            data->durations[index][tier + 1][anim] = ini_ticks(cached->variant_time[tier][anim]);
+            data->durations[index][tier + 1][anim] = config_ticks(cached->variant_time[tier][anim]);
         }
         load_fight_frame(data, player, state, anim, &data->frames[index][anim]);
     }
 }
 
+static int read_alternate_command(const char *text, int *steps) {
+    int count = 0;
+    char *end;
+    while (count < MAX_INPUT_SEQUENCE - 1) {
+        long step = strtol(text, &end, 10);
+        if (end == text) {
+            break;
+        }
+        if (step < -8 || step > 9 || step == 0) {
+            return 0;
+        }
+        steps[count++] = (int)step;
+        text = end;
+    }
+    return count > 0 && steps[count - 1] < 0 && text[strspn(text, " \t")] == '\0' ? count : 0;
+}
+
 const FightMoveset *player_fight_moveset(int player) {
-    IniFightData *data = &fight_data[player - 1];
+    LuaFightData *data = &fight_data[player - 1];
     int index = 0;
     memset(data, 0, sizeof(*data));
 
@@ -362,22 +386,33 @@ const FightMoveset *player_fight_moveset(int player) {
         load_fight_move(data, player, state, last, index++);
     }
 
-    for (int i = 0; i < MAX_SPECIAL_INPUTS; i++) {
-        data->commands[i] = (FightCommand){&P[player].Special_Inputs[i][1],
-                                         P[player].Special_Inputs[i][0], 700 + i * 10};
-    }
     char path[128];
-    snprintf(path, sizeof(path), "data/chars/%s/special.ini", P[player].Name);
+    snprintf(path, sizeof(path), "data/chars/%s/special.lua", P[player].Name);
     set_config_file(path);
+    int commands = 0;
+    for (int i = 0; i < MAX_SPECIAL_INPUTS; i++) {
+        int state = 700 + i * 10;
+        int *command = P[player].Special_Inputs[i];
+        if (command[0]) {
+            data->commands[commands++] = (FightCommand){command + 1, command[0], state};
+        }
+        char section[8];
+        snprintf(section, sizeof(section), "%d", state);
+        int *steps = data->alternate_steps[i];
+        int count = read_alternate_command(get_config_string(section, "AlternateCommand", ""), steps);
+        if (count) {
+            data->commands[commands++] = (FightCommand){steps, count, state};
+        }
+    }
     data->profile = (FightProfile){
-        data->settings, data->commands, MAX_SPECIAL_INPUTS, MAX_HITBOXES, MAX_HURTBOXES,
+        data->settings, data->commands, commands, MAX_HITBOXES, MAX_HURTBOXES,
         get_config_int("700", "ThrowFireball", 1),
         get_config_int("701", "HSpeed", 4), get_config_int("701", "VSpeed", 0)
     };
     data->moveset = (FightMoveset){
         data->moves, index, NULL, 0, &data->moveset,
         get_config_int("701", "LocalPosX", 0), get_config_int("701", "LocalPosY", 0),
-        0, FIGHT_SOUND_SHORYU, &data->profile
+        0, FIGHT_SOUND_SHORYU, &data->profile, NULL
     };
     return &data->moveset;
 }
@@ -785,13 +820,13 @@ void player_state(int Player, int State, int IndexAnim, int QtdeFrames) {
 
     char P1_Caminho[99];
     if (ind == 1) {
-        sprintf(P1_Caminho, "data/chars/%s/char.ini", P[ind].Name);
+        sprintf(P1_Caminho, "data/chars/%s/char.lua", P[ind].Name);
         set_config_file(P1_Caminho);
     }
 
     char P2_Caminho[99];
     if (ind == 2) {
-        sprintf(P2_Caminho, "data/chars/%s/char.ini", P[ind].Name);
+        sprintf(P2_Caminho, "data/chars/%s/char.lua", P[ind].Name);
         set_config_file(P2_Caminho);
     }
 
@@ -850,14 +885,14 @@ void player_state(int Player, int State, int IndexAnim, int QtdeFrames) {
     //special
     if (P[ind].State >= 700) {
         if (ind == 1) {
-            sprintf(P1_Caminho, "data/chars/%s/special.ini", P[ind].Name);
+            sprintf(P1_Caminho, "data/chars/%s/special.lua", P[ind].Name);
             set_config_file(P1_Caminho);
         }
         if (ind == 2) {
-            sprintf(P2_Caminho, "data/chars/%s/special.ini", P[ind].Name);
+            sprintf(P2_Caminho, "data/chars/%s/special.lua", P[ind].Name);
             set_config_file(P2_Caminho);
         }
-        // XAlign and YAlign stay on the char.ini values. The special.ini reads were already disabled.
+        // XAlign and YAlign stay on the char.lua values. The special.lua reads were already disabled.
         apply_special_move(ind);
     }
 
@@ -875,15 +910,15 @@ void add_table_atlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
     P[ind].State = State;
     P[ind].IndexAnim = AnimIndex;
 
-    //char.ini
+    //char.lua
     char P1_Caminho[99];
     char P2_Caminho[99];
     if (ind == 1) {
-        sprintf(P1_Caminho, "data/chars/%s/char.ini", P[ind].Name);
+        sprintf(P1_Caminho, "data/chars/%s/char.lua", P[ind].Name);
         set_config_file(P1_Caminho);
     }
     if (ind == 2) {
-        sprintf(P2_Caminho, "data/chars/%s/char.ini", P[ind].Name);
+        sprintf(P2_Caminho, "data/chars/%s/char.lua", P[ind].Name);
         set_config_file(P2_Caminho);
     }
 
@@ -923,17 +958,17 @@ void add_table_atlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
         }
 
         if (P[ind].State >= 700) {
-            //carrega X e do char.ini
+            //carrega X e do char.lua
             P[ind].TableAtlas[line].x_align = get_config_int(P[ind].State_s, "XAlign", P[ind].Largura/2);
             P[ind].TableAtlas[line].y_align = get_config_int(P[ind].State_s, "YAlign", P[ind].Altura);
 
-            //special.ini
+            //special.lua
             if (ind == 1) {
-                sprintf(P1_Caminho, "data/chars/%s/special.ini", P[ind].Name);
+                sprintf(P1_Caminho, "data/chars/%s/special.lua", P[ind].Name);
                 set_config_file(P1_Caminho);
             }
             if (ind == 2) {
-                sprintf(P2_Caminho, "data/chars/%s/special.ini", P[ind].Name);
+                sprintf(P2_Caminho, "data/chars/%s/special.lua", P[ind].Name);
                 set_config_file(P2_Caminho);
             }
 
@@ -996,17 +1031,17 @@ void add_table_atlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
         }
 
         if (P[ind].State >= 700) {
-            //carrega X e do char.ini
+            //carrega X e do char.lua
             P[ind].TableAtlas[line].x_align = get_config_int(P[ind].State_s, "XAlign", -5555);
             P[ind].TableAtlas[line].y_align = get_config_int(P[ind].State_s, "YAlign", -5555);
 
-            //special.ini
+            //special.lua
             if (ind == 1) {
-                sprintf(P1_Caminho, "data/chars/%s/special.ini", P[ind].Name);
+                sprintf(P1_Caminho, "data/chars/%s/special.lua", P[ind].Name);
                 set_config_file(P1_Caminho);
             }
             if (ind == 2) {
-                sprintf(P2_Caminho, "data/chars/%s/special.ini", P[ind].Name);
+                sprintf(P2_Caminho, "data/chars/%s/special.lua", P[ind].Name);
                 set_config_file(P2_Caminho);
             }
 
@@ -1036,5 +1071,5 @@ void add_table_atlas(int PlayerInd, int State, int AnimIndex, int TotImg) {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// EDITOR SAVE CHAR.INI --------------------------------------------------------------------------------------------------------------------------
+// EDITOR SAVE CHAR.LUA --------------------------------------------------------------------------------------------------------------------------
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

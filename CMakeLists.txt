@@ -46,6 +46,14 @@ if(STEAMDECK)
     add_compile_definitions(STEAMDECK LINUX)
 endif()
 
+if(NINTENDO_SWITCH OR EMSCRIPTEN)
+    file(GLOB_RECURSE HAMOOPI_LUA_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/data/*.lua")
+    list(APPEND HAMOOPI_LUA_FILES "${CMAKE_SOURCE_DIR}/SETUP.lua")
+    set(HAMOOPI_LUA_MANIFEST "${CMAKE_BINARY_DIR}/lua-files.txt")
+    file(GENERATE OUTPUT "${HAMOOPI_LUA_MANIFEST}" CONTENT "${HAMOOPI_LUA_FILES}\n")
+    set(HAMOOPI_LUA_PACKAGE_DEPS ${HAMOOPI_LUA_FILES} "${HAMOOPI_LUA_MANIFEST}")
+endif()
+
 # --- Nintendo Switch host (SDL itself is fetched below, same as desktop) ---
 if(NINTENDO_SWITCH)
     message(STATUS "Configuring build for Nintendo Switch (homebrew)")
@@ -57,9 +65,11 @@ if(NINTENDO_SWITCH)
 
     # Stage RomFS contents next to the binary for elf2nro
     set(SWITCH_ROMFS_DIR "${CMAKE_BINARY_DIR}/romfs")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${HAMOOPI_LUA_FILES})
+    file(REMOVE_RECURSE "${SWITCH_ROMFS_DIR}")
     file(MAKE_DIRECTORY "${SWITCH_ROMFS_DIR}")
     file(COPY "${CMAKE_SOURCE_DIR}/data" DESTINATION "${SWITCH_ROMFS_DIR}")
-    file(COPY "${CMAKE_SOURCE_DIR}/SETUP.ini" DESTINATION "${SWITCH_ROMFS_DIR}")
+    file(COPY "${CMAKE_SOURCE_DIR}/SETUP.lua" DESTINATION "${SWITCH_ROMFS_DIR}")
     file(COPY "${CMAKE_SOURCE_DIR}/README.md" DESTINATION "${SWITCH_ROMFS_DIR}")
     file(COPY "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${SWITCH_ROMFS_DIR}")
 
@@ -199,10 +209,12 @@ include(FetchContent)
     FetchContent_MakeAvailable(SDL3 SDL3_image SDL3_mixer SDL3_ttf)
 
 set(PLATFORM_BACKEND_SRC src/backend/sdl/platform_sdl3.c)
+include(cmake/Lua.cmake)
 
 # --- Biblioteca ---
 add_library(HAMOOPI_LIB STATIC
         src/modules/input.c
+        src/desktop/catalog.c
         src/desktop/combat.c
         src/desktop/match_config.c
         src/core/combat/chbox.c
@@ -230,15 +242,11 @@ add_library(HAMOOPI_LIB STATIC
         src/game_loop/edit.c
         ${PLATFORM_BACKEND_SRC}
         ${PLATFORM_HOST_SRC}
-        src/backend/sdl/minini/minIni.c
-)
-
-target_include_directories(HAMOOPI_LIB PRIVATE
-        ${CMAKE_SOURCE_DIR}/src/backend/sdl/minini
 )
 
 # Satellites first: with static archives SDL3 must come after its users.
 target_link_libraries(HAMOOPI_LIB PUBLIC
+        HAMOOPI_LUA_CONFIG
         SDL3_image::SDL3_image
         SDL3_mixer::SDL3_mixer
         SDL3_ttf::SDL3_ttf
@@ -306,6 +314,10 @@ if(NOT NINTENDO_SWITCH)
     add_test(NAME round COMMAND HAMOOPI_ROUND_TEST)
 endif()
 
+if(NOT NINTENDO_SWITCH AND NOT EMSCRIPTEN)
+    add_subdirectory(tools/match-settings)
+endif()
+
 if(WIN32)
     target_compile_definitions(HAMOOPI PRIVATE SDL_MAIN_HANDLED)
 endif()
@@ -333,7 +345,6 @@ if(NINTENDO_SWITCH)
     target_include_directories(HAMOOPI PRIVATE
             ${LIBNX}/include
             ${PORTLIBS}/include
-            ${CMAKE_SOURCE_DIR}/src/backend/sdl/minini
     )
     target_link_directories(HAMOOPI PRIVATE
             ${PORTLIBS}/lib
@@ -358,7 +369,7 @@ if(NINTENDO_SWITCH)
             APP_VERSION "1.0.0"
             ROMFS "${SWITCH_ROMFS_DIR}"
     )
-    add_nro_target(HAMOOPI)
+    add_nro_target(HAMOOPI ${HAMOOPI_LUA_PACKAGE_DEPS})
 
     install(FILES "${CMAKE_BINARY_DIR}/HAMOOPI.nro" DESTINATION .)
 else()
@@ -388,10 +399,6 @@ else()
         )
     endif()
 
-    target_include_directories(HAMOOPI PRIVATE
-            ${CMAKE_SOURCE_DIR}/src/backend/sdl/minini
-    )
-
     if(EMSCRIPTEN)
         # Output HAMOOPI.html/.js/.wasm/.data. The game loop is a plain while();
         # ASYNCIFY lets SDL_Delay and each present yield back to the browser.
@@ -403,10 +410,11 @@ else()
                 -sALLOW_MEMORY_GROWTH=1
                 -sINITIAL_MEMORY=134217728
                 "--preload-file=${CMAKE_SOURCE_DIR}/data@/data"
-                "--preload-file=${CMAKE_SOURCE_DIR}/SETUP.ini@/SETUP.ini"
+                "--preload-file=${CMAKE_SOURCE_DIR}/SETUP.lua@/SETUP.lua"
                 "--shell-file=${CMAKE_SOURCE_DIR}/wasm/shell.html"
         )
-        set_property(TARGET HAMOOPI APPEND PROPERTY LINK_DEPENDS "${CMAKE_SOURCE_DIR}/wasm/shell.html")
+        set_property(TARGET HAMOOPI APPEND PROPERTY LINK_DEPENDS
+                "${CMAKE_SOURCE_DIR}/wasm/shell.html" ${HAMOOPI_LUA_PACKAGE_DEPS})
     endif()
 
     if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
@@ -421,5 +429,5 @@ else()
 
     install(TARGETS HAMOOPI RUNTIME DESTINATION .)
     install(DIRECTORY data DESTINATION .)
-    install(FILES SETUP.ini README.md LICENSE DESTINATION .)
+    install(FILES SETUP.lua README.md LICENSE DESTINATION .)
 endif()

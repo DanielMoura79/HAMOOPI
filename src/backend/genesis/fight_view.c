@@ -98,6 +98,7 @@ void fight_view_place(u8 player, const FighterRead *fighter) {
         view->frame = fighter->frame;
     }
     combat_pose_body(fighter, &view->anchors[move_index], &camera, &pose);
+    SPR_setVisibility(view->body, fighter->visible ? VISIBLE : HIDDEN);
     SPR_setHFlip(view->body, pose.flipped);
     SPR_setPosition(view->body, pose.x, pose.y);
     place_ball(&fighter->projectile, view->ball);
@@ -111,7 +112,7 @@ void fight_view_place_shadow(u8 player, const FighterRead *fighter, int bitmap_f
     s16 pivot;
     s16 visual;
     s16 lift;
-    if (!view->shadow || !sh || fighter->frame >= sh->frames) {
+    if (!fighter->visible || !view->shadow || !sh || fighter->frame >= sh->frames) {
         if (view->shadow) {
             SPR_setVisibility(view->shadow, HIDDEN);
         }

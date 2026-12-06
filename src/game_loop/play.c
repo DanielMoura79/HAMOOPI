@@ -38,12 +38,12 @@ static void gameplay_intro_visuals(void) {
         FadeIN = 0;
         FadeOUT = 1;
         //P1 miniatura da foto ingame
-        char P1_1s[40] = "";
+        char P1_1s[80] = "";
         sprintf(P1_1s, "data/chars/%s/000_01.png", P[1].Name);
         P1_1 = load_bitmap(P1_1s, NULL);
         if (!P1_1) { P1_1 = load_bitmap("data/system/000_01.png", NULL); }
         //P2 miniatura da foto ingame
-        char P2_1s[40] = "";
+        char P2_1s[80] = "";
         sprintf(P2_1s, "data/chars/%s/000_01.png", P[2].Name);
         P2_1 = load_bitmap(P2_1s, NULL);
         if (!P2_1) { P2_1 = load_bitmap("data/system/000_01.png", NULL); }

@@ -13,7 +13,7 @@
 #include "../../src/core/combat/fight_motion.h"
 #include "../../src/presentation/match_display.h"
 #include "../../src/presentation/combat_pose.h"
-#include "../../src/game_data/combat/roster.h"
+#include "../../src/game_data/combat/rom_roster.h"
 #include "life_bar.h"
 #include "../../src/backend/genesis/hit_spark.h"
 #include "pips.h"
@@ -301,13 +301,18 @@ static void draw_special(const FighterRead *fighter, u16 origin, u16 tile, bool 
     VDP_setTileMapDataRow(BG_A, row, SPECIAL_ROW, origin, SPECIAL_TILES, CPU);
 }
 
-/* char.ini Info Name. Desktop draws it at (48, 25) and right-aligned at x 592. */
+/* char.lua Info Name. Desktop draws it at (48, 25) and right-aligned at x 592. */
 static char picked_a[16];
 static char picked_b[16];
 static u16 picked_slot_a;
 static u16 picked_slot_b;
 static u16 picked_stage;
-static const SpriteDefinition *const hud_portraits[] = { &tpl_face, &portrait_hd, &portrait };
+#define HUD_PORTRAIT(name, kind, mini, portrait, hud) &hud,
+static const SpriteDefinition *const hud_portraits[] = { CATALOG_FIGHTERS(HUD_PORTRAIT) };
+#undef HUD_PORTRAIT
+#define STAGE_ART(name, art, x, y, snes_x, snes_y) &art,
+static const Image *const stages[] = { CATALOG_STAGES(STAGE_ART) };
+#undef STAGE_ART
 
 static void draw_one_name(const char *name, bool from_right) {
     u16 column = from_right ? 37 - strlen(name) : 3;
@@ -362,13 +367,7 @@ static void play_match(void) {
 
     platform_genesis_begin_scene(TRUE, FALSE);
     platform_genesis_audio_init();
-    chosen = &stage;
-    if (picked_stage == 1) {
-        chosen = &stage_bg2;
-    }
-    if (picked_stage == 2) {
-        chosen = &stage_guile;
-    }
+    chosen = stages[picked_stage];
     VDP_drawImageEx(BG_B, chosen, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, TRUE, FALSE);
     VDP_setBackgroundColor(16);
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0xC02020));
@@ -566,7 +565,7 @@ static void play_match(void) {
 int main(bool hard) {
     u8 bytes[MATCH_SETTINGS_SAVE_SIZE];
     (void)hard;
-    settings = match_settings_defaults;
+    settings = console_match_defaults;
     platform_genesis_load_sram(bytes, sizeof(bytes));
     match_settings_decode(&settings, bytes);
     while (TRUE) {

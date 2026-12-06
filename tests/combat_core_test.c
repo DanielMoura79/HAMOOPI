@@ -10,12 +10,15 @@
 
 static int attacks, impacts, sparks;
 static int ascent, landings;
+static int fireballs;
 
 void fight_emit_sound(FightU8 player, FightSound sample, FightU8 impact) {
     assert(player == 0);
     if (impact) {
         assert(sample == FIGHT_SOUND_HIT3);
         impacts++;
+    } else if (sample == FIGHT_SOUND_HADOU) {
+        fireballs++;
     } else {
         assert(sample == FIGHT_SOUND_ATTACK3);
         attacks++;
@@ -36,6 +39,38 @@ void fight_emit_vertical_motion(FightU8 player, FightS16 velocity, FightU16 grav
         assert(gravity > 0);
         ascent++;
     }
+}
+
+static void test_configured_projectile(void) {
+    static const int motion[] = {2, -7};
+    static const FightCommand command = {motion, 2, 700};
+    FightMoveset moves = ryu_moveset;
+    FightSpecialRules rules = *moves.specials;
+    Fighter left, right;
+    int elapsed;
+
+    rules.commands = &command;
+    rules.command_count = 1;
+    rules.projectile_release = 1;
+    rules.projectile_speed = 7;
+    rules.projectile_vspeed = 2;
+    moves.specials = &rules;
+    moves.fireball_offset_x = 33;
+    moves.fireball_offset_y = -40;
+
+    fighter_init(&left, 0, &moves, 176, 1);
+    fighter_init(&right, 1, &tpl_moveset, 336, -1);
+    fighter_step_pair(&left, &right, FIGHT_DOWN, 0, 0);
+    fighter_step_pair(&left, &right, FIGHT_DOWN | FIGHT_LIGHT_PUNCH, 0, 0);
+    assert(left.state == 700 && left.ball_on == 1 && fireballs == 1);
+    for (elapsed = 0; elapsed < 20 && left.ball_on == 1; elapsed++) {
+        fighter_step_pair(&left, &right, 0, 0, 0);
+    }
+    assert(left.ball_on == 2 && left.frame == 1);
+    assert(left.ball_x == left.x + 33 && left.ball_y == FLOOR_Y - 40);
+    int x = left.ball_x;
+    fighter_step_pair(&left, &right, 0, 0, 0);
+    assert(left.ball_x == x + 7 && left.ball_y == FLOOR_Y - 38);
 }
 
 int main(void) {
@@ -68,5 +103,6 @@ int main(void) {
         fighter_step_pair(&left, &right, 0, 0, 0);
     }
     assert(left.y_tenth == FLOOR_Y * 10 && landings == 1);
+    test_configured_projectile();
     return 0;
 }

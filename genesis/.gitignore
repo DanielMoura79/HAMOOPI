@@ -1,3 +1,4 @@
 out/
 src/boot/
 res/*.h
+/inc/rom_catalog.h

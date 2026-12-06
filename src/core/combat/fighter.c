@@ -7,7 +7,7 @@
 #include "fight_state.h"
 #include "special_input.h"
 
-/* Feet stay on this row. Speeds from char.ini: pixels, or tenths of a pixel.
+/* Feet stay on this row. Speeds from char.lua: pixels, or tenths of a pixel.
  * Desktop AlturaPiso is the stage height minus 20. Background1 is 260 rows
  * and the crop starts at row 36, so that floor is screen y 204. */
 
@@ -66,22 +66,38 @@ static const FightMove *find_move(const Fighter *fighter, FightU16 id) {
     return fighter_move(fighter->moveset, id);
 }
 
-const FightMoveSettings *fighter_move_settings(const Fighter *fighter) {
+const FightMoveSettings *fighter_state_settings(const Fighter *fighter, FightU16 state) {
     const FightProfile *profile = fighter->moveset->profile;
-    return profile ? &profile->moves[fighter->move - fighter->moveset->moves] : 0;
+    const FightSpecialRules *specials = fighter->moveset->specials;
+    if (profile) {
+        const FightMove *move = state == fighter->state ? fighter->move : fighter_find_move(fighter->moveset, state);
+        return move ? &profile->moves[move - fighter->moveset->moves] : 0;
+    }
+    if (specials && state >= 700) {
+        int i;
+        for (i = 0; i < specials->move_count; i++) {
+            if (specials->moves[i].state == state) {
+                return &specials->moves[i].settings;
+            }
+        }
+    }
+    return 0;
+}
+
+const FightMoveSettings *fighter_move_settings(const Fighter *fighter) {
+    return fighter_state_settings(fighter, fighter->state);
 }
 
 const FightFrameSettings *fighter_frame_settings(const Fighter *fighter, FightU16 state, FightU16 frame) {
-    const FightProfile *profile = fighter->moveset->profile;
-    const FightMove *move;
-    if (!profile) {
+    const FightMoveSettings *settings = fighter_state_settings(fighter, state);
+    if (!settings || !settings->frames) {
         return 0;
     }
-    move = state == fighter->state ? fighter->move : fighter_find_move(fighter->moveset, state);
+    const FightMove *move = state == fighter->state ? fighter->move : fighter_find_move(fighter->moveset, state);
     if (!move || frame >= move->frames) {
         return 0;
     }
-    return &profile->moves[move - fighter->moveset->moves].frames[frame];
+    return &settings->frames[frame];
 }
 
 static FightS16 gauge_change(FightS16 value, int change, int maximum) {
@@ -161,6 +177,8 @@ static void enter(Fighter *fighter, FightU16 id) {
         }
         fighter_adjust_gauges(fighter, settings->energy, settings->special);
         apply_frame_settings(fighter);
+    } else if (fighter->moveset->specials) {
+        fighter->visible = 1;
     }
 
     if (fighter_attack_tier(id) == 1) {
@@ -251,18 +269,20 @@ static int motion_ready(const Fighter *fighter, const int *pattern, int count, i
 
 /* Arm the projectile during the windup. Its position comes from the release pose. */
 static void arm_ball(Fighter *fighter, FightU16 tier) {
+    const FightProfile *profile = fighter->moveset->profile;
+    const FightSpecialRules *specials = fighter->moveset->specials;
     fighter->ball_on = 1;
-    fighter->ball_hspeed = fighter->moveset->profile ? fighter->moveset->profile->projectile_speed : 4;
+    fighter->ball_hspeed = profile ? profile->projectile_speed : specials ? specials->projectile_speed : 4;
     fighter->ball_frame = 0;
     fighter->ball_timer = 0;
     fighter->ball_tier = tier;
     fight_emit_sound(fighter->player, FIGHT_SOUND_HADOU, 0);
 }
 
-static void read_configured_special(Fighter *fighter, const FightProfile *profile) {
+static void read_configured_special(Fighter *fighter, const FightCommand *commands, int count) {
     int index;
-    for (index = profile->command_count - 1; index >= 0; index--) {
-        const FightCommand *command = &profile->commands[index];
+    for (index = count - 1; index >= 0; index--) {
+        const FightCommand *command = &commands[index];
         int tier;
         if (fighter->state == command->state || !fighter_find_move(fighter->moveset, command->state)) {
             continue;
@@ -273,7 +293,8 @@ static void read_configured_special(Fighter *fighter, const FightProfile *profil
         }
         fighter->special_tier = tier;
         enter(fighter, command->state);
-        if (command->state == 700 && fighter_find_move(fighter->moveset, 701)) {
+        if (command->state == 700 && fighter->moveset->projectiles &&
+            fighter_find_move(fighter->moveset->projectiles, 701)) {
             arm_ball(fighter, (FightU16)tier);
         } else {
             fight_emit_sound(fighter->player, command->state == 710 ? FIGHT_SOUND_TATSU :
@@ -288,11 +309,14 @@ static void read_special(Fighter *fighter, FightU16 pressed) {
     static const int tatsumaki[] = {-8, 4, 1, 2};
     static const int shoryuken[] = {-7, 3, 2, 6};
     static const int shoryuken_extended[] = {-7, 6, 3, 2, 6};
+    const FightProfile *profile = fighter->moveset->profile;
+    const FightSpecialRules *specials = fighter->moveset->specials;
     int tier;
 
-    if (fighter->moveset->profile) {
+    if (profile || specials) {
         if (pressed) {
-            read_configured_special(fighter, fighter->moveset->profile);
+            read_configured_special(fighter, profile ? profile->commands : specials->commands,
+                                    profile ? profile->command_count : specials->command_count);
         }
         return;
     }
@@ -327,18 +351,18 @@ static void read_special(Fighter *fighter, FightU16 pressed) {
 
 static void projectile(Fighter *fighter) {
     const FightProfile *profile = fighter->moveset->profile;
+    const FightSpecialRules *specials = fighter->moveset->specials;
     if (fighter->ball_on >= 2) {
         const FightMove *shot = fighter_move(fighter->moveset->projectiles, fighter->ball_on == 3 ? 702 : 701);
         const FightU8 *time = shot->time;
         if (fighter->ball_on == 2) {
             fighter->ball_x = (FightS16)(fighter->ball_x + fighter->ball_hspeed * fighter->ball_lado);
-            if (profile) {
-                fighter->ball_y += profile->projectile_vspeed;
-                if (fighter->ball_tier >= 1 && fighter->ball_tier <= 3) {
-                    const FightU8 *variant = profile->moves[shot - fighter->moveset->moves].variant_time[fighter->ball_tier - 1];
-                    if (variant) {
-                        time = variant;
-                    }
+            fighter->ball_y += profile ? profile->projectile_vspeed : specials ? specials->projectile_vspeed : 0;
+            const FightMoveSettings *settings = fighter_state_settings(fighter, 701);
+            if (settings && fighter->ball_tier >= 1 && fighter->ball_tier <= 3) {
+                const FightU8 *variant = settings->variant_time[fighter->ball_tier - 1];
+                if (variant) {
+                    time = variant;
                 }
             }
             if (fighter->ball_x < -300 || fighter->ball_x > fighter->stage_width + 300) {
@@ -358,7 +382,8 @@ static void projectile(Fighter *fighter) {
     } else if (fighter->ball_on == 1) {
         if (fighter->state != 700) {
             fighter->ball_on = 0;
-        } else if (fighter->frame == (profile ? profile->projectile_release : 3)) {
+        } else if (fighter->frame == (profile ? profile->projectile_release :
+                                      specials ? specials->projectile_release : 3)) {
             FightS16 offset_x = fighter->moveset->fireball_offset_x;
             FightS16 offset_y = fighter->moveset->fireball_offset_y;
             fighter->ball_lado = fighter->lado;
@@ -617,7 +642,7 @@ void fighter_limit_gap(Fighter *fighter, FightS16 other_x) {
     }
 }
 
-/* special.ini sets the rising speeds on frames 2, 3 and 4. Pixels become tenths. */
+/* special.lua sets the rising speeds on frames 2, 3 and 4. Pixels become tenths. */
 static void shoryu_speed(Fighter *fighter) {
     if (fighter->frame == 2) {
         fighter->v_tenth = -60;
@@ -635,7 +660,7 @@ static void shoryu_speed(Fighter *fighter) {
     }
 }
 
-/* CharTemplate special.ini lifts the fighter, carries the spin, then descends. */
+/* CharTemplate special.lua lifts the fighter, carries the spin, then descends. */
 static void tatsu_speed(Fighter *fighter) {
     switch (fighter->frame) {
     case 1:
@@ -654,7 +679,8 @@ static void tatsu_speed(Fighter *fighter) {
 static void step_anim(Fighter *fighter) {
     FightU16 dest;
     /* 720 and the light air attacks are HitStack Single. */
-    if (fighter->moveset->profile ? !fighter->single_hit :
+    const FightMoveSettings *settings = fighter_move_settings(fighter);
+    if (settings ? !fighter->single_hit :
         (fighter->state != 720 && fighter->state != 301 && fighter->state != 321
          && fighter->state != 304 && fighter->state != 324)) {
         fighter->attack_live = 1;
@@ -664,7 +690,7 @@ static void step_anim(Fighter *fighter) {
     if (fighter->frame < fighter->move->frames) {
         fighter->pose = find_pose(fighter, fighter->state, (FightU8)fighter->frame);
 
-        if (fighter->moveset->profile) {
+        if (settings) {
             const FightFrameSettings *frame = fighter_frame_settings(fighter, fighter->state, fighter->frame);
             apply_frame_settings(fighter);
             if (frame && frame->next_state && frame->next_state != fighter->state) {
@@ -677,7 +703,6 @@ static void step_anim(Fighter *fighter) {
         }
         return;
     }
-    const FightMoveSettings *settings = fighter_move_settings(fighter);
     dest = settings && settings->next_state ? (FightU16)settings->next_state : fight_state_after_animation(fighter->state);
     if (dest != fighter->state) {
         enter(fighter, dest);
@@ -876,7 +901,7 @@ FightU16 fighter_frame_duration(const Fighter *fighter, FightU16 frame) {
         return shoryu_time[fighter->special_tier - 1][frame];
     }
     if (fighter->state == 700 && fighter->moveset->fireball_tier_timing && fighter->special_tier >= 1 && fighter->special_tier <= 3) {
-        /* RyuSSF2T char.ini uses 4, 5 and 6 ticks per pose for V1, V2 and V3. */
+        /* RyuSSF2T char.lua uses 4, 5 and 6 ticks per pose for V1, V2 and V3. */
         return (FightU16)(3 + fighter->special_tier);
     }
     if (fighter->state == 710) {

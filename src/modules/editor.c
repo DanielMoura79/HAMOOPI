@@ -8,7 +8,7 @@
 void ED_save_charini() {
     if (ED_State < 700) {
         char ED_Caminho[99];
-        sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+        sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
         set_config_file(ED_Caminho);
         char ED_State_s[4];
         snprintf(ED_State_s, sizeof ED_State_s, "%d", ED_State);
@@ -50,7 +50,7 @@ void ED_save_charini() {
 
     if (ED_State >= 700 && ED_Special_Version == 1) {
         char ED_Caminho[99];
-        sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+        sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
         set_config_file(ED_Caminho);
         char ED_State_s[4];
         snprintf(ED_State_s, sizeof ED_State_s, "%d", ED_State);
@@ -92,7 +92,7 @@ void ED_save_charini() {
 
     if (ED_State >= 700 && ED_Special_Version == 2) {
         char ED_Caminho[99];
-        sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+        sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
         set_config_file(ED_Caminho);
         char ED_State_s[4];
         snprintf(ED_State_s, sizeof ED_State_s, "%d", ED_State);
@@ -134,7 +134,7 @@ void ED_save_charini() {
 
     if (ED_State >= 700 && ED_Special_Version == 3) {
         char ED_Caminho[99];
-        sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+        sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
         set_config_file(ED_Caminho);
         char ED_State_s[4];
         snprintf(ED_State_s, sizeof ED_State_s, "%d", ED_State);
@@ -176,13 +176,13 @@ void ED_save_charini() {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// EDITOR LOAD CHAR.INI --------------------------------------------------------------------------------------------------------------------------
+// EDITOR LOAD CHAR.LUA --------------------------------------------------------------------------------------------------------------------------
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void ED_load_charini() {
-    //carrega dados do ini
+    //carrega dados do Lua
     char ED_Caminho[99];
-    sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+    sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
     set_config_file(ED_Caminho);
     char ED_State_s[4];
     snprintf(ED_State_s, sizeof ED_State_s, "%d", ED_State);
@@ -740,7 +740,7 @@ void ED_load_inputs(int ED_State) {
     }
 
     char StrSpecialInput[99];
-    sprintf(StrSpecialInput, "data/chars/%s/special.ini", P[1].Name);
+    sprintf(StrSpecialInput, "data/chars/%s/special.lua", P[1].Name);
     set_config_file(StrSpecialInput);
     char str[4];
     //carrega os inputs dos especiais
@@ -905,12 +905,12 @@ void ED_inicializar() {
         }
     }
 
-    //faz o carregamento inicial do char.ini
+    //faz o carregamento inicial do char.lua
     char ED_State_s[4];
     char ED_Caminho[99];
 
     snprintf(ED_State_s, sizeof ED_State_s, "%d", ED_State);
-    sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+    sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
     set_config_file(ED_Caminho);
     strcpy(ED_Name_Display, (char *)get_config_string("Info", "Name", "-"));
     ED_XAlign = get_config_int(ED_State_s, "XAlign", ED_Largura/2);

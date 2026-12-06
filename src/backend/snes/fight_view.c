@@ -54,12 +54,13 @@ void fight_view_place(u8 player, const FighterRead *fighter) {
         view->move_index = move_index;
     }
     combat_pose_body(fighter, &view->anchors[move_index], &camera, &pose);
+    view->body->visible = fighter->visible;
     view->body->frame = fighter->frame;
     view->body->flipped = pose.flipped;
     view->body->x = pose.x;
     view->body->y = pose.y;
 
-    view->shadow->visible = 1;
+    view->shadow->visible = fighter->visible;
     view->shadow->x = fighter->x - camera.camera_x - 16;
     view->shadow->y = 196 + camera.air_travel[player] / 60;
 

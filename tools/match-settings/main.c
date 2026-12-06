@@ -2,7 +2,8 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 
-#include "backend/sdl/minini/minIni.h"
+#include "config/lua_config.h"
+#include "config/match_catalog.h"
 #include "desktop/match_config_keys.h"
 
 #include <errno.h>
@@ -79,22 +80,9 @@ static int replace_file(const char *temp, const char *path) {
 #endif
 }
 
-static int ini_update(const char *path, const MatchSettings *settings) {
-    for (int i = 0; i < MATCH_SETTING_COUNT; i++) {
-        if (!ini_putl("CONFIG", match_config_keys[i], settings->values[i], path) ||
-            ini_getl("CONFIG", match_config_keys[i], LONG_MIN, path) != settings->values[i]) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-static int write_file(const char *path, const Buffer *data, const MatchSettings *ini) {
+static int write_file(const char *path, const Buffer *data) {
     static const char suffix[] = ".hamoopi.XXXXXX";
     size_t length = strlen(path) + sizeof(suffix);
-    if (ini && length > INI_BUFFERSIZE) {
-        return fail(path, "path is too long for INI editing");
-    }
     char *temp = malloc(length);
     if (!temp) {
         return fail(path, "out of memory");
@@ -109,7 +97,7 @@ static int write_file(const char *path, const Buffer *data, const MatchSettings 
     if (fclose(file) != 0) {
         ok = 0;
     }
-    ok = ok && (!ini || ini_update(temp, ini)) && replace_file(temp, path);
+    ok = ok && replace_file(temp, path);
     if (!ok) {
         remove(temp);
     }
@@ -117,17 +105,53 @@ static int write_file(const char *path, const Buffer *data, const MatchSettings 
     return ok || fail(path, "could not write output");
 }
 
-static int ini_load(const char *path, Buffer *ini) {
-    return read_file(path, ini, 0) &&
-           (!memchr(ini->bytes, 0, ini->size) || fail(path, "expected a text INI file"));
+static int write_settings(lua_State *lua, const char *path, const MatchSettings *settings) {
+    for (int i = 0; i < MATCH_SETTING_COUNT; i++) {
+        lua_config_set_int(lua, "CONFIG", match_config_keys[i], settings->values[i]);
+    }
+    return lua_config_save(lua, path) || fail(path, "could not save Lua preferences");
 }
 
-static void read_settings(const char *path, MatchSettings *settings) {
-    for (int i = 0; i < MATCH_SETTING_COUNT; i++) {
-        long value = ini_getl("CONFIG", match_config_keys[i], match_settings_defaults.values[i], path);
-        int bounded = value > INT_MAX ? INT_MAX : value < INT_MIN ? INT_MIN : (int)value;
-        settings->values[i] = match_setting_clamp(i, bounded);
+static int read_settings(lua_State *lua, const char *path, MatchSettings *settings) {
+    static const char suffix[] = "data/catalog.lua";
+    const char *name = path;
+    for (const char *p = path; *p; p++) {
+        if (*p == '/' || *p == '\\') {
+            name = p + 1;
+        }
     }
+    size_t directory = name - path;
+    char *catalog_path = malloc(directory + sizeof(suffix));
+    if (!catalog_path) {
+        return fail(path, "out of memory");
+    }
+    memcpy(catalog_path, path, directory);
+    memcpy(catalog_path + directory, suffix, sizeof(suffix));
+
+    MatchSettings defaults = match_settings_defaults;
+    struct stat info;
+    int ok;
+    if (stat(catalog_path, &info) == 0) {
+        lua_State *catalog = lua_config_open_table(catalog_path);
+        ok = catalog && lua_catalog_match_defaults(catalog, &defaults);
+        if (catalog) {
+            lua_close(catalog);
+        }
+        if (!ok) {
+            fail(catalog_path, "expected valid catalog match defaults");
+        }
+    } else {
+        ok = errno == ENOENT || fail(catalog_path, strerror(errno));
+    }
+    free(catalog_path);
+    if (!ok) {
+        return 0;
+    }
+    for (int i = 0; i < MATCH_SETTING_COUNT; i++) {
+        int value = lua_config_get_int(lua, "CONFIG", match_config_keys[i], defaults.values[i]);
+        settings->values[i] = match_setting_clamp(i, value);
+    }
+    return 1;
 }
 
 static void read_record(const Buffer *save, int stride, int lane, FightU8 *record) {
@@ -145,14 +169,17 @@ static int empty_record(const FightU8 *record) {
     return 1;
 }
 
-static int transfer(const char *ini_path, const char *save_path, int genesis, int exporting) {
-    Buffer ini = {0};
+static int transfer(const char *config_path, const char *save_path, int genesis, int exporting) {
+    lua_State *lua = lua_config_open(config_path, 0);
     Buffer save = {0};
     FightU8 record[MATCH_SETTINGS_SAVE_SIZE];
     MatchSettings settings;
     int ok = 0;
 
-    if (!ini_load(ini_path, &ini) || !read_file(save_path, &save, exporting)) {
+    if (!lua) {
+        return fail(config_path, "expected a Lua preferences table");
+    }
+    if (!read_file(save_path, &save, exporting)) {
         goto done;
     }
     if (!save.bytes) {
@@ -184,29 +211,31 @@ static int transfer(const char *ini_path, const char *save_path, int genesis, in
     }
 
     if (!exporting) {
-        ok = valid ? write_file(ini_path, &ini, &settings)
+        ok = valid ? write_settings(lua, config_path, &settings)
                    : fail(save_path, "no valid HAMOOPI settings record (check version and checksum)");
     } else if (valid || empty) {
-        read_settings(ini_path, &settings);
+        if (!read_settings(lua, config_path, &settings)) {
+            goto done;
+        }
         match_settings_encode(&settings, record);
         for (int i = 0; i < MATCH_SETTINGS_SAVE_SIZE; i++) {
             save.bytes[lane + i * stride] = record[i];
         }
-        ok = write_file(save_path, &save, NULL);
+        ok = write_file(save_path, &save);
     } else {
         fail(save_path, "settings area is occupied by an invalid or unknown record; use a new output file");
     }
 
 done:
-    free(ini.bytes);
+    lua_close(lua);
     free(save.bytes);
     return ok;
 }
 
 int main(int argc, char **argv) {
     const char usage[] =
-        "Usage: hamoopi-match-settings export <genesis|snes> <SETUP.ini> <save.srm>\n"
-        "       hamoopi-match-settings import <genesis|snes> <save.srm> <SETUP.ini>\n";
+        "Usage: hamoopi-match-settings export <genesis|snes> <SETUP.lua> <save.srm>\n"
+        "       hamoopi-match-settings import <genesis|snes> <save.srm> <SETUP.lua>\n";
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         fputs(usage, stdout);
         return EXIT_SUCCESS;
@@ -219,7 +248,7 @@ int main(int argc, char **argv) {
     }
     int exporting = strcmp(argv[1], "export") == 0;
     int genesis = strcmp(argv[2], "genesis") == 0;
-    const char *ini = argv[exporting ? 3 : 4];
+    const char *config = argv[exporting ? 3 : 4];
     const char *save = argv[exporting ? 4 : 3];
-    return transfer(ini, save, genesis, exporting) ? EXIT_SUCCESS : EXIT_FAILURE;
+    return transfer(config, save, genesis, exporting) ? EXIT_SUCCESS : EXIT_FAILURE;
 }

@@ -19,7 +19,7 @@ compile: image
 image:
 	docker build -t "$(DOCKER_IMAGE)" - < "$(ROOT)/Dockerfile.snes"
 
-# The ROM build also works with a local PVSnesLib 4.8.0 installation and Pillow 10.1+.
+# A local ROM build requires PVSnesLib 4.8.0, Lua 5.4 and Pillow 10.1+.
 rom:
 	test -x "$(PVSNESLIB_HOME)/devkitsnes/bin/816-tcc"
 	mkdir -p out
@@ -29,8 +29,10 @@ rom:
 		trap 'rm -rf "$$work"' EXIT; \
 		trap 'exit 1' HUP INT TERM; \
 		mkdir -p "$$work/src"; \
+		python3 ../tools/catalog/pack.py snes "$$work"; \
 		SNES_BUILD_DIR="$$work" python3 tools/pack.py; \
 		cp src/*.c ../src/core/combat/*.c ../src/game_data/combat/*.c ../src/game_data/presentation/*.c ../src/presentation/*.c $(addprefix ../src/backend/snes/,$(BACKEND_SOURCES)) "$$work/src/"; \
+		cp "$$work"/catalog/src/game_data/combat/*.c "$$work"/catalog/src/game_data/presentation/*.c "$$work/src/"; \
 		$(MAKE) -C "$$work" -f ../../rom.mk; \
 		mv "$$work/HAMOOPI.sym" "$$work/HAMOOPI.symfull" out/; \
 		mv "$$work/HAMOOPI.sfc" out/

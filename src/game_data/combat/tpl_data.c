@@ -407,8 +407,64 @@ static const FightBox tpl_boxes[] = {
     { 720, 5, 0, 1, 0, 0, 0, 0, -23, -92, 19, -1 },
 };
 
+static const int tpl_700_command[] = { 2, 3, 6, -7 };
+static const FightU8 tpl_700_tier1[] = { 6, 6, 6, 6, 6, 6, 6 };
+static const FightU8 tpl_700_tier2[] = { 7, 7, 7, 7, 7, 7, 7 };
+static const FightU8 tpl_700_tier3[] = { 8, 8, 8, 8, 8, 8, 8 };
+static const int tpl_710_command[] = { 2, 1, 4, -8 };
+static const FightU8 tpl_710_tier1[] = { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
+static const FightU8 tpl_710_tier2[] = { 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7 };
+static const FightU8 tpl_710_tier3[] = { 6, 6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
+static const FightFrameSettings tpl_710_frames[] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 2, 0, -50, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 3, 4, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 2, 0, 60, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 }
+};
+static const int tpl_720_command[] = { 6, 2, 3, 6, -7 };
+static const int tpl_720_alternate[] = { 6, 2, 3, -7 };
+static const FightU8 tpl_720_tier1[] = { 6, 6, 6, 6, 6, 6 };
+static const FightU8 tpl_720_tier2[] = { 7, 7, 10, 7, 7, 10 };
+static const FightU8 tpl_720_tier3[] = { 7, 8, 15, 8, 8, 15 };
+static const FightFrameSettings tpl_720_frames[] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 3, 5, -60, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 3, 0, -10, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 2, 0, 60, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 }
+};
+static const FightSpecialMove tpl_special_moves[] = {
+    { 700, { 0, { tpl_700_tier1, tpl_700_tier2, tpl_700_tier3 }, 0, { 0, 0, 0 }, 0, 0, 0, 0, 1, 0, 0 } },
+    { 701, { 0, { 0, 0, 0 }, 0, { 0, 0, 0 }, 0, 0, 0, 0, 1, 0, 0 } },
+    { 710, { tpl_710_frames, { tpl_710_tier1, tpl_710_tier2, tpl_710_tier3 }, 0, { 15, 30, 50 }, 0, 0, 0, 0, 1, 0, 0 } },
+    { 720, { tpl_720_frames, { tpl_720_tier1, tpl_720_tier2, tpl_720_tier3 }, 0, { 0, 0, 0 }, 0, 0, 0, 0, 1, 1, 1 } }
+};
+static const FightCommand tpl_commands[] = {
+    { tpl_700_command, 4, 700 },
+    { tpl_710_command, 4, 710 },
+    { tpl_720_command, 5, 720 },
+    { tpl_720_alternate, 4, 720 }
+};
+static const FightSpecialRules tpl_specials = { tpl_special_moves, tpl_commands, 4, 4, 4, 4, 0 };
+
 const FightMoveset tpl_moveset = {
     tpl_moves, sizeof tpl_moves / sizeof tpl_moves[0],
     tpl_boxes, sizeof tpl_boxes / sizeof tpl_boxes[0],
-    &ryu_moveset, 107, -63, 0, FIGHT_SOUND_TPL_SHORYU, 0
+    &ryu_moveset, 75, -55, 0, FIGHT_SOUND_TPL_SHORYU, 0, &tpl_specials
 };

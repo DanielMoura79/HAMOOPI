@@ -29,7 +29,7 @@ static void play_or_hold_hit(const Fighter *attacker, FightU16 tier, int fatal) 
 }
 
 /* The desktop multiplies by 2 because a type 1 sprite is drawn doubled.
-   This ROM draws the source pixels 1:1, so the ini box sits on the feet. */
+   This ROM draws the source pixels 1:1, so the configured box sits on the feet. */
 static ChBox box_world(FightS16 px, FightS16 py, FightS8 lado, const ChBox *local) {
     ChBoxOrigin origin = {px, py, lado, 1, 0};
     return chbox_transform(local, origin);
@@ -319,9 +319,8 @@ static void apply_ball(Fighter *attacker, Fighter *defender, const ChBox *contac
         return;
     }
     knock = tier == 2 || tier == 3 ? 2 : 1;
-    if (attacker->moveset->profile) {
-        const FightMove *move = fighter_move(attacker->moveset, 701);
-        const FightMoveSettings *settings = &attacker->moveset->profile->moves[move - attacker->moveset->moves];
+    const FightMoveSettings *settings = fighter_state_settings(attacker, 701);
+    if (settings) {
         override = tier >= 1 && tier <= 3 ? settings->variant_damage[tier - 1] : 0;
         if (!override) {
             override = settings->damage;

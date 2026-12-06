@@ -3,7 +3,7 @@
 
 HAMOOPIX keeps per-frame pivots (pivot.txt), frame times in char.txt, collision
 boxes in chbox.txt and layered parallax stages. HAMOOPI only supports one pivot
-per state, per-frame boxes in chbox.ini and a single background image, so the
+per state, per-frame boxes in chbox.lua and a single background image, so the
 sprites are re-canvased per state and the stage layers are flattened.
 """
 import argparse
@@ -13,6 +13,9 @@ import sys
 from pathlib import Path
 
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "config"))
+from lua_config import read_config, write_config
 
 # One HAMOOPI align/box unit is 2 screen pixels and the playfield is 240 units
 # tall. HAMOOPIX characters are sized relative to their NativeResVertical; a
@@ -42,7 +45,7 @@ MIN_STAGE_HEIGHT = 260  # camera shows 240 rows; matches Background1
 FRAME_RE = re.compile(r"^(\d{3})_(\d{2})\.png$")
 
 
-def read_ini(path):
+def read_source_sections(path):
     sections, current = {}, None
     if not path.exists():
         return sections
@@ -58,7 +61,7 @@ def read_ini(path):
     return sections
 
 
-def ini_get(section, key, default=None):
+def config_get(section, key, default=None):
     for k, v in section.items():
         if k.lower() == key.lower():
             return v
@@ -82,12 +85,12 @@ def binary_alpha(im):
 class Character:
     def __init__(self, src, dst, template, name=None):
         self.src, self.dst, self.template = src, dst, template
-        self.char = read_ini(src / "char.txt")
-        self.pivot = read_ini(src / "pivot.txt")
-        self.chbox = read_ini(src / "chbox.txt")
+        self.char = read_source_sections(src / "char.txt")
+        self.pivot = read_source_sections(src / "pivot.txt")
+        self.chbox = read_source_sections(src / "chbox.txt")
         info = self.char.get("INFO", {})
-        native_v = float(ini_get(info, "NativeResVertical", 1080))
-        scale = float(ini_get(info, "scaleY", ini_get(info, "scale", 1.0)))
+        native_v = float(config_get(info, "NativeResVertical", 1080))
+        scale = float(config_get(info, "scaleY", config_get(info, "scale", 1.0)))
         units_per_px = UNITS_PER_SCREEN_HEIGHT * scale / native_v
         if abs(units_per_px - 1.0) < 0.15:
             # Pixel-art character: kept 1:1, the engine doubles it (Type 1).
@@ -96,7 +99,7 @@ class Character:
             # High-res character: resampled to screen pixels (Type 2).
             self.type, self.resize, self.unit = 2, 2 * units_per_px, 0.5
         self.box_scale = self.resize * self.unit
-        self.name = name or ini_get(info, "name", src.name)
+        self.name = name or config_get(info, "name", src.name)
         self.frames = {}
         for f in src.iterdir():
             m = FRAME_RE.match(f.name)
@@ -116,7 +119,7 @@ class Character:
             if state < 100 or state in SKIPPED_STATES:
                 continue
             sec = self.char.get(str(state), {})
-            sprite = int(ini_get(sec, "spr", state))
+            sprite = int(config_get(sec, "spr", state))
             if sprite not in self.frames:
                 continue
             dest = STATE_REMAP.get(state, state)
@@ -137,8 +140,8 @@ class Character:
     def load_frame(self, logical, sprite, frame):
         im = Image.open(self.src / f"{sprite:03d}_{frame:02d}.png").convert("RGBA")
         piv = self.pivot.get(f"{logical:03d}_{frame:02d}") or self.pivot.get(f"{sprite:03d}_{frame:02d}") or {}
-        px = im.width / 2 - float(ini_get(piv, "axisX", 0))
-        py = im.height - float(ini_get(piv, "axisY", 0))
+        px = im.width / 2 - float(config_get(piv, "axisX", 0))
+        py = im.height - float(config_get(piv, "axisY", 0))
         if self.resize != 1.0:
             w = max(1, round(im.width * self.resize))
             h = max(1, round(im.height * self.resize))
@@ -185,14 +188,14 @@ class Character:
         st = self.states[dest]
         n = len(st["frames"])
         sec = self.char.get(str(st["logical"]), {})
-        anim = ini_get(sec, "anim")
+        anim = config_get(sec, "anim")
         times = int_list(anim) if anim else []
         if len(times) == 1:
             times = times * n
         times = (times + [times[-1] if times else DEFAULT_FRAME_TIME] * n)[:n]
         variants = {}
         for v, key in (("V1", "animA"), ("V2", "animB"), ("V3", "animC")):
-            value = ini_get(sec, key)
+            value = config_get(sec, key)
             if value:
                 t = int_list(value)
                 t = t * n if len(t) == 1 else t
@@ -204,32 +207,29 @@ class Character:
             for i, im in enumerate(st["frames"]):
                 im.save(self.dst / f"{dest:03d}_{i:02d}.png", optimize=True)
 
-    def write_char_ini(self):
-        tpl = read_ini(self.template / "char.ini")
-        out = [f"# {self.name} - imported from HAMOOPIX", "", "[Info]",
-               f"Name = {self.name}", f"Type = {self.type}", ""]
+    def write_character_config(self):
+        template = read_config(self.template / "char.lua")
+        sections = {"Info": {"Name": self.name, "Type": self.type}}
         for dest in sorted(self.states):
             st = self.states[dest]
             times, variants = self.frame_times(dest)
-            out.append(f"[{dest}]")
-            out.append(f"XAlign = {st['XAlign']}")
-            out.append(f"YAlign = {st['YAlign']}")
-            for i, t in enumerate(times):
-                out.append(f"FrameTime_{i:02d} = {t}")
-            tsec = tpl.get(str(dest), {})
+            section = {"XAlign": st["XAlign"], "YAlign": st["YAlign"]}
+            sections[str(dest)] = section
+            for i, time in enumerate(times):
+                section[f"FrameTime_{i:02d}"] = time
+            source = template.get(str(dest), {})
             if dest >= 700:
-                for v in ("V1", "V2", "V3"):
+                for variant in ("V1", "V2", "V3"):
                     for i in range(len(times)):
-                        t = variants.get(v, [None] * len(times))[i]
-                        if t is None and not ini_get(self.char.get(str(st["logical"]), {}), "anim"):
-                            t = ini_get(tsec, f"{v}_FrameTime_{i:02d}")
-                        out.append(f"{v}_FrameTime_{i:02d} = {t if t is not None else times[i]}")
-            for k, v in tsec.items():
-                if k in ("XAlign", "YAlign") or "FrameTime_" in k:
-                    continue
-                out.append(f"{k} = {v}")
-            out.append("")
-        (self.dst / "char.ini").write_text("\n".join(out), encoding="latin-1")
+                        time = variants.get(variant, [None] * len(times))[i]
+                        key = f"{variant}_FrameTime_{i:02d}"
+                        if time is None and not config_get(self.char.get(str(st["logical"]), {}), "anim"):
+                            time = config_get(source, key)
+                        section[key] = time if time is not None else times[i]
+            for key, value in source.items():
+                if key not in ("XAlign", "YAlign") and "FrameTime_" not in key:
+                    section[key] = value
+        write_config(self.dst / "char.lua", sections)
 
     def box(self, value):
         return [round(v * self.box_scale) for v in int_list(value)]
@@ -243,8 +243,8 @@ class Character:
         found.sort(key=lambda kv: int(re.sub(r"\D", "", kv[0]) or 0))
         return [self.box(v) for _, v in found]
 
-    def write_chbox_ini(self):
-        out = []
+    def write_collision_config(self):
+        sections = {}
         for dest in sorted(self.states):
             st = self.states[dest]
             for i, im in enumerate(st["frames"]):
@@ -261,13 +261,12 @@ class Character:
                         hurt = [[b[0], max(b[1], top), b[2], b[3]] for b in hurt if max(b[1], top) < b[3]]
                 if not hit and not hurt:
                     continue
-                out.append(f"[{dest:03d}_{i:02d}]")
+                section = sections[f"{dest:03d}_{i:02d}"] = {}
                 for kind, boxes in (("HitBox", hit), ("HurtBox", hurt)):
                     for n, b in enumerate(boxes[:9]):
                         for axis, v in zip(("x1", "y1", "x2", "y2"), b):
-                            out.append(f"{kind}{n + 1:02d}{axis} = {v}")
-                out.append("")
-        (self.dst / "chbox.ini").write_text("\n".join(out), encoding="latin-1")
+                            section[f"{kind}{n + 1:02d}{axis}"] = v
+        write_config(self.dst / "chbox.lua", sections)
 
     def fireball_boxes(self, st, bbox):
         if not bbox:
@@ -302,24 +301,20 @@ class Character:
         y = round((sum(ys) / len(ys) - st["ay"]) * self.unit)
         return x, y
 
-    def write_special_ini(self):
-        text = (self.template / "special.ini").read_text(encoding="latin-1")
-        blocks = re.split(r"(?m)^(?=\[)", text)
-        out = [blocks[0]]
+    def write_special_config(self):
+        source = read_config(self.template / "special.lua")
+        sections = {}
         has_fireball = 700 in self.states and FIREBALL_STATE in self.states
-        for block in blocks[1:]:
-            state = int(re.match(r"\[(\d+)", block).group(1))
+        for name, section in source.items():
+            state = int(name.split("_", 1)[0])
             if state not in self.states:
                 continue
-            if state == 700 and has_fireball:
-                block = re.sub(r"(?m)^ThrowFireball\s*=.*$",
-                               f"ThrowFireball = {len(self.states[700]['frames']) - 1}", block)
-            if state == FIREBALL_STATE and has_fireball:
-                x, y = self.throw_point()
-                block = re.sub(r"(?m)^LocalPosX\s*=.*$", f"LocalPosX = {x}", block)
-                block = re.sub(r"(?m)^LocalPosY\s*=.*$", f"LocalPosY = {y}", block)
-            out.append(block)
-        (self.dst / "special.ini").write_text("".join(out), encoding="latin-1")
+            sections[name] = section
+            if name == "700" and has_fireball:
+                section["ThrowFireball"] = len(self.states[700]["frames"]) - 1
+            if name == str(FIREBALL_STATE) and has_fireball:
+                section["LocalPosX"], section["LocalPosY"] = self.throw_point()
+        write_config(self.dst / "special.lua", sections)
 
     def write_portraits(self):
         src = self.src / "000_00.png"
@@ -383,9 +378,9 @@ class Character:
             self.build_state(dest, logical, sprite)
         self.center_fireball()
         self.write_sprites()
-        self.write_char_ini()
-        self.write_chbox_ini()
-        self.write_special_ini()
+        self.write_character_config()
+        self.write_collision_config()
+        self.write_special_config()
         self.write_portraits()
         self.write_palette()
         self.copy_sounds()
@@ -394,9 +389,9 @@ class Character:
 
 
 def convert_stage(src, dst, map_pos, floor_y):
-    info = read_ini(src / "bg.txt").get("INFO", {})
-    native_v = float(ini_get(info, "NativeResVertical", 1080))
-    scale = UNITS_PER_SCREEN_HEIGHT / native_v * float(ini_get(info, "scale", 1.0))
+    info = read_source_sections(src / "bg.txt").get("INFO", {})
+    native_v = float(config_get(info, "NativeResVertical", 1080))
+    scale = UNITS_PER_SCREEN_HEIGHT / native_v * float(config_get(info, "scale", 1.0))
     layers = sorted(p for p in src.glob("*.png") if re.match(r"^\d{3}_00\.png$", p.name))
     images = [Image.open(p).convert("RGBA") for p in layers]
     width = max(im.width for im in images)
@@ -424,7 +419,7 @@ def convert_stage(src, dst, map_pos, floor_y):
         shutil.rmtree(dst)
     dst.mkdir(parents=True)
     bg.save(dst / "000_00.png", optimize=True)
-    (dst / "config.ini").write_text(f"[DATA]\nMapPosX={map_pos[0]};\nMapPosY={map_pos[1]};\n")
+    write_config(dst / "config.lua", {"DATA": {"MapPosX": map_pos[0], "MapPosY": map_pos[1]}})
     print(f"{dst.name}: {bg.size[0]}x{bg.size[1]} from {len(images)} layers")
 
 

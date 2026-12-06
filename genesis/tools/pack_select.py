@@ -10,7 +10,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_state
 
-ROSTER = ("CharTemplate", "RyuHD", "RyuSSF2T")
 UI_PALETTE = [
     (0, 0, 0), (15, 13, 13), (36, 36, 36), (72, 54, 45),
     (112, 36, 14), (180, 54, 0), (252, 72, 0), (252, 145, 72),
@@ -193,7 +192,7 @@ def write_versus(gfx, system):
     write_art(gfx, "versus_emblem", 128, 96, emblem_cell, VS_EMBLEM_PALETTE)
 
 
-def main():
+def pack(roster):
     gfx = pack_state.OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
     lines = []
@@ -219,7 +218,7 @@ def main():
         'IMAGE versus_emblem "gfx/versus_emblem.png" NONE\n',
     ))
 
-    for number, name in enumerate(ROSTER, start=1):
+    for number, name in enumerate(roster, start=1):
         folder = pack_state.CHARS / name
         mini = resize(folder / "000_01.png", 32, 32)
         palette_sample = [mini[y * 32 + x] for y in range(0, 32, 2) for x in range(0, 32, 2)]
@@ -233,7 +232,3 @@ def main():
     lines.append('WAV cursor "../../data/sounds/cursor.wav" PCM4\n')
     lines.append('WAV choice "../../data/sounds/choice.wav" PCM4\n')
     (pack_state.OUT_RES / "select_mini.res").write_text("".join(lines))
-
-
-if __name__ == "__main__":
-    main()

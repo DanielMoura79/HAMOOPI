@@ -31,7 +31,7 @@ int platform_host_path_is_absolute(const char *path);
 /* Adjust window mode/size before SDL_CreateWindow. */
 void platform_host_adjust_gfx_mode(int *mode, int *width, int *height);
 
-/* Override display settings after reading SETUP.ini (main). */
+/* Override display settings after reading SETUP.lua (main). */
 void platform_host_apply_display_defaults(int *width, int *height, int *fullscreen);
 
 /* Extra SDL window flags (beyond SDL_WINDOW_SHOWN). */

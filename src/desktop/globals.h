@@ -123,8 +123,8 @@ extern int PlaySoundHitLvl2;
 extern int PlaySoundHitLvl3;
 
 // Color palette variables
-extern char p1_palette_path[40];
-extern char p2_palette_path[40];
+extern char p1_palette_path[80];
+extern char p2_palette_path[80];
 extern BITMAP *p1_palette;
 extern BITMAP *p2_palette;
 extern int P1_ContadorDeCor;
@@ -291,7 +291,7 @@ extern BITMAP *spr_input_0, *spr_input_1, *spr_input_2, *spr_input_3, *spr_input
 extern MIDI *bgm_versus_mode, *bgm_apresentacao;
 extern int NumPersonagensEscolhidos, SelectCharTimerAnim, ModoMapaTimerAnim, Estagio_Atual, MapPosX, MapPosY, MapCenterX
         , MapCenterY;
-extern char P1BIGDisplaystring[40], P2BIGDisplaystring[40], p1_palette_path[40], p2_palette_path[40];
+extern char P1BIGDisplaystring[80], P2BIGDisplaystring[80], p1_palette_path[80], p2_palette_path[80];
 extern BITMAP *P1BIGDisplay, *P2BIGDisplay, *P2BIGDisplayInv, *P1BIGDisplay2x, *P2BIGDisplay2x, *MINIsprDisplayArcadeMode[9], *MINIsprDisplay[9], *bg_test, *bg_test_2x, *bg_hamoopi[9];
 extern char Lista_de_Personagens_Instalados[9][50], Lista_de_Personagens_ArcadeMode[9][50], Lista_de_Cenarios_Instalados
         [9][50], Lista_de_Cenarios_ArcadeMode[9][50];

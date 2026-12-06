@@ -11,7 +11,7 @@ With Docker running, build from the repository root.
 make -C wasm compile
 ```
 
-The [Makefile](../wasm/Makefile) builds the Emscripten image and produces `HAMOOPI.html`, `HAMOOPI.js`, `HAMOOPI.wasm` and `HAMOOPI.data` in `build-wasm/`. `HAMOOPI.data` contains the preloaded `data/` and `SETUP.ini`. The default build type is `Release`. Set `CMAKE_BUILD_TYPE=Debug` to select a debug build or `JOBS=2` to limit parallel jobs.
+The [Makefile](../wasm/Makefile) builds the Emscripten image and produces `HAMOOPI.html`, `HAMOOPI.js`, `HAMOOPI.wasm` and `HAMOOPI.data` in `build-wasm/`. `HAMOOPI.data` contains the preloaded `data/` and `SETUP.lua`. The default build type is `Release`. Set `CMAKE_BUILD_TYPE=Debug` to select a debug build or `JOBS=2` to limit parallel jobs.
 
 ## Run locally
 

@@ -10,7 +10,7 @@
 #include "fight_input.h"
 #include "fight_motion.h"
 #include "match_options.h"
-#include "roster.h"
+#include "rom_roster.h"
 #include "selection.h"
 #include "platform_snes.h"
 
@@ -18,12 +18,22 @@ enum { PLAYER_COUNT = 2 };
 
 #define ACCEPT (KEY_A | KEY_B | KEY_X | KEY_Y | KEY_L | KEY_R | KEY_START)
 
-extern const Background stage, stage_bg2, stage_guile, select_backdrop, versus_backdrop;
+extern const Background select_backdrop, versus_backdrop;
 extern const BannerArt select_fighters, versus_emblem, splash_round1, splash_round2, splash_round3, splash_fight;
 extern const BannerArt splash_ko, splash_time_over, splash_perfect, splash_draw, splash_p1win, splash_p2win;
 
-static const Background *const stages[] = {&stage, &stage_bg2, &stage_guile};
-static const SnesSpriteDefinition *const portraits[] = {&select_portrait1, &select_portrait2, &select_portrait3};
+#define DEFINE_STAGE(name, art, x, y, snes_x, snes_y) extern const Background art;
+CATALOG_STAGES(DEFINE_STAGE)
+#undef DEFINE_STAGE
+#define STAGE_ART(name, art, x, y, snes_x, snes_y) &art,
+static const Background *const stages[] = { CATALOG_STAGES(STAGE_ART) };
+#undef STAGE_ART
+#define FIGHTER_PORTRAIT(name, kind, mini, portrait, hud) &portrait,
+static const SnesSpriteDefinition *const portraits[] = { CATALOG_FIGHTERS(FIGHTER_PORTRAIT) };
+#undef FIGHTER_PORTRAIT
+#define STAGE_MAP(name, art, x, y, snes_x, snes_y) {snes_x, snes_y},
+static const u8 stage_map[][2] = { CATALOG_STAGES(STAGE_MAP) };
+#undef STAGE_MAP
 
 static Fighter fighters[PLAYER_COUNT];
 static SnesSprite bodies[PLAYER_COUNT], shots[PLAYER_COUNT], sparks[PLAYER_COUNT], shadows[PLAYER_COUNT];
@@ -74,13 +84,11 @@ static void draw_selection(const Selection *selection)
 
 static void draw_stage(u8 slot)
 {
-    static const u8 marker_x[CONSOLE_STAGE_COUNT] = {11, 25, 9};
-    static const u8 marker_y[CONSOLE_STAGE_COUNT] = {7, 3, 4};
     u8 i;
     for (i = 0; i < CONSOLE_STAGE_COUNT; i++) {
-        video_clear_row(marker_y[i]);
+        video_clear_row(stage_map[i][1]);
     }
-    video_text(marker_x[slot], marker_y[slot], "+", TEXT_YELLOW);
+    video_text(stage_map[slot][0], stage_map[slot][1], "+", TEXT_YELLOW);
     video_clear_row(23);
     video_center(23, console_stage_names[slot], TEXT_YELLOW);
 }
@@ -485,7 +493,7 @@ int main(void)
 {
     u8 bytes[MATCH_SETTINGS_SAVE_SIZE];
     platform_snes_init();
-    settings = match_settings_defaults;
+    settings = console_match_defaults;
     platform_snes_load_sram(bytes, sizeof(bytes));
     match_settings_decode(&settings, bytes);
     for (;;) {

@@ -155,7 +155,7 @@ void platform_install_int_ex(void (*callback)(void), int bps);
 // Get key state array
 volatile char* platform_get_key_state(void);
 
-/* Register Allegro-style key indices used by P1/P2 (from SETUP.ini).
+/* Register Allegro-style key indices used by P1/P2 (from SETUP.lua).
  * Gamepads OR into these slots each frame alongside the keyboard. */
 void platform_set_player_binds(int player,
                                int up, int down, int left, int right,
@@ -361,6 +361,8 @@ void platform_adjust_sample(PlatformSample *sample, int vol, int pan, int freq, 
 
 // Check if file exists
 int platform_file_exists(const char *filename);
+/* SDL-owned buffer. Release with SDL_free. */
+void *platform_load_asset_file(const char *filename, size_t *length);
 
 // ============================================================================
 // CONFIG FILE

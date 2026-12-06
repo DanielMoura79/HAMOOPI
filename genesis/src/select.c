@@ -4,7 +4,7 @@
 #include "select.h"
 #include "select_mini.h"
 #include "../../src/core/combat/selection.h"
-#include "../../src/game_data/combat/roster.h"
+#include "../../src/game_data/combat/rom_roster.h"
 #include "../../src/presentation/match_options.h"
 
 #define VERSUS_FADE 57
@@ -18,17 +18,17 @@
 #define NAME_ROW 22
 #define SELECT_SPRITE_TILES 96
 
-static const SpriteDefinition *const roster_mini[CONSOLE_FIGHTER_COUNT] = {
-    &select_mini1, &select_mini2, &select_mini3
-};
-static const SpriteDefinition *const roster_portrait[CONSOLE_FIGHTER_COUNT] = {
-    &select_portrait1, &select_portrait2, &select_portrait3
-};
-static const u16 roster_pal[CONSOLE_FIGHTER_COUNT] = { PAL1, PAL2, PAL3 };
+#define FIGHTER_MINI(name, kind, mini, portrait, hud) &mini,
+static const SpriteDefinition *const roster_mini[] = { CATALOG_FIGHTERS(FIGHTER_MINI) };
+#undef FIGHTER_MINI
+#define FIGHTER_PORTRAIT(name, kind, mini, portrait, hud) &portrait,
+static const SpriteDefinition *const roster_portrait[] = { CATALOG_FIGHTERS(FIGHTER_PORTRAIT) };
+#undef FIGHTER_PORTRAIT
+static const u16 roster_pal[] = { PAL1, PAL2, PAL3 };
 
-/* SETUP.ini order. Marker centers are the desktop map coordinates at 320x224. */
-static const s16 stage_x[CONSOLE_STAGE_COUNT] = { 127, 237, 107 };
-static const s16 stage_y[CONSOLE_STAGE_COUNT] = { 57, 29, 32 };
+#define STAGE_MAP(name, art, x, y, snes_x, snes_y) {x, y},
+static const s16 stage_map[][2] = { CATALOG_STAGES(STAGE_MAP) };
+#undef STAGE_MAP
 
 typedef struct {
     Sprite *portrait;
@@ -115,7 +115,7 @@ static void show_options(MatchSettings *settings) {
 static void draw_stage(Sprite *marker, u16 slot) {
     VDP_clearText(0, 26, 40);
     draw_centered(console_stage_names[slot], 26);
-    SPR_setPosition(marker, stage_x[slot] - 8, stage_y[slot] - 8);
+    SPR_setPosition(marker, stage_map[slot][0] - 8, stage_map[slot][1] - 8);
 }
 
 static void show_versus(u16 slot_a, u16 slot_b) {

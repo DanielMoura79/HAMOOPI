@@ -11,7 +11,7 @@ With Docker running, build from the repository root.
 make -C switch compile
 ```
 
-The [Makefile](../switch/Makefile) builds the devkitPro image and runs the build inside it. The output goes to `build-switch/`. `HAMOOPI.nro` contains `data/` and `SETUP.ini` in RomFS. The build also generates `HAMOOPI.nacp` with the application metadata.
+The [Makefile](../switch/Makefile) builds the devkitPro image and runs the build inside it. The output goes to `build-switch/`. `HAMOOPI.nro` contains `data/` and `SETUP.lua` in RomFS. The build also generates `HAMOOPI.nacp` with the application metadata.
 
 The default build type is `Release`. To select `Debug` and limit the build to two parallel jobs, run the following command.
 

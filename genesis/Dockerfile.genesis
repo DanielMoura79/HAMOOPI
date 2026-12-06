@@ -1,7 +1,7 @@
 FROM registry.gitlab.com/doragasu/docker-sgdk:v2.11
 
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+RUN apt-get update && apt-get install -y --no-install-recommends python3 lua5.4 \
     && rm -rf /var/lib/apt/lists/*
 USER m68k
 

@@ -1,4 +1,5 @@
 #include "char_select.h"
+#include "../desktop/catalog.h"
 #include "../desktop/utils.h"
 
 void GameLoop_SelectCharMode()
@@ -208,18 +209,22 @@ void GameLoop_SelectCharMode()
         last_name_p1_id = SelectCharP1ID;
         char SelectCharP1Caminho[99];
         if (SelectCharP1ID >= 1 && SelectCharP1ID <= 8) {
-            sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[SelectCharP1ID]);
+            sprintf(SelectCharP1Caminho, "data/chars/%s/char.lua", Lista_de_Personagens_Instalados[SelectCharP1ID]);
             set_config_file(SelectCharP1Caminho);
-            strcpy(P[1].Name_Display, (char *)get_config_string("Info", "Name", "-"));
+            const char *name = desktop_catalog_name(0, Lista_de_Personagens_Instalados[SelectCharP1ID]);
+            snprintf(P[1].Name_Display, sizeof(P[1].Name_Display), "%s",
+                     name ? name : get_config_string("Info", "Name", "-"));
         }
     }
     if (SelectCharP2ID != last_name_p2_id) {
         last_name_p2_id = SelectCharP2ID;
         char SelectCharP2Caminho[99];
         if (SelectCharP2ID >= 1 && SelectCharP2ID <= 8) {
-            sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", Lista_de_Personagens_Instalados[SelectCharP2ID]);
+            sprintf(SelectCharP2Caminho, "data/chars/%s/char.lua", Lista_de_Personagens_Instalados[SelectCharP2ID]);
             set_config_file(SelectCharP2Caminho);
-            strcpy(P[2].Name_Display, (char *)get_config_string("Info", "Name", "-"));
+            const char *name = desktop_catalog_name(0, Lista_de_Personagens_Instalados[SelectCharP2ID]);
+            snprintf(P[2].Name_Display, sizeof(P[2].Name_Display), "%s",
+                     name ? name : get_config_string("Info", "Name", "-"));
         }
     }
 
@@ -309,15 +314,14 @@ void GameLoop_SelectCharMode()
 
         //desenha nome do cenario na tela (cache until SelectBGID changes)
         static int last_bg_id = -1;
-        static char bg_read[40] = "";
+        static char bg_read[50] = "";
         if (SelectBGID != last_bg_id) {
             last_bg_id = SelectBGID;
-            set_config_file("SETUP.ini");
             bg_read[0] = '\0';
-            if (SelectBGID >= 1 && SelectBGID <= 8) {
-                char bg_key[8];
-                snprintf(bg_key, sizeof(bg_key), "bg%d", SelectBGID);
-                strcpy(bg_read, (char *)get_config_string("BACKGROUNDS", bg_key, ""));
+            if (SelectBGID >= 1 && SelectBGID <= Qtde_Cenarios_Instalados) {
+                const char *folder = Lista_de_Cenarios_Instalados[SelectBGID];
+                const char *label = desktop_catalog_name(1, folder);
+                snprintf(bg_read, sizeof(bg_read), "%s", label ? label : folder);
             }
         }
         if (sel_dst && platform_host_menu_text_shadows()) {
@@ -349,7 +353,7 @@ void GameLoop_SelectCharMode()
         if (SelectCharP1ID == 8) { strcpy(ChoiceP1, Lista_de_Personagens_Instalados[8]); }
         //carrega o tipo grafico do personagem
         char SelectCharP1Caminho[99];
-        sprintf(SelectCharP1Caminho, "data/chars/%s/char.ini", ChoiceP1);
+        sprintf(SelectCharP1Caminho, "data/chars/%s/char.lua", ChoiceP1);
         set_config_file(SelectCharP1Caminho);
         P[1].Type = get_config_int("Info", "Type", 1);
         //verifica se o personagem possui paleta de cores
@@ -394,7 +398,7 @@ void GameLoop_SelectCharMode()
         if (SelectCharP2ID == 8) { strcpy(ChoiceP2, Lista_de_Personagens_Instalados[8]); }
         //carrega o tipo grafico do personagem
         char SelectCharP2Caminho[99];
-        sprintf(SelectCharP2Caminho, "data/chars/%s/char.ini", ChoiceP2);
+        sprintf(SelectCharP2Caminho, "data/chars/%s/char.lua", ChoiceP2);
         set_config_file(SelectCharP2Caminho);
         P[2].Type = get_config_int("Info", "Type", 1);
         //verifica se o personagem possui paleta de cores
@@ -419,30 +423,30 @@ void GameLoop_SelectCharMode()
 
     //atualiza gps do mapa
     if (Qtde_Cenarios_Instalados >= 1 && timermenus == 0) {
-        char bg_choice_string[40];
+        char bg_choice_string[80];
         if (SelectBGID == 1) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[1]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[1]);
         }
         if (SelectBGID == 2) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[2]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[2]);
         }
         if (SelectBGID == 3) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[3]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[3]);
         }
         if (SelectBGID == 4) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[4]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[4]);
         }
         if (SelectBGID == 5) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[5]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[5]);
         }
         if (SelectBGID == 6) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[6]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[6]);
         }
         if (SelectBGID == 7) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[7]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[7]);
         }
         if (SelectBGID == 8) {
-            sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[8]);
+            sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[8]);
         }
         set_config_file(bg_choice_string);
         MapPosX = get_config_int("DATA", "MapPosX", 0);
@@ -552,30 +556,30 @@ void GameLoop_SelectCharMode()
         }
         if (AtualizaGPS == 1) {
             AtualizaGPS = 0;
-            char bg_choice_string[40];
+            char bg_choice_string[80];
             if (SelectBGID == 1) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[1]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[1]);
             }
             if (SelectBGID == 2) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[2]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[2]);
             }
             if (SelectBGID == 3) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[3]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[3]);
             }
             if (SelectBGID == 4) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[4]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[4]);
             }
             if (SelectBGID == 5) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[5]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[5]);
             }
             if (SelectBGID == 6) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[6]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[6]);
             }
             if (SelectBGID == 7) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[7]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[7]);
             }
             if (SelectBGID == 8) {
-                sprintf(bg_choice_string, "data/backgrounds/%s/config.ini", Lista_de_Cenarios_Instalados[8]);
+                sprintf(bg_choice_string, "data/backgrounds/%s/config.lua", Lista_de_Cenarios_Instalados[8]);
             }
             set_config_file(bg_choice_string);
             MapPosX = get_config_int("DATA", "MapPosX", 0);

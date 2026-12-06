@@ -109,6 +109,9 @@ jobs:
         shell: pwsh
         run: |
           cmake --install build --prefix dist
+          if (-not (Test-Path dist/hamoopi-match-settings.exe -PathType Leaf)) {
+            throw "Missing hamoopi-match-settings.exe from the desktop install"
+          }
           Compress-Archive -Path dist\* -DestinationPath HAMOOPI-${{ matrix.platform_name }}-${{ env.CMAKE_BUILD_TYPE }}.zip
    
       - name: Package
@@ -116,6 +119,7 @@ jobs:
         shell: bash
         run: |
           cmake --install build --prefix dist
+          test -x dist/hamoopi-match-settings
           cd dist
           zip -r ../HAMOOPI-${{ matrix.platform_name }}-${{ env.CMAKE_BUILD_TYPE }}.zip *
 

@@ -1,22 +1,29 @@
 #!/usr/bin/env python3
 """Pack one character state into an SGDK sprite sheet.
 
-Reads data/chars/<name>/<state>_*.png and the matching char.ini section.
+Reads data/chars/<name>/<state>_*.png and the matching char.lua section.
 Writes a 16-color sheet (index 0 transparent), the .res entry, and a small
 header with the frame times and the pivot.
 """
 
+import os
 import struct
 import sys
 import zlib
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/config"))
+from lua_config import read_config
+
+cached_config = lru_cache(maxsize=16)(read_config)
 CHARS = ROOT / "data" / "chars"
-OUT_RES = ROOT / "genesis" / "res"
-OUT_DATA = ROOT / "src" / "game_data" / "combat"
-OUT_PRESENTATION = ROOT / "src" / "game_data" / "presentation"
-OUT_INC = ROOT / "genesis" / "inc"
+PACK_ROOT = Path(os.environ.get("HAMOOPI_PACK_ROOT", ROOT))
+OUT_RES = PACK_ROOT / "genesis" / "res"
+OUT_DATA = PACK_ROOT / "src" / "game_data" / "combat"
+OUT_PRESENTATION = PACK_ROOT / "src" / "game_data" / "presentation"
+OUT_INC = PACK_ROOT / "genesis" / "inc"
 
 
 def paeth(a, b, c):
@@ -92,20 +99,7 @@ def opaque(pixel):
 
 
 def parse_section(path, state):
-    section = None
-    values = {}
-    for line in Path(path).read_text(errors="replace").splitlines():
-        line = line.split(";", 1)[0].strip()
-        if not line:
-            continue
-        if line.startswith("[") and line.endswith("]"):
-            if section == state:
-                break
-            section = line[1:-1]
-            continue
-        if section == state and "=" in line:
-            key, value = line.split("=", 1)
-            values[key.strip()] = value.strip()
+    values = cached_config(path).get(state, {})
     if "XAlign" not in values or "YAlign" not in values:
         raise SystemExit(f"{path} has no [{state}] align")
     return values
@@ -232,10 +226,10 @@ def load_frame(path):
     return width, height, pixels
 
 
-def load_state(folder, state):
-    if folder.name == "RyuSSF2T" and state == "710":
-        return load_ryu_tatsumaki(folder)
-    ini = parse_section(folder / "char.ini", state)
+def load_state(folder, state, tatsumaki=None):
+    if tatsumaki and state == "710" and not (folder / "710_00.png").is_file():
+        return load_ryu_tatsumaki(folder, tatsumaki)
+    config = parse_section(folder / "char.lua", state)
     frames = []
     index = 0
     while True:
@@ -249,17 +243,17 @@ def load_state(folder, state):
         raise SystemExit(f"no frames for state {state}")
     times = []
     for frame_i in range(len(frames)):
-        times.append(int(ini.get(f"FrameTime_{frame_i:02d}", "4")))
+        times.append(int(config.get(f"FrameTime_{frame_i:02d}", 4)))
     return {
         "state": state,
-        "ini": ini,
+        "config": config,
         "frames": frames,
         "times": times,
-        "x_align": int(ini["XAlign"]),
-        "y_align": int(ini["YAlign"]),
-        "hspeed": int(float(ini.get("Hspeed", "0"))),
-        "vspeed_tenth": tenth(ini.get("Vspeed")),
-        "gravity_tenth": tenth(ini.get("Gravity")),
+        "x_align": int(config["XAlign"]),
+        "y_align": int(config["YAlign"]),
+        "hspeed": int(float(config.get("Hspeed", 0))),
+        "vspeed_tenth": tenth(config.get("Vspeed")),
+        "gravity_tenth": tenth(config.get("Gravity")),
     }
 
 
@@ -301,22 +295,8 @@ def paint(state, box, color_index):
 
 
 def parse_chbox(path):
-    sections = {}
-    current = None
-    if not path.exists():
-        return sections
-    for line in path.read_text(errors="replace").splitlines():
-        line = line.split(";", 1)[0].strip()
-        if not line:
-            continue
-        if line.startswith("[") and line.endswith("]"):
-            current = line[1:-1]
-            sections[current] = {}
-            continue
-        if current and "=" in line:
-            key, value = line.split("=", 1)
-            sections[current][key.strip()] = int(float(value.strip()))
-    return sections
+    return {section: {key: int(float(value)) for key, value in box.items()}
+            for section, box in cached_config(path).items()}
 
 
 def box_fields(section, prefix):
@@ -326,7 +306,7 @@ def box_fields(section, prefix):
     return [section[key] for key in keys]
 
 
-def load_ryu_tatsumaki(folder):
+def load_ryu_tatsumaki(folder, donor):
     # Assemble a spin from Ryu's existing crouch, airborne and roundhouse poses.
     # Each entry is a source frame, a horizontal mirror, and a vertical offset.
     startup = [
@@ -340,9 +320,9 @@ def load_ryu_tatsumaki(folder):
     recovery = [("326_00", False, 0), ("156_04", False, 0)]
     sequence = startup + spin * 3 + recovery
     poses = []
-    sections = parse_chbox(folder / "chbox.ini")
+    sections = parse_chbox(folder / "chbox.lua")
     for name, flip, dy in sequence:
-        source = parse_section(folder / "char.ini", name.split("_")[0])
+        source = parse_section(folder / "char.lua", name.split("_")[0])
         width, height, pixels = load_frame(folder / f"{name}.png")
         x = int(source["XAlign"])
         y = int(source["YAlign"]) - dy
@@ -374,14 +354,17 @@ def load_ryu_tatsumaki(folder):
                 for axis, value in zip(("x1", "y1", "x2", "y2"), (x1, y1 + dy, x2, y2 + dy)):
                     section[prefix + axis] = value
         boxes.append(section)
+    config = cached_config(donor / "char.lua").get("710", {})
+    times = [int(config.get(f"FrameTime_{frame:02d}", 6)) for frame in range(len(frames))]
     return {
-        "state": "710", "frames": frames, "times": [6] * len(frames), "boxes": boxes,
+        "state": "710", "frames": frames, "times": times, "boxes": boxes, "config": config,
+        "special_config": cached_config(donor / "special.lua"),
         "x_align": anchor_x, "y_align": anchor_y, "hspeed": 0, "vspeed_tenth": 0, "gravity_tenth": 0,
     }
 
 
 def box_table(folder, loaded, stem):
-    sections = parse_chbox(folder / "chbox.ini")
+    sections = parse_chbox(folder / "chbox.lua")
     rows = []
     for state in sorted(loaded, key=lambda entry: int(entry["state"])):
         for frame_i in range(len(state["frames"])):
@@ -408,6 +391,84 @@ def box_table(folder, loaded, stem):
         + "".join(rows)
         + "};\n"
     )
+
+
+def c_row(values):
+    return "{ " + ", ".join(str(value) for value in values) + " }"
+
+
+def special_table(loaded, specials, stem):
+    declarations, moves, commands = [], [], []
+    states = {state["state"]: state for state in loaded if int(state["state"]) >= 700}
+    states.setdefault("701", {"times": [], "config": {}})
+    for state, data in sorted(states.items()):
+        source = data.get("special_config", specials)
+        config = source.get(state, {})
+        char = data["config"]
+        name = f"{stem}_{state}"
+        times = data["times"]
+
+        directions = [int(config[f"c{i}"]) for i in range(1, 17) if config.get(f"c{i}")]
+        buttons = [int(config[f"b{i}"]) for i in range(1, 17) if config.get(f"b{i}")]
+        alternate = [int(step) for step in config.get("AlternateCommand", "").split()]
+        for suffix, steps in (("command", directions + [-button for button in buttons]),
+                              ("alternate", alternate)):
+            if steps and state.endswith("0"):
+                if len(steps) > 16 or any(not -8 <= step <= 9 or not step for step in steps) or steps[-1] >= 0:
+                    raise SystemExit(f"{stem} special {state}: invalid {suffix}")
+                symbol = f"{name}_{suffix}"
+                declarations.append(f"static const int {symbol}[] = {c_row(steps)};\n")
+                commands.append(c_row((symbol, len(steps), state)))
+
+        variants = []
+        for tier in range(1, 4):
+            prefix = f"V{tier}_FrameTime_"
+            symbol = "0"
+            if any(f"{prefix}{i:02d}" in char for i in range(len(times))):
+                values = [int(char.get(f"{prefix}{i:02d}", tick)) for i, tick in enumerate(times)]
+                symbol = f"{name}_tier{tier}"
+                declarations.append(f"static const FightU8 {symbol}[] = {c_row(values)};\n")
+            variants.append(symbol)
+
+        frames = []
+        for i in range(len(times)):
+            frame = source.get(f"{state}_{i:02d}", {})
+            flags = sum(1 << bit for bit, field in enumerate(
+                ("HSpeed", "VSpeed", "Gravity", "Visible", "HitType", "HitStack")) if field in frame)
+            frames.append(c_row((flags, int(frame.get("HSpeed", 0)), tenth(frame.get("VSpeed")),
+                                 tenth(frame.get("Gravity")), int(frame.get("X", 0)), tenth(frame.get("Y")),
+                                 int(frame.get("EnergyChange", 0)), int(frame.get("SpecialChange", 0)),
+                                 int(frame.get("ChangeState", 0)), int(frame.get("Visible", 1)),
+                                 int(frame.get("HitType") == "Fall"), int(frame.get("HitStack") == "Single"), 0, 0)))
+        frame_symbol = "0"
+        if any(f"{state}_{i:02d}" in source for i in range(len(times))):
+            frame_symbol = f"{name}_frames"
+            declarations.append(f"static const FightFrameSettings {frame_symbol}[] = {{\n    "
+                                + ",\n    ".join(frames) + "\n};\n")
+        damages = [int(config.get(f"V{i}_Damage") or char.get(f"V{i}_Damage", 0)) for i in range(1, 4)]
+        settings = c_row((frame_symbol, c_row(variants), int(char.get("Damage", 0)), c_row(damages),
+                          int(config.get("HitPause", 0)),
+                          sum(int(section.get(key, 0)) for section in (char, config) for key in ("Energy", "EnergyChange")),
+                          sum(int(section.get(key, 0)) for section in (char, config) for key in ("Special", "SpecialChange")),
+                          int(config.get("ChangeState", 0)), int(config.get("Visible", 1)),
+                          int(config.get("HitType") == "Fall"), int(config.get("HitStack") == "Single")))
+        moves.append(c_row((state, settings)))
+
+    projectile = specials.get("701", {})
+    release = int(specials.get("700", {}).get("ThrowFireball", 1))
+    if "700" in states and not 0 <= release < len(states["700"]["times"]):
+        raise SystemExit(f"{stem} special 700: ThrowFireball must refer to a packed frame")
+    declarations.append(f"static const FightSpecialMove {stem}_special_moves[] = {{\n    "
+                        + ",\n    ".join(moves) + "\n};\n")
+    command_symbol = "0"
+    if commands:
+        command_symbol = f"{stem}_commands"
+        declarations.append(f"static const FightCommand {command_symbol}[] = {{\n    "
+                            + ",\n    ".join(commands) + "\n};\n")
+    rules = c_row((f"{stem}_special_moves", command_symbol, len(moves), len(commands), release,
+                   int(projectile.get("HSpeed", 4)), int(projectile.get("VSpeed", 0))))
+    declarations.append(f"static const FightSpecialRules {stem}_specials = {rules};\n")
+    return "\n" + "".join(declarations)
 
 
 def fill_hadouken_frames(state):
@@ -445,7 +506,7 @@ def own_palette(state, first_index=1):
     return palette, {rgb: i for i, rgb in enumerate(colors, start=first_index)}
 
 
-def pack(char_name, states, stem="ryu"):
+def pack(char_name, states, stem="ryu", tatsumaki=None):
     folder = CHARS / char_name
     own = set()
     names = []
@@ -456,7 +517,14 @@ def pack(char_name, states, stem="ryu"):
             names.append(name)
         else:
             names.append(token)
-    loaded = [load_state(folder, state) for state in names]
+    loaded = [load_state(folder, state, CHARS / tatsumaki if tatsumaki else None) for state in names]
+    specials = cached_config(folder / "special.lua")
+    for state in loaded:
+        if int(state["state"]) >= 700:
+            section = state.get("special_config", specials).get(state["state"], {})
+            state["hspeed"] = int(section.get("HSpeed", 0))
+            state["vspeed_tenth"] = tenth(section.get("VSpeed"))
+            state["gravity_tenth"] = tenth(section.get("Gravity"))
     colors = []
     color_index = {}
     vdp_indices = {}
@@ -486,7 +554,7 @@ def pack(char_name, states, stem="ryu"):
 
     gfx = OUT_RES / "gfx"
     gfx.mkdir(parents=True, exist_ok=True)
-    (ROOT / "genesis" / "src").mkdir(parents=True, exist_ok=True)
+    (PACK_ROOT / "genesis" / "src").mkdir(parents=True, exist_ok=True)
 
     res_lines = []
     time_lines = []
@@ -499,7 +567,7 @@ def pack(char_name, states, stem="ryu"):
         sheet_index = color_index
         if state["state"] in own:
             first_index = 1
-            if char_name == "RyuSSF2T" and state["state"] == "701":
+            if stem == "ryu" and state["state"] == "701":
                 fill_hadouken_frames(state)
                 # PAL3 slots 1 through 7 belong to CharTemplate in mixed matches.
                 first_index = 8
@@ -559,7 +627,9 @@ def pack(char_name, states, stem="ryu"):
         res_lines.append(f'SPRITE {stem}_face "gfx/{stem}_face.png" 2 2 NONE 0\n')
 
     (OUT_RES / f"{stem}.res").write_text("".join(res_lines))
-    x, y, tier_timing, sound = (80, -59, 1, "SHORYU") if stem == "ryu" else (107, -63, 0, "TPL_SHORYU")
+    projectile = specials.get("701", {})
+    x, y = int(projectile.get("LocalPosX", 0)), int(projectile.get("LocalPosY", 0))
+    sound = "SHORYU" if stem == "ryu" else "TPL_SHORYU"
     (OUT_DATA / f"{stem}_data.c").write_text(
         '#include "roster.h"\n\n'
         + "".join(time_lines)
@@ -567,10 +637,11 @@ def pack(char_name, states, stem="ryu"):
         + "".join(table_lines)
         + "};\n\n"
         + box_table(folder, loaded, stem)
+        + special_table(loaded, specials, stem)
         + f"\nconst FightMoveset {stem}_moveset = {{\n"
         f"    {stem}_moves, sizeof {stem}_moves / sizeof {stem}_moves[0],\n"
         f"    {stem}_boxes, sizeof {stem}_boxes / sizeof {stem}_boxes[0],\n"
-        f"    &ryu_moveset, {x}, {y}, {tier_timing}, FIGHT_SOUND_{sound}, 0\n"
+        f"    &ryu_moveset, {x}, {y}, 0, FIGHT_SOUND_{sound}, 0, &{stem}_specials\n"
         "};\n"
     )
     (OUT_PRESENTATION / f"{stem}_poses.c").write_text(
@@ -579,7 +650,7 @@ def pack(char_name, states, stem="ryu"):
         + "".join(pose_lines)
         + "};\n"
     )
-    (ROOT / "genesis" / "src" / f"{stem}_art.c").write_text(
+    (PACK_ROOT / "genesis" / "src" / f"{stem}_art.c").write_text(
         f'#include "{stem}.h"\n\n'
         f"const SpriteDefinition *const {stem}_sprites[] = {{\n"
         + "".join(art_lines)

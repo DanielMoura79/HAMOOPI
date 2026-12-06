@@ -143,7 +143,7 @@ void GameLoop_EditMode() {
     if (ED_alertsave2 == 1) //salva o eixo, apos movimentacao do mesmo
     {
         char ED_Caminho[99];
-        sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+        sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
         set_config_file(ED_Caminho);
         char ED_State_s[16];
         sprintf(ED_State_s, "%i", ED_State);
@@ -206,7 +206,7 @@ void GameLoop_EditMode() {
     if (key_Mouse_R_status == 1 && mouse_x > 170 && mouse_y > 40) {
         if (ED_DrawRedMode == 1) {
             char ED_Caminho[99];
-            sprintf(ED_Caminho, "data/chars/%s/chbox.ini", P[1].Name);
+            sprintf(ED_Caminho, "data/chars/%s/chbox.lua", P[1].Name);
             set_config_file(ED_Caminho);
             char ED_State_s[16];
             if (ED_IndexAnim < 10) { sprintf(ED_State_s, "%i_0%i", ED_State, ED_IndexAnim); }
@@ -300,7 +300,7 @@ void GameLoop_EditMode() {
         }
         if (ED_DrawBlueMode == 1) {
             char ED_Caminho[99];
-            sprintf(ED_Caminho, "data/chars/%s/chbox.ini", P[1].Name);
+            sprintf(ED_Caminho, "data/chars/%s/chbox.lua", P[1].Name);
             set_config_file(ED_Caminho);
             char ED_State_s[16];
             if (ED_IndexAnim < 10) { sprintf(ED_State_s, "%i_0%i", ED_State, ED_IndexAnim); }
@@ -1519,7 +1519,7 @@ void GameLoop_EditMode() {
                 P[1].Special_Inputs[indx][0] = P[1].Special_Inputs_c[indx][0] + P[1].Special_Inputs_b[indx][0];
             }
 
-            //BUG// Nota: Tem que salvar o novo input no special.ini!
+            //BUG// Nota: Tem que salvar o novo input no special.lua!
         }
 
         //botao reset input list
@@ -1907,7 +1907,7 @@ void GameLoop_EditMode() {
 
         //4-salva novo HBox
         char ED_Caminho[99];
-        sprintf(ED_Caminho, "data/chars/%s/chbox.ini", P[1].Name);
+        sprintf(ED_Caminho, "data/chars/%s/chbox.lua", P[1].Name);
         set_config_file(ED_Caminho);
         char ED_State_s[16];
         if (ED_IndexAnim < 10) { sprintf(ED_State_s, "%i_0%i", ED_State, ED_IndexAnim); }
@@ -2216,7 +2216,7 @@ void GameLoop_EditMode() {
         //	if(ED_Tipo==2 && a==1) { ED_Tipo=1; a=0; deveinicializar=1; }
         //	if(ED_Tipo==1 && a==1) { ED_Tipo=2; a=0; deveinicializar=1; }
         //	char ED_Caminho[99];
-        //	sprintf(ED_Caminho, "data/chars/%s/char.ini", P[1].Name);
+        //	sprintf(ED_Caminho, "data/chars/%s/char.lua", P[1].Name);
         //	set_config_file(ED_Caminho);
         //	if(ED_Tipo==1) set_config_int("Info", "Type", 1);
         //	if(ED_Tipo==2) set_config_int("Info", "Type", 2);

@@ -129,7 +129,7 @@ static const FightMove ryu_moves[] = {
     { 700, 4, 0, 0, 0, ryu_700_time },
     { 710, 19, 0, 0, 0, ryu_710_time },
     { 720, 6, 0, 0, 0, ryu_720_time },
-    { 701, 10, 0, 0, 0, ryu_701_time },
+    { 701, 10, 4, 0, 0, ryu_701_time },
 };
 
 static const FightBox ryu_boxes[] = {
@@ -411,8 +411,67 @@ static const FightBox ryu_boxes[] = {
     { 720, 5, 0, 1, 0, 0, 0, 0, -20, -90, 20, 0 },
 };
 
+static const int ryu_700_command[] = { 2, 3, 6, -7 };
+static const FightU8 ryu_700_tier1[] = { 4, 4, 4, 4 };
+static const FightU8 ryu_700_tier2[] = { 5, 5, 5, 5 };
+static const FightU8 ryu_700_tier3[] = { 6, 6, 6, 6 };
+static const FightU8 ryu_701_tier1[] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };
+static const FightU8 ryu_701_tier2[] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };
+static const FightU8 ryu_701_tier3[] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };
+static const int ryu_710_command[] = { 2, 1, 4, -8 };
+static const FightU8 ryu_710_tier1[] = { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
+static const FightU8 ryu_710_tier2[] = { 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7 };
+static const FightU8 ryu_710_tier3[] = { 6, 6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
+static const FightFrameSettings ryu_710_frames[] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 2, 0, -50, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 3, 4, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 2, 0, 60, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 }
+};
+static const int ryu_720_command[] = { 6, 2, 3, 6, -7 };
+static const int ryu_720_alternate[] = { 6, 2, 3, -7 };
+static const FightU8 ryu_720_tier1[] = { 6, 6, 6, 6, 6, 6 };
+static const FightU8 ryu_720_tier2[] = { 7, 7, 10, 7, 7, 10 };
+static const FightU8 ryu_720_tier3[] = { 7, 8, 15, 8, 8, 15 };
+static const FightFrameSettings ryu_720_frames[] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 3, 5, -60, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 3, 0, -10, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 2, 0, 60, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 }
+};
+static const FightSpecialMove ryu_special_moves[] = {
+    { 700, { 0, { ryu_700_tier1, ryu_700_tier2, ryu_700_tier3 }, 0, { 0, 0, 0 }, 0, 0, 0, 0, 1, 0, 0 } },
+    { 701, { 0, { ryu_701_tier1, ryu_701_tier2, ryu_701_tier3 }, 0, { 0, 0, 0 }, 0, 0, 0, 0, 1, 0, 0 } },
+    { 710, { ryu_710_frames, { ryu_710_tier1, ryu_710_tier2, ryu_710_tier3 }, 0, { 15, 30, 50 }, 0, 0, 0, 0, 1, 0, 0 } },
+    { 720, { ryu_720_frames, { ryu_720_tier1, ryu_720_tier2, ryu_720_tier3 }, 0, { 0, 0, 0 }, 0, 0, 0, 0, 1, 1, 1 } }
+};
+static const FightCommand ryu_commands[] = {
+    { ryu_700_command, 4, 700 },
+    { ryu_710_command, 4, 710 },
+    { ryu_720_command, 5, 720 },
+    { ryu_720_alternate, 4, 720 }
+};
+static const FightSpecialRules ryu_specials = { ryu_special_moves, ryu_commands, 4, 4, 3, 4, 0 };
+
 const FightMoveset ryu_moveset = {
     ryu_moves, sizeof ryu_moves / sizeof ryu_moves[0],
     ryu_boxes, sizeof ryu_boxes / sizeof ryu_boxes[0],
-    &ryu_moveset, 80, -59, 1, FIGHT_SOUND_SHORYU, 0
+    &ryu_moveset, 107, -63, 0, FIGHT_SOUND_SHORYU, 0, &ryu_specials
 };

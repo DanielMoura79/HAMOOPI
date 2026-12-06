@@ -96,7 +96,7 @@ void draw_chboxes_editor() {
 
     char ED_Caminho_CHBOX[99];
     char ED_State_chs[99];
-    sprintf(ED_Caminho_CHBOX, "data/chars/%s/chbox.ini", ED_Name);
+    sprintf(ED_Caminho_CHBOX, "data/chars/%s/chbox.lua", ED_Name);
     if (ED_IndexAnim < 10) { sprintf(ED_State_chs, "%i_0%i", ED_State, ED_IndexAnim); }
     if (ED_IndexAnim >= 10) { sprintf(ED_State_chs, "%i_%i", ED_State, ED_IndexAnim); }
 

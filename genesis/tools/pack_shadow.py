@@ -58,9 +58,10 @@ def squash(state, box):
     return sheet_w, tile_h, visuals, sheet
 
 
-def pack(char_name, states, stem="shadow"):
+def pack(char_name, states, stem="shadow", tatsumaki=None):
     folder = pack_state.CHARS / char_name
-    loaded = [pack_state.load_state(folder, state) for state in states]
+    donor = pack_state.CHARS / tatsumaki if tatsumaki else None
+    loaded = [pack_state.load_state(folder, state, donor) for state in states]
     palette = [(0, 0, 0)] * 16
     palette[SHADOW_INDEX] = SHADOW_RGB
     gfx = pack_state.OUT_RES / "gfx"

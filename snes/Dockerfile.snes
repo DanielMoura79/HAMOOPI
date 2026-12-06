@@ -18,7 +18,7 @@ RUN git init . \
 FROM debian:trixie-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    make python3 python3-pil \
+    make python3 python3-pil lua5.4 \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PVSNESLIB_HOME=/opt/pvsneslib

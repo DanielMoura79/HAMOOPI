@@ -6,6 +6,7 @@ Converts characters and stages made for HAMOOPIX into the HAMOOPI `data/` format
 
 - Python 3.9+
 - Pillow (`pip install pillow`)
+- Lua 5.4 (`lua` on `PATH`, or set `LUA` to the interpreter)
 
 ## Usage
 
@@ -21,8 +22,8 @@ python3 tools/hamoopix-import/import_hamoopix.py /path/to/HAMOOPIX \
 - `--map-pos X Y` is the stage marker on the world map, relative to its center.
 - `--floor-y` is the native y of the stage floor line (default 1092).
 
-The output folder is replaced on every run. Add the new names to the `[CHARS]`
-and `[BACKGROUNDS]` lists in `SETUP.ini`.
+The output folder is replaced on every run. Add the imported directories to the
+`characters` and `stages` lists in the [Lua catalog](../../docs/CATALOG.md).
 
 ## What the conversion does
 
@@ -35,14 +36,14 @@ Characters:
 - Alpha is made binary, since the engine draws sprites over a magenta color key.
 - `char.txt` frame times become `FrameTime_NN`. `animA/B/C` become
   `V1/V2/V3_FrameTime_NN`. Gameplay keys (jump speed, walk speed, `HitType`) come
-  from `CharTemplate/char.ini`.
+  from `CharTemplate/char.lua`.
 - `chbox.txt` boxes become per-frame `HitBoxNN`/`HurtBoxNN`. The shared
   `DEFAULTS` body box is clipped to each frame so crouching shrinks it.
 - Some states are numbered differently: standing body hit 504-506 becomes 511-513,
   crouching hit 507-509 becomes 504-506, time-over lose 615 becomes 616, and the
   710 Shoryuken becomes 720.
 - Guard states (107-110, 207-210) are dropped, because the engine has no guard.
-- `special.ini` is based on the template. Specials without sprites are removed, and
+- `special.lua` is based on the template. Specials without sprites are removed, and
   the Hadouken release frame and spawn point are computed from the sprites.
 - `pal/palN.png` recolors become `pallete.png`, but only for `Type = 1`
   characters. HD sprites have too many colors for the 32-color swap.

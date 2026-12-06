@@ -7,12 +7,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "data" / "backgrounds" / "Background1" / "000_00.png"
-OUT_PNG = ROOT / "genesis" / "res" / "gfx" / "stage.png"
-OUT_RES = ROOT / "genesis" / "res" / "stage.res"
+from pack_state import OUT_RES
 # 512 pixels is one 64-tile plane. The crop keeps the old 320-pixel view in the middle.
-CROP_X = 144
-CROP_Y = 36
 CROP_W = 512
 CROP_H = 224
 # The fight reserves 1130 sprite tiles and 33 HUD tiles below the font.
@@ -296,7 +292,7 @@ def reduce_guile_tiles(indices):
     return result
 
 
-def pack_image(symbol, source, crop_x, crop_y, scaled_size=None):
+def pack_image(symbol, source, crop_x, crop_y, scaled_size=None, palette_kind="default"):
     width, height, pixels = load_pixels(source)
     scaled_w, scaled_h = scaled_size or (width, height)
     if crop_x + CROP_W > scaled_w or crop_y + CROP_H > scaled_h:
@@ -307,13 +303,13 @@ def pack_image(symbol, source, crop_x, crop_y, scaled_size=None):
         for y in range(crop_y, crop_y + CROP_H)
         for x in range(crop_x, crop_x + CROP_W)
     ]
-    if symbol == "stage_guile":
+    if palette_kind == "guile":
         palette = GUILE_PALETTE
         colors = {color: nearest(color, palette) for color in set(samples)}
         indices = reduce_guile_tiles([colors[color] for color in samples])
     else:
         indices, palette, _ = quantize(samples)
-        if symbol == "stage_bg2":
+        if palette_kind == "night":
             # Preserve distinct night-scene colors when ResComp converts each RGB channel to 3 bits.
             palette = [tuple(round(channel / 36) * 36 for channel in color) for color in palette]
 
@@ -321,22 +317,21 @@ def pack_image(symbol, source, crop_x, crop_y, scaled_size=None):
     tile_count = len({min(tile_flips(tile)) for tile in set(tile_pixels(indices))})
     if tile_count > STAGE_TILE_LIMIT:
         raise SystemExit(f"{symbol} uses {tile_count} background tiles, limit is {STAGE_TILE_LIMIT}")
-    out = OUT_PNG.parent / f"{symbol}.png"
+    out = OUT_RES / "gfx" / f"{symbol}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_indexed(out, CROP_W, CROP_H, indices, palette)
     print(f"{symbol}: {tile_count} of {STAGE_TILE_LIMIT} background tiles")
     return f'IMAGE {symbol} "gfx/{symbol}.png" NONE\n'
 
 
-def pack():
+def pack(stages, template, ryu):
     backgrounds = ROOT / "data" / "backgrounds"
     images = [
-        pack_image("stage", SOURCE, CROP_X, CROP_Y),
-        # Leave room for the HUD above the moon and line up the floor with row 204.
-        pack_image("stage_bg2", backgrounds / "Background2" / "000_00.png", 0, 4, (512, 264)),
-        pack_image("stage_guile", backgrounds / "GuileHD" / "000_00.png", 0, 0, (512, 224)),
+        pack_image(symbol, backgrounds / folder / "000_00.png", int(x), int(y),
+                   (int(width), int(height)) if width != "0" else None, palette)
+        for folder, _, symbol, _, _, _, _, x, y, width, height, palette in stages
     ]
-    OUT_RES.write_text(
+    (OUT_RES / "stage.res").write_text(
         "".join(images)
         + 'WAV punch "../../data/sounds/attacklvl1.wav" PCM4\n'
         'WAV attack2 "../../data/sounds/attacklvl2.wav" PCM4\n'
@@ -344,10 +339,10 @@ def pack():
         'WAV hit1 "../../data/sounds/hitlvl1.wav" PCM4\n'
         'WAV hit2 "../../data/sounds/hitlvl2.wav" PCM4\n'
         'WAV hit3 "../../data/sounds/hitlvl3.wav" PCM4\n'
-        'WAV hadou "../../data/chars/RyuSSF2T/700.wav" PCM4\n'
-        'WAV shoryu "../../data/chars/RyuSSF2T/720.wav" PCM4\n'
-        'WAV tatsu "../../data/chars/CharTemplate/710.wav" PCM4\n'
-        'WAV tpl_shoryu "../../data/chars/CharTemplate/720.wav" PCM4\n'
+        f'WAV hadou "../../data/chars/{ryu}/700.wav" PCM4\n'
+        f'WAV shoryu "../../data/chars/{ryu}/720.wav" PCM4\n'
+        f'WAV tatsu "../../data/chars/{template}/710.wav" PCM4\n'
+        f'WAV tpl_shoryu "../../data/chars/{template}/720.wav" PCM4\n'
         'WAV round1 "../../data/sounds/round1.wav" PCM4\n'
         'WAV round2 "../../data/sounds/round2.wav" PCM4\n'
         'WAV round3 "../../data/sounds/round3.wav" PCM4\n'
@@ -355,7 +350,3 @@ def pack():
         'WAV ko "../../data/sounds/ko.wav" PCM4\n'
         'WAV perfect "../../data/sounds/perfect.wav" PCM4\n'
     )
-
-
-if __name__ == "__main__":
-    pack()

@@ -55,6 +55,7 @@ void fighter_init_on_stage(Fighter *fighter, FightU8 player, const FightMoveset 
 const FightMove *fighter_find_move(const FightMoveset *moveset, FightU16 id);
 const FightMove *fighter_move(const FightMoveset *moveset, FightU16 id);
 const FightMoveSettings *fighter_move_settings(const Fighter *fighter);
+const FightMoveSettings *fighter_state_settings(const Fighter *fighter, FightU16 state);
 const FightFrameSettings *fighter_frame_settings(const Fighter *fighter, FightU16 state, FightU16 frame);
 const FightBox *fighter_box(const Fighter *fighter, FightU16 state, FightU8 frame);
 const FightBox *fighter_projectile_box(const Fighter *fighter);

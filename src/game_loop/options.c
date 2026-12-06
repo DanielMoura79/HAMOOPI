@@ -39,7 +39,7 @@ void GameLoop_OptionsMode() {
         if (salvardados == 1) {
             salvardados = 0;
             //salva dados
-            set_config_file("SETUP.ini");
+            set_config_file("SETUP.lua");
             set_config_string("CONFIG", "language", IDIOMA);
             desktop_match_config_save();
             set_config_int("CONFIG", "FullScreen", ModoFullscreen);

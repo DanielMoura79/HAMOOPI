@@ -12,6 +12,8 @@ make -C genesis compile
 
 [Dockerfile.genesis](../genesis/Dockerfile.genesis) uses a Linux amd64 image. The container converts the game assets and compiles the ROM to `genesis/out/rom.bin`. Tagged releases distribute the ROM as `HAMOOPI.bin` inside `HAMOOPI-genesis-Release.zip`.
 
+The ROM build reads the [shared Lua catalog](CATALOG.md) and the Lua files for fighters and stages. Rebuild the ROM to apply content edits.
+
 Open the ROM in a Mega Drive emulator or run it with RetroArch.
 
 ```sh
@@ -41,7 +43,7 @@ Before either fighter is confirmed, press **Up + Start** on Player 1's controlle
 
 Press **Start** to save to cartridge SRAM or **B** to cancel. In an emulator, persistence follows the emulator's save RAM support. The game uses the [shared defaults](../README.md#match-settings) when the save is missing, corrupt, or uses an unsupported version.
 
-Use the [match settings tool](../tools/match-settings/README.md) to transfer values between the desktop's `SETUP.ini` and a Genesis SRAM file.
+Use the [match settings tool](../tools/match-settings/README.md) to transfer values between the desktop's `SETUP.lua` and a Genesis SRAM file.
 
 ## Debug panels
 

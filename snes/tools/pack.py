@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 PLATFORM = Path(__file__).resolve().parents[1]
 GENESIS = PLATFORM.parent / "genesis" / "res"
 OUT = Path(os.environ["SNES_BUILD_DIR"])
+CATALOG_RES = OUT / "catalog" / "genesis" / "res"
 TILE_BYTES = 32
 
 
@@ -70,8 +71,13 @@ class Resources:
         (OUT / "src" / f"{name}.c").write_text("\n".join(text) + "\n")
 
 
+def asset(path):
+    generated = CATALOG_RES / path
+    return generated if generated.is_file() else GENESIS / path
+
+
 def manifest(name):
-    return [shlex.split(line) for line in (GENESIS / f"{name}.res").read_text().splitlines()
+    return [shlex.split(line) for line in asset(f"{name}.res").read_text().splitlines()
             if line and not line.startswith("#")]
 
 
@@ -127,7 +133,7 @@ def sprites(resources, name, entries):
     for _, symbol, path, w, h, *_ in entries:
         if name in ("ryu", "tpl") and symbol[-3:].isdigit():
             art.append(f"    &{symbol},")
-        sheet = Image.open(GENESIS / path)
+        sheet = Image.open(asset(path))
         w, h = int(w) * 8, int(h) * 8
         if sheet.mode != "P" or sheet.width % w or sheet.height % h:
             raise ValueError(f"{path} must contain a grid of indexed sprite frames")
@@ -151,7 +157,7 @@ def sprites(resources, name, entries):
 
 
 def background(resources, name, path, wide):
-    sheet = Image.open(GENESIS / path)
+    sheet = Image.open(asset(path))
     if not wide:
         x = (sheet.width - 256) // 2
         sheet = sheet.crop((x, 0, x + 256, 224))
@@ -188,7 +194,7 @@ def banner(resources, name, image):
 def fighter_slots(entries):
     strip = Image.new("RGBA", (112, 24))
     for index, (_, _, path, *_) in enumerate(entries):
-        image = Image.open(GENESIS / path)
+        image = Image.open(asset(path))
         # Applying the alpha before resizing preserves each console sprite's transparent index.
         mask = Image.frombytes("L", image.size, bytes(255 if color else 0 for color in image.getdata()))
         sprite = image.convert("RGBA")
@@ -208,7 +214,7 @@ def banners(resources):
         for kind, name, path, *_ in manifest(group):
             if (group == "select_mini" and name != "versus_emblem") or kind not in ("SPRITE", "IMAGE"):
                 continue
-            image = Image.open(GENESIS / path)
+            image = Image.open(asset(path))
             lines.append(banner(resources, name, image.crop(image.getbbox())))
     miniatures = [entry for entry in manifest("select_mini") if entry[1].startswith("select_mini")]
     lines.append(banner(resources, "select_fighters", fighter_slots(miniatures)))

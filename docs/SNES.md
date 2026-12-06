@@ -16,6 +16,8 @@ make -C snes compile
 
 The first build compiles the SDK for the host architecture using [Dockerfile.snes](../snes/Dockerfile.snes). The ROM is written to `snes/out/HAMOOPI.sfc`. Load it in a SNES emulator or run `make -C snes run` with RetroArch and a SNES core installed. Set `RETROARCH` and `CORE` on the command line to override the defaults. Use `make -C snes clean` to remove generated files.
 
+The ROM build reads the [shared Lua catalog](CATALOG.md) and the Lua files for fighters and stages. Rebuild the ROM to apply content edits.
+
 ## Controls
 
 In character select, each player chooses a fighter with **Left / Right** and locks in with **Start** or an attack button. **Select** unlocks a choice while the other player is still choosing. The first controller can also choose for player two after locking in player one. Once both fighters are confirmed, use **Left / Right** and **Start** to pick a stage. At the versus screen, **Start** skips the countdown.
@@ -37,4 +39,4 @@ Before either fighter is confirmed, press **Up + Start** on Player 1's controlle
 
 Press **Start** to save to cartridge SRAM or **B** to cancel. In an emulator, persistence follows the emulator's save RAM support. The game uses the [shared defaults](../README.md#match-settings) when the save is missing, corrupt, or uses an unsupported version.
 
-Use the [match settings tool](../tools/match-settings/README.md) to transfer values between the desktop's `SETUP.ini` and a SNES SRAM file.
+Use the [match settings tool](../tools/match-settings/README.md) to transfer values between the desktop's `SETUP.lua` and a SNES SRAM file.

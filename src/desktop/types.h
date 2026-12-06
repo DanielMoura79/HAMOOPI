@@ -46,7 +46,7 @@ struct FireballsDEF {
     int TotalFrames;
 };
 
-/* One loaded sprite. Speeds stay int: the ini float is truncated on the way in. */
+/* One loaded sprite. Speeds stay int: the configured float is truncated on the way in. */
 struct AtlasFrame {
     int state;
     int anim;
