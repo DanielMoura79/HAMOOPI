@@ -12,6 +12,10 @@ ifeq ($(UNAME_S),Darwin)
     RETROARCH := /Applications/RetroArch.app/Contents/MacOS/RetroArch
 	CORE := genesis_plus_gx
     RETROARCH_CONFIG ?= $(ROOT)/retroarch-macos.cfg
+    ifeq ($(notdir $(CORE)),genesis_plus_gx)
+        # Genesis Plus GX libretro device ID for an MD Joypad 6 Button.
+        RETROARCH_DEVICE_ARGS ?= --device 1:513 --device 2:513
+    endif
 endif
 
 .PHONY: compile pack clean
@@ -43,4 +47,4 @@ clean:
 	rm -rf "$(ROOT)/out" "$(ROOT)/src/boot"
 
 run:
-	"$(RETROARCH)" $(if $(RETROARCH_CONFIG),--appendconfig="$(RETROARCH_CONFIG)") -L "$(CORE)" "$(ROOT)/out/rom.bin"
+	"$(RETROARCH)" $(if $(RETROARCH_CONFIG),--appendconfig="$(RETROARCH_CONFIG)") $(RETROARCH_DEVICE_ARGS) -L "$(CORE)" "$(ROOT)/out/rom.bin"
